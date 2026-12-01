@@ -182,7 +182,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 }
                 catch (Exception ex)
                 {
-                    CreateNotification(runtime, OnnxRuntimeGenAiNotifications.ExecutionFailed, ex);
+                    var notification = ex is OnnxRuntimeGenAIException
+                        ? GetNativeFailureNotification(ex.Message)
+                        : OnnxRuntimeGenAiNotifications.ExecutionFailed;
+                    CreateNotification(runtime, notification, ex);
                     GenerateResult(runtime);
                     return;
                 }
@@ -190,6 +193,21 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 runtime.Report($"ONNX Runtime GenAI result: {result}");
                 GenerateResult(runtime, result);
             });
+        }
+
+        internal static OnnxRuntimeGenAiNotifications GetNativeFailureNotification(string message)
+        {
+            var exceedsModelContext = message.Contains("max_length (", StringComparison.OrdinalIgnoreCase)
+                && message.Contains("cannot be greater than model context_length", StringComparison.OrdinalIgnoreCase);
+            var exceedsSequenceLength =
+                (message.Contains("input_ids size (", StringComparison.OrdinalIgnoreCase)
+                    || message.Contains("Input tokens size (", StringComparison.OrdinalIgnoreCase))
+                && (message.Contains("exceeds max length (", StringComparison.OrdinalIgnoreCase)
+                    || message.Contains("exceeds the max length (", StringComparison.OrdinalIgnoreCase));
+
+            return exceedsModelContext || exceedsSequenceLength
+                ? OnnxRuntimeGenAiNotifications.ContextWindowExceeded
+                : OnnxRuntimeGenAiNotifications.ExecutionFailed;
         }
 
         private string ApplyChatTemplate(string systemPrompt, string userPrompt)
@@ -492,6 +510,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [FlowBloxNotification(NotificationType = NotificationType.Error)]
         [Display(Name = "Setup required")]
-        SetupRequired
+        SetupRequired,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "Context window exceeded")]
+        ContextWindowExceeded
     }
 }

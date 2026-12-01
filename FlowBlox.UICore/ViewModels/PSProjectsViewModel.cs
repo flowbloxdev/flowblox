@@ -117,6 +117,7 @@ namespace FlowBlox.UICore.ViewModels
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsProjectSelected));
+                OnPropertyChanged(nameof(HasSubFlows));
                 OnPropertyChanged(nameof(CanEditProject));
                 OnPropertyChanged(nameof(CanDeleteProject));
 
@@ -132,6 +133,8 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         public bool IsProjectSelected => SelectedProject != null;
+        public bool HasSubFlows => SelectedProject?.SubFlowGuids?.Count > 0;
+        public string SubFlowsTitle => SubFlows.SubFlowNodeViewModel.Text("Title");
 
         public List<FbProjectVersionResult> ProjectVersions
         {

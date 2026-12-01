@@ -45,7 +45,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 project.InputFiles.Remove(existing);
 
                 // Keep behavior aligned with project-load synchronization path.
-                FlowBloxInputFileHelper.EnsureInputFilesExist(project);
+                FlowBloxInputFileHelper.PrepareInputDirectory(project);
 
                 return Task.FromResult(ToolHandlerUtilities.Ok(new JObject
                 {

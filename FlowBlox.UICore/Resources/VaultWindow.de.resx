@@ -11,7 +11,7 @@
   <data name="Add" xml:space="preserve"><value>Wert hinzufügen</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
-  <data name="NameHint" xml:space="preserve"><value>Eindeutiger Referenzname: Buchstaben, Zahlen, Unterstriche und Bindestriche. Beispiel: LocalMySQLServerUrl.</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Eindeutiger Referenzname: Buchstaben, Zahlen, Unterstriche und Bindestriche. Namen mit Leerzeichen werden beim Speichern mit großem Anfangsbuchstaben je Wort zusammengefügt: imap local pw wird ImapLocalPw. Namen ohne Leerzeichen bleiben unverändert.</value></data>
   <data name="Label" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Password" xml:space="preserve"><value>Wert als Passwort ausblenden</value></data>
   <data name="ShowValue" xml:space="preserve"><value>Wert anzeigen</value></data>

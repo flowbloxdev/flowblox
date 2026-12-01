@@ -29,11 +29,14 @@ public partial class AppWindow
     public ObservableCollection<ProjectShortcutSection> ShortcutSections { get; } = new();
     private readonly DispatcherTimer _shortcutTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _refreshingShortcuts;
+    private bool _shortcutRefreshPending;
     private bool _shortcutsClosed;
 
     private void InitializeShortcuts()
     {
         this.FindControl<ItemsControl>("ShortcutBoxes").ItemsSource = ShortcutSections;
+        InitializeShortcutLayout();
+        InitializeDashboardVisibility();
         _shortcutTimer.Tick += ShortcutTimer_Tick;
         ProjectSpaceFavorites.Instance.Changed += Favorites_Changed;
         ProjectExecutions.Instance.ExecutionCompleted += Execution_Completed;
@@ -44,6 +47,7 @@ public partial class AppWindow
 
     private void DisposeShortcuts()
     {
+        DisposeShortcutLayout();
         _shortcutsClosed = true;
         _shortcutTimer.Stop();
         _shortcutTimer.Tick -= ShortcutTimer_Tick;
@@ -75,8 +79,13 @@ public partial class AppWindow
 
     private async Task RefreshShortcutsAsync()
     {
-        if (_refreshingShortcuts || _shortcutsClosed)
+        if (_shortcutsClosed)
             return;
+        if (_refreshingShortcuts)
+        {
+            _shortcutRefreshPending = true;
+            return;
+        }
         _refreshingShortcuts = true;
         _ownProjectsRefreshVersion++;
         try
@@ -84,9 +93,24 @@ public partial class AppWindow
             var sections = await Task.Run(BuildShortcutSections);
             if (_shortcutsClosed)
                 return;
-            ShortcutSections.Clear();
-            foreach (var section in sections)
-                ShortcutSections.Add(section);
+            if (_ownProjectsSection != null)
+            {
+                var index = sections.FindIndex(section => section.TechnicalName == nameof(Texts.Executions));
+                sections.Insert(index < 0 ? sections.Count : index, _ownProjectsSection);
+            }
+            var favorites = sections.FirstOrDefault(section => section.TechnicalName == nameof(Texts.Favorites));
+            if (favorites != null)
+            {
+                sections.Remove(favorites);
+                sections.Insert(0, favorites);
+            }
+            foreach (var section in ShortcutSections.ToList())
+            {
+                if (!sections.Any(incoming => incoming.TechnicalName == section.TechnicalName))
+                    ShortcutSections.Remove(section);
+            }
+            for (var index = 0; index < sections.Count; index++)
+                SynchronizeShortcutSection(sections[index], index);
             _ = RefreshOwnProjectShortcutsAsync();
         }
         catch (Exception exception)
@@ -96,6 +120,11 @@ public partial class AppWindow
         finally
         {
             _refreshingShortcuts = false;
+            if (_shortcutRefreshPending)
+            {
+                _shortcutRefreshPending = false;
+                _ = RefreshShortcutsAsync();
+            }
         }
     }
 
@@ -111,7 +140,7 @@ public partial class AppWindow
                 AttributesToSkip = FileAttributes.ReparsePoint
             })
             : Enumerable.Empty<string>();
-        AddShortcutSection(sections, Texts.LocalProjects, ReadShortcutFiles(localFiles));
+        AddShortcutSection(sections, nameof(Texts.LocalProjects), Texts.LocalProjects, ReadShortcutFiles(localFiles));
 
         var recent = RecentProjectsManager.Instance.GetRecentProjects().Select(x => new ProjectShortcut
         {
@@ -120,17 +149,17 @@ public partial class AppWindow
             ProjectSpaceGuid = x.ProjectSpaceGuid,
             ApiEndpoint = x.ApiEndpoint
         });
-        AddShortcutSection(sections, Texts.RecentProjects, recent);
+        AddShortcutSection(sections, nameof(Texts.RecentProjects), Texts.RecentProjects, recent);
 
         var examples = DistributedDataCatalog.GetDataTypes()
             .FirstOrDefault(x => string.Equals(x.Name, DistributedDataCatalog.ExampleProjectType, StringComparison.OrdinalIgnoreCase));
         if (examples != null)
-            AddShortcutSection(sections, Texts.Examples, ReadShortcutFiles(examples.FileNames
+            AddShortcutSection(sections, nameof(Texts.Examples), Texts.Examples, ReadShortcutFiles(examples.FileNames
                 .Select(x => DistributedDataCatalog.ResolvePath(examples.Name, x))));
 
         try
         {
-            AddShortcutSection(sections, Texts.Favorites, ProjectSpaceFavorites.Instance.GetAll());
+            AddShortcutSection(sections, nameof(Texts.Favorites), Texts.Favorites, ProjectSpaceFavorites.Instance.GetAll());
         }
         catch (Exception exception)
         {
@@ -139,7 +168,7 @@ public partial class AppWindow
         try
         {
             var executions = ProjectExecutions.Instance.GetAll().Select(x => CreateShortcutItem(x.Project, x)).ToList();
-            AddShortcutSection(sections, Texts.Executions, executions);
+            AddShortcutSection(sections, nameof(Texts.Executions), Texts.Executions, executions);
         }
         catch (Exception exception)
         {
@@ -167,17 +196,61 @@ public partial class AppWindow
         return shortcuts.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    private void AddShortcutSection(List<ProjectShortcutSection> sections, string title, IEnumerable<ProjectShortcut> projects) =>
-        AddShortcutSection(sections, title, projects.Select(x => CreateShortcutItem(x)).ToList());
+    private void AddShortcutSection(List<ProjectShortcutSection> sections, string technicalName, string title, IEnumerable<ProjectShortcut> projects) =>
+        AddShortcutSection(sections, technicalName, title, projects.Select(x => CreateShortcutItem(x)).ToList());
 
-    private static void AddShortcutSection(List<ProjectShortcutSection> sections, string title, List<ProjectShortcutItem> items)
+    private void AddShortcutSection(List<ProjectShortcutSection> sections, string technicalName, string title, List<ProjectShortcutItem> items)
     {
         if (items.Count == 0)
             return;
         var iconWidth = items.Any(x => !x.IsExecution && x.IsLocal && x.IsOnline) ? 36 : 16;
         foreach (var item in items)
             item.IconWidth = iconWidth;
-        sections.Add(new ProjectShortcutSection { Title = title, Items = items });
+        ProjectShortcutSection section = technicalName is nameof(Texts.RecentProjects) or nameof(Texts.Favorites)
+            ? new ResettableProjectShortcutSection(() => _ = ResetShortcutListAsync(technicalName), () => HideShortcutBox(technicalName))
+            : new ProjectShortcutSection(() => HideShortcutBox(technicalName));
+        section.TechnicalName = technicalName;
+        section.Title = title;
+        section.Items = items;
+        sections.Add(section);
+    }
+
+    private ProjectShortcutSection SynchronizeShortcutSection(ProjectShortcutSection incoming, int index)
+    {
+        var existing = ShortcutSections.FirstOrDefault(section => section.TechnicalName == incoming.TechnicalName);
+        if (existing == null)
+        {
+            ShortcutSections.Insert(index, incoming);
+            return incoming;
+        }
+
+        if (!ReferenceEquals(existing, incoming))
+            existing.Items = incoming.Items;
+        var oldIndex = ShortcutSections.IndexOf(existing);
+        if (oldIndex != index)
+            ShortcutSections.Move(oldIndex, index);
+        return existing;
+    }
+
+    private async Task ResetShortcutListAsync(string technicalName)
+    {
+        try
+        {
+            if (technicalName == nameof(Texts.Favorites))
+                ProjectSpaceFavorites.Instance.Clear();
+            else if (technicalName == nameof(Texts.RecentProjects))
+            {
+                RecentProjectsManager.Instance.Clear();
+                RefreshRecentProjectsMenu();
+            }
+            await RefreshShortcutsAsync();
+        }
+        catch (Exception exception)
+        {
+            FlowBloxLogManager.Instance.GetLogger().Error("Failed to reset a dashboard project list.", exception);
+            DesktopDialogs.Messages.Show(string.Format(Texts.Error, exception.Message), Texts.Title,
+                MessageBoxButtons.Ok, MessageBoxIcon.Error);
+        }
     }
 
     private ProjectShortcutItem CreateShortcutItem(ProjectShortcut project, ProjectExecutionEntry execution = null)

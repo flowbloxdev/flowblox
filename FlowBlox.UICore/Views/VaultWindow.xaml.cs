@@ -110,6 +110,16 @@ public partial class VaultWindow : MetroWindow, INotifyPropertyChanged
     {
         try
         {
+            foreach (var entry in Entries)
+            {
+                if (entry.Name?.Contains(' ') == true)
+                {
+                    entry.Name = string.Concat(entry.Name
+                        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+                }
+            }
+
             FlowBloxVault.Save(Entries.Select(entry => entry.Entry));
             IsDirty = false;
         }

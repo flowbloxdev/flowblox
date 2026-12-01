@@ -3798,7 +3798,7 @@ If a Join collector should aggregate links across all page iterations:
     <value>Maximum results</value>
   </data>
 	<data name="IMAPMailFetchFlowBlock_MaxResults_Tooltip" xml:space="preserve">
-    <value>Maximum number of e-mails returned by this flow block execution.</value>
+    <value>Maximum number of e-mails returned by this flow block execution. Use 0 for no limit.</value>
   </data>
 	<data name="IMAPMailFetchFlowBlock_MarkAsRead" xml:space="preserve">
     <value>Mark as read</value>
@@ -4518,7 +4518,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
   <data name="BaseFlowBlock_AutomaticInputBehaviorAssignment_Tooltip" xml:space="preserve"><value>When enabled, input behaviors are determined automatically when inputs change. Typical cases:
 * With multiple inputs, the first dataset from each input is selected.
 * With one input, all datasets are processed in sequence.
-* If all existing inputs use RowWise, new inputs inherit that setting (also applies to RowWiseValid).</value></data>
+* If all existing inputs use RowWise, RowWiseValid or Sequential, new inputs inherit that setting.</value></data>
   <data name="OpenXml2TextFlowBlock_DisplayName" xml:space="preserve"><value>Extract text from OpenXML Word document</value></data>
   <data name="OpenXml2TextFlowBlock_Description" xml:space="preserve"><value>Extracts paragraph text from the headers, body, and footers of a DOCX document.</value></data>
   <data name="OpenXml2TextFlowBlock_WordDocumentField" xml:space="preserve"><value>Word document</value></data>
@@ -5188,6 +5188,95 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
   <data name="AiAssistantActivity_Inspect" xml:space="preserve">
     <value>I am reading the information and configuration needed for the next steps.</value>
   </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_DisplayName" xml:space="preserve">
+    <value>Subtract date ranges</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_Description" xml:space="preserve">
+    <value>Subtracts the previous inclusive calendar-date range from the target range and returns zero to two datasets with start and end dates. Times are ignored. Empty target boundaries use MinValue and MaxValue; previous boundaries must be supplied together.</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_StartDate" xml:space="preserve">
+    <value>Target start (inclusive)</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_EndDate" xml:space="preserve">
+    <value>Target end (inclusive)</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_PreviousStartDate" xml:space="preserve">
+    <value>Previous start</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_PreviousEndDate" xml:space="preserve">
+    <value>Previous end</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_StartDateField" xml:space="preserve">
+    <value>Output start</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_EndDateField" xml:space="preserve">
+    <value>Output end</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_InvalidRange" xml:space="preserve">
+    <value>Ranges must be ordered; supply both previous boundaries or neither.</value>
+  </data>
+  <data name="TypeElement_Groups_DateTime" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="TypeElement_DateTimeRoundtripKind" xml:space="preserve">
+    <value>Preserve UTC kind</value>
+  </data>
+  <data name="TypeElement_DateTimeRoundtripKind_Tooltip" xml:space="preserve">
+    <value>RoundtripKind: preserve UTC for text ending in Z instead of converting it to local time. Use a format such as o to retain the UTC marker in output. Cannot be combined with the other date/time switches.</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeLocal" xml:space="preserve">
+    <value>Assume local time</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeLocal_Tooltip" xml:space="preserve">
+    <value>AssumeLocal: interpret text without a time zone as local time on the executing computer. Combine with Convert to UTC to normalize to UTC.</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeUniversal" xml:space="preserve">
+    <value>Assume UTC</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeUniversal_Tooltip" xml:space="preserve">
+    <value>AssumeUniversal: interpret text without a time zone as UTC. Enable Convert to UTC as well to keep the parsed result in UTC; otherwise .NET converts it to local time.</value>
+  </data>
+  <data name="TypeElement_DateTimeAdjustToUniversal" xml:space="preserve">
+    <value>Convert to UTC</value>
+  </data>
+  <data name="TypeElement_DateTimeAdjustToUniversal_Tooltip" xml:space="preserve">
+    <value>AdjustToUniversal: convert a parsed time with a known time zone to UTC. For text without a time zone, also choose Assume local time or Assume UTC. Already typed DateTime values are not reinterpreted.</value>
+  </data>
+  <data name="TypeElement_DateTime_InvalidRoundtripCombination" xml:space="preserve">
+    <value>Preserve UTC kind cannot be combined with Assume local time, Assume UTC or Convert to UTC.</value>
+  </data>
+  <data name="TypeElement_DateTime_InvalidAssumptionCombination" xml:space="preserve">
+    <value>Choose either Assume local time or Assume UTC.</value>
+  </data>
+  <data name="InputBehavior_Sequential" xml:space="preserve"><value>Sequential</value></data>
+  <data name="InputBehavior_Sequential_Description" xml:space="preserve"><value>Processes all rows of each sequential input in input order and clears inactive stream fields. First/Last variants may be attached as shared single values.</value></data>
+  <data name="InputBehaviorAssignment_IncompatibleModes" xml:space="preserve"><value>Do not mix Cross, RowWise and Sequential inputs. First/Last variants may be attached to any of these modes.</value></data>
+  <data name="FieldDecisionMapping_DisplayName" xml:space="preserve"><value>Field decisions</value></data>
+  <data name="FieldDecisionMapping_Field" xml:space="preserve"><value>Output field</value></data>
+  <data name="MultiDecisionFlowBlock_DisplayName" xml:space="preserve"><value>Multi-decision</value></data>
+  <data name="MultiDecisionFlowBlock_Description" xml:space="preserve"><value>Produces one output row per input row, selecting each output field through its own ordered decisions and fallback.</value></data>
+  <data name="MultiDecisionFlowBlock_MappingEntries" xml:space="preserve"><value>Output field decisions</value></data>
+  <data name="MultiDecisionFlowBlock_MappingEntries_Tooltip" xml:space="preserve"><value>Define an output field, ordered decisions and an optional fallback for each mapping. The first matching decision supplies its value. All mappings evaluate the same input row before output fields are assigned.</value></data>
+  <data name="InputFileMaterializationException_AccessDenied" xml:space="preserve"><value>The input directory or one of its files is not writable:
+{0}
+
+Check your write permissions and any read-only protection, or choose a writable input directory.</value></data>
+  <data name="InputFileMaterializationException_FileInUse" xml:space="preserve"><value>An input file is locked by another application:
+{0}
+
+Close applications using these files (for example Excel), then try again.</value></data>
+  <data name="InputFileMaterializationException_DiskFull" xml:space="preserve"><value>There is not enough space to prepare the input files:
+{0}
+
+Free up space on the target drive or choose another input directory.</value></data>
+  <data name="InputFileMaterializationException_InvalidPath" xml:space="preserve"><value>The configured input path is invalid or too long:
+{0}
+
+Check the path and make sure the target drive is available.</value></data>
+  <data name="InputFileMaterializationException_MaterializationFailed" xml:space="preserve"><value>The input files could not be materialized:
+{0}
+
+Make sure the directory is available and writable, there is enough free disk space, and any linked input templates are accessible.</value></data>
 </root>
 
 

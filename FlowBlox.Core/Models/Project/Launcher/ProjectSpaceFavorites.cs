@@ -17,6 +17,12 @@ public sealed class ProjectSpaceFavorites
 
     public IReadOnlyList<ProjectShortcut> GetAll() => _store.Read();
 
+    public void Clear()
+    {
+        _store.Delete();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public bool Contains(string endpoint, string guid) => _store.Read()
         .Any(x => Matches(x, endpoint, guid));
 

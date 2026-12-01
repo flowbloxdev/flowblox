@@ -44,7 +44,9 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool executionViewsOnly = false,
         bool passwordEditorsOnly = false,
         bool projectSpaceOnly = false,
-        bool listViewEditOnly = false)
+        bool listViewEditOnly = false,
+        bool dashboardOnly = false,
+        bool singleLineEditorsOnly = false)
     {
         var results = new List<string>();
         string error = null;
@@ -57,6 +59,16 @@ internal sealed partial class WorkspaceIntegrationChecks
         }
         try
         {
+            if (singleLineEditorsOnly)
+            {
+                await CheckSingleLineEditorSizingAsync(directory, Check);
+                return true;
+            }
+            if (dashboardOnly)
+            {
+                await CheckDashboardSizingAsync(Check, directory);
+                return true;
+            }
             if (listViewEditOnly)
             {
                 await CheckListViewEditRefreshAsync(null, directory, Check);
@@ -65,6 +77,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             Directory.CreateDirectory(directory);
             if (projectSpaceOnly)
             {
+                CheckDockLayoutTitles(Check);
                 CheckProjectSpaceCards(Check, directory);
                 CheckExtensionCards(Check, directory);
                 return true;

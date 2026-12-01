@@ -19,6 +19,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         [Display(Name = "InputBehavior_Last", ResourceType = typeof(FlowBloxTexts))]
         Last,
         [Display(Name = "InputBehavior_LastValid", ResourceType = typeof(FlowBloxTexts))]
-        LastValid
+        LastValid,
+        [Display(Name = "InputBehavior_Sequential", Description = "InputBehavior_Sequential_Description", ResourceType = typeof(FlowBloxTexts))]
+        Sequential
     }
 }

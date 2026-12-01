@@ -18,6 +18,23 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base.DatasetSelection
 
         public abstract List<FlowBlockOutDataset> GetResults();
 
+        protected FlowBlockOutDataset SelectSingleDataset(
+            List<FlowBlockOutDataset> datasets,
+            InputBehavior behavior)
+        {
+            if (datasets.Count == 0)
+                return null;
+
+            return behavior switch
+            {
+                InputBehavior.First => datasets.First(),
+                InputBehavior.Last => datasets.Last(),
+                InputBehavior.FirstValid => datasets.FirstOrDefault(IsValid) ?? datasets.First(),
+                InputBehavior.LastValid => datasets.LastOrDefault(IsValid) ?? datasets.First(),
+                _ => throw new InvalidOperationException($"Unsupported single-value input behavior '{behavior}'.")
+            };
+        }
+
         protected bool IsValid(FlowBlockOutDataset item)
         {
             return item?.FieldValueMappings != null &&

@@ -28,8 +28,7 @@ namespace FlowBlox.Core.Provider.Project
 
                     _activeProject = value;
 
-                    if (_activeProject != null)
-                        _activeProject.OnProjectLoaded();
+                    _activeProject?.OnProjectLoaded();
 
                     ProjectChanged?.Invoke(this, new ProjectChangedEventArgs(oldProject, _activeProject));
                 }

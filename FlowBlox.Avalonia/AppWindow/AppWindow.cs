@@ -41,6 +41,7 @@ using FlowBlox.Core.Services.Notifications;
 using Key = Avalonia.Input.Key;
 using KeyModifiers = Avalonia.Input.KeyModifiers;
 using Avalonia.Controls;
+using FlowBlox.UICore.Utilities;
 
 namespace FlowBlox.AppWindow
 {
@@ -90,6 +91,7 @@ namespace FlowBlox.AppWindow
         private Contents.RuntimeView _runtimeViewPanel;
         private Contents.ProblemsView _problemsViewPanel;
         private AIAssistantView _aiAssistantViewPanel;
+        private SubFlowsPanel _subFlowsPanel;
 
         private bool _isProjectLoading;
         private bool _isProjectUnloading;
@@ -1569,33 +1571,34 @@ private void itmUndo_Click(object sender, EventArgs e)
             WpfDialogHost.ShowDialog(dialog, this);
         }
 
-        private void itmOpenInputDir_Click(object sender, EventArgs e)
+        private void itmOpenInputDir_Click(object sender, EventArgs e) =>
+            OpenInputDirectory(projectOnly: false);
+
+        private void itmOpenProjectInputDir_Click(object sender, EventArgs e) =>
+            OpenInputDirectory(projectOnly: true);
+
+        private void OpenInputDirectory(bool projectOnly)
         {
-            string inputDirectory = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.PathsInputDir].Value;
-            if (!Directory.Exists(inputDirectory))
-                Directory.CreateDirectory(inputDirectory);
-
-            Process.Start(new ProcessStartInfo()
+            string directory = null;
+            try
             {
-                FileName = inputDirectory,
-                UseShellExecute = true
-            });
-        }
+                var projectDirectory = FlowBloxInputFileHelper.PrepareInputDirectory(
+                    FlowBloxProjectManager.Instance.ActiveProject);
+                directory = projectOnly
+                    ? projectDirectory
+                    : FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.PathsInputDir].Value;
+                if (string.IsNullOrWhiteSpace(directory))
+                    return;
 
-        private void itmOpenProjectInputDir_Click(object sender, EventArgs e)
-        {
-            var projectInputDirectory = FlowBloxProjectManager.Instance.ActiveProject?.ProjectInputDirectory;
-            if (string.IsNullOrWhiteSpace(projectInputDirectory))
-                return;
+                if (!projectOnly)
+                    Directory.CreateDirectory(directory);
 
-            if (!Directory.Exists(projectInputDirectory))
-                Directory.CreateDirectory(projectInputDirectory);
-
-            Process.Start(new ProcessStartInfo()
+                Process.Start(new ProcessStartInfo { FileName = directory, UseShellExecute = true });
+            }
+            catch (Exception exception)
             {
-                FileName = projectInputDirectory,
-                UseShellExecute = true
-            });
+                InputDirectoryErrorReporter.Show(exception, directory);
+            }
         }
 
         private void itmOpenProjectOutputDir_Click(object sender, EventArgs e)

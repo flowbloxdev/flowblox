@@ -11,7 +11,7 @@
   <data name="Add" xml:space="preserve"><value>Add value</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
-  <data name="NameHint" xml:space="preserve"><value>Unique reference name: letters, numbers, underscores and hyphens. Example: LocalMySQLServerUrl.</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Unique reference name: letters, numbers, underscores and hyphens. Names with spaces are joined with each word starting with a capital letter when you save: imap local pw becomes ImapLocalPw. Names without spaces are unchanged.</value></data>
   <data name="Label" xml:space="preserve"><value>Description</value></data>
   <data name="Password" xml:space="preserve"><value>Mask value as password</value></data>
   <data name="ShowValue" xml:space="preserve"><value>Show value</value></data>

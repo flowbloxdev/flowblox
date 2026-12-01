@@ -28,9 +28,9 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         Notice = project.Notice ?? string.Empty;
         ApplyCommand = new RelayCommand(Apply);
         CancelCommand = new RelayCommand(() => _close(false));
-        CreateInputDirectoryCommand = new RelayCommand(() => CreateDirectory(InputDirectory), () => CanCreateInputDirectory);
+        CreateInputDirectoryCommand = new RelayCommand(() => CreateDirectory(InputDirectory, synchronizeInputFiles: true), () => CanCreateInputDirectory);
         CreateOutputDirectoryCommand = new RelayCommand(() => CreateDirectory(OutputDirectory), () => CanCreateOutputDirectory);
-        OpenInputDirectoryCommand = new RelayCommand(() => OpenDirectory(InputDirectory), () => Directory.Exists(InputDirectory));
+        OpenInputDirectoryCommand = new RelayCommand(() => OpenDirectory(InputDirectory, synchronizeInputFiles: true), () => Directory.Exists(InputDirectory));
         OpenOutputDirectoryCommand = new RelayCommand(() => OpenDirectory(OutputDirectory), () => Directory.Exists(OutputDirectory));
     }
 
@@ -95,23 +95,40 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         _close(true);
     }
 
-    private void CreateDirectory(string path) => RunDirectoryAction(() => Directory.CreateDirectory(path));
-    private void OpenDirectory(string path) => RunDirectoryAction(() =>
+    private void CreateDirectory(string path, bool synchronizeInputFiles = false) => RunDirectoryAction(() =>
     {
+        if (synchronizeInputFiles)
+            FlowBloxInputFileHelper.PrepareInputDirectory(_project, path);
+        else
+            Directory.CreateDirectory(path);
+    }, synchronizeInputFiles);
+    private void OpenDirectory(string path, bool synchronizeInputFiles = false) => RunDirectoryAction(() =>
+    {
+        if (synchronizeInputFiles)
+            path = FlowBloxInputFileHelper.PrepareInputDirectory(_project, path);
         if (Directory.Exists(path)) Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-    });
+    }, synchronizeInputFiles);
 
-    private void RunDirectoryAction(Action action)
+    private void RunDirectoryAction(Action action, bool inputDirectory = false)
     {
         try
         {
             action();
             ErrorText = string.Empty;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or
+        catch (Exception ex) when (inputDirectory || ex is IOException or UnauthorizedAccessException or ArgumentException or
                                    NotSupportedException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
         {
-            ErrorText = string.Format(Texts.DirectoryError, ex.Message);
+            if (inputDirectory)
+            {
+                ErrorText = string.Empty;
+                FlowBlox.UICore.Utilities.InputDirectoryErrorReporter.Show(ex, InputDirectory);
+            }
+            else
+            {
+                FlowBlox.Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to create or open a project directory.", ex);
+                ErrorText = string.Format(Texts.DirectoryError, ex.Message);
+            }
         }
         finally { RefreshDirectories(); }
     }

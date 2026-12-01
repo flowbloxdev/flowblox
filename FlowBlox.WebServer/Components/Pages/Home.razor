@@ -7,11 +7,11 @@
 @if (_error) { <p class="notice error">@T["OperationFailed"]</p> }
 @if (_busy) { <div class="loading-line" role="status" aria-label="@T["Loading"]"></div> }
 <div class="cards">
-    @foreach (var group in Dashboard.Projects.GroupBy(project => project.Group))
+    @foreach (var group in Dashboard.Projects.GroupBy(project => project.Group).OrderBy(group => group.Key == "Favorites" ? 0 : 1))
     {
-        <section class="panel"><h2>@T[group.Key]</h2>
+        <section class="panel" @key="group.Key"><h2>@T[group.Key]</h2>
             @foreach (var project in group)
-            { <a class="project-row" href="@($"/projects/{project.Id}")"><img src="project.svg" alt="" /><span>@project.Shortcut.Name</span><span class="chevron">›</span></a> }
+            { <a class="project-row" @key="project.Id" href="@($"/projects/{project.Id}")"><img src="project.svg" alt="" /><span>@project.Shortcut.Name</span><span class="chevron">›</span></a> }
         </section>
     }
 </div>

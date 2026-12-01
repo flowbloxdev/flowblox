@@ -20,20 +20,29 @@ public partial class AppWindow
     private const string OwnProjectsNotificationId = "launcher.projectspace.load.failed";
     private int _ownProjectsRefreshVersion;
     private ProjectShortcutSection _ownProjectsSection;
+    private string _ownProjectsEndpoint;
+    private FbUserData _ownProjectsUser;
 
     internal async Task RefreshOwnProjectShortcutsAsync()
     {
         var version = ++_ownProjectsRefreshVersion;
-        ShortcutSections.Remove(_ownProjectsSection);
-        _ownProjectsSection = null;
         _appNotificationService.Dismiss(OwnProjectsNotificationId);
 
         var endpoint = ProjectShortcut.CurrentApiEndpoint;
         var accounts = FlowBloxAccountManager.Instance;
+        var user = string.IsNullOrWhiteSpace(endpoint) ? null : accounts.GetActiveUser(endpoint);
+        if (!string.Equals(_ownProjectsEndpoint, endpoint, StringComparison.OrdinalIgnoreCase)
+            || !ReferenceEquals(_ownProjectsUser, user)
+            || string.IsNullOrWhiteSpace(endpoint) || !accounts.IsLoggedInFor(endpoint))
+        {
+            ShortcutSections.Remove(_ownProjectsSection);
+            _ownProjectsSection = null;
+            _ownProjectsEndpoint = endpoint;
+            _ownProjectsUser = user;
+        }
         if (string.IsNullOrWhiteSpace(endpoint) || !accounts.IsLoggedInFor(endpoint))
             return;
 
-        var user = accounts.GetActiveUser(endpoint);
         var token = accounts.GetUserToken(endpoint);
         if (string.IsNullOrWhiteSpace(token))
             return;
@@ -61,15 +70,20 @@ public partial class AppWindow
                     ApiEndpoint = endpoint
                 }) ?? Enumerable.Empty<ProjectShortcut>();
             var sections = new List<ProjectShortcutSection>();
-            AddShortcutSection(sections,
+            AddShortcutSection(sections, nameof(Texts.OwnProjects),
                 FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.OwnProjects), typeof(Texts)), projects);
             if (sections.Count == 0)
+            {
+                ShortcutSections.Remove(_ownProjectsSection);
+                _ownProjectsSection = null;
                 return;
+            }
 
-            _ownProjectsSection = sections[0];
-            var executionSection = ShortcutSections.FirstOrDefault(section => section.Items.Any(item => item.Execution != null));
-            var index = executionSection == null ? ShortcutSections.Count : ShortcutSections.IndexOf(executionSection);
-            ShortcutSections.Insert(index, _ownProjectsSection);
+            var followingSection = ShortcutSections.FirstOrDefault(section =>
+                section.TechnicalName == nameof(Texts.Executions));
+            var index = _ownProjectsSection != null ? ShortcutSections.IndexOf(_ownProjectsSection)
+                : followingSection == null ? ShortcutSections.Count : ShortcutSections.IndexOf(followingSection);
+            _ownProjectsSection = SynchronizeShortcutSection(sections[0], index);
         }
         catch (Exception exception)
         {

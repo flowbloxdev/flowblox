@@ -653,9 +653,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                 return;
             }
 
-            // New default inputs inherit uniform RowWise/RowWiseValid, preserving Valid filtering.
+            // New default inputs inherit a uniform row-wise or sequential behavior.
             var previousBehavior = previousAssignments.First().Behavior;
-            if (previousBehavior != InputBehavior.RowWise && previousBehavior != InputBehavior.RowWiseValid)
+            if (previousBehavior != InputBehavior.RowWise &&
+                previousBehavior != InputBehavior.RowWiseValid &&
+                previousBehavior != InputBehavior.Sequential)
                 return;
             if (!previousAssignments.All(assignment => assignment.Behavior == previousBehavior))
                 return;
@@ -782,6 +784,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         [ConditionallyRequired]
         [FlowBloxAssociation(Operations = UIOperations.Edit)]
         [FlowBloxDataGrid]
+        [CustomValidation(typeof(FlowBlockDatasetSelectorFactory), nameof(FlowBlockDatasetSelectorFactory.ValidateInputBehaviors))]
         public ObservableCollection<InputBehaviorAssignment> InputBehaviorAssignments { get; set; }
 
         public override DeletionReviewStatus GetDeletionReviewStatus(

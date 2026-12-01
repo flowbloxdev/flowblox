@@ -61,7 +61,7 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
                 }
             }
             foreach (var shortcut in ProjectSpaceFavorites.Instance.GetAll())
-                AddProject(projects, shortcut, "ProjectSpace");
+                AddProject(projects, shortcut, "Favorites");
             _projects = projects.OrderBy(project => project.Shortcut.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             try
             {
@@ -119,8 +119,11 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
             ? Path.GetFullPath(shortcut.ProjectFile).ToUpperInvariant()
             : shortcut.ApiEndpoint.TrimEnd('/').ToUpperInvariant() + "/" + shortcut.ProjectSpaceGuid.ToUpperInvariant();
         var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..24];
-        if (projects.All(project => project.Id != id))
+        var existingIndex = projects.FindIndex(project => project.Id == id);
+        if (existingIndex < 0)
             projects.Add(new WebProject(id, shortcut, group));
+        else if (group == "Favorites")
+            projects[existingIndex] = new WebProject(id, shortcut, group);
     }
 
     public WebProject GetProject(string id) => Projects.SingleOrDefault(project => project.Id == id)

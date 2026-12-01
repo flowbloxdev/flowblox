@@ -1,11 +1,12 @@
-﻿<Window x:Class="FlowBlox.UICore.Views.MultiValueSelectionDialog"
+﻿<mah:MetroWindow x:Class="FlowBlox.UICore.Views.MultiValueSelectionDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:utilities="clr-namespace:FlowBlox.UICore.Utilities"
         xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
-        mc:Ignorable="d"
-        Title="{Binding Title}" Width="400" Height="200"
+        Style="{DynamicResource FlowBlox.Window}"
+        Title="{Binding Title}" Width="640" SizeToContent="Height"
         WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <ResourceDictionary>
@@ -15,17 +16,25 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <TextBlock Text="{Binding Description}" Margin="10"/>
-        <ComboBox Grid.Row="1" ItemsSource="{Binding Items}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedItem}" Margin="10"/>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
-            <Button Content="{x:Static resources:MultiValueSelectionDialog.Button_Cancel}" IsCancel="True" Click="CancelButton_Click" Margin="0,0,10,0" />
-            <Button Content="{x:Static resources:MultiValueSelectionDialog.Button_OK}" IsDefault="True" Click="OkButton_Click" IsEnabled="{Binding IsItemSelected}"/>
+    <StackPanel>
+        <Border Style="{DynamicResource FlowBlox.DialogHeader}">
+            <DockPanel>
+                <iconPacks:PackIconMaterial Kind="FormatListChecks" Width="32" Height="32" Margin="0,0,10,0"
+                    Foreground="{DynamicResource FlowBlox.Brush.DialogHeaderText}"/>
+                <TextBlock Text="{Binding Title}" Style="{DynamicResource FlowBlox.DialogHeaderTitle}"/>
+            </DockPanel>
+        </Border>
+        <Border Style="{DynamicResource FlowBlox.DialogDescription}">
+            <TextBlock Text="{Binding Description}" Style="{DynamicResource FlowBlox.DialogDescriptionText}"/>
+        </Border>
+        <utilities:SelectionDropDownControl x:Name="ValueSelector" Margin="12" MinHeight="32"
+            SelectedValue="{Binding SelectedItem}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="7,0,7,7">
+            <Button Content="{x:Static resources:MultiValueSelectionDialog.Button_Cancel}" IsCancel="True"
+                Style="{StaticResource FlowBlox.WindowActionButton}" Click="CancelButton_Click"/>
+            <Button Content="{x:Static resources:MultiValueSelectionDialog.Button_OK}" IsDefault="True"
+                Style="{StaticResource FlowBlox.WindowActionButton.Apply}"
+                Click="OkButton_Click" IsEnabled="{Binding IsItemSelected}"/>
         </StackPanel>
-    </Grid>
-</Window>
+    </StackPanel>
+</mah:MetroWindow>

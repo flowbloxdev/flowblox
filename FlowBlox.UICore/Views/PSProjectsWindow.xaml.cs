@@ -20,7 +20,16 @@ namespace FlowBlox.UICore.Views
         }
         private void FavoriteButton_Loaded(object sender, RoutedEventArgs e)
         {
-            var button = (ToggleButton)sender;
+            UpdateFavoriteButton((ToggleButton)sender);
+        }
+
+        private void FavoriteButton_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            UpdateFavoriteButton((ToggleButton)sender);
+        }
+
+        private void UpdateFavoriteButton(ToggleButton button)
+        {
             if (button.DataContext is not FbProjectResult project)
                 return;
             try
@@ -48,7 +57,12 @@ namespace FlowBlox.UICore.Views
             {
                 button.IsChecked = button.IsChecked != true;
                 FlowBloxLogManager.Instance.GetLogger().Error("Failed to save a Project Space favorite.", exception);
-                MessageBox.Show(this, string.Format(Texts.Error, exception.Message), Texts.Title, MessageBoxButton.OK, MessageBoxImage.Error);
+                FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance
+                    .GetService<FlowBlox.UICore.Interfaces.IFlowBloxMessageBoxService>()
+                    .ShowMessageBox(string.Format(
+                        FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString("Error", typeof(Texts)), exception.Message),
+                        FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString("Title", typeof(Texts)),
+                        FlowBlox.UICore.Enums.FlowBloxMessageBoxTypes.Error);
             }
         }
 
@@ -61,6 +75,24 @@ namespace FlowBlox.UICore.Views
             InitializeComponent();
             _favorites = favorites ?? ProjectSpaceFavorites.Instance;
             DataContext = new PSProjectsViewModel(this, loadRemoteData);
+            var model = (PSProjectsViewModel)DataContext;
+            model.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName == nameof(model.SelectedProject))
+                    SubFlowsControl.SetProjectSpace(model.SelectedProject == null ? null : new SubFlows.SubFlowReference
+                    {
+                        ProjectGuid = model.SelectedProject.Guid,
+                        Endpoint = FlowBlox.Core.Models.Project.Launcher.ProjectShortcut.CurrentApiEndpoint
+                    });
+            };
+            SubFlowsControl.OpenProject = project =>
+            {
+                Tag = new ViewModels.PSProjects.PSProjectSelection(project.SpaceProject,
+                    project.Reference.Version is int version ? new FbProjectVersionResult { VersionNumber = version } : null);
+                DialogResult = true;
+                Close();
+                return Task.CompletedTask;
+            };
         }
 
         private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)

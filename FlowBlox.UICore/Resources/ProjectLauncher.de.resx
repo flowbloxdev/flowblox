@@ -25,7 +25,7 @@
     <value>Beispiel-Flows</value>
   </data>
   <data name="Favorites" xml:space="preserve">
-    <value>Project-Space-Favoriten</value>
+    <value>Favoriten</value>
   </data>
   <data name="Executions" xml:space="preserve">
     <value>Ausführungen</value>
@@ -161,4 +161,10 @@ Die Projektausgabewerte bleiben erhalten.</value></data>
   <data name="LocalConfigurationReadOnly" xml:space="preserve">
     <value>Schreibgeschützte Vorlage aus den lokalen Projektdaten. Sie können Werte für diesen Lauf ändern oder als neue Konfiguration speichern.</value>
   </data>
+  <data name="ResizeBoxWidth" xml:space="preserve"><value>Breite dieser Box anpassen. Bei Fokus mit Pfeil links/rechts bedienbar.</value></data>
+  <data name="ResizeBoxHeight" xml:space="preserve"><value>Höhe aller Boxen anpassen. Bei Fokus mit Pfeil auf/ab bedienbar.</value></data>
+  <data name="BoxOptions" xml:space="preserve"><value>Weitere Aktionen</value></data>
+  <data name="ResetList" xml:space="preserve"><value>Liste zurücksetzen</value></data>
+  <data name="HideBox" xml:space="preserve"><value>Ausblenden</value></data>
+  <data name="ManageDashboard" xml:space="preserve"><value>Dashboard verwalten</value></data>
 </root>

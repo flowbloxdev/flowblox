@@ -127,6 +127,13 @@
                                     Style="{StaticResource ManageInputFiles.Icon.Upload}"/>
                 </Button>
 
+                <Button Command="{Binding InheritInputFileCommand}"
+                        Margin="6,0,0,0"
+                        ToolTip="{x:Static resources:ManageInputFilesWindow.Tooltip_InheritInputFile}">
+                    <iconPacks:PackIconMaterial Kind="FileLinkOutline"
+                                               Style="{StaticResource ManageInputFiles.Icon.Upload}"/>
+                </Button>
+
                 <Button Command="{Binding DownloadInputFileCommand}"
                         IsEnabled="{Binding IsInputFileSelected}"
                         Margin="6,0,0,0"
@@ -188,6 +195,12 @@
                                         Binding="{Binding FileName}"
                                         IsReadOnly="True"
                                         Width="*"/>
+
+                    <DataGridCheckBoxColumn x:Name="InheritedColumn" Visibility="Collapsed" Header="{x:Static resources:ManageInputFilesWindow.Header_Inherited}"
+                                            Binding="{Binding IsInherited, Mode=OneWay}" IsReadOnly="True" Width="70"/>
+                    <DataGridTextColumn x:Name="ContentSourceColumn" Visibility="Collapsed" Header="{x:Static resources:ManageInputFilesWindow.Header_ContentSource}"
+                                        Binding="{Binding ContentSource}"
+                                        IsReadOnly="True" Width="1.5*"/>
 
                     <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_Size}"
                                         Binding="{Binding SizeBytes}"

@@ -469,15 +469,8 @@ namespace FlowBlox.Core.Models.Project
                 loadedComponent.OnAfterLoad();
             }
 
-            // Managed input files -> materialize input files if missing
-            try
-            {
-                FlowBloxInputFileHelper.EnsureInputFilesExist(this);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error("Failed to materialize managed input files.", ex);
-            }
+            // Materialize managed input files according to their sync modes.
+            FlowBloxInputFileHelper.PrepareInputDirectory(this);
 
             _logger.Info("Project loaded successfully.");
         }

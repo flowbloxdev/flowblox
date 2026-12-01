@@ -481,4 +481,20 @@
     <value>Resources\alert-circle-outline.svg;System.Byte[], mscorlib</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/alert-circle-outline/ (Apache-2.0).</comment>
   </data>
+  <data name="calendar_range" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\calendar-range.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/calendar-range/ (Apache-2.0).</comment>
+  </data>
+  <data name="dots_horizontal" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\dots-horizontal.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/dots-horizontal/ (Apache-2.0).</comment>
+  </data>
+  <data name="eye_off_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\eye-off-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/eye-off-outline/ (Apache-2.0).</comment>
+  </data>
+  <data name="view_dashboard_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\view-dashboard-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/view-dashboard-outline/ (Apache-2.0).</comment>
+  </data>
 </root>

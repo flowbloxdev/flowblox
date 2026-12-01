@@ -92,6 +92,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die More actions ähnelt.
+        /// </summary>
+        public static string BoxOptions
+        {
+            get
+            {
+                return ResourceManager.GetString("BoxOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Clear ähnelt.
         /// </summary>
         public static string ClearInputs
@@ -292,13 +303,24 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space favorites ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Favorites ähnelt.
         /// </summary>
         public static string Favorites
         {
             get
             {
                 return ResourceManager.GetString("Favorites", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Hide ähnelt.
+        /// </summary>
+        public static string HideBox
+        {
+            get
+            {
+                return ResourceManager.GetString("HideBox", resourceCulture);
             }
         }
         
@@ -387,6 +409,17 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("LogUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Manage dashboard ähnelt.
+        /// </summary>
+        public static string ManageDashboard
+        {
+            get
+            {
+                return ResourceManager.GetString("ManageDashboard", resourceCulture);
             }
         }
         
@@ -662,6 +695,39 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("ResetArtifacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Clear list ähnelt.
+        /// </summary>
+        public static string ResetList
+        {
+            get
+            {
+                return ResourceManager.GetString("ResetList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resize all boxes vertically. Use Up/Down arrows when focused. ähnelt.
+        /// </summary>
+        public static string ResizeBoxHeight
+        {
+            get
+            {
+                return ResourceManager.GetString("ResizeBoxHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resize this box horizontally. Use Left/Right arrows when focused. ähnelt.
+        /// </summary>
+        public static string ResizeBoxWidth
+        {
+            get
+            {
+                return ResourceManager.GetString("ResizeBoxWidth", resourceCulture);
             }
         }
         

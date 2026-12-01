@@ -17,7 +17,21 @@ namespace FlowBlox.UICore.Views
         public ManageInputFilesWindow(FlowBloxProject project, bool readOnly = false)
         {
             InitializeComponent();
-            DataContext = new ManageInputFilesViewModel(this, project, readOnly);
+            var viewModel = new ManageInputFilesViewModel(this, project, readOnly);
+            DataContext = viewModel;
+            viewModel.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(ManageInputFilesViewModel.HasInheritedInputFiles))
+                    UpdateInheritanceColumns(viewModel);
+            };
+            UpdateInheritanceColumns(viewModel);
+        }
+
+        private void UpdateInheritanceColumns(ManageInputFilesViewModel viewModel)
+        {
+            var visibility = viewModel.HasInheritedInputFiles ? Visibility.Visible : Visibility.Collapsed;
+            InheritedColumn.Visibility = visibility;
+            ContentSourceColumn.Visibility = visibility;
         }
 
         private void CommandTextBox_PreviewKeyDown(object sender, KeyEventArgs e)

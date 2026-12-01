@@ -9,6 +9,7 @@
 //------------------------------------------------------------------------------
 
 namespace FlowBlox.Core
+
 {
     using System;
     
@@ -20,7 +21,7 @@ namespace FlowBlox.Core
     // -Klasse über ein Tool wie ResGen oder Visual Studio automatisch generiert.
     // Um einen Member hinzuzufügen oder zu entfernen, bearbeiten Sie die .ResX-Datei und führen dann ResGen
     // mit der /str-Option erneut aus, oder Sie erstellen Ihr VS-Projekt neu.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class FlowBloxTexts
@@ -112,7 +113,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Configure", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am updating the connections between the specified components. ähnelt.
         /// </summary>
@@ -123,7 +124,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Connections", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am creating the requested elements. ähnelt.
         /// </summary>
@@ -134,7 +135,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Create", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am running the requested steps and checking their results. ähnelt.
         /// </summary>
@@ -145,7 +146,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Execute", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am working through the requested steps. ähnelt.
         /// </summary>
@@ -156,7 +157,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_General", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am loading the guidance needed for the next steps. ähnelt.
         /// </summary>
@@ -167,7 +168,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Guidance", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am reading the information and configuration needed for the next steps. ähnelt.
         /// </summary>
@@ -178,7 +179,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Inspect", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I will also handle the remaining requested steps. ähnelt.
         /// </summary>
@@ -189,7 +190,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Remaining", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am removing the specified elements. ähnelt.
         /// </summary>
@@ -200,7 +201,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Remove", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am inspecting the requested results and diagnostic data. ähnelt.
         /// </summary>
@@ -211,7 +212,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Results", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am looking for suitable components, skills, and examples. ähnelt.
         /// </summary>
@@ -222,7 +223,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Search", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die I am running the selected skill and reading its results. ähnelt.
         /// </summary>
@@ -233,7 +234,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AiAssistantActivity_Skill", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Compacting context... ähnelt.
         /// </summary>
@@ -1608,7 +1609,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AssistantConfiguration_ToolResultCompactionThreshold", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die After successful summarization, compact individual tool results in the remaining recent context when they exceed this estimated token count. Default: 4000. Original history, call IDs and associations are preserved. The compaction target ratio also applies to tool results. ähnelt.
         /// </summary>
@@ -1619,7 +1620,7 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("AssistantConfiguration_ToolResultCompactionThreshold_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die No permission ähnelt.
         /// </summary>
@@ -2053,7 +2054,7 @@ namespace FlowBlox.Core
         ///   Sucht eine lokalisierte Zeichenfolge, die When enabled, input behaviors are determined automatically when inputs change. Typical cases:
         ///* With multiple inputs, the first dataset from each input is selected.
         ///* With one input, all datasets are processed in sequence.
-        ///* If all existing inputs use RowWise, new inputs inherit that setting (also applies to RowWiseValid). ähnelt.
+        ///* If all existing inputs use RowWise, RowWiseValid or Sequential, new inputs inherit that setting. ähnelt.
         /// </summary>
         public static string BaseFlowBlock_AutomaticInputBehaviorAssignment_Tooltip
         {
@@ -4627,6 +4628,105 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Subtracts the previous inclusive calendar-date range from the target range and returns zero to two datasets with start and end dates. Times are ignored. Empty target boundaries use MinValue and MaxValue; previous boundaries must be supplied together. ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Subtract date ranges ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Target end (inclusive) ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_EndDate
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_EndDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output end ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_EndDateField
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_EndDateField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Ranges must be ordered; supply both previous boundaries or neither. ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_InvalidRange
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_InvalidRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Previous end ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_PreviousEndDate
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_PreviousEndDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Previous start ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_PreviousStartDate
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_PreviousStartDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Target start (inclusive) ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_StartDate
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_StartDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output start ähnelt.
+        /// </summary>
+        public static string DateTimeRangeDifferenceFlowBlock_StartDateField
+        {
+            get
+            {
+                return ResourceManager.GetString("DateTimeRangeDifferenceFlowBlock_StartDateField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Rules ähnelt.
         /// </summary>
         public static string DecisionFlowBlock_Decisions
@@ -6196,6 +6296,28 @@ namespace FlowBlox.Core
             get
             {
                 return ResourceManager.GetString("FieldCopyInputScope_MemoryFields", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Field decisions ähnelt.
+        /// </summary>
+        public static string FieldDecisionMapping_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("FieldDecisionMapping_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output field ähnelt.
+        /// </summary>
+        public static string FieldDecisionMapping_Field
+        {
+            get
+            {
+                return ResourceManager.GetString("FieldDecisionMapping_Field", resourceCulture);
             }
         }
         
@@ -9115,7 +9237,7 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum number of e-mails returned by this flow block execution. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum number of e-mails returned by this flow block execution. Use 0 for no limit. ähnelt.
         /// </summary>
         public static string IMAPMailFetchFlowBlock_MaxResults_Tooltip
         {
@@ -9577,6 +9699,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Sequential ähnelt.
+        /// </summary>
+        public static string InputBehavior_Sequential
+        {
+            get
+            {
+                return ResourceManager.GetString("InputBehavior_Sequential", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Processes all rows of each sequential input in input order and clears inactive stream fields. First/Last variants may be attached as shared single values. ähnelt.
+        /// </summary>
+        public static string InputBehavior_Sequential_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("InputBehavior_Sequential_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Input behavior ähnelt.
         /// </summary>
         public static string InputBehaviorAssignment_Behavior
@@ -9595,6 +9739,87 @@ namespace FlowBlox.Core
             get
             {
                 return ResourceManager.GetString("InputBehaviorAssignment_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Do not mix Cross, RowWise and Sequential inputs. First/Last variants may be attached to any of these modes. ähnelt.
+        /// </summary>
+        public static string InputBehaviorAssignment_IncompatibleModes
+        {
+            get
+            {
+                return ResourceManager.GetString("InputBehaviorAssignment_IncompatibleModes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The input directory or one of its files is not writable:
+        ///{0}
+        ///
+        ///Check your write permissions and any read-only protection, or choose a writable input directory. ähnelt.
+        /// </summary>
+        public static string InputFileMaterializationException_AccessDenied
+        {
+            get
+            {
+                return ResourceManager.GetString("InputFileMaterializationException_AccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die There is not enough space to prepare the input files:
+        ///{0}
+        ///
+        ///Free up space on the target drive or choose another input directory. ähnelt.
+        /// </summary>
+        public static string InputFileMaterializationException_DiskFull
+        {
+            get
+            {
+                return ResourceManager.GetString("InputFileMaterializationException_DiskFull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die An input file is locked by another application:
+        ///{0}
+        ///
+        ///Close applications using these files (for example Excel), then try again. ähnelt.
+        /// </summary>
+        public static string InputFileMaterializationException_FileInUse
+        {
+            get
+            {
+                return ResourceManager.GetString("InputFileMaterializationException_FileInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The configured input path is invalid or too long:
+        ///{0}
+        ///
+        ///Check the path and make sure the target drive is available. ähnelt.
+        /// </summary>
+        public static string InputFileMaterializationException_InvalidPath
+        {
+            get
+            {
+                return ResourceManager.GetString("InputFileMaterializationException_InvalidPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The input files could not be materialized:
+        ///{0}
+        ///
+        ///Make sure the directory is available and writable, there is enough free disk space, and any linked input templates are accessible. ähnelt.
+        /// </summary>
+        public static string InputFileMaterializationException_MaterializationFailed
+        {
+            get
+            {
+                return ResourceManager.GetString("InputFileMaterializationException_MaterializationFailed", resourceCulture);
             }
         }
         
@@ -11714,6 +11939,50 @@ namespace FlowBlox.Core
             get
             {
                 return ResourceManager.GetString("MistralAIProvider_DisplayName_Plural", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Produces one output row per input row, selecting each output field through its own ordered decisions and fallback. ähnelt.
+        /// </summary>
+        public static string MultiDecisionFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("MultiDecisionFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Multi-decision ähnelt.
+        /// </summary>
+        public static string MultiDecisionFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("MultiDecisionFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output field decisions ähnelt.
+        /// </summary>
+        public static string MultiDecisionFlowBlock_MappingEntries
+        {
+            get
+            {
+                return ResourceManager.GetString("MultiDecisionFlowBlock_MappingEntries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Define an output field, ordered decisions and an optional fallback for each mapping. The first matching decision supplies its value. All mappings evaluate the same input row before output fields are assigned. ähnelt.
+        /// </summary>
+        public static string MultiDecisionFlowBlock_MappingEntries_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("MultiDecisionFlowBlock_MappingEntries_Tooltip", resourceCulture);
             }
         }
         
@@ -18492,6 +18761,116 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Choose either Assume local time or Assume UTC. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTime_InvalidAssumptionCombination
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTime_InvalidAssumptionCombination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Preserve UTC kind cannot be combined with Assume local time, Assume UTC or Convert to UTC. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTime_InvalidRoundtripCombination
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTime_InvalidRoundtripCombination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Convert to UTC ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAdjustToUniversal
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAdjustToUniversal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die AdjustToUniversal: convert a parsed time with a known time zone to UTC. For text without a time zone, also choose Assume local time or Assume UTC. Already typed DateTime values are not reinterpreted. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAdjustToUniversal_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAdjustToUniversal_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Assume local time ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAssumeLocal
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAssumeLocal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die AssumeLocal: interpret text without a time zone as local time on the executing computer. Combine with Convert to UTC to normalize to UTC. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAssumeLocal_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAssumeLocal_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Assume UTC ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAssumeUniversal
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAssumeUniversal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die AssumeUniversal: interpret text without a time zone as UTC. Enable Convert to UTC as well to keep the parsed result in UTC; otherwise .NET converts it to local time. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeAssumeUniversal_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeAssumeUniversal_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Preserve UTC kind ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeRoundtripKind
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeRoundtripKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die RoundtripKind: preserve UTC for text ending in Z instead of converting it to local time. Use a format such as o to retain the UTC marker in output. Cannot be combined with the other date/time switches. ähnelt.
+        /// </summary>
+        public static string TypeElement_DateTimeRoundtripKind_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_DateTimeRoundtripKind_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Decimal separator ähnelt.
         /// </summary>
         public static string TypeElement_DecimalSeparator
@@ -18521,6 +18900,17 @@ namespace FlowBlox.Core
             get
             {
                 return ResourceManager.GetString("TypeElement_FieldType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Date and time ähnelt.
+        /// </summary>
+        public static string TypeElement_Groups_DateTime
+        {
+            get
+            {
+                return ResourceManager.GetString("TypeElement_Groups_DateTime", resourceCulture);
             }
         }
         

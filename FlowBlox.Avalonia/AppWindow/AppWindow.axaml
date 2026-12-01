@@ -21,19 +21,71 @@
     </Border>
     <Grid>
       <Image x:Name="Welcome" Source="/Assets/Welcome.png" Stretch="None" />
+      <Button x:Name="ManageDashboard" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="24,12,24,0"
+              IsVisible="{Binding IsVisible, ElementName=Shortcuts}" Background="Transparent" BorderThickness="0"
+              Foreground="#F5F5F5" Padding="6,4" MinHeight="0" Click="ManageDashboard_Click">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <Image x:Name="ManageDashboardIcon" Width="18" Height="18" />
+          <TextBlock x:Name="ManageDashboardText" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
       <ScrollViewer x:Name="Shortcuts" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                    Margin="16" VerticalAlignment="Top">
+                    Margin="16,48,16,16" VerticalAlignment="Top">
         <ItemsControl x:Name="ShortcutBoxes">
+          <ItemsControl.Styles>
+            <Style Selector="Thumb.dashboardResize">
+              <Setter Property="Focusable" Value="True" />
+              <Setter Property="Background" Value="Transparent" />
+              <Setter Property="Template">
+                <ControlTemplate>
+                  <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                    <Border Classes="resizeGrip" Width="28" Height="2" CornerRadius="1" Background="#808F9DA5"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </ControlTemplate>
+              </Setter>
+            </Style>
+            <Style Selector="Thumb.dashboardResize:pointerover, Thumb.dashboardResize:focus-visible">
+              <Setter Property="Background" Value="#40689BB5" />
+            </Style>
+            <Style Selector="Thumb.widthResize /template/ Border.resizeGrip">
+              <Setter Property="Width" Value="2" />
+              <Setter Property="Height" Value="28" />
+            </Style>
+          </ItemsControl.Styles>
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border Background="#D6383838" BorderBrush="#557F7F7F" BorderThickness="1"
-                      CornerRadius="9" MinWidth="260" MaxWidth="320" Height="240" Margin="8" Padding="12">
-                <DockPanel>
+                      Classes="shortcutBox" CornerRadius="9" MinWidth="260" MaxWidth="{Binding MaximumWidth}"
+                      IsVisible="{Binding IsVisible}"
+                      Width="{Binding Width}" Height="{Binding Height}" Margin="8">
+                <Grid ColumnDefinitions="*,8" RowDefinitions="*,8">
+                <DockPanel Margin="12,12,4,4">
                   <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="{Binding Title}" Foreground="#F3F3F3" FontSize="14" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Title}" Foreground="#F3F3F3" FontSize="14" FontWeight="SemiBold"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <Button Grid.Column="1" IsVisible="{Binding ShowOptions}" ToolTip.Tip="{Binding OptionsText}"
+                              AutomationProperties.Name="{Binding OptionsText}" Background="Transparent" BorderThickness="0"
+                              Padding="3" Width="24" Height="24" MinHeight="0" MinWidth="0">
+                        <Image Source="{Binding MoreActionsIcon}" Width="18" Height="18" />
+                        <Button.Flyout>
+                          <MenuFlyout>
+                            <MenuItem Header="{Binding HideText}" Command="{Binding HideCommand}">
+                              <MenuItem.Icon><Image Source="{Binding HideIcon}" Width="16" Height="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{Binding ResetText}" Command="{Binding ResetCommand}" IsVisible="{Binding CanReset}">
+                              <MenuItem.Icon>
+                                <Image Source="{Binding ClearListIcon}" Width="16" Height="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                    </Grid>
                     <Border Height="1" Background="#447F7F7F" Margin="0,9,0,5" />
                   </StackPanel>
                   <ListBox ItemsSource="{Binding Items}" Background="Transparent" BorderThickness="0"
@@ -101,6 +153,17 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
                 </DockPanel>
+                <Thumb x:Name="ResizeBoxWidth" Classes="dashboardResize widthResize" Grid.Column="1"
+                       Cursor="SizeWestEast" ToolTip.Tip="{Binding ResizeWidthText}"
+                       AutomationProperties.Name="{Binding ResizeWidthText}"
+                       DragStarted="ShortcutResize_DragStarted" DragDelta="ShortcutWidth_DragDelta" DragCompleted="ShortcutResize_DragCompleted"
+                       KeyDown="ShortcutResize_KeyDown" />
+                <Thumb x:Name="ResizeBoxHeight" Classes="dashboardResize" Grid.Row="1"
+                       Cursor="SizeNorthSouth" ToolTip.Tip="{Binding ResizeHeightText}"
+                       AutomationProperties.Name="{Binding ResizeHeightText}"
+                       DragStarted="ShortcutResize_DragStarted" DragDelta="ShortcutHeight_DragDelta" DragCompleted="ShortcutResize_DragCompleted"
+                       KeyDown="ShortcutResize_KeyDown" />
+                </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

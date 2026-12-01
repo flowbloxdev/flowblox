@@ -394,7 +394,7 @@ namespace FlowBlox.Core.Models.Runtime
                 return;
 
             // Keep managed input files in sync before optional startup commands are executed.
-            FlowBloxInputFileHelper.SynchronizeInputFiles(Project);
+            FlowBloxInputFileHelper.PrepareInputDirectory(Project);
 
             var inputFilesWithCommands = Project.InputFiles
                 .Where(x => x != null

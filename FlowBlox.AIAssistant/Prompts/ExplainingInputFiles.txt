@@ -77,3 +77,6 @@ Tool hint (`CreateOrUpdateInputFile`):
 - For user-editable templates, CreateIfNotExists is the default.
 - For runnable scripts, include both `textContent` and `command` in the same `CreateOrUpdateInputFile` call whenever possible.
 
+- Prefer inheriting shared templates over duplicating their content. GetInputFiles lists reusableInputFiles with keys and sizes from configured ExecuteProject blocks.
+  CreateOrUpdateInputFile accepts inheritFrom: { executeProject: "block name", inputFile: "relative path" } as its sole content source.
+  This persists a content link; local path, sync mode and commands remain independent. Only configured ExecuteProject dependencies can supply inherited files.

@@ -85,22 +85,11 @@ namespace FlowBlox.Core.Util
 
             var defaultOptions = new List<OptionElement>
             {
-                new OptionElement(
-                    WebServerConfigurationStore.OptionName,
-                    "",
-                    FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_Description"),
-                    OptionElement.OptionType.Password,
-                    FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_DisplayName"))
-                {
-                    IsPlaceholderEnabled = false,
-                    SystemOption = true
-                },
-                new OptionElement(
-                    "Vault.Values",
-                    "",
-                    FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_Description", typeof(FlowBloxTexts)),
-                    OptionElement.OptionType.Password,
-                    FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_DisplayName", typeof(FlowBloxTexts))),
+                new OptionElement("UI.Dashboard.Layout", "", "Dashboard box layout as JSON: shared Height, Widths keyed by technical section name, and HiddenSections.", OptionElement.OptionType.Text) { IsPlaceholderEnabled = false, SystemOption = true },
+                new OptionElement("Projects.SubFlows.MaxProjects", "50", "Maximum number of subflows loaded for a subflow diagram, excluding the root project.", OptionElement.OptionType.Integer),
+                new OptionElement("Projects.SubFlows.MaxDepth", "5", "Maximum dependency depth loaded in a subflow diagram.", OptionElement.OptionType.Integer),
+                new OptionElement(WebServerConfigurationStore.OptionName, "", FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_Description"), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_DisplayName")) { IsPlaceholderEnabled = false, SystemOption = true },
+                new OptionElement("Vault.Values", "", FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_Description", typeof(FlowBloxTexts)), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_DisplayName", typeof(FlowBloxTexts))),
                 new OptionElement("Account.LoginData", "", "The encrypted login data for the user account. This option stores the login token securely using encryption.", OptionElement.OptionType.Password),
                 new OptionElement("Account.LicenseToken", "", "The encrypted license token for the user account. This option stores the license token securely using encryption.", OptionElement.OptionType.Text),
                 new OptionElement("Editor.DefaultPath", GetDefaultEditorPath(), "Path to the default editor for directly editing or viewing data from FlowBlox. We recommend the free software Notepad++: https://notepad-plus-plus.org/", OptionElement.OptionType.Text),

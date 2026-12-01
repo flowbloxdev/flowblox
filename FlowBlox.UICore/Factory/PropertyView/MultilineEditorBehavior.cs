@@ -5,11 +5,20 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace FlowBlox.UICore.Factory.PropertyView;
 
 internal static class MultilineEditorBehavior
 {
+    private const double SingleLineHeight = 24;
+
+    private static readonly DependencyProperty HorizontalScrollbarVisibilityProperty = DependencyProperty.RegisterAttached(
+        "ComputedHorizontalScrollbarVisibility",
+        typeof(Visibility),
+        typeof(MultilineEditorBehavior),
+        new PropertyMetadata(Visibility.Collapsed, OnHorizontalScrollbarVisibilityChanged));
+
     public static readonly DependencyProperty IsMultilineProperty = DependencyProperty.RegisterAttached(
         "IsMultiline",
         typeof(bool),
@@ -50,6 +59,8 @@ internal static class MultilineEditorBehavior
             Apply(editor, GetIsMultiline(editor));
         }
 
+        editor.Loaded += OnEditorLoaded;
+        editor.Unloaded += OnEditorUnloaded;
         editor.PreviewKeyDown += OnPreviewKeyDown;
         DataObject.AddPastingHandler(editor, OnPaste);
         ParentScrollViewerMouseWheelForwarder.Register(editor);
@@ -63,7 +74,10 @@ internal static class MultilineEditorBehavior
 
     private static void Apply(FrameworkElement editor, bool multiline)
     {
-        editor.Height = multiline ? double.NaN : 24;
+        if (multiline)
+            editor.Height = double.NaN;
+        else
+            UpdateSingleLineHeight(editor);
         if (editor is TextEditor code)
         {
             code.ShowLineNumbers = multiline;
@@ -74,6 +88,52 @@ internal static class MultilineEditorBehavior
             text.AcceptsReturn = multiline;
             text.VerticalScrollBarVisibility = multiline ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Hidden;
         }
+    }
+
+    private static void OnEditorLoaded(object sender, RoutedEventArgs args)
+    {
+        var editor = (FrameworkElement)sender;
+        var viewer = FindScrollViewer(editor);
+        if (viewer == null)
+            return;
+
+        BindingOperations.SetBinding(editor, HorizontalScrollbarVisibilityProperty, new Binding
+        {
+            Source = viewer,
+            Path = new PropertyPath(ScrollViewer.ComputedHorizontalScrollBarVisibilityProperty),
+            Mode = BindingMode.OneWay
+        });
+    }
+
+    private static void OnEditorUnloaded(object sender, RoutedEventArgs args)
+    {
+        BindingOperations.ClearBinding((FrameworkElement)sender, HorizontalScrollbarVisibilityProperty);
+    }
+
+    private static ScrollViewer FindScrollViewer(DependencyObject control)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(control); index++)
+        {
+            var child = VisualTreeHelper.GetChild(control, index);
+            if (child is ScrollViewer viewer)
+                return viewer;
+            var nested = FindScrollViewer(child);
+            if (nested != null)
+                return nested;
+        }
+        return null;
+    }
+
+    private static void OnHorizontalScrollbarVisibilityChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        if (!GetIsMultiline(target))
+            UpdateSingleLineHeight((FrameworkElement)target);
+    }
+
+    private static void UpdateSingleLineHeight(FrameworkElement editor)
+    {
+        var hasScrollbar = (Visibility)editor.GetValue(HorizontalScrollbarVisibilityProperty) == Visibility.Visible;
+        editor.Height = SingleLineHeight + (hasScrollbar ? SystemParameters.HorizontalScrollBarHeight : 0);
     }
 
     private static void OnPreviewKeyDown(object sender, KeyEventArgs args)

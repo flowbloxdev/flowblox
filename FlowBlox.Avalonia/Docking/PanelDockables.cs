@@ -21,6 +21,9 @@ public sealed class WorkspaceRoot : RootDock
 // Persist layout models, then reattach the live controls through the factory.
 public sealed class PanelDocument : Document, IDocumentContent, IDataTemplate
 {
+    [IgnoreDataMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public new string Title { get => base.Title; set => base.Title = value; }
+
     private object _content;
     private readonly PanelContent _view = new();
     [IgnoreDataMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
@@ -31,6 +34,9 @@ public sealed class PanelDocument : Document, IDocumentContent, IDataTemplate
 
 public sealed class PanelTool : Tool, IToolContent, IDataTemplate
 {
+    [IgnoreDataMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public new string Title { get => base.Title; set => base.Title = value; }
+
     private object _content;
     private readonly PanelContent _view = new();
     [IgnoreDataMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]

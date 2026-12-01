@@ -18,3 +18,9 @@ Choose the smallest decision level that fits the outcome:
 3) DecisionFlowBlock — value selection
 - Use when the flow should continue but its value depends on conditions. Rules are evaluated in order; each rule may return a literal or field placeholder, and `FallbackValue` handles no match.
 - Prefer one Decision (FlowBlock) plus one consumer over duplicated branches. Example: select the integrated-security or SQL-login connection string from an AuthType input, then use that result in one SQLTable/TableReader. Do not create two readers/tables solely to switch connection strings with ActivationConditions.
+
+4) MultiDecisionFlowBlock — conditional field mappings
+- MappingEntries define owned output fields, each with ordered Decisions and an optional FallbackValue.
+  Each field uses its first matching decision, with the same matched-field and placeholder behavior as DecisionFlowBlock.
+- All mappings evaluate the same input row and emit one output row together. They do not merge rows from different inputs.
+  To append multiple input streams before mapping, use Sequential on all inputs and a suitable common IterationContext.

@@ -77,6 +77,12 @@ namespace FlowBlox.AvaloniaDesktop.Persistence.RecentProjects
             }
         }
 
+        public void Clear()
+        {
+            lock (_sync)
+                File.Delete(_storageFilePath);
+        }
+
         private List<RecentProjectEntry> LoadEntries()
         {
             try

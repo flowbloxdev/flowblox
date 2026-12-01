@@ -17,9 +17,11 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
                 ? $"guid={Uri.EscapeDataString(request.Guid ?? string.Empty)}"
                 : $"name={Uri.EscapeDataString(request.Name)}";
             string url = UriHelper.ConcatUri(_baseUrl, $"project.php?{query}");
+            if (request.Version.HasValue)
+                url += "&version=" + request.Version.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-            if (!string.IsNullOrEmpty(userToken))
-                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", userToken);
+            _httpClient.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(userToken)
+                ? null : new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", userToken);
 
             try
             {

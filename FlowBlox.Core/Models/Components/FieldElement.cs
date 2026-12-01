@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.Extensions;
+using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Provider.Placeholders;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Constants;

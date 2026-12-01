@@ -20,6 +20,8 @@ internal static class Program
             && args[2] != "--project-space-only"
             && args[2] != "--field-selection-only"
             && args[2] != "--list-view-edit-only"
+            && args[2] != "--single-line-editors-only"
+            && args[2] != "--dashboard-only"
             && args[2] != "--launcher-only"
             && args[2] != "--execution-views-only"
             && args[2] != "--password-editors-only"
@@ -28,7 +30,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -63,6 +65,8 @@ internal static class Program
                     directory, sourceProjectPath,
                     projectSpaceOnly: args.Length == 3 && args[2] == "--project-space-only",
                     fieldSelectionOnly: args.Length == 3 && args[2] == "--field-selection-only",
+                    singleLineEditorsOnly: args.Length == 3 && args[2] == "--single-line-editors-only",
+                    dashboardOnly: args.Length == 3 && args[2] == "--dashboard-only",
                     launcherOnly: args.Length == 3 && args[2] == "--launcher-only",
                     quickStartsOnly: args.Length == 3 && args[2] == "--quick-starts-only",
                     executionViewsOnly: args.Length == 3 && args[2] == "--execution-views-only",

@@ -106,4 +106,5 @@
   <data name="InputPasteClipboard" xml:space="preserve"><value>Paste from clipboard</value></data>
   <data name="InputChooseDirectory" xml:space="preserve"><value>Choose directory</value></data>
   <data name="InputMoreOutputDirectories" xml:space="preserve"><value>… more directories. See the project output directories to browse the remaining folders.</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favorites</value></data>
 </root>

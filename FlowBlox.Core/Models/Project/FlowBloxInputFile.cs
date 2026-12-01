@@ -8,9 +8,14 @@ namespace FlowBlox.Core.Models.Project
     [Serializable]
     public class FlowBloxInputFile : INotifyPropertyChanged
     {
+        [JsonIgnore]
+        internal FlowBloxProject OwnerProject { get; set; }
+
         private string _relativePath;
         private string _contentBase64;
         private string _command;
+        private string _inheritFromExecuteProject;
+        private string _inheritFromRelativePath;
         private bool _executeBeforeRuntime;
         private FlowBloxInputFileSyncMode _syncMode = FlowBloxInputFileSyncMode.CreateIfNotExists;
 
@@ -39,15 +44,62 @@ namespace FlowBlox.Core.Models.Project
             get => _contentBase64;
             set
             {
-                if (string.Equals(_contentBase64, value, StringComparison.Ordinal))
+                if (InheritFromExecuteProject == null && string.Equals(_contentBase64, value, StringComparison.Ordinal))
                     return;
 
+                if (value != null)
+                {
+                    InheritFromExecuteProject = null;
+                    InheritFromRelativePath = null;
+                }
                 _contentBase64 = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ContentBytes));
                 OnPropertyChanged(nameof(SizeBytes));
             }
         }
+
+        /// <summary>
+        /// ExecuteProject block supplying the inherited template content.
+        /// </summary>
+        public string InheritFromExecuteProject
+        {
+            get => _inheritFromExecuteProject;
+            set
+            {
+                _inheritFromExecuteProject = string.IsNullOrWhiteSpace(value) ? null : value;
+                if (_inheritFromExecuteProject != null)
+                    _contentBase64 = null;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ContentBase64));
+                OnPropertyChanged(nameof(ContentBytes));
+                OnPropertyChanged(nameof(SizeBytes));
+                OnPropertyChanged(nameof(ContentSource));
+                OnPropertyChanged(nameof(IsInherited));
+            }
+        }
+
+        public string InheritFromRelativePath
+        {
+            get => _inheritFromRelativePath;
+            set
+            {
+                _inheritFromRelativePath = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ContentBytes));
+                OnPropertyChanged(nameof(SizeBytes));
+                OnPropertyChanged(nameof(ContentSource));
+                OnPropertyChanged(nameof(IsInherited));
+            }
+        }
+
+        [JsonIgnore]
+        public bool IsInherited => InheritFromExecuteProject != null;
+
+        [JsonIgnore]
+        public string ContentSource => InheritFromExecuteProject == null
+            ? string.Empty
+            : $"{InheritFromRelativePath} ({InheritFromExecuteProject})";
 
         /// <summary>
         /// Controls how template content is synchronized to project input directory.
@@ -107,6 +159,9 @@ namespace FlowBlox.Core.Models.Project
         {
             get
             {
+                if (InheritFromExecuteProject != null)
+                    return FlowBloxInputFileInheritance.GetContent(this);
+
                 if (string.IsNullOrWhiteSpace(ContentBase64))
                     return Array.Empty<byte>();
 

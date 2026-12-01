@@ -7,12 +7,15 @@ using System.Globalization;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Util.Parsing;
 using FlowBlox.Core.Util.Fields;
+using FlowBlox.Core.Util.Resources;
 using Newtonsoft.Json;
 
 namespace FlowBlox.Core.Models.Components
 {
     [Display(Name = "TypeElement_DisplayName", ResourceType = typeof(FlowBloxTexts), Order = 0)]
-    public class TypeElement : FlowBloxReactiveObject
+    [FlowBloxUIGroup("Global_Groups_Default", 0, ControlAlignment.Top)]
+    [FlowBloxUIGroup("TypeElement_Groups_DateTime", 5, ControlAlignment.Top)]
+    public class TypeElement : FlowBloxReactiveObject, IValidatableObject
     {
         public TypeElement()
         {
@@ -50,7 +53,7 @@ namespace FlowBlox.Core.Models.Components
 
         [ActivationCondition(MemberName = nameof(FieldType), Value = FieldTypes.DateTime)]
         [ConditionallyRequired]
-        [Display(Name = "TypeElement_DateFormat", ResourceType = typeof(FlowBloxTexts), Order = 2)]
+        [Display(Name = "TypeElement_DateFormat", ResourceType = typeof(FlowBloxTexts), GroupName = "TypeElement_Groups_DateTime", Order = 0)]
         [FlowBloxUI(UISelectionButtons.None, ToolboxCategory = nameof(FlowBloxToolboxCategory.Format))]
         public string DateFormat { get; set; }
 
@@ -71,6 +74,71 @@ namespace FlowBlox.Core.Models.Components
         [Display(Name = "TypeElement_IsNullable", ResourceType = typeof(FlowBloxTexts), Order = 5)]
         [FlowBloxUI(UISelectionButtons.None)]
         public bool IsNullable { get; set; }
+
+        [ActivationCondition(MemberName = nameof(FieldType), Value = FieldTypes.DateTime)]
+        [Display(Name = "TypeElement_DateTimeRoundtripKind", Description = "TypeElement_DateTimeRoundtripKind_Tooltip",
+            ResourceType = typeof(FlowBloxTexts), GroupName = "TypeElement_Groups_DateTime", Order = 1)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool DateTimeRoundtripKind { get; set; }
+
+        [ActivationCondition(MemberName = nameof(FieldType), Value = FieldTypes.DateTime)]
+        [Display(Name = "TypeElement_DateTimeAssumeLocal", Description = "TypeElement_DateTimeAssumeLocal_Tooltip",
+            ResourceType = typeof(FlowBloxTexts), GroupName = "TypeElement_Groups_DateTime", Order = 2)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool DateTimeAssumeLocal { get; set; }
+
+        [ActivationCondition(MemberName = nameof(FieldType), Value = FieldTypes.DateTime)]
+        [Display(Name = "TypeElement_DateTimeAssumeUniversal", Description = "TypeElement_DateTimeAssumeUniversal_Tooltip",
+            ResourceType = typeof(FlowBloxTexts), GroupName = "TypeElement_Groups_DateTime", Order = 3)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool DateTimeAssumeUniversal { get; set; }
+
+        [ActivationCondition(MemberName = nameof(FieldType), Value = FieldTypes.DateTime)]
+        [Display(Name = "TypeElement_DateTimeAdjustToUniversal", Description = "TypeElement_DateTimeAdjustToUniversal_Tooltip",
+            ResourceType = typeof(FlowBloxTexts), GroupName = "TypeElement_Groups_DateTime", Order = 4)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool DateTimeAdjustToUniversal { get; set; }
+
+        public DateTimeStyles GetDateTimeParsingStyles()
+        {
+            if (FieldType != FieldTypes.DateTime)
+                return DateTimeStyles.None;
+
+            var styles = DateTimeStyles.None;
+            if (DateTimeRoundtripKind)
+                styles |= DateTimeStyles.RoundtripKind;
+            if (DateTimeAssumeLocal)
+                styles |= DateTimeStyles.AssumeLocal;
+            if (DateTimeAssumeUniversal)
+                styles |= DateTimeStyles.AssumeUniversal;
+            if (DateTimeAdjustToUniversal)
+                styles |= DateTimeStyles.AdjustToUniversal;
+            return styles;
+        }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (FieldType != FieldTypes.DateTime)
+                yield break;
+
+            if (DateTimeRoundtripKind && (DateTimeAssumeLocal || DateTimeAssumeUniversal || DateTimeAdjustToUniversal))
+            {
+                yield return new ValidationResult(
+                    FlowBloxResourceUtil.GetLocalizedString("TypeElement_DateTime_InvalidRoundtripCombination"),
+                    [nameof(DateTimeRoundtripKind), nameof(DateTimeAssumeLocal), nameof(DateTimeAssumeUniversal), nameof(DateTimeAdjustToUniversal)]);
+            }
+
+            if (DateTimeAssumeLocal && DateTimeAssumeUniversal)
+            {
+                yield return new ValidationResult(
+                    FlowBloxResourceUtil.GetLocalizedString("TypeElement_DateTime_InvalidAssumptionCombination"),
+                    [nameof(DateTimeAssumeLocal), nameof(DateTimeAssumeUniversal)]);
+            }
+        }
 
         public FieldElement GetReferencedField()
         {
@@ -119,7 +187,7 @@ namespace FlowBlox.Core.Models.Components
         {
             switch (FieldType)
             {
-                case FieldTypes.DateTime: return new DateTimeParsingStrategy(DateFormat);
+                case FieldTypes.DateTime: return CreateDateTimeParsingStrategy();
                 case FieldTypes.Float: return new FloatParsingStrategy(GetNumberFormat());
                 case FieldTypes.Double: return new DoubleParsingStrategy(GetNumberFormat());
                 default: return null;
@@ -151,6 +219,12 @@ namespace FlowBlox.Core.Models.Components
                 FieldTypes.ByteArray => Convert.FromBase64String(value),
                 _ => value
             };
+        }
+
+        private DateTimeParsingStrategy CreateDateTimeParsingStrategy()
+        {
+            var styles = GetDateTimeParsingStyles();
+            return new DateTimeParsingStrategy(DateFormat, styles);
         }
 
         public NumberFormatInfo GetNumberFormat()
@@ -248,7 +322,7 @@ namespace FlowBlox.Core.Models.Components
                 if (FieldType != FieldTypes.DateTime)
                     return default;
 
-                return new DateTimeParsingStrategy(DateFormat).Parse(value);
+                return CreateDateTimeParsingStrategy().Parse(value);
             }
         }
 

@@ -11,6 +11,7 @@
     xmlns:launcher="clr-namespace:FlowBlox.UICore.Resources"
     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
     xmlns:api="clr-namespace:FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;assembly=FlowBlox.Core"
+    xmlns:subflows="clr-namespace:FlowBlox.UICore.SubFlows"
     Title="{x:Static resources:PSProjectsWindow.Title}"
     Height="800"
     Width="1100"
@@ -312,6 +313,7 @@
                                         <ToggleButton VerticalAlignment="Center" Margin="6,0,0,0"
                                                       ToolTip="{x:Static launcher:ProjectLauncher.Favorite}"
                                                       Loaded="FavoriteButton_Loaded" Click="FavoriteButton_Click"
+                                                      DataContextChanged="FavoriteButton_DataContextChanged"
                                                       PreviewMouseDoubleClick="FavoriteButton_PreviewMouseDoubleClick">
                                             <ToggleButton.Style>
                                                 <Style TargetType="ToggleButton">
@@ -326,6 +328,9 @@
                                                                                                Width="20" Height="20" Foreground="#8C969D"/>
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="#206F5A91"/>
+                                                                    </Trigger>
                                                                     <Trigger Property="IsChecked" Value="True">
                                                                         <Setter TargetName="FavoriteStar" Property="Kind" Value="Star"/>
                                                                         <Setter TargetName="FavoriteStar" Property="Foreground" Value="#F5A23D"/>
@@ -403,11 +408,9 @@
                 </Grid>
 
                 <!-- Details -->
-                <ScrollViewer Grid.Column="1"
+                <Grid Grid.Column="1"
                               Grid.RowSpan="2"
-                              Margin="10,0,0,0"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
+                              Margin="10,0,0,0">
 
                     <TabControl BorderThickness="0"
                                 Background="Transparent"
@@ -432,6 +435,7 @@
                                 </DataTemplate>
                             </TabItem.HeaderTemplate>
 
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Margin="0,10,0,0">
                                 <DockPanel Margin="0,0,0,8">
                                     <Border DockPanel.Dock="Right" DataContext="{Binding SelectedProject}"
@@ -534,6 +538,17 @@
                                 <TextBlock Text="{Binding SelectedProject.Visibility, Converter={StaticResource EnumDisplayNameConverter}}"
                                            Margin="5,0,0,8"/>
                             </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <TabItem Visibility="{Binding HasSubFlows, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="FileTree" Width="16" Height="16" Foreground="#8067A9" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SubFlowsTitle}" FontSize="15" FontWeight="SemiBold" Padding="0,5" />
+                                </StackPanel>
+                            </TabItem.Header>
+                            <subflows:SubFlowView x:Name="SubFlowsControl" />
                         </TabItem>
 
                         <!-- Tab: Versions -->
@@ -696,7 +711,7 @@
 
                     </TabControl>
 
-                </ScrollViewer>
+                </Grid>
             </Grid>
 
             <!-- Bottom buttons -->

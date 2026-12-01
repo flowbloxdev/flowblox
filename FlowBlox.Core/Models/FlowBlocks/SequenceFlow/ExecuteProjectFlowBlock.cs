@@ -39,7 +39,8 @@ namespace FlowBlox.Core.Models.FlowBlocks
         private static readonly ConcurrentDictionary<string, Lazy<Task<string>>> ProjectNames = new(StringComparer.OrdinalIgnoreCase);
         private readonly object _projectCacheLock = new();
         private string _projectCacheKey;
-        private ProjectMetadata _projectCache;
+        private ProjectMetadata _projectMetadataCache;
+        private FlowBloxProject _projectDefinitionCache;
         private ObservableCollection<ExecuteProjectParameterMappingEntry> _parameterMappings;
 
         public ExecuteProjectFlowBlock()
@@ -187,7 +188,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
                         new FlowBloxAutoLoginExecutor().TryAutoLoginAsync().GetAwaiter().GetResult();
                 }
 
-                if (GetOrCacheProject() == null)
+                if (GetOrCacheProjectMetadata() == null)
                     throw new InvalidOperationException("No project could be loaded. Check the Project Space reference or local project file.");
 
                 runtime.Report($"FlowBlock '{Name}': Child project preloaded successfully ({key}).");
@@ -211,7 +212,8 @@ namespace FlowBlox.Core.Models.FlowBlocks
             lock (_projectCacheLock)
             {
                 _projectCacheKey = null;
-                _projectCache = null;
+                _projectMetadataCache = null;
+                _projectDefinitionCache = null;
             }
         }
 
@@ -426,7 +428,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
         {
             try
             {
-                return GetOrCacheProject()?.InputFields ?? [];
+                return GetOrCacheProjectMetadata()?.InputFields ?? [];
             }
             catch (Exception ex)
             {
@@ -443,7 +445,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
         {
             try
             {
-                var project = GetOrCacheProject();
+                var project = GetOrCacheProjectMetadata();
                 return project?.Outputs.Keys
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList() ?? [];
@@ -462,7 +464,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
             try
             {
-                var project = GetOrCacheProject();
+                var project = GetOrCacheProjectMetadata();
                 return project != null && project.Outputs.TryGetValue(outputName, out var fields)
                     ? fields
                     : [];
@@ -473,7 +475,15 @@ namespace FlowBlox.Core.Models.FlowBlocks
             }
         }
 
-        private ProjectMetadata GetOrCacheProject()
+        private ProjectMetadata GetOrCacheProjectMetadata()
+        {
+            return GetReferencedProject() == null ? null : _projectMetadataCache;
+        }
+
+        /// <summary>
+        /// Returns the detached definition used by metadata and input-file inheritance.
+        /// </summary>
+        public FlowBloxProject GetReferencedProject()
         {
             var cacheKey = BuildProjectCacheKey();
             if (string.IsNullOrWhiteSpace(cacheKey))
@@ -482,7 +492,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
             lock (_projectCacheLock)
             {
                 if (string.Equals(_projectCacheKey, cacheKey, StringComparison.OrdinalIgnoreCase))
-                    return _projectCache;
+                    return _projectDefinitionCache;
 
                 var loadedProject = LoadProject();
                 if (loadedProject == null)
@@ -490,12 +500,13 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 var project = ProjectMetadataReader.Read(loadedProject);
                 _projectCacheKey = cacheKey;
-                _projectCache = project;
-                return project;
+                _projectMetadataCache = project;
+                _projectDefinitionCache = loadedProject;
+                return loadedProject;
             }
         }
 
-        private string BuildProjectCacheKey()
+        internal string BuildProjectCacheKey()
         {
             var projectFile = this.Resolve(owner => owner.ProjectFile);
             var projectSpaceGuid = this.Resolve(owner => owner.ProjectSpaceGuid);

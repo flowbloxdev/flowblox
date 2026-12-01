@@ -109,6 +109,11 @@ This file summarizes core project conventions for AI/coding agents working in th
   - `FlowBlox.Core/FlowBloxTexts.de.resx` must be saved as `UTF-8` **without BOM**.
 - Rule: provide tooltip text for explanatory/complex properties (recommended), especially for selectors/patterns (e.g., XPath, CSS selector, regex). Include short examples to improve UX where helpful.
 
+### Application option definitions
+- Keep each option definition in `FlowBloxOptions` on one line, including constructor arguments and any object initializer, matching the existing option list.
+- English descriptions and display names are sufficient for option metadata; localization keys are not required for these strings.
+- This exception applies only to application option metadata. Other user-visible UI labels and tooltips follow the localization rules above.
+
 ### WPF/UICore localization
 - Localize both the title and message of every message box. Never place user-visible fallback text directly in the call.
 - Provide a neutral English `.resx` and a `.de.resx`. In `FlowBlox.UICore`, keep resources scoped to their owner:

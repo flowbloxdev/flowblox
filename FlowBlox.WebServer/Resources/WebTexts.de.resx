@@ -106,4 +106,5 @@
   <data name="InputPasteClipboard" xml:space="preserve"><value>Aus Zwischenablage einfügen</value></data>
   <data name="InputChooseDirectory" xml:space="preserve"><value>Verzeichnis wählen</value></data>
   <data name="InputMoreOutputDirectories" xml:space="preserve"><value>… weitere Verzeichnisse. Die übrigen Ordner finden Sie in den Projektausgabeverzeichnissen.</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favoriten</value></data>
 </root>

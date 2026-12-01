@@ -197,4 +197,11 @@
 	<data name="Message_InputFileCommandSuccess" xml:space="preserve">
 		<value>Input file command finished successfully.</value>
 	</data>
+  <data name="Tooltip_InheritInputFile" xml:space="preserve"><value>Inherit template content from an ExecuteProject subflow. Replaces the selected template or creates an entry when none is selected. Local files follow their sync mode.</value></data>
+  <data name="Title_InheritInputFile" xml:space="preserve"><value>Inherit input file</value></data>
+  <data name="Description_InheritInputFile" xml:space="preserve"><value>Select a template from a configured ExecuteProject block. Only its content is inherited.</value></data>
+  <data name="Message_NoInheritanceSources" xml:space="preserve"><value>No input files are available from the configured ExecuteProject blocks.</value></data>
+  <data name="Error_InheritInputFileFailed" xml:space="preserve"><value>Failed to inherit the input file.</value></data>
+  <data name="Header_ContentSource" xml:space="preserve"><value>Content source</value></data>
+  <data name="Header_Inherited" xml:space="preserve"><value>Inherited</value></data>
 </root>

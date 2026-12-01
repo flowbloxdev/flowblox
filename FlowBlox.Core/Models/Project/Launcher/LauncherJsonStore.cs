@@ -47,6 +47,15 @@ public sealed class LauncherJsonStore<T>
         }
     }
 
+    public void Delete()
+    {
+        lock (_sync)
+        {
+            using var storeLock = InterprocessFileLock.Acquire(_path);
+            File.Delete(_path);
+        }
+    }
+
     private List<T> ReadCore()
     {
         if (!File.Exists(_path))

@@ -7,7 +7,7 @@ namespace FlowBlox.UICore.Views
     /// <summary>
     /// Interaktionslogik für MultiValueSelectionDialog.xaml
     /// </summary>
-    public partial class MultiValueSelectionDialog : Window
+    public partial class MultiValueSelectionDialog : MahApps.Metro.Controls.MetroWindow
     {
         private MultiValueSelectionDialogViewModel _viewModel;
 
@@ -15,6 +15,9 @@ namespace FlowBlox.UICore.Views
         {
             InitializeComponent();
             _viewModel = new MultiValueSelectionDialogViewModel(title, description, genericSelectionHandler);
+            ValueSelector.ItemsSource = genericSelectionHandler.Items
+                .Select(item => new SelectionDropDown.Item(item.DisplayName, item, null))
+                .ToList();
             DataContext = _viewModel;
         }
 

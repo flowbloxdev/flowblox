@@ -14,6 +14,7 @@ public sealed class WorkspaceFactory : Factory
 {
     private readonly Dictionary<string, WpfPanel> _panels;
     private bool _hideProblemsOnInit;
+    private bool _hideSubFlowsOnInit;
     public WorkspaceFactory(IEnumerable<WpfPanel> panels) => _panels = panels.ToDictionary(x => x.GetType().Name);
     public override IRootDock CreateRootDock() => new WorkspaceRoot();
 
@@ -22,6 +23,7 @@ public sealed class WorkspaceFactory : Factory
     public override IRootDock CreateLayout()
     {
         _hideProblemsOnInit = true;
+        _hideSubFlowsOnInit = true;
         // This is a single-project workspace: use the same unrestricted docking model
         // as the other panels, including docking into tool groups and floating windows.
         var project = Tool(nameof(ProjectPanel));
@@ -29,6 +31,7 @@ public sealed class WorkspaceFactory : Factory
         var library = Tool(nameof(ComponentLibraryView));
         var field = Tool(nameof(FieldView));
         var assistant = Tool(nameof(AIAssistantView));
+        var subflows = Tool(nameof(SubFlowsPanel));
         var objects = Tool(nameof(ManagedObjectsView));
         var tests = Tool(nameof(TestView));
         var runtime = Tool(nameof(RuntimeView));
@@ -39,7 +42,7 @@ public sealed class WorkspaceFactory : Factory
             VisibleDockables = CreateList<IDockable>(
                 new ToolDock { Id = "Left", Alignment = Alignment.Left, Proportion = 0.23, ActiveDockable = library, VisibleDockables = CreateList<IDockable>(library) },
                 new ProportionalDockSplitter(),
-                new DocumentDock { Id = "Documents", Proportion = 0.54, ActiveDockable = project, VisibleDockables = CreateList<IDockable>(project), CanCreateDocument = false, IsCollapsable = false, CanDrag = false },
+                new DocumentDock { Id = "Documents", Proportion = 0.54, ActiveDockable = project, VisibleDockables = CreateList<IDockable>(project, subflows), CanCreateDocument = false, IsCollapsable = false, CanDrag = false },
                 new ProportionalDockSplitter(),
                 new ToolDock { Id = "Right", Alignment = Alignment.Right, Proportion = 0.23, ActiveDockable = field, VisibleDockables = CreateList<IDockable>(field, assistant) })
         };
@@ -61,6 +64,7 @@ public sealed class WorkspaceFactory : Factory
     {
         UpgradeProjectDockable(layout);
         EnsureCenterDocumentDock(layout);
+        EnsureSubFlowsPanel(layout);
         ContextLocator = _panels.ToDictionary(x => x.Key, x => (Func<object>)(() => x.Key));
         DockableLocator = new Dictionary<string, Func<IDockable>>();
         foreach (var dockable in Walk(layout))
@@ -76,6 +80,25 @@ public sealed class WorkspaceFactory : Factory
         {
             _hideProblemsOnInit = false;
             HideDockable(GetDockable<IDockable>(nameof(ProblemsView)));
+        }
+        if (_hideSubFlowsOnInit)
+        {
+            _hideSubFlowsOnInit = false;
+            HideDockable(GetDockable<IDockable>(nameof(SubFlowsPanel)));
+        }
+    }
+
+    private void EnsureSubFlowsPanel(IDockable layout)
+    {
+        if (Walk(layout).Any(item => item.Id == nameof(SubFlowsPanel)))
+            return;
+        var docks = Walk(layout).OfType<IDock>().ToList();
+        var dock = docks.FirstOrDefault(item => item.Id == "Documents");
+        if (dock != null)
+        {
+            dock.VisibleDockables ??= CreateList<IDockable>();
+            dock.VisibleDockables.Add(Tool(nameof(SubFlowsPanel)));
+            _hideSubFlowsOnInit = true;
         }
     }
 
@@ -150,6 +173,7 @@ public sealed class WorkspaceFactory : Factory
     {
         if (_panels.TryGetValue(dockable.Id ?? string.Empty, out var panel))
         {
+            dockable.Title = panel.Text;
             if (dockable is PanelDocument document) document.Content = panel;
             if (dockable is PanelTool tool) tool.Content = panel;
         }

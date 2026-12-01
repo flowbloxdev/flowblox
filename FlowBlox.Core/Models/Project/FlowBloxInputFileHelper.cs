@@ -1,10 +1,12 @@
-﻿using FlowBlox.Core.Provider.Placeholders;
+using FlowBlox.Core.Provider.Placeholders;
 using FlowBlox.Core.Enums;
 using System;
 using System.IO;
 using System.Linq;
 using System.Text;
 using FlowBlox.Core.Util;
+using FlowBlox.Core.Exceptions;
+using FlowBlox.Core.Logging;
 
 namespace FlowBlox.Core.Models.Project
 {
@@ -116,18 +118,33 @@ namespace FlowBlox.Core.Models.Project
         }
 
         /// <summary>
-        /// Synchronizes managed input files in the project input directory according to SyncMode.
+        /// Creates the input directory and materializes managed files according to each file's sync mode.
+        /// Returns the prepared directory, or an empty string when no input directory is configured.
         /// </summary>
-        public static void EnsureInputFilesExist(FlowBloxProject project)
+        public static string PrepareInputDirectory(FlowBloxProject project, string inputDirectory = null)
         {
-            SynchronizeInputFiles(project);
+            var directory = inputDirectory ?? project?.ProjectInputDirectory;
+            if (string.IsNullOrWhiteSpace(directory))
+                return string.Empty;
+
+            SynchronizeInputFiles(project, directory);
+            return directory;
         }
 
         /// <summary>
         /// Synchronizes all managed input files into the project input directory according to each file SyncMode.
         /// </summary>
-        public static void SynchronizeInputFiles(FlowBloxProject project)
+        private static void SynchronizeInputFiles(FlowBloxProject project, string inputDirectory)
         {
+            try
+            {
+                Directory.CreateDirectory(inputDirectory);
+            }
+            catch (Exception exception)
+            {
+                throw MaterializationFailure(inputDirectory, null, exception);
+            }
+
             if (project == null)
                 return;
 
@@ -135,35 +152,49 @@ namespace FlowBlox.Core.Models.Project
                 return;
 
             foreach (var tpl in project.InputFiles)
-                EnsureInputFileExists(project, tpl);
+                EnsureInputFileExists(project, tpl, inputDirectory);
         }
 
         /// <summary>
         /// Materializes one managed input file according to its sync mode.
         /// </summary>
-        public static void EnsureInputFileExists(FlowBloxProject project, FlowBloxInputFile inputFile)
+        public static void EnsureInputFileExists(FlowBloxProject project, FlowBloxInputFile inputFile, string inputDirectory = null)
         {
             if (project == null || inputFile == null || string.IsNullOrWhiteSpace(inputFile.RelativePath))
                 return;
 
-            var inputDir = project.ProjectInputDirectory;
-            if (string.IsNullOrWhiteSpace(inputDir))
-                return;
+            var inputDir = inputDirectory;
+            try
+            {
+                if (inputFile.IsInherited)
+                    inputFile.OwnerProject = project;
+                inputDir ??= project.ProjectInputDirectory;
+                if (string.IsNullOrWhiteSpace(inputDir))
+                    return;
 
-            Directory.CreateDirectory(inputDir);
+                Directory.CreateDirectory(inputDir);
 
-            var targetPath = BuildAbsoluteTargetPath(inputDir, inputFile.RelativePath);
-            if (File.Exists(targetPath) && inputFile.SyncMode != FlowBloxInputFileSyncMode.AlwaysOverwrite)
-                return;
+                var targetPath = BuildAbsoluteTargetPath(inputDir, inputFile.RelativePath);
+                if (File.Exists(targetPath) && inputFile.SyncMode != FlowBloxInputFileSyncMode.AlwaysOverwrite)
+                    return;
 
-            var parentDir = Path.GetDirectoryName(targetPath);
-            if (!string.IsNullOrWhiteSpace(parentDir))
-                Directory.CreateDirectory(parentDir);
+                var parentDir = Path.GetDirectoryName(targetPath);
+                if (!string.IsNullOrWhiteSpace(parentDir))
+                    Directory.CreateDirectory(parentDir);
 
-            File.WriteAllBytes(targetPath, inputFile.ContentBytes ?? Array.Empty<byte>());
+                File.WriteAllBytes(targetPath, inputFile.ContentBytes ?? Array.Empty<byte>());
+            }
+            catch (Exception exception)
+            {
+                throw MaterializationFailure(inputDir, inputFile.RelativePath, exception);
+            }
+        }
+
+        private static InputFileMaterializationException MaterializationFailure(string directory, string relativePath, Exception exception)
+        {
+            var failure = new InputFileMaterializationException(directory, relativePath, exception);
+            FlowBloxLogManager.Instance.GetLogger().Error("Failed to materialize project input files.", failure);
+            return failure;
         }
     }
 }
-
-
-

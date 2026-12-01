@@ -90,7 +90,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Apply", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Back ähnelt.
         /// </summary>
@@ -169,7 +169,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Unique reference name: letters, numbers, underscores and hyphens. Example: LocalMySQLServerUrl. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Unique reference name: letters, numbers, underscores and hyphens. Names with spaces are joined with each word starting with a capital letter when you save: imap local pw becomes ImapLocalPw. Names without spaces are unchanged. ähnelt.
         /// </summary>
         public static string NameHint
         {

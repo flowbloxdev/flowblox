@@ -29,6 +29,9 @@ Explaining IterationContext and multi-input behavior:
 - `CrossValid`: Cross, only valid values.
 - `RowWise`: combine row-by-row by index.
 - `RowWiseValid`: row-wise, only valid values.
+- `Sequential`: append all rows of each input in assignment order; inactive input fields are cleared for every row.
+  Use Sequential for every stream; First/Last variants attach one shared value to every row, just as with RowWise.
+  Shared ancestor values follow the active row; Cross, RowWise and Sequential streams must not be mixed.
 - `First` / `FirstValid` / `Last` / `LastValid`: select one dataset by position/validity.
 - `InputBehaviorAssignments` are auto-synced with `ReferencedFlowBlocks`.
 

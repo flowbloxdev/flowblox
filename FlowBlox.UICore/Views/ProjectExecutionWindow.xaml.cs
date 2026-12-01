@@ -101,7 +101,7 @@ public partial class ProjectExecutionWindow : MetroWindow
     {
         ProjectDescriptionBox.Visibility = string.IsNullOrWhiteSpace(ProjectDescription.Text) ? Visibility.Collapsed : Visibility.Visible;
         NoParametersHint.Visibility = FieldsPanel.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        InputDirectoryButton.Command = new RelayCommand(async () => await OpenDirectoryAsync(_inputDirectory));
+        InputDirectoryButton.Command = new RelayCommand(async () => await OpenDirectoryAsync(_inputDirectory, synchronizeInputFiles: true));
         OutputDirectoryButton.Command = new RelayCommand(async () => await OpenDirectoryAsync(_outputDirectory));
         _timer.Tick += Timer_Tick;
         Loaded += (_, _) =>
@@ -584,16 +584,25 @@ public partial class ProjectExecutionWindow : MetroWindow
         }
     }
 
-    private async Task OpenDirectoryAsync(string path)
+    private async Task OpenDirectoryAsync(string path, bool synchronizeInputFiles = false)
     {
         try
         {
-            Directory.CreateDirectory(path);
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
+            if (synchronizeInputFiles)
+                path = FlowBloxInputFileHelper.PrepareInputDirectory(_project, path);
+            else
+                Directory.CreateDirectory(path);
             Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
         }
         catch (Exception exception)
         {
-            await ShowErrorAsync(exception);
+            if (synchronizeInputFiles)
+                InputDirectoryErrorReporter.Show(exception, path);
+            else
+                await ShowErrorAsync(exception);
         }
     }
 

@@ -26,13 +26,20 @@ public sealed class ExecuteProjectPreloadTests
             using var runtime = new TransientRuntime(parent);
             var block = new ExecuteProjectFlowBlock { Name = "Child", ProjectFile = file };
             CollectionAssert.AreEqual(new[] { "Before" }, block.GetInputFieldNames().ToArray());
+            var initialDefinition = block.GetReferencedProject();
 
             WriteProject(file, "AtStart");
+            CollectionAssert.AreEqual(new[] { "Before" }, block.GetInputFieldNames().ToArray());
+            Assert.AreSame(initialDefinition, block.GetReferencedProject());
             block.RuntimeStarted(runtime);
             CollectionAssert.AreEqual(new[] { "AtStart" }, block.GetInputFieldNames().ToArray());
+            var runtimeDefinition = block.GetReferencedProject();
+            Assert.AreNotSame(initialDefinition, runtimeDefinition);
             WriteProject(file, "AfterStart");
             CollectionAssert.AreEqual(new[] { "AtStart" }, block.GetInputFieldNames().ToArray());
+            Assert.AreSame(runtimeDefinition, block.GetReferencedProject());
             block.RuntimeFinished(runtime);
+            Assert.AreNotSame(runtimeDefinition, block.GetReferencedProject());
             CollectionAssert.AreEqual(new[] { "AfterStart" }, block.GetInputFieldNames().ToArray());
         }
         finally

@@ -85,7 +85,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
             "TEXT \"receipt\" NOT SUBJECT \"newsletter\""
         ];
 
-        [Range(1, 5000)]
+        [Range(0, 5000)]
         [Display(Name = "IMAPMailFetchFlowBlock_MaxResults", Description = "IMAPMailFetchFlowBlock_MaxResults_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Filter", Order = 5)]
         public int MaxResults { get; set; } = 100;
 
@@ -245,16 +245,17 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                     return;
                 }
 
-                var summaryItems = MessageSummaryItems.Envelope | MessageSummaryItems.Flags |
-                    MessageSummaryItems.InternalDate | MessageSummaryItems.BodyStructure;
+                var includesMessage = ResultFields.Any(x => x?.EnumValue == IMAPMailFetchDestinations.Message);
+                var includesOriginal = ResultFields.Any(x => x?.EnumValue == IMAPMailFetchDestinations.OriginalMessage);
+                var summaryItems = MessageSummaryItems.Envelope | MessageSummaryItems.Flags | MessageSummaryItems.InternalDate;
+                if (includesMessage || includesOriginal)
+                    summaryItems |= MessageSummaryItems.BodyStructure;
                 var maxResults = this.Resolve(x => x.MaxResults);
-                var orderedUids = (maxResults > 0 ? uids.Take(maxResults) : uids).ToList();
+                var orderedUids = (maxResults <= 0 ? uids : uids.Take(maxResults)).ToList();
                 var summaries = folder.Fetch(orderedUids, summaryItems, cancellationToken)
                     .Where(summary => summary != null && summary.UniqueId.IsValid).ToList();
 
                 var wasUnreadBeforeFetch = new List<UniqueId>();
-                var includesMessage = ResultFields.Any(x => x?.EnumValue == IMAPMailFetchDestinations.Message);
-                var includesOriginal = ResultFields.Any(x => x?.EnumValue == IMAPMailFetchDestinations.OriginalMessage);
                 var excludeQuotedHistory = this.Resolve(x => x.ExcludeQuotedHistory);
                 var resultMap = new List<Dictionary<FieldElement, string>>(orderedUids.Count);
 
@@ -324,7 +325,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                 criteria.Add("UNSEEN");
             if (startDate.HasValue)
                 criteria.Add("SINCE " + startDate.Value.Date.ToString("d-MMM-yyyy", CultureInfo.InvariantCulture));
-            if (endDate.HasValue)
+            if (endDate.HasValue && endDate.Value.Date < DateTime.MaxValue.Date)
                 criteria.Add("BEFORE " + endDate.Value.Date.AddDays(1).ToString("d-MMM-yyyy", CultureInfo.InvariantCulture));
             return string.Join(" ", criteria);
         }
@@ -339,7 +340,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
             if (startDate.HasValue)
                 query = query.And(SearchQuery.DeliveredAfter(startDate.Value.Date));
 
-            if (endDate.HasValue)
+            if (endDate.HasValue && endDate.Value.Date < DateTime.MaxValue.Date)
                 query = query.And(SearchQuery.DeliveredBefore(endDate.Value.Date.AddDays(1)));
 
             if (!string.IsNullOrWhiteSpace(searchText))

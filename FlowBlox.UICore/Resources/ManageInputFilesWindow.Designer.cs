@@ -9,6 +9,7 @@
 //------------------------------------------------------------------------------
 
 namespace FlowBlox.UICore.Resources
+
 {
     using System;
     
@@ -20,12 +21,11 @@ namespace FlowBlox.UICore.Resources
     // -Klasse über ein Tool wie ResGen oder Visual Studio automatisch generiert.
     // Um einen Member hinzuzufügen oder zu entfernen, bearbeiten Sie die .ResX-Datei und führen dann ResGen
     // mit der /str-Option erneut aus, oder Sie erstellen Ihr VS-Projekt neu.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class ManageInputFilesWindow
     {
-        
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
@@ -81,6 +81,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select a template from a configured ExecuteProject block. Only its content is inherited. ähnelt.
+        /// </summary>
+        public static string Description_InheritInputFile
+        {
+            get
+            {
+                return ResourceManager.GetString("Description_InheritInputFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Failed to download the input file. ähnelt.
         /// </summary>
         public static string Error_DownloadTemplateFailed
@@ -99,6 +110,17 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("Error_ExecuteInputFileCommandFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Failed to inherit the input file. ähnelt.
+        /// </summary>
+        public static string Error_InheritInputFileFailed
+        {
+            get
+            {
+                return ResourceManager.GetString("Error_InheritInputFileFailed", resourceCulture);
             }
         }
         
@@ -180,6 +202,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Content source ähnelt.
+        /// </summary>
+        public static string Header_ContentSource
+        {
+            get
+            {
+                return ResourceManager.GetString("Header_ContentSource", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Manage project input files. These files can be used as fixed inputs, mocks or templates (e.g. XML, JSON, XLSX). With sync mode CreateIfNotExists they act like templates. Commands can be configured per input file for manual execution or before runtime start. ähnelt.
         /// </summary>
         public static string Header_Description_Main
@@ -209,6 +242,17 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("Header_FileName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inherited ähnelt.
+        /// </summary>
+        public static string Header_Inherited
+        {
+            get
+            {
+                return ResourceManager.GetString("Header_Inherited", resourceCulture);
             }
         }
         
@@ -301,6 +345,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die No input files are available from the configured ExecuteProject blocks. ähnelt.
+        /// </summary>
+        public static string Message_NoInheritanceSources
+        {
+            get
+            {
+                return ResourceManager.GetString("Message_NoInheritanceSources", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Input file has been saved. ähnelt.
         /// </summary>
         public static string Message_TemplateDownloaded
@@ -345,6 +400,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inherit input file ähnelt.
+        /// </summary>
+        public static string Title_InheritInputFile
+        {
+            get
+            {
+                return ResourceManager.GetString("Title_InheritInputFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Create new input file entry ähnelt.
         /// </summary>
         public static string Tooltip_CreateTemplate
@@ -374,6 +440,17 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("Tooltip_ExecuteInputFileCommand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inherit template content from an ExecuteProject subflow. Replaces the selected template or creates an entry when none is selected. Local files follow their sync mode. ähnelt.
+        /// </summary>
+        public static string Tooltip_InheritInputFile
+        {
+            get
+            {
+                return ResourceManager.GetString("Tooltip_InheritInputFile", resourceCulture);
             }
         }
         

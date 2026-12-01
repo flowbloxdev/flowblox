@@ -29,6 +29,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public RelayCommand CreateInputFileCommand { get; }
         public RelayCommand UploadInputFileCommand { get; }
+        public RelayCommand InheritInputFileCommand { get; }
         public RelayCommand DownloadInputFileCommand { get; }
         public RelayCommand OpenInputFileInExplorerCommand { get; }
         public RelayCommand RemoveInputFileCommand { get; }
@@ -55,6 +56,8 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
+        public bool HasInheritedInputFiles => InputFiles.Any(file => file.IsInherited);
+
         public bool IsInputFileSelected => SelectedInputFile != null;
 
         public ManageInputFilesViewModel(Window ownerWindow, FlowBloxProject project, bool isReadOnly = false)
@@ -64,6 +67,22 @@ namespace FlowBlox.UICore.ViewModels
             _isReadOnly = isReadOnly;
 
             InputFiles = new ObservableCollection<FlowBloxInputFile>(_project?.InputFiles ?? new System.Collections.Generic.List<FlowBloxInputFile>());
+            foreach (var inputFile in InputFiles)
+                inputFile.PropertyChanged += InputFilePropertyChanged;
+            InputFiles.CollectionChanged += (_, args) =>
+            {
+                foreach (var file in args.OldItems?.OfType<FlowBloxInputFile>() ?? [])
+                    file.PropertyChanged -= InputFilePropertyChanged;
+                foreach (var file in args.NewItems?.OfType<FlowBloxInputFile>() ?? [])
+                    file.PropertyChanged += InputFilePropertyChanged;
+                OnPropertyChanged(nameof(HasInheritedInputFiles));
+            };
+            if (_ownerWindow != null)
+                _ownerWindow.Closed += (_, _) =>
+                {
+                    foreach (var file in InputFiles)
+                        file.PropertyChanged -= InputFilePropertyChanged;
+                };
             SyncModes = new ObservableCollection<FlowBloxInputFileSyncMode>(
                 Enum.GetValues(typeof(FlowBloxInputFileSyncMode)).Cast<FlowBloxInputFileSyncMode>());
 
@@ -72,6 +91,7 @@ namespace FlowBlox.UICore.ViewModels
             OpenInputDirectoryCommand = new RelayCommand(OpenInputDirectory);
 
             CreateInputFileCommand = new RelayCommand(CreateInputFile, () => !IsReadOnly);
+            InheritInputFileCommand = new RelayCommand(InheritInputFile, () => !IsReadOnly);
             UploadInputFileCommand = new RelayCommand(UploadInputFile, () => IsInputFileSelected && !IsReadOnly);
             DownloadInputFileCommand = new RelayCommand(DownloadInputFile, () => IsInputFileSelected);
             OpenInputFileInExplorerCommand = new RelayCommand(OpenInputFileInExplorer, () => IsInputFileSelected);
@@ -79,15 +99,19 @@ namespace FlowBlox.UICore.ViewModels
             ExecuteInputFileCommandCommand = new RelayCommand(ExecuteSelectedInputFileCommand, () => IsInputFileSelected && !IsReadOnly);
         }
 
+        private void InputFilePropertyChanged(object sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(FlowBloxInputFile.IsInherited))
+                OnPropertyChanged(nameof(HasInheritedInputFiles));
+        }
+
         private void OpenInputDirectory()
         {
             try
             {
-                var dir = ProjectInputDirectory;
+                var dir = FlowBloxInputFileHelper.PrepareInputDirectory(_project);
                 if (string.IsNullOrWhiteSpace(dir))
                     return;
-
-                Directory.CreateDirectory(dir);
 
                 Process.Start(new ProcessStartInfo
                 {
@@ -97,7 +121,7 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_OpenInputDirectoryFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                InputDirectoryErrorReporter.Show(ex, ProjectInputDirectory);
             }
         }
 
@@ -121,6 +145,53 @@ namespace FlowBlox.UICore.ViewModels
             _project.InputFiles.Add(tpl);
 
             SelectedInputFile = tpl;
+        }
+
+        private void InheritInputFile()
+        {
+            if (_project == null || IsReadOnly)
+                return;
+
+            try
+            {
+                var sources = FlowBloxInputFileInheritance.GetSources(_project);
+                if (sources.Count == 0)
+                {
+                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_NoInheritanceSources", typeof(Resources.ManageInputFilesWindow)));
+                    return;
+                }
+
+                var selection = new GenericSelectionHandler<FlowBloxInputFileSource>(sources, source => source.DisplayName);
+                var dialog = new Views.MultiValueSelectionDialog(
+                    FlowBloxResourceUtil.GetLocalizedString("Title_InheritInputFile", typeof(Resources.ManageInputFilesWindow)),
+                    FlowBloxResourceUtil.GetLocalizedString("Description_InheritInputFile", typeof(Resources.ManageInputFilesWindow)),
+                    selection)
+                {
+                    Owner = _ownerWindow
+                };
+                if (dialog.ShowDialog() != true || dialog.SelectedItem?.Value is not FlowBloxInputFileSource source)
+                    return;
+
+                var target = SelectedInputFile;
+                var created = target == null;
+                target ??= new FlowBloxInputFile();
+                FlowBloxInputFileInheritance.Inherit(_project, target, source.ExecuteProject, source.InputFile.RelativePath);
+                if (string.IsNullOrWhiteSpace(target.FileName)
+                    || target.FileName.StartsWith(DefaultInputFileNamePrefix, StringComparison.OrdinalIgnoreCase))
+                    target.RelativePath = source.InputFile.FileName;
+                if (created)
+                {
+                    _project.InputFiles ??= [];
+                    _project.InputFiles.Add(target);
+                    InputFiles.Add(target);
+                }
+                SelectedInputFile = target;
+            }
+            catch (Exception ex)
+            {
+                FlowBlox.Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to inherit a managed input file.", ex);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_InheritInputFileFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+            }
         }
 
         private void UploadInputFile()
@@ -332,6 +403,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             CreateInputFileCommand?.Invalidate();
             UploadInputFileCommand?.Invalidate();
+            InheritInputFileCommand?.Invalidate();
             DownloadInputFileCommand?.Invalidate();
             OpenInputFileInExplorerCommand?.Invalidate();
             RemoveInputFileCommand?.Invalidate();

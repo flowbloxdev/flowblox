@@ -4,7 +4,9 @@ namespace FlowBlox.Core.Provider.Project
 {
     public class ProjectChangedEventArgs
     {
-        public ProjectChangedEventArgs(FlowBloxProject oldProject, FlowBloxProject newProject)
+        public ProjectChangedEventArgs(
+            FlowBloxProject oldProject,
+            FlowBloxProject newProject)
         {
             this.OldProject = oldProject;
             this.NewProject = newProject;

@@ -70,30 +70,6 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] lightbulb_outline
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("lightbulb_outline", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] alert_circle_outline
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("alert_circle_outline", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-
-        /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
         public static byte[] account_cog
@@ -113,6 +89,18 @@ namespace FlowBlox.Core
             get
             {
                 object obj = ResourceManager.GetObject("account_key_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
+        public static byte[] alert_circle_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("alert_circle_outline", resourceCulture);
                 return ((byte[])(obj));
             }
         }
@@ -209,6 +197,18 @@ namespace FlowBlox.Core
             get
             {
                 object obj = ResourceManager.GetObject("calendar_plus", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
+        public static byte[] calendar_range
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("calendar_range", resourceCulture);
                 return ((byte[])(obj));
             }
         }
@@ -528,6 +528,18 @@ namespace FlowBlox.Core
         /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
+        public static byte[] dots_horizontal
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("dots_horizontal", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
         public static byte[] download
         {
             get
@@ -545,6 +557,18 @@ namespace FlowBlox.Core
             get
             {
                 object obj = ResourceManager.GetObject("email_send_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
+        public static byte[] eye_off_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("eye_off_outline", resourceCulture);
                 return ((byte[])(obj));
             }
         }
@@ -821,6 +845,18 @@ namespace FlowBlox.Core
             get
             {
                 object obj = ResourceManager.GetObject("inbox_arrow_down_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
+        public static byte[] lightbulb_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("lightbulb_outline", resourceCulture);
                 return ((byte[])(obj));
             }
         }

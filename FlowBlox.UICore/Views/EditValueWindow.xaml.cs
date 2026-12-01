@@ -1,4 +1,5 @@
 ﻿using FlowBlox.UICore.Enums;
+using FlowBlox.UICore.Utilities;
 using MahApps.Metro.Controls;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.Core.DependencyInjection;
@@ -19,16 +20,17 @@ namespace FlowBlox.UICore.Views
         public EditValueWindow(string value, bool isRegex, bool isMultiline)
             : this(isRegex, isMultiline)
         {
-            Title = EditValueWindowResources.TitleEditValue;
+            Title = FlowBloxResourceUtil.GetLocalizedString("TitleEditValue", typeof(EditValueWindowResources));
+            HeaderIcon.Kind = MahApps.Metro.IconPacks.PackIconMaterialKind.PencilOutline;
             ValueTextBox.Text = value ?? string.Empty;
-            SuggestionsComboBox.Text = value ?? string.Empty;
         }
 
         public EditValueWindow(bool isRegex, bool isMultiline)
         {
             InitializeComponent();
 
-            Title = EditValueWindowResources.TitleCreateValue;
+            Title = FlowBloxResourceUtil.GetLocalizedString("TitleCreateValue", typeof(EditValueWindowResources));
+            SuggestionsSelector.SelectionChanged += (_, _) => ValueTextBox.Text = SuggestionsSelector.SelectedValue as string ?? string.Empty;
 
             MaskRegexCheckBox.Visibility = isRegex ? Visibility.Visible : Visibility.Collapsed;
             MaskRegexCheckBox.IsChecked = isRegex;
@@ -45,8 +47,7 @@ namespace FlowBlox.UICore.Views
             ValueTextBox.VerticalScrollBarVisibility = isMultiline ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
             ValueTextBox.HorizontalScrollBarVisibility = isMultiline ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
             ValueTextBox.Height = isMultiline ? 180 : 32;
-            SuggestionsComboBox.Height = isMultiline ? 36 : 32;
-            Height = isMultiline ? 420 : 200;
+            Height = isMultiline ? 490 : 290;
         }
 
         public string GetValue() => _value;
@@ -73,16 +74,18 @@ namespace FlowBlox.UICore.Views
 
         public void SetSuggestions(List<string> suggestions, bool allowUserEdit)
         {
-            ValueTextBox.Visibility = Visibility.Collapsed;
-            SuggestionsComboBox.Visibility = Visibility.Visible;
-
-            var previouslySet = SuggestionsComboBox.Text;
-
-            SuggestionsComboBox.IsEditable = allowUserEdit;
-            SuggestionsComboBox.ItemsSource = suggestions ?? Enumerable.Empty<string>();
-
-            if (!string.IsNullOrWhiteSpace(previouslySet) && suggestions?.Contains(previouslySet) == true)
-                SuggestionsComboBox.SelectedItem = previouslySet;
+            ValueTextBox.Visibility = allowUserEdit ? Visibility.Visible : Visibility.Collapsed;
+            SuggestionsSelector.Visibility = Visibility.Visible;
+            SuggestionsSelector.IsSuggestion = allowUserEdit;
+            System.Windows.Controls.Grid.SetRow(SuggestionsSelector, allowUserEdit ? 1 : 0);
+            SuggestionsSelector.Margin = allowUserEdit ? new Thickness(0, 4, 0, 0) : new Thickness(0);
+            SuggestionsSelector.ItemsSource = (suggestions ?? [])
+                .Select(value => new SelectionDropDown.Item(value, value, null))
+                .ToList();
+            var currentValue = ValueTextBox.Text;
+            SuggestionsSelector.SelectedValue = allowUserEdit || suggestions?.Contains(currentValue) == true
+                ? currentValue
+                : null;
         }
 
         public void SetHeader(string header)
@@ -102,12 +105,12 @@ namespace FlowBlox.UICore.Views
             if (mode == EditMode.Developer)
             {
                 ValueTextBox.FontFamily = new System.Windows.Media.FontFamily("JetBrains Mono");
-                SuggestionsComboBox.FontFamily = new System.Windows.Media.FontFamily("JetBrains Mono");
+                SuggestionsSelector.FontFamily = new System.Windows.Media.FontFamily("JetBrains Mono");
             }
             else
             {
                 ValueTextBox.ClearValue(TextBox.FontFamilyProperty);
-                SuggestionsComboBox.ClearValue(ComboBox.FontFamilyProperty);
+                SuggestionsSelector.ClearValue(Control.FontFamilyProperty);
             }
         }
 
@@ -128,21 +131,15 @@ namespace FlowBlox.UICore.Views
                 return;
             }
 
-            SuggestionsComboBox.Focus();
-            Keyboard.Focus(SuggestionsComboBox);
-            if (SuggestionsComboBox.Template.FindName("PART_EditableTextBox", SuggestionsComboBox) is TextBox editable)
-            {
-                editable.SelectionStart = Math.Max(0, Math.Min(_selectionStart, editable.Text.Length));
-                editable.SelectionLength = Math.Max(0, Math.Min(_selectionLength, editable.Text.Length - editable.SelectionStart));
-                editable.Focus();
-            }
+            SuggestionsSelector.Focus();
+            Keyboard.Focus(SuggestionsSelector);
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
             var value = ValueTextBox.Visibility == Visibility.Visible
                 ? ValueTextBox.Text
-                : SuggestionsComboBox.Text;
+                : SuggestionsSelector.SelectedValue as string;
 
             if (string.IsNullOrWhiteSpace(value))
             {
@@ -166,7 +163,10 @@ namespace FlowBlox.UICore.Views
 
         private void ValueInput_Changed(object sender, RoutedEventArgs e)
         {
-            SaveButton.IsEnabled = true;
+            if (SuggestionsSelector != null && ValueTextBox.Visibility == Visibility.Visible)
+                SuggestionsSelector.SelectedValue = ValueTextBox.Text;
+            if (SaveButton != null)
+                SaveButton.IsEnabled = true;
         }
     }
 }

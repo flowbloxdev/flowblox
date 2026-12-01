@@ -2,6 +2,7 @@ using FlowBlox.Core.Provider.Placeholders;
 using FlowBlox.Core.Enums;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Models.FlowBlocks;
 using Newtonsoft.Json.Linq;
 using System.Text;
 
@@ -22,18 +23,19 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,
-            "Creates or updates a managed input file from generated text or distributed FlowBlox data.",
+            "Creates or updates a managed input file from text, distributed data or a linked ExecuteProject input file.",
             new JObject
             {
                 ["key"] = "string (relative path under $Project::InputDirectory)",
                 ["generatedTemplate"] = "object? ({ textContent: string, converter?: string })",
-                ["copyFromDistributedData"] = "object? ({ dataType: string, fileName: string }); use exactly one content source",
+                ["copyFromDistributedData"] = "object? ({ dataType: string, fileName: string })",
+                ["inheritFrom"] = "object? ({ executeProject: string (block name), inputFile: string (relative path) }); exactly one content source",
                 ["supportedConverters"] = new JArray(SupportedConverters),
                 ["syncMode"] = "string? (CreateIfNotExists|AlwaysOverwrite, default: CreateIfNotExists)",
                 ["command"] = "string? (optional command; can use $InputFile::Path)",
                 ["executeBeforeRuntime"] = "bool? (optional; execute command before runtime start)",
                 ["usageHint"] =
-                    "Use generatedTemplate or copyFromDistributedData as the content source. " +
+                    "Use exactly one of generatedTemplate, copyFromDistributedData or inheritFrom as the content source. " +
                     "Set generatedTemplate.converter='Csv2XlsxConverter' or 'Csv2XlsConverter' to convert CSV text to Excel. " +
                     "Set command for on-demand execution through ExecuteInputFileCommand; add executeBeforeRuntime only for automatic execution scenarios. No attachments."
             });
@@ -54,19 +56,24 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
                 var generatedTemplate = args["generatedTemplate"] as JObject;
                 var distributedData = args["copyFromDistributedData"] as JObject;
-                if ((generatedTemplate == null) == (distributedData == null))
+                var inheritFrom = args["inheritFrom"] as JObject;
+                if (new[] { generatedTemplate, distributedData, inheritFrom }.Count(source => source != null) != 1)
                 {
                     return Task.FromResult(ToolHandlerUtilities.Fail(
-                        "Provide exactly one content source: generatedTemplate or copyFromDistributedData."));
+                        "Provide exactly one content source: generatedTemplate, copyFromDistributedData or inheritFrom."));
                 }
 
                 var converter = (generatedTemplate?.Value<string>("converter") ?? string.Empty).Trim();
-                string textContent;
+                string textContent = string.Empty;
                 string contentSource;
                 if (generatedTemplate != null)
                 {
                     textContent = generatedTemplate.Value<string>("textContent") ?? string.Empty;
                     contentSource = "generatedTemplate";
+                }
+                else if (inheritFrom != null)
+                {
+                    contentSource = "inheritFrom";
                 }
                 else
                 {
@@ -76,7 +83,6 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 }
 
                 var contentBytes = ConvertContent(textContent, converter);
-                var contentBase64 = Convert.ToBase64String(contentBytes);
 
                 var syncMode = ParseSyncMode(args.Value<string>("syncMode"));
                 var existing = project.InputFiles.FirstOrDefault(x =>
@@ -88,7 +94,18 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 var created = existing == null;
                 var inputFile = existing ?? new FlowBloxInputFile();
                 inputFile.RelativePath = normalizedKey;
-                inputFile.ContentBase64 = contentBase64;
+                if (inheritFrom != null)
+                {
+                    var blockName = inheritFrom.Value<string>("executeProject");
+                    var block = FlowBloxInputFileInheritance.GetExecuteProjects(project)
+                        .SingleOrDefault(candidate => string.Equals(candidate.Name, blockName, StringComparison.OrdinalIgnoreCase))
+                        ?? throw new InvalidOperationException("inheritFrom.executeProject must name an ExecuteProject block in this project.");
+                    FlowBloxInputFileInheritance.Inherit(project, inputFile, block, inheritFrom.Value<string>("inputFile"));
+                }
+                else
+                {
+                    inputFile.ContentBytes = contentBytes;
+                }
                 inputFile.SyncMode = syncMode;
                 inputFile.Command = args.Value<string>("command") ?? inputFile.Command;
                 inputFile.ExecuteBeforeRuntime = args.Value<bool?>("executeBeforeRuntime") ?? inputFile.ExecuteBeforeRuntime;
@@ -96,7 +113,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 if (created)
                     project.InputFiles.Add(inputFile);
 
-                FlowBloxInputFileHelper.EnsureInputFilesExist(project);
+                FlowBloxInputFileHelper.PrepareInputDirectory(project);
 
                 var materializedPath = FlowBloxInputFileHelper.BuildAbsoluteTargetPath(
                     project.ProjectInputDirectory,

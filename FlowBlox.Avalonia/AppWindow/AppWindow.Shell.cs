@@ -107,6 +107,7 @@ public partial class AppWindow
         _dockContentProjectPanel = new ProjectPanel();
         _componentLibraryPanel = new ComponentLibraryView();
         _fieldViewPanel = new FieldView();
+        _subFlowsPanel = new SubFlowsPanel(OpenSubFlowAsync);
         _managedObjectsViewPanel = new ManagedObjectsView();
         _testViewPanel = new TestView();
         _runtimeViewPanel = new Contents.RuntimeView();
@@ -130,7 +131,23 @@ public partial class AppWindow
         RequestLayoutSave();
     }
 
-    internal IEnumerable<WpfPanel> Panels() => new WpfPanel[] { _dockContentProjectPanel, _componentLibraryPanel, _fieldViewPanel, _aiAssistantViewPanel, _managedObjectsViewPanel, _testViewPanel, _runtimeViewPanel, _problemsViewPanel }.Where(x => x != null);
+    internal IEnumerable<WpfPanel> Panels() => new WpfPanel[] { _dockContentProjectPanel, _componentLibraryPanel, _fieldViewPanel, _aiAssistantViewPanel, _subFlowsPanel, _managedObjectsViewPanel, _testViewPanel, _runtimeViewPanel, _problemsViewPanel }.Where(x => x != null);
+
+    private async System.Threading.Tasks.Task OpenSubFlowAsync(FlowBlox.UICore.SubFlows.SubFlowProject project)
+    {
+        await OpenProjectWithConfirmationAsync(async () =>
+        {
+            CloseProject();
+            UnloadProject();
+            if (project.Reference.IsRemote)
+                await OpenProjectFromProjectSpaceAsync(project.Reference.ProjectGuid, project.Reference.Version, project.Reference.Endpoint);
+            else
+            {
+                _recentProjectPath = project.Reference.FilePath;
+                await OpenProjectFromRecentProjectPathAsync();
+            }
+        });
+    }
     private void DisposePanels(bool preserveAssistant = false)
     {
         foreach (var panel in Panels().Where(x => !preserveAssistant || x != _aiAssistantViewPanel)) panel.Dispose();

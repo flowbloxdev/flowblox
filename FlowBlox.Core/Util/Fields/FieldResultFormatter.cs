@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.Enums;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Components;
 using System.Globalization;
 
@@ -23,7 +23,7 @@ namespace FlowBlox.Core.Util.Fields
                 FieldTypes.Float => FormatFloat(typeElement, value),
                 FieldTypes.Double => FormatDouble(typeElement, value),
                 FieldTypes.Boolean => FormatBoolean(value),
-                FieldTypes.DateTime => FormatDateTime(typeElement, value),
+                FieldTypes.DateTime => FormatDateTime(resultField, value),
                 FieldTypes.ByteArray => FormatByteArray(value),
                 FieldTypes.Text => value.ToString(),
                 _ => value.ToString()
@@ -57,19 +57,34 @@ namespace FlowBlox.Core.Util.Fields
             return Convert.ToDouble(value).ToString(format);
         }
 
-        private static string FormatDateTime(TypeElement typeElement, object value)
+        private static string FormatDateTime(FieldElement field, object value)
         {
+            var typeElement = field.FieldType;
             if (typeElement == null)
                 throw new InvalidOperationException("DateTime formatting requires a TypeElement configuration.");
 
             if (string.IsNullOrWhiteSpace(typeElement.DateFormat))
                 throw new InvalidOperationException("Date format is not defined for the result field.");
 
-            DateTime dt = value switch
+            DateTime dt;
+            if (value is DateTime dateTime)
             {
-                DateTime d => d,
-                _ => Convert.ToDateTime(value, CultureInfo.InvariantCulture)
-            };
+                dt = dateTime;
+            }
+            else
+            {
+                var styles = typeElement.GetDateTimeParsingStyles();
+                if (styles == DateTimeStyles.None)
+                {
+                    dt = Convert.ToDateTime(value, CultureInfo.InvariantCulture);
+                }
+                else
+                {
+                    var text = Convert.ToString(value, CultureInfo.InvariantCulture);
+                    if (!DateTime.TryParseExact(text, typeElement.DateFormat, CultureInfo.InvariantCulture, styles, out dt))
+                        dt = DateTime.Parse(text, CultureInfo.InvariantCulture, styles);
+                }
+            }
 
             return dt.ToString(typeElement.DateFormat, CultureInfo.InvariantCulture);
         }

@@ -4466,7 +4466,7 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
   <data name="BaseFlowBlock_AutomaticInputBehaviorAssignment_Tooltip" xml:space="preserve"><value>Wenn diese Option aktiviert ist, werden die Eingabeverhalten bei geänderten Eingängen automatisch bestimmt. Typische Fälle:
 * Bei mehreren Eingängen wird jeweils der erste Datensatz ausgewählt.
 * Bei einem Eingang werden alle Datensätze nacheinander verarbeitet.
-* Sind alle bisherigen Eingänge auf RowWise eingestellt, übernehmen neue Eingänge diese Einstellung (gilt auch für RowWiseValid).</value></data>
+* Sind alle bisherigen Eingänge auf RowWise, RowWiseValid oder Nacheinander eingestellt, übernehmen neue Eingänge diese Einstellung.</value></data>
   <data name="AIPropertyValueGenerationStrategy_Provider" xml:space="preserve">
     <value>KI-Anbieter</value>
   </data>
@@ -5190,6 +5190,95 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
   <data name="AiAssistantActivity_Inspect" xml:space="preserve">
     <value>Ich lese die benötigten Informationen und Konfigurationen für die nächsten Schritte.</value>
   </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_DisplayName" xml:space="preserve">
+    <value>Datumsbereiche subtrahieren</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_Description" xml:space="preserve">
+    <value>Subtrahiert den bisherigen Datumsbereich vom Zielbereich und liefert null bis zwei Datensätze mit Start- und Enddatum. Beide Grenzen sind einschließlich; Uhrzeiten werden ignoriert. Leere Zielgrenzen verwenden MinValue und MaxValue. Bisherige Grenzen müssen gemeinsam gesetzt sein.</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_StartDate" xml:space="preserve">
+    <value>Zielstart (einschließlich)</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_EndDate" xml:space="preserve">
+    <value>Zielende (einschließlich)</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_PreviousStartDate" xml:space="preserve">
+    <value>Bisheriger Start</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_PreviousEndDate" xml:space="preserve">
+    <value>Bisheriges Ende</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_StartDateField" xml:space="preserve">
+    <value>Ausgabefeld Start</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_EndDateField" xml:space="preserve">
+    <value>Ausgabefeld Ende</value>
+  </data>
+  <data name="DateTimeRangeDifferenceFlowBlock_InvalidRange" xml:space="preserve">
+    <value>Zeiträume müssen geordnet sein; beide bisherigen Grenzen müssen gemeinsam gesetzt oder leer sein.</value>
+  </data>
+  <data name="TypeElement_Groups_DateTime" xml:space="preserve">
+    <value>Datum und Uhrzeit</value>
+  </data>
+  <data name="TypeElement_DateTimeRoundtripKind" xml:space="preserve">
+    <value>UTC-Kennzeichnung beibehalten</value>
+  </data>
+  <data name="TypeElement_DateTimeRoundtripKind_Tooltip" xml:space="preserve">
+    <value>RoundtripKind: UTC bei Text mit abschließendem Z beibehalten, statt nach Ortszeit umzurechnen. Ein Format wie o erhält die UTC-Kennzeichnung in der Ausgabe. Nicht mit den anderen Datum/Zeit-Schaltern kombinierbar.</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeLocal" xml:space="preserve">
+    <value>Lokale Zeit annehmen</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeLocal_Tooltip" xml:space="preserve">
+    <value>AssumeLocal: Text ohne Zeitzone als Ortszeit des ausführenden Rechners interpretieren. Mit Nach UTC umrechnen kombinieren, um UTC zu erhalten.</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeUniversal" xml:space="preserve">
+    <value>UTC annehmen</value>
+  </data>
+  <data name="TypeElement_DateTimeAssumeUniversal_Tooltip" xml:space="preserve">
+    <value>AssumeUniversal: Text ohne Zeitzone als UTC interpretieren. Zusätzlich Nach UTC umrechnen aktivieren, damit das Ergebnis in UTC bleibt; andernfalls rechnet .NET nach Ortszeit um.</value>
+  </data>
+  <data name="TypeElement_DateTimeAdjustToUniversal" xml:space="preserve">
+    <value>Nach UTC umrechnen</value>
+  </data>
+  <data name="TypeElement_DateTimeAdjustToUniversal_Tooltip" xml:space="preserve">
+    <value>AdjustToUniversal: Eine eingelesene Zeit mit bekannter Zeitzone nach UTC umrechnen. Bei Text ohne Zeitzone zusätzlich Lokale Zeit annehmen oder UTC annehmen wählen. Bereits typisierte DateTime-Werte werden nicht neu interpretiert.</value>
+  </data>
+  <data name="TypeElement_DateTime_InvalidRoundtripCombination" xml:space="preserve">
+    <value>UTC-Kennzeichnung beibehalten kann nicht mit Lokale Zeit annehmen, UTC annehmen oder Nach UTC umrechnen kombiniert werden.</value>
+  </data>
+  <data name="TypeElement_DateTime_InvalidAssumptionCombination" xml:space="preserve">
+    <value>Entweder Lokale Zeit annehmen oder UTC annehmen wählen.</value>
+  </data>
+  <data name="InputBehavior_Sequential" xml:space="preserve"><value>Nacheinander</value></data>
+  <data name="InputBehavior_Sequential_Description" xml:space="preserve"><value>Verarbeitet alle Datensätze der Eingänge mit Nacheinander in Eingangsreihenfolge und leert inaktive Datenstränge. First-/Last-Varianten können als gemeinsame Einzelwerte angehängt werden.</value></data>
+  <data name="InputBehaviorAssignment_IncompatibleModes" xml:space="preserve"><value>Cross, RowWise und Nacheinander nicht miteinander mischen. First-/Last-Varianten können bei jedem dieser Modi angehängt werden.</value></data>
+  <data name="FieldDecisionMapping_DisplayName" xml:space="preserve"><value>Feldentscheidungen</value></data>
+  <data name="FieldDecisionMapping_Field" xml:space="preserve"><value>Ausgabefeld</value></data>
+  <data name="MultiDecisionFlowBlock_DisplayName" xml:space="preserve"><value>Mehrfachentscheidung</value></data>
+  <data name="MultiDecisionFlowBlock_Description" xml:space="preserve"><value>Erzeugt einen Ausgabedatensatz pro Eingangsdatensatz. Jedes Ausgabefeld verwendet eigene geordnete Entscheidungen und einen Ersatzwert.</value></data>
+  <data name="MultiDecisionFlowBlock_MappingEntries" xml:space="preserve"><value>Entscheidungen je Ausgabefeld</value></data>
+  <data name="MultiDecisionFlowBlock_MappingEntries_Tooltip" xml:space="preserve"><value>Für jedes Ausgabefeld geordnete Entscheidungen und optional einen Ersatzwert festlegen. Die erste passende Entscheidung liefert den Wert. Alle Zuordnungen werten denselben Eingangsdatensatz aus, bevor Ausgabefelder gesetzt werden.</value></data>
+  <data name="InputFileMaterializationException_AccessDenied" xml:space="preserve"><value>Das Eingabeverzeichnis oder eine seiner Dateien ist nicht beschreibbar:
+{0}
+
+Prüfen Sie Ihre Schreibrechte und einen möglichen Schreibschutz, oder wählen Sie ein beschreibbares Eingabeverzeichnis.</value></data>
+  <data name="InputFileMaterializationException_FileInUse" xml:space="preserve"><value>Eine Eingabedatei wird von einer anderen Anwendung gesperrt:
+{0}
+
+Schließen Sie Anwendungen, die diese Dateien verwenden (zum Beispiel Excel), und versuchen Sie es erneut.</value></data>
+  <data name="InputFileMaterializationException_DiskFull" xml:space="preserve"><value>Zum Bereitstellen der Eingabedateien ist nicht genügend Speicherplatz verfügbar:
+{0}
+
+Geben Sie Speicherplatz auf dem Ziellaufwerk frei oder wählen Sie ein anderes Eingabeverzeichnis.</value></data>
+  <data name="InputFileMaterializationException_InvalidPath" xml:space="preserve"><value>Der konfigurierte Eingabepfad ist ungültig oder zu lang:
+{0}
+
+Prüfen Sie den Pfad und stellen Sie sicher, dass das Ziellaufwerk verfügbar ist.</value></data>
+  <data name="InputFileMaterializationException_MaterializationFailed" xml:space="preserve"><value>Die Eingabedateien konnten nicht im Eingabeverzeichnis bereitgestellt werden:
+{0}
+
+Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genügend Speicherplatz vorhanden ist und verknüpfte Eingabevorlagen erreichbar sind.</value></data>
 </root>
 
 

@@ -142,22 +142,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base.DatasetSelection
             switch (behavior)
             {
                 case InputBehavior.First:
-                    return new List<FlowBlockOutDataset> { allDatasets.First() };
-
                 case InputBehavior.Last:
-                    return new List<FlowBlockOutDataset> { allDatasets.Last() };
-
                 case InputBehavior.FirstValid:
-                    {
-                        var firstValid = allDatasets.FirstOrDefault(IsValid);
-                        return new List<FlowBlockOutDataset> { firstValid ?? allDatasets.First() };
-                    }
-
                 case InputBehavior.LastValid:
-                    {
-                        var lastValid = allDatasets.LastOrDefault(IsValid);
-                        return new List<FlowBlockOutDataset> { lastValid ?? allDatasets.First() };
-                    }
+                    return [SelectSingleDataset(allDatasets, behavior)];
 
                 case InputBehavior.RowWise:
                 case InputBehavior.RowWiseValid:
