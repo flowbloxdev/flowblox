@@ -13,8 +13,30 @@
       <DockPanel>
         <Button x:Name="NotificationAction" DockPanel.Dock="Right" Foreground="#D7F3FF"
                 Background="#355769" BorderBrush="#568FA5" BorderThickness="1" Padding="12,5" />
-        <TextBlock x:Name="NotificationIcon" DockPanel.Dock="Left" Text="&#x24D8;" Foreground="#8FC7DD" FontSize="18"
+        <PathIcon x:Name="NotificationIcon" DockPanel.Dock="Left" Foreground="#8FC7DD" Width="18" Height="18"
                    VerticalAlignment="Center" Margin="0,0,10,0" />
+        <Path x:Name="NotificationLoader" DockPanel.Dock="Left" IsVisible="False"
+              Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center"
+              Data="M 9,1 A 8,8 0 1 1 1,9" Stroke="#8FC7DD" StrokeThickness="2"
+              RenderTransformOrigin="50%,50%">
+          <Path.RenderTransform>
+            <RotateTransform />
+          </Path.RenderTransform>
+          <Path.Styles>
+            <Style Selector="Path.loading">
+              <Style.Animations>
+                <Animation Duration="0:0:1" IterationCount="Infinite">
+                  <KeyFrame Cue="0%">
+                    <Setter Property="RotateTransform.Angle" Value="0" />
+                  </KeyFrame>
+                  <KeyFrame Cue="100%">
+                    <Setter Property="RotateTransform.Angle" Value="360" />
+                  </KeyFrame>
+                </Animation>
+              </Style.Animations>
+            </Style>
+          </Path.Styles>
+        </Path>
         <TextBlock x:Name="NotificationMessage" VerticalAlignment="Center" TextWrapping="Wrap"
                    Foreground="#EDF5F8" FontWeight="SemiBold" Margin="0,0,12,0" />
       </DockPanel>

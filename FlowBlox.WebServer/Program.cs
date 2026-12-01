@@ -1,6 +1,7 @@
 using System.Net;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Util;
+using FlowBlox.Core.Util.Updates;
 using FlowBlox.Core.Validations;
 using FlowBlox.WebServer.Components;
 using FlowBlox.WebServer.Services;
@@ -97,6 +98,7 @@ try
     app.MapDashboardEndpoints();
     app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
     app.Lifetime.ApplicationStarted.Register(WebServerProcess.RecordCurrentProcess);
+    using var shutdownListener = new ApplicationShutdownListener(app.Lifetime.StopApplication);
     app.Run();
 }
 catch (Exception exception)

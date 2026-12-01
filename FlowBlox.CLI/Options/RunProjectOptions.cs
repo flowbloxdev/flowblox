@@ -1,10 +1,11 @@
-﻿using CommandLine;
+using CommandLine;
 
-namespace FlowBlox.CLI
+namespace FlowBlox.CLI.Options
 {
-    public class Options
+    [Verb("run", HelpText = "Execute a local or Project Space flow.")]
+    public sealed class RunProjectOptions
     {
-        [Option('p', "project", Required = true, HelpText = "Path to the FlowBlox project file.")]
+        [Option('p', "project", Required = false, HelpText = "Path to the FlowBlox project file.")]
         public string ProjectFile { get; set; }
 
         [Option("project-space-guid", Required = false,
@@ -26,10 +27,6 @@ namespace FlowBlox.CLI
 
         [Option('f', "outputfile", Required = false, HelpText = "Optional: Write runner response JSON to this file.")]
         public string OutputFile { get; set; }
-
-        [Option("abort-on-error", Required = false, Default = true,
-            HelpText = "Abort execution when a runtime error log message occurs. Default: true")]
-        public bool AbortOnError { get; set; }
 
         [Option("abort-on-warning", Required = false, Default = false,
             HelpText = "Abort execution when a runtime warning log message occurs. Default: false")]

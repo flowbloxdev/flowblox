@@ -19,7 +19,9 @@ internal sealed partial class WorkspaceIntegrationChecks
         notifications.Publish(new AppNotification
         {
             Id = notificationId,
-            Message = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Message", typeof(FlowBloxMainUITexts)),
+            Message = string.Format(
+                FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Message", typeof(FlowBloxMainUITexts)),
+                "1.2.3"),
             ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts))
         });
         try

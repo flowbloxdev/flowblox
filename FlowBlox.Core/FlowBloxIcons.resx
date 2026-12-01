@@ -497,4 +497,12 @@
     <value>Resources\view-dashboard-outline.svg;System.Byte[], mscorlib</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/view-dashboard-outline/ (Apache-2.0).</comment>
   </data>
+  <data name="alert_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\alert-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/alert-outline/ (Apache-2.0).</comment>
+  </data>
+  <data name="information_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\information-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/information-outline/ (Apache-2.0).</comment>
+  </data>
 </root>

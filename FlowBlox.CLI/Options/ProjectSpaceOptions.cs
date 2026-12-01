@@ -1,9 +1,10 @@
 using CommandLine;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 
-namespace FlowBlox.AvaloniaDesktop.CommandLine;
+namespace FlowBlox.CLI.Options;
 
-internal sealed class ProjectSpaceCommandOptions
+[Verb("project-space", HelpText = "List, download, reload or upload Project Space projects.")]
+internal sealed class ProjectSpaceOptions
 {
     [Option("list-ps-projects", HelpText = "List public Project Space projects as JSON.")]
     public bool List { get; set; }
@@ -44,6 +45,4 @@ internal sealed class ProjectSpaceCommandOptions
     [Option("classification", HelpText = "Project classification: Solution or Function. Filters lists; sets upload metadata. Existing classification is otherwise preserved.")]
     public FbProjectClassification? Classification { get; set; }
 
-    [Option("ps-help", HelpText = "Show Project Space command help without opening the UI.")]
-    public bool Help { get; set; }
 }

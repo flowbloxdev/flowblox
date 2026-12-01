@@ -108,6 +108,18 @@ namespace FlowBlox.Core
         /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
+        public static byte[] alert_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("alert_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
         public static byte[] arrow_right_thin
         {
             get
@@ -845,6 +857,18 @@ namespace FlowBlox.Core
             get
             {
                 object obj = ResourceManager.GetObject("inbox_arrow_down_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
+        public static byte[] information_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("information_outline", resourceCulture);
                 return ((byte[])(obj));
             }
         }

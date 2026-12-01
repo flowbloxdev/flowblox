@@ -356,6 +356,8 @@ namespace FlowBlox.AIAssistant.Tools
                 new GetComponentSnapshotHandler(),
                 new CreateFlowBlockHandler(),
                 new UpdateFlowBlockHandler(),
+                new GetNotificationSettingsHandler(),
+                new UpdateNotificationSettingsHandler(),
                 new DeleteFlowBlockHandler(),
                 new ConnectFlowBlocksHandler(),
                 new DisconnectFlowBlocksHandler(),

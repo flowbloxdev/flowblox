@@ -8,16 +8,16 @@ using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.AvaloniaDesktop.Interop.Windows;
 using FlowBlox.AvaloniaDesktop.Hosting;
-using FlowBlox.AvaloniaDesktop.CommandLine;
 
 namespace FlowBlox.AvaloniaDesktop;
 
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args) => ProjectSpaceCommand.IsRequested(args)
-        ? ProjectSpaceCommand.Run(args)
-        : Run(args, new DesktopStartupOptions());
+    public static int Main(string[] args)
+    {
+        return Run(args, new DesktopStartupOptions());
+    }
 
     internal static int Run(string[] args, DesktopStartupOptions options)
     {
@@ -42,6 +42,7 @@ internal static class Program
             .With(new Win32PlatformOptions { ShouldRenderOnUIThread = true, CompositionMode = new[] { Win32CompositionMode.RedirectionSurface } })
             .LogToTrace().StartWithClassicDesktopLifetime(args);
         System.Windows.Application.Current?.Shutdown();
+        Services.Updates.InstallerUpdateLauncher.LaunchPending();
         return exitCode;
     }
 }

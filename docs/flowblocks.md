@@ -12,6 +12,24 @@ FlowBlocks can define:
 - Required fields.
 - Structured inputs and outputs, depending on block type.
 
+## Input validation and notifications
+
+`ValidationFlowBlock` checks valid input conditions with AND/OR and nested groups. Configure a detailed
+`ValidationMessage` with optional field references and an Info, Warning or Error log level. It emits one
+row with `Success`, `LogLevel` and `LogMessage`; successful validation leaves the text outputs empty.
+
+`MultiValidationFlowBlock` checks an ordered list of validations, each with its own conditions and message.
+The Validations tab uses the split list editor. Only failed validations contribute to the combined `LogMessage`,
+with an optional heading and configurable separator. All validations are checked before reporting; one Error aborts
+with the complete message. The node lists messages instead of condition details. Both validation blocks share
+the same result and notification handling.
+Notification overrides apply before reporting. Error failures retain the result row and abort execution;
+Info and Warning failures keep `Success=true` and follow the runtime's warning behavior.
+
+Runtime errors always abort execution. There is no configurable stop/abort-on-error switch.
+The AI Assistant can inspect defaults and overrides with `GetNotificationSettings` and change or reset
+individual keys with `UpdateNotificationSettings`, including multiple updates and batched tool calls.
+
 ## Dataset-driven execution
 
 Flow execution is dataset-driven:

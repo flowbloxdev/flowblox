@@ -45,7 +45,6 @@ namespace FlowBlox.Core.Models.Runtime
         public bool AutoRestart { get; set; }
         public bool StepwiseExecution { get; set; }
         public bool StopOnWarning { get; set; }
-        public bool StopOnError { get; set; }
         public int StepTimeunit { get; set; }
         public int? DebuggingStepTimeunit { get; set; }
         public int EffectiveStepTimeunit => DebuggingStepTimeunit.GetValueOrDefault() > 0
@@ -111,6 +110,13 @@ namespace FlowBlox.Core.Models.Runtime
             this.Project = project;
             this.ExecutionFlowEnabled = true;
             this.Started = DateTime.Now;
+            LogMessageCreated += HandleLogMessageCreated;
+        }
+
+        private static void HandleLogMessageCreated(BaseRuntime runtime, string message, FlowBloxLogLevel logLevel)
+        {
+            if (logLevel == FlowBloxLogLevel.Error)
+                runtime.CancelExecution(RuntimeCancellationKind.AbortOnWarningOrError, message);
         }
 
         public virtual void Report(string message, FlowBloxLogLevel logLevel = FlowBloxLogLevel.Info, Exception e = null)
@@ -123,8 +129,8 @@ namespace FlowBlox.Core.Models.Runtime
 
             if (e != null)
             {
-                LogMessageCreated?.Invoke(this, "The exception is logged below.", FlowBloxLogLevel.Error);
-                LogMessageCreated?.Invoke(this, e.ToString(), FlowBloxLogLevel.Error);
+                LogMessageCreated?.Invoke(this, "The exception is logged below.", logLevel);
+                LogMessageCreated?.Invoke(this, e.ToString(), logLevel);
             }
         }
 
@@ -320,8 +326,7 @@ namespace FlowBlox.Core.Models.Runtime
 
         public void NotifyError(BaseFlowBlock baseFlowBlock, string message, Exception exception = null)
         {
-            if (StopOnError)
-                Pause = true;
+            CancelExecution(RuntimeCancellationKind.AbortOnWarningOrError, message);
 
             if (!DisableInterceptors)
             {

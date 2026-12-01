@@ -524,9 +524,9 @@ public partial class ProjectExecutionWindow : MetroWindow
         CompletionTitle.Text = Text(succeeded ? nameof(Texts.Succeeded) : nameof(Texts.Failed));
         var messages = new[]
         {
+            _entry.Response?.AbortMessage,
             _entry.Response?.ErrorMessage,
             _entry.Response?.CancellationReason,
-            _entry.Response?.AbortMessage,
             _entry.Response?.Exception,
             _entry.Response?.AbortException,
             _entry.LaunchError

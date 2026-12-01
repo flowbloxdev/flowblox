@@ -12,7 +12,6 @@
   <data name="Button_StopExecution" xml:space="preserve"><value>Ausführung stoppen</value></data>
   <data name="Button_ExportDirectory" xml:space="preserve"><value>Exportverzeichnis</value></data>
   <data name="CheckBox_StepwiseExecution" xml:space="preserve"><value>Schrittweise ausführen</value></data>
-  <data name="CheckBox_StopOnError" xml:space="preserve"><value>Bei Fehler anhalten</value></data>
   <data name="CheckBox_StopOnWarning" xml:space="preserve"><value>Bei Warnung anhalten</value></data>
   <data name="Label_DebuggingSpeedSlow" xml:space="preserve"><value>Langsam</value></data>
   <data name="Label_DebuggingSpeedFast" xml:space="preserve"><value>Schnell</value></data>

@@ -26,6 +26,7 @@
     <PackageReference Include="System.Management" Version="10.0.12" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FlowBlox.CLI\FlowBlox.CLI.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\FlowBlox.UICore\FlowBlox.UICore.csproj" />
     <ProjectReference Include="..\FlowBlox.WebServer\FlowBlox.WebServer.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\FlowBlox.RunnerHost\FlowBlox.RunnerHost.csproj" ReferenceOutputAssembly="false"
@@ -47,6 +48,12 @@
     <None Update="log4net.*.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\FlowBlox.Build\FlowBlox.Build.targets" />
+  <Target Name="CopyCLI" AfterTargets="Build">
+    <ItemGroup>
+      <CLIFiles Include="..\FlowBlox.CLI\bin\$(Configuration)\$(TargetFramework)\FlowBlox.CLI.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CLIFiles)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
   <Target Name="CopyRunnerHost" AfterTargets="Build">
     <ItemGroup>
       <RunnerFiles Include="..\FlowBlox.RunnerHost\bin\$(Configuration)\$(TargetFramework)\FlowBlox.RunnerHost.*" />
@@ -64,6 +71,10 @@
     <Copy SourceFiles="@(WebServerFiles);@(WebServerDependencies)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(WebServerStaticFiles)" DestinationFiles="@(WebServerStaticFiles->'$(TargetDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(WebServerResources)" DestinationFiles="@(WebServerResources->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishCLI" AfterTargets="Publish" Condition="'$(PublishCLI)' != 'false'">
+    <PropertyGroup><CliPublishDirectory>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</CliPublishDirectory></PropertyGroup>
+    <MSBuild Projects="..\FlowBlox.CLI\FlowBlox.CLI.csproj" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(CliPublishDirectory);RuntimeIdentifier=;SelfContained=false" />
   </Target>
   <Target Name="PublishWebServer" AfterTargets="Publish" Condition="'$(PublishWebServer)' != 'false'">
     <PropertyGroup><WebServerPublishDirectory>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</WebServerPublishDirectory></PropertyGroup>

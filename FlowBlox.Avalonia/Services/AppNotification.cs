@@ -12,11 +12,24 @@ namespace FlowBlox.AvaloniaDesktop.Services
 
     public class AppNotification
     {
+        private NotificationType _notificationType;
+        private DateTimeOffset? _expiresUtc;
+
         public string Id { get; set; }
 
         public string Message { get; set; }
 
-        public NotificationType NotificationType { get; set; } = NotificationType.None;
+        public NotificationType NotificationType
+        {
+            get => _notificationType;
+            set
+            {
+                if (value == NotificationType.Loading && _expiresUtc.HasValue)
+                    throw new InvalidOperationException("Loading notifications cannot have an expiration.");
+
+                _notificationType = value;
+            }
+        }
 
         public string ActionText { get; set; }
 
@@ -26,7 +39,17 @@ namespace FlowBlox.AvaloniaDesktop.Services
 
         public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
 
-        public DateTimeOffset? ExpiresUtc { get; set; }
+        public DateTimeOffset? ExpiresUtc
+        {
+            get => _expiresUtc;
+            set
+            {
+                if (value.HasValue && _notificationType == NotificationType.Loading)
+                    throw new InvalidOperationException("Loading notifications cannot have an expiration.");
+
+                _expiresUtc = value;
+            }
+        }
 
         public bool IsExpired => ExpiresUtc.HasValue && DateTimeOffset.UtcNow >= ExpiresUtc.Value;
     }

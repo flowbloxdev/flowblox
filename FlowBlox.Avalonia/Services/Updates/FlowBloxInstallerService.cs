@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.Updates;
 using FlowBlox.Core.Logging;
 using FlowBlox.AvaloniaDesktop.Services;
 using System;
@@ -13,8 +14,13 @@ namespace FlowBlox.AvaloniaDesktop.Services.Updates
         private readonly HttpClient _httpClient;
 
         public FlowBloxInstallerService()
+            : this(new HttpClient())
         {
-            _httpClient = new HttpClient();
+        }
+
+        internal FlowBloxInstallerService(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
         }
 
         public async Task<InstallerUpdateInfo> GetLatestInstallerUpdateAsync(string manifestUrl)
@@ -49,39 +55,71 @@ namespace FlowBlox.AvaloniaDesktop.Services.Updates
             }
         }
 
-        public async Task<string> DownloadInstallerAsync(string installerUrl, string updateDownloadDirectoryName)
+        public async Task<string> GetDownloadedInstallerAsync(InstallerUpdateInfo update, string updateDownloadDirectoryName)
         {
-            if (string.IsNullOrWhiteSpace(installerUrl))
-                return null;
-
-            if (string.IsNullOrWhiteSpace(updateDownloadDirectoryName))
+            if (update == null || string.IsNullOrWhiteSpace(updateDownloadDirectoryName))
                 return null;
 
             try
             {
-                var uri = new Uri(installerUrl);
-                var fileName = Path.GetFileName(uri.LocalPath);
-                if (string.IsNullOrWhiteSpace(fileName))
-                    return null;
+                var updateDirectory = GetUpdateDirectory(updateDownloadDirectoryName);
+                return await InstallerUpdateDownloadService.GetDownloadedInstallerAsync(update.Version, updateDirectory);
+            }
+            catch (Exception ex)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Warn("Failed to read downloaded update metadata.", ex);
+                return null;
+            }
+        }
 
-                var updateDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "FlowBlox",
-                    updateDownloadDirectoryName);
+        public async Task<string> DownloadInstallerAsync(InstallerUpdateInfo update, string updateDownloadDirectoryName)
+        {
+            if (update == null || string.IsNullOrWhiteSpace(updateDownloadDirectoryName))
+                return null;
 
-                if (!Directory.Exists(updateDir))
-                    Directory.CreateDirectory(updateDir);
+            try
+            {
+                var updateDirectory = GetUpdateDirectory(updateDownloadDirectoryName);
+                Directory.CreateDirectory(updateDirectory);
+                while (true)
+                {
+                    var existingInstaller = await GetDownloadedInstallerAsync(update, updateDownloadDirectoryName);
+                    if (existingInstaller != null)
+                        return existingInstaller;
 
-                var targetPath = Path.Combine(updateDir, fileName);
-                var data = await _httpClient.GetByteArrayAsync(uri);
-                await File.WriteAllBytesAsync(targetPath, data);
-                return targetPath;
+                    // This process owns the transfer and deliberately outlives the desktop application.
+                    using var downloader = System.Diagnostics.Process.Start(InstallerUpdateDownloader.CreateStartInfo(update, updateDirectory));
+                    if (downloader == null)
+                        throw new InvalidOperationException("The update downloader could not be started.");
+
+                    await downloader.WaitForExitAsync();
+                    if (downloader.ExitCode == 0)
+                        return await GetDownloadedInstallerAsync(update, updateDownloadDirectoryName);
+
+                    if (downloader.ExitCode != InstallerUpdateDownloadService.AlreadyRunningExitCode)
+                        throw new InvalidOperationException("The update downloader failed with exit code " + downloader.ExitCode
+                            + ". See " + Path.Combine(updateDirectory, "download.log"));
+
+                    // A previous app session already started a download. Observe its cache instead of duplicating it.
+                    while (InstallerUpdateDownloadService.IsDownloadRunning(updateDirectory))
+                    {
+                        await Task.Delay(500);
+                    }
+                }
             }
             catch (Exception ex)
             {
                 FlowBloxLogManager.Instance.GetLogger().Error("Failed to download installer update.", ex);
                 return null;
             }
+        }
+
+        private static string GetUpdateDirectory(string updateDownloadDirectoryName)
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "FlowBlox",
+                updateDownloadDirectoryName);
         }
     }
 }

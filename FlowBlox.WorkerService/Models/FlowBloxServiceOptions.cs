@@ -30,7 +30,6 @@
         public bool Restart { get; set; } = false;
         public int RestartDelaySeconds { get; set; } = 10;
 
-        public bool AbortOnError { get; set; } = true;
         public bool AbortOnWarning { get; set; } = false;
 
         public string? OutputFile { get; set; }

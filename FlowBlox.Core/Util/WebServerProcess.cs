@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.WebServer;
+using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.Core.Util;
 
@@ -67,9 +68,8 @@ public static class WebServerProcess
         using var process = GetActiveProcess();
         if (process == null)
             return;
-        // Do not kill descendant runner/browser processes: active executions have their own stop action.
-        process.Kill(entireProcessTree: false);
-        if (!process.WaitForExit(5000))
+        ApplicationShutdownListener.RequestAsync(process.Id).GetAwaiter().GetResult();
+        if (!process.WaitForExit(30000))
             throw new TimeoutException("The web server did not stop.");
     }
 }

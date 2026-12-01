@@ -63,7 +63,6 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                     ProjectSpaceGuid = isProjectSpace ? project.ProjectSpaceGuid : null,
                     ProjectSpaceVersion = isProjectSpace ? project.ProjectSpaceVersion : null,
                     AutoRestart = false,
-                    AbortOnError = true,
                     AbortOnWarning = false,
                     EnableAppNotifications = false,
                     UserFields = ProjectExecutionToolUtilities.ResolveInputParameters(

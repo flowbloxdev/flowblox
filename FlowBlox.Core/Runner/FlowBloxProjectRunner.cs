@@ -72,6 +72,14 @@ namespace FlowBlox.Core.Runner
         /// </summary>
         public static RunnerResponse Run(RunnerRequest request)
         {
+            return Run(request, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Runs a project with cooperative cancellation for application shutdown.
+        /// </summary>
+        public static RunnerResponse Run(RunnerRequest request, CancellationToken cancellationToken)
+        {
             var response = new RunnerResponse
             {
                 StartedUtc = DateTime.UtcNow
@@ -79,11 +87,14 @@ namespace FlowBlox.Core.Runner
 
             FlowBloxRuntime runtime = null;
             CancellationTokenSource timeoutCts = null;
+            CancellationTokenRegistration shutdownRegistration = default;
 
             try
             {
                 if (request == null)
                     throw new ArgumentNullException(nameof(request));
+
+                cancellationToken.ThrowIfCancellationRequested();
 
                 var hasProjectSpace = !string.IsNullOrWhiteSpace(request.ProjectSpaceGuid);
                 var hasProjectFile = !string.IsNullOrWhiteSpace(request.ProjectFile);
@@ -132,15 +143,18 @@ namespace FlowBlox.Core.Runner
                 };
 
                 runtime.ExecutionEnvironmentPrerequisiteFailed += (_, failure) => AddExecutionEnvironmentPrerequisiteFailure(response, failure);
+                shutdownRegistration = cancellationToken.Register(() => runtime.CancelExecution(
+                    RuntimeCancellationKind.UserCancellation,
+                    "Application shutdown requested."));
 
-                // Forward runtime logs and optionally abort on warnings/errors.
+                // Collect failure details; the runtime handles errors, and this host may also abort on warnings.
                 string abortReason = null;
                 string environmentPrerequisiteFailureMessage = null;
 
                 runtime.LogEntryCreated += (rt, msg, level, exception) =>
                 {
                     var environmentPrerequisiteFailure = exception as ExecutionEnvironmentPrerequisiteException;
-                    var abortOnError = request.AbortOnError && level == FlowBloxLogLevel.Error;
+                    var abortOnError = level == FlowBloxLogLevel.Error;
                     var abortOnWarning = request.AbortOnWarning && level == FlowBloxLogLevel.Warning;
                     var isAborting = rt.Aborted || abortOnError || abortOnWarning;
 
@@ -156,10 +170,10 @@ namespace FlowBlox.Core.Runner
                     if (abortReason == null)
                     {
                         if (abortOnError)
-                            abortReason = "Aborted due to an error log message.";
+                            abortReason = string.IsNullOrWhiteSpace(msg) ? "Execution failed." : msg;
 
                         if (abortOnWarning)
-                            abortReason = "Aborted due to a warning log message.";
+                            abortReason = string.IsNullOrWhiteSpace(msg) ? "Execution aborted after a warning." : msg;
 
                         if (abortReason != null)
                         {
@@ -167,9 +181,6 @@ namespace FlowBlox.Core.Runner
                             response.AbortException = exception?.ToString();
                         }
                     }
-
-                    if (abortOnError)
-                        rt.CancelExecution(RuntimeCancellationKind.AbortOnWarningOrError, abortReason);
 
                     if (abortOnWarning)
                         rt.CancelExecution(RuntimeCancellationKind.AbortOnWarningOrError, abortReason);
@@ -180,6 +191,7 @@ namespace FlowBlox.Core.Runner
                 StartDebugTimeoutIfConfigured(runtime, out timeoutCts);
 
                 Report($"Execution of project '{project.ProjectName}' started...");
+                cancellationToken.ThrowIfCancellationRequested();
                 runtime.Execute();
 
                 timeoutCts?.Cancel();
@@ -244,6 +256,7 @@ namespace FlowBlox.Core.Runner
             }
             finally
             {
+                shutdownRegistration.Dispose();
                 timeoutCts?.Cancel();
                 timeoutCts?.Dispose();
                 // The runtime logger is created lazily by the first Report call.

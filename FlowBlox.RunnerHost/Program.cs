@@ -2,6 +2,7 @@
 using FlowBlox.Core.Runner;
 using FlowBlox.Core.Runner.Contracts;
 using FlowBlox.Core.Runner.Serialization;
+using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.Core.RunnerHost
 {
@@ -18,10 +19,12 @@ namespace FlowBlox.Core.RunnerHost
 
         static int Main(string[] args)
         {
+            using var shutdown = new CancellationTokenSource();
+            using var shutdownListener = new ApplicationShutdownListener(shutdown.Cancel);
             int exitCode = RunnerExitCodes.UnknownError;
 
             Parser.Default.ParseArguments<Options>(args)
-                .WithParsed(opts => exitCode = Run(opts))
+                .WithParsed(opts => exitCode = Run(opts, shutdown.Token))
                 .WithNotParsed(_ =>
                 {
                     Console.Error.WriteLine("Invalid arguments.");
@@ -31,7 +34,7 @@ namespace FlowBlox.Core.RunnerHost
             return exitCode;
         }
 
-        private static int Run(Options options)
+        private static int Run(Options options, CancellationToken cancellationToken)
         {
             var responseFile = options.ResponseFile;
 
@@ -49,7 +52,7 @@ namespace FlowBlox.Core.RunnerHost
                 responseFile = RunnerRequestTemplatePostprocessor.ResolveTemplates(request, options.ResponseFile);
 
                 // Execute project
-                var response = FlowBloxProjectRunner.Run(request);
+                var response = FlowBloxProjectRunner.Run(request, cancellationToken);
 
                 // Ensure response directory exists
                 var responseDir = Path.GetDirectoryName(responseFile);

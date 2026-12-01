@@ -9,7 +9,9 @@ namespace FlowBlox.Core.Attributes
         [Display(Name = "NotificationType_Warning", ResourceType = typeof(FlowBloxTexts))]
         Warning,
         [Display(Name = "NotificationType_Error", ResourceType = typeof(FlowBloxTexts))]
-        Error
+        Error,
+        [Display(Name = "NotificationType_Loading", ResourceType = typeof(FlowBloxTexts))]
+        Loading
     }
 
     [AttributeUsage(AttributeTargets.Field)]

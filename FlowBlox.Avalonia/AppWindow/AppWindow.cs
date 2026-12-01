@@ -17,9 +17,11 @@ using FlowBlox.Core.Constants;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Services;
+using FlowBlox.Core.Util.Updates;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.AvaloniaDesktop.Services;
+using FlowBlox.AvaloniaDesktop.Services.Updates;
 using FlowBlox.UICore.Models;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Enums;
@@ -98,10 +100,19 @@ namespace FlowBlox.AppWindow
 
         private readonly IAppNotificationService _appNotificationService;
         private readonly IFlowBloxInstallerService _flowBloxInstallerService;
+        private readonly IUpdateShutdownService _updateShutdownService;
+        private readonly ApplicationShutdownListener _shutdownListener;
         private readonly IRuntimeStateService _runtimeStateService;
         private bool _isNotificationActionRunning;
+        private bool _isUpdateCheckRunning;
         private string _downloadedInstallerPath;
-        private string _installerPathToLaunchOnClose;
+        private InstallerUpdateInfo _latestInstallerUpdate;
+        private bool _installUpdateNow;
+        private bool _installUpdateOnClose;
+        private bool _skipUpdateInstallation;
+        private bool _shutdownForUpdatePending;
+
+        internal bool IsUpdateInstallationPending => _installUpdateOnClose;
 
 
         private FlowBloxProjectComponentProvider _componentProvider;
@@ -117,7 +128,12 @@ namespace FlowBlox.AppWindow
 
             _componentProvider = FlowBloxServiceLocator.Instance.GetService<FlowBloxProjectComponentProvider>();
             _appNotificationService = FlowBloxServiceLocator.Instance.GetService<IAppNotificationService>();
-            _flowBloxInstallerService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxInstallerService>();
+            _flowBloxInstallerService = global::FlowBlox.AvaloniaDesktop.App.StartupOptions.InstallerUpdateService
+                ?? FlowBloxServiceLocator.Instance.GetService<IFlowBloxInstallerService>();
+            _updateShutdownService = global::FlowBlox.AvaloniaDesktop.App.StartupOptions.UpdateShutdownService
+                ?? new UpdateShutdownService(AppContext.BaseDirectory, Environment.ProcessId);
+            _shutdownListener = new ApplicationShutdownListener(() =>
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(async () => await ShutdownForUpdateAsync()));
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
             _runtimeStateService.StateChanged += RuntimeStateChanged;
             _appNotificationService.NotificationsChanged += AppNotificationService_NotificationsChanged;
@@ -135,6 +151,7 @@ namespace FlowBlox.AppWindow
 
         protected override void OnClosed(EventArgs e)
         {
+            _shutdownListener.Dispose();
             DisposeShortcuts();
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             UnsubscribeCurrentChangelist();
@@ -142,6 +159,8 @@ namespace FlowBlox.AppWindow
             _runtimeStateService.StateChanged -= RuntimeStateChanged;
             _factory?.DetachContent(Workspace.Layout);
             DisposePanels();
+            if (_installUpdateOnClose)
+                LaunchInstaller(_downloadedInstallerPath);
             base.OnClosed(e);
         }
 
@@ -686,10 +705,8 @@ namespace FlowBlox.AppWindow
             await CloseApplicationControlledAsync();
         }
 
-        private async Task CloseApplicationControlledAsync(string installerPathToLaunch = null)
+        private async Task CloseApplicationControlledAsync()
         {
-            _installerPathToLaunchOnClose = installerPathToLaunch;
-
             if (FlowBloxProjectManager.Instance.ActiveProject != null)
             {
                 MessageBoxResult result = await DesktopDialogs.Messages.ShowAsync(string.Format(FlowBloxResourceUtil.GetLocalizedString("AppWindow_SaveBeforeExit_Message", typeof(FlowBloxMainUITexts)), FlowBloxProjectManager.Instance.ActiveProject.ProjectName),
@@ -705,7 +722,7 @@ namespace FlowBlox.AppWindow
                         var selectedPath = await PickSaveProjectPathAsync();
                         if (selectedPath == null)
                         {
-                            _installerPathToLaunchOnClose = null;
+                            _installUpdateNow = false;
                             return;
                         }
                         var newProjectPath = EnsureProjectFileExtension(selectedPath);
@@ -758,6 +775,8 @@ namespace FlowBlox.AppWindow
         {
             var optionsWindow = new UICore.Views.OptionsWindow();
             WpfDialogHost.ShowDialog(optionsWindow, this);
+            if (!string.IsNullOrWhiteSpace(_downloadedInstallerPath))
+                PublishDownloadedUpdateNotification();
             UpdateUI();
         }
 
@@ -808,10 +827,15 @@ namespace FlowBlox.AppWindow
                 var project = FlowBloxProject.FromFile(_recentProjectPath);
                 FlowBloxProjectManager.Instance.ActiveProjectPath = _recentProjectPath;
                 return project;
-            });
+            }, projectFilePath: _recentProjectPath);
         }
 
-        private async Task<bool> TryOpenProjectAsync(Func<FlowBloxProject> projectLoader)
+        internal async Task<bool> TryOpenProjectAsync(
+            Func<FlowBloxProject> projectLoader,
+            string projectFilePath = null,
+            string projectSpaceGuid = null,
+            int? projectSpaceVersion = null,
+            string projectSpaceEndpoint = null)
         {
             if (projectLoader == null)
                 throw new ArgumentNullException(nameof(projectLoader));
@@ -821,7 +845,7 @@ namespace FlowBlox.AppWindow
             ShowProjectLoadingOverlay();
             UpdateUI();
 
-            FlowBloxProject project;
+            FlowBloxProject project = null;
             try
             {
                 project = await Task.Run(projectLoader);
@@ -843,21 +867,23 @@ namespace FlowBlox.AppWindow
             catch (Exception e)
             {
                 var logger = FlowBloxLogManager.Instance.GetLogger();
-                logger.Exception(e);
+                var context = new
+                {
+                    ProjectName = project?.ProjectName ?? Path.GetFileNameWithoutExtension(projectFilePath),
+                    FilePath = projectFilePath ?? project?.ProjectFilePath,
+                    ProjectSpaceGuid = projectSpaceGuid ?? project?.ProjectSpaceGuid,
+                    RequestedProjectSpaceVersion = projectSpaceVersion,
+                    LoadedProjectSpaceVersion = project?.ProjectSpaceVersion,
+                    ProjectSpaceEndpoint = GetProjectEndpointForLog(projectSpaceEndpoint ?? project?.ProjectSpaceEndpointUri),
+                    FlowBloxVersion = typeof(AppWindow).Assembly.GetName().Version?.ToString()
+                };
+                logger.Error("Failed to open project. Context: " + System.Text.Json.JsonSerializer.Serialize(context), e);
 
-                await DesktopDialogs.Messages.ShowAsync(FlowBloxResourceUtil.GetLocalizedString("AppWindow_ProjectLoadFailed_Message", typeof(FlowBloxMainUITexts)),
+                await DesktopDialogs.Messages.ShowAsync(
+                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_ProjectLoadFailed_Message", typeof(FlowBloxMainUITexts)),
                     FlowBloxResourceUtil.GetLocalizedString("AppWindow_ProjectLoadFailed_Title", typeof(FlowBloxMainUITexts)),
                     MessageBoxButtons.Ok,
                     MessageBoxIcon.Warning
-                );
-
-                await DesktopDialogs.Messages.ShowAsync(FlowBloxResourceUtil.GetLocalizedString("AppWindow_ErrorReport_Message", typeof(FlowBloxMainUITexts)) + "\r\n" +
-                    "\r\n" +
-                    "Exception:" + "\r\n" +
-                    e.ToString(),
-                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_ErrorReport_Title", typeof(FlowBloxMainUITexts)),
-                    MessageBoxButtons.Ok,
-                    MessageBoxIcon.Information
                 );
 
                 return false;
@@ -887,6 +913,13 @@ namespace FlowBlox.AppWindow
             FlowBloxResourceUtil.GetLocalizedString("AppWindow_ProjectSpaceLoginRequired_Title", typeof(FlowBloxMainUITexts)),
             MessageBoxButtons.Ok,
             MessageBoxIcon.Information);
+
+        private static string GetProjectEndpointForLog(string endpoint)
+        {
+            return Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
+                ? uri.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped)
+                : null;
+        }
 
         private void OnAfterProjectOpened(FlowBloxProject project)
         {
@@ -938,7 +971,12 @@ namespace FlowBlox.AppWindow
 
         private async void AppWindow_FormClosing(object sender, global::Avalonia.Controls.WindowClosingEventArgs e)
         {
-            if (IsProjectEditingReadOnly) { e.Cancel = true; return; }
+            if (IsProjectEditingReadOnly)
+            {
+                _installUpdateNow = false;
+                e.Cancel = true;
+                return;
+            }
             if (!_webExitApproved)
             {
                 e.Cancel = true;
@@ -948,10 +986,14 @@ namespace FlowBlox.AppWindow
                 _webExitPending = true;
                 try
                 {
-                    if (await ConfirmWebServerExitAsync())
+                    if (await ConfirmApplicationExitAsync())
                     {
                         _webExitApproved = true;
                         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => Close());
+                    }
+                    else
+                    {
+                        _installUpdateNow = false;
                     }
                 }
                 finally
@@ -961,7 +1003,6 @@ namespace FlowBlox.AppWindow
                 return;
             }
             SaveLayout();
-            if (!string.IsNullOrWhiteSpace(_installerPathToLaunchOnClose)) LaunchInstaller(_installerPathToLaunchOnClose);
             _appNotificationService.NotificationsChanged -= AppNotificationService_NotificationsChanged;
         }
 
@@ -1195,8 +1236,12 @@ private void itmUndo_Click(object sender, EventArgs e)
             await CheckForUpdatesAsync(showMessageWhenNoUpdate: false);
         }
 
-        private async Task CheckForUpdatesAsync(bool showMessageWhenNoUpdate)
+        internal async Task CheckForUpdatesAsync(bool showMessageWhenNoUpdate)
         {
+            if (_isNotificationActionRunning || _isUpdateCheckRunning)
+                return;
+
+            _isUpdateCheckRunning = true;
             try
             {
                 var manifestUrl = FlowBloxOptions.GetOptionInstance()
@@ -1228,18 +1273,28 @@ private void itmUndo_Click(object sender, EventArgs e)
                     return;
                 }
 
+                _latestInstallerUpdate = latestUpdate;
+                // A cached older installer must never remain armed after discovering a newer release.
+                _downloadedInstallerPath = null;
                 var currentVersion = FlowBloxVersionHelper.ParseComparableVersion(System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString());
                 if (latestUpdate.Version > currentVersion)
                 {
-                    _appNotificationService.Publish(new AppNotification
+                    _downloadedInstallerPath = await _flowBloxInstallerService.GetDownloadedInstallerAsync(latestUpdate, UpdateDownloadDirectoryName);
+                    if (!string.IsNullOrWhiteSpace(_downloadedInstallerPath))
                     {
-                        Id = UpdateNotificationId,
-                        Message = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Message", typeof(FlowBloxMainUITexts)),
-                        ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts)),
-                        ActionType = AppNotificationActionType.DownloadUpdateInstaller,
-                        ActionData = latestUpdate.InstallerUrl,
-                        ExpiresUtc = DateTimeOffset.UtcNow.Add(DefaultNotificationLifetime)
-                    });
+                        PublishDownloadedUpdateNotification();
+                        return;
+                    }
+
+                    if (FlowBloxOptions.GetOptionInstance()
+                        .GetOption(OptionsConstants.UpdatesAutoDownload)?.GetValueBoolean() ?? true)
+                    {
+                        await DownloadLatestUpdateAsync();
+                    }
+                    else
+                    {
+                        PublishUpdateDownloadNotification();
+                    }
                 }
                 else
                 {
@@ -1256,6 +1311,10 @@ private void itmUndo_Click(object sender, EventArgs e)
                     FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateCheck_Exception_Message", typeof(FlowBloxMainUITexts)),
                     DefaultNotificationLifetime);
             }
+            finally
+            {
+                _isUpdateCheckRunning = false;
+            }
         }
 
         private bool LaunchInstaller(string installerPath)
@@ -1265,11 +1324,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = installerPath,
-                    UseShellExecute = true
-                });
+                InstallerUpdateLauncher.Schedule(installerPath);
 
                 return true;
             }
@@ -1277,6 +1332,165 @@ private void itmUndo_Click(object sender, EventArgs e)
             {
                 FlowBloxLogManager.Instance.GetLogger().Error("Failed to start installer.", ex);
                 return false;
+            }
+        }
+
+        private static bool InstallUpdatesOnExit => FlowBloxOptions.GetOptionInstance()
+            .GetOption(OptionsConstants.UpdatesInstallOnExit)?.GetValueBoolean() ?? true;
+
+        internal async Task<bool> ConfirmApplicationExitAsync()
+        {
+            _installUpdateOnClose = !_skipUpdateInstallation && !string.IsNullOrWhiteSpace(_downloadedInstallerPath)
+                && (_installUpdateNow || InstallUpdatesOnExit);
+            if (_skipUpdateInstallation)
+                return true;
+
+            if (!_installUpdateOnClose)
+                return await ConfirmWebServerExitAsync();
+
+            var messages = FlowBloxServiceLocator.Instance.GetService<IMessageBoxService>();
+            try
+            {
+                if (_webOperation)
+                    throw new InvalidOperationException("A web server operation is still in progress.");
+
+                var targets = await Task.Run(_updateShutdownService.GetTargets);
+                if (targets.Count > 0)
+                {
+                    var result = await messages.ShowAsync(
+                        string.Format(
+                            FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_StopProcesses_Message", typeof(FlowBloxMainUITexts)),
+                            string.Join(Environment.NewLine, targets.Select(target => target.DisplayName))),
+                        FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_StopProcesses_Title", typeof(FlowBloxMainUITexts)),
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+                    if (result != MessageBoxResult.Yes)
+                    {
+                        _installUpdateOnClose = false;
+                        return true;
+                    }
+
+                    await Task.Run(() => _updateShutdownService.StopAsync(targets));
+                }
+
+                await messages.ShowAsync(
+                    string.Format(
+                        FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_Information_Message", typeof(FlowBloxMainUITexts)),
+                        _latestInstallerUpdate.Version),
+                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_Information_Title", typeof(FlowBloxMainUITexts)),
+                    MessageBoxButtons.Ok,
+                    MessageBoxIcon.Information);
+
+                if ((await Task.Run(_updateShutdownService.GetTargets)).Count > 0)
+                    throw new InvalidOperationException("FlowBlox processes or services are still running after update preparation.");
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _installUpdateOnClose = false;
+                FlowBloxLogManager.Instance.GetLogger().Error("Failed to shut down FlowBlox processes and services for an update.", ex);
+                await messages.ShowAsync(
+                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_ShutdownFailed_Message", typeof(FlowBloxMainUITexts)),
+                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_Information_Title", typeof(FlowBloxMainUITexts)),
+                    MessageBoxButtons.Ok,
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+        }
+
+        private async Task ShutdownForUpdateAsync()
+        {
+            if (_shutdownForUpdatePending)
+                return;
+
+            _shutdownForUpdatePending = true;
+            try
+            {
+                _skipUpdateInstallation = true;
+                _runtimeStateService.CurrentRuntime?.CancelExecution(
+                    FlowBlox.Core.Models.Runtime.Debugging.RuntimeCancellationKind.UserCancellation,
+                    "Application shutdown requested for update installation.");
+                for (var attempt = 0; attempt < 120 && _runtimeStateService.IsRuntimeActive; attempt++)
+                    await Task.Delay(250);
+
+                if (_runtimeStateService.IsRuntimeActive)
+                    throw new TimeoutException("The desktop runtime did not stop for update installation.");
+
+                await CloseApplicationControlledAsync();
+            }
+            catch (Exception ex)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Error("Failed to close the desktop application for an update.", ex);
+            }
+            finally
+            {
+                _skipUpdateInstallation = false;
+                _shutdownForUpdatePending = false;
+            }
+        }
+
+        private void PublishDownloadedUpdateNotification()
+        {
+            _appNotificationService.Publish(new AppNotification
+            {
+                Id = UpdateNotificationId,
+                Message = string.Format(
+                    FlowBloxResourceUtil.GetLocalizedString(
+                        InstallUpdatesOnExit ? "AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" : "AppWindow_Notification_UpdateDownloaded_Message",
+                        typeof(FlowBloxMainUITexts)),
+                    _latestInstallerUpdate.Version),
+                ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateInstallDownloaded_Action_Text", typeof(FlowBloxMainUITexts)),
+                ActionType = AppNotificationActionType.InstallDownloadedUpdate,
+                ActionData = _downloadedInstallerPath
+            });
+        }
+
+        private void PublishUpdateDownloadNotification(bool downloadFailed = false)
+        {
+            _appNotificationService.Publish(new AppNotification
+            {
+                Id = UpdateNotificationId,
+                Message = string.Format(
+                    FlowBloxResourceUtil.GetLocalizedString(
+                        downloadFailed ? "AppWindow_Notification_UpdateDownloadFailed_Message" : "AppWindow_Notification_UpdateAvailable_Message",
+                        typeof(FlowBloxMainUITexts)),
+                    _latestInstallerUpdate.Version),
+                ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts)),
+                ActionType = AppNotificationActionType.DownloadUpdateInstaller,
+                ActionData = _latestInstallerUpdate.InstallerUrl
+            });
+        }
+
+        private async Task DownloadLatestUpdateAsync()
+        {
+            _appNotificationService.Dismiss(UpdateStatusNotificationId);
+            _appNotificationService.Publish(new AppNotification
+            {
+                Id = UpdateNotificationId,
+                Message = string.Format(
+                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateDownloading_Message", typeof(FlowBloxMainUITexts)),
+                    _latestInstallerUpdate.Version),
+                NotificationType = FlowBlox.Core.Attributes.NotificationType.Loading,
+                ActionType = AppNotificationActionType.None
+            });
+
+            try
+            {
+                var installerPath = await _flowBloxInstallerService.DownloadInstallerAsync(_latestInstallerUpdate, UpdateDownloadDirectoryName);
+                if (string.IsNullOrWhiteSpace(installerPath))
+                {
+                    PublishUpdateDownloadNotification(downloadFailed: true);
+                    return;
+                }
+
+                _downloadedInstallerPath = installerPath;
+                PublishDownloadedUpdateNotification();
+            }
+            catch (Exception ex)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Error("Failed to download the latest update installer.", ex);
+                PublishUpdateDownloadNotification(downloadFailed: true);
             }
         }
 
@@ -1314,7 +1528,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         private async void lblNotificationAction_Click(object sender, EventArgs e)
         {
-            if (_isNotificationActionRunning)
+            if (_isNotificationActionRunning || _isUpdateCheckRunning)
                 return;
 
             var notification = _appNotificationService.GetCurrentNotification();
@@ -1328,25 +1542,7 @@ private void itmUndo_Click(object sender, EventArgs e)
                 switch (notification.ActionType)
                 {
                     case AppNotificationActionType.DownloadUpdateInstaller:
-                        var installerPath = await _flowBloxInstallerService.DownloadInstallerAsync(notification.ActionData, UpdateDownloadDirectoryName);
-                        if (string.IsNullOrWhiteSpace(installerPath))
-                        {
-                            PublishUpdateStatusNotification(
-                                FlowBloxResourceUtil.GetLocalizedString("AppWindow_UpdateInstall_Failed_Message", typeof(FlowBloxMainUITexts)),
-                                DefaultNotificationLifetime);
-                            break;
-                        }
-
-                        _downloadedInstallerPath = installerPath;
-                        _appNotificationService.Publish(new AppNotification
-                        {
-                            Id = UpdateNotificationId,
-                            Message = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateDownloaded_Message", typeof(FlowBloxMainUITexts)),
-                            ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateInstallDownloaded_Action_Text", typeof(FlowBloxMainUITexts)),
-                            ActionType = AppNotificationActionType.InstallDownloadedUpdate,
-                            ActionData = installerPath,
-                            ExpiresUtc = DateTimeOffset.UtcNow.Add(DefaultNotificationLifetime)
-                        });
+                        await DownloadLatestUpdateAsync();
                         break;
                     case AppNotificationActionType.InstallDownloadedUpdate:
                         var pathToInstall = notification.ActionData;
@@ -1355,8 +1551,8 @@ private void itmUndo_Click(object sender, EventArgs e)
 
                         if (!string.IsNullOrWhiteSpace(pathToInstall))
                         {
-                            _appNotificationService.Dismiss(notification.Id);
-                            await CloseApplicationControlledAsync(pathToInstall);
+                            _installUpdateNow = true;
+                            await CloseApplicationControlledAsync();
                         }
                         break;
                     case AppNotificationActionType.None:
@@ -1484,7 +1680,10 @@ private void itmUndo_Click(object sender, EventArgs e)
                 FlowBloxProjectManager.Instance.ActiveProjectPath = null;
 
                 return loadedProject;
-            });
+            },
+            projectSpaceGuid: projectGuid,
+            projectSpaceVersion: projectSpaceVersion,
+            projectSpaceEndpoint: baseUrl);
         }
 
         private async void itmFbProjects_Click(object sender, EventArgs e)

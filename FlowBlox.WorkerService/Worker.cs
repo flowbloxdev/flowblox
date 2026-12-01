@@ -62,7 +62,7 @@ namespace FlowBlox.WorkerService
                     RunnerResponse response;
                     try
                     {
-                        response = FlowBloxProjectRunner.Run(request);
+                        response = FlowBloxProjectRunner.Run(request, stoppingToken);
                     }
                     catch (Exception ex)
                     {
@@ -138,7 +138,6 @@ namespace FlowBlox.WorkerService
                 ProjectSpaceVersion = cfg.ProjectSpaceVersion,
 
                 AutoRestart = cfg.Restart,
-                AbortOnError = cfg.AbortOnError,
                 AbortOnWarning = cfg.AbortOnWarning,
 
                 UserFields = cfg.UserFields ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),

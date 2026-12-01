@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
-using FlowBlox.AvaloniaDesktop.CommandLine;
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Logging;
 using FlowBlox.AvaloniaDesktop.Hosting;
@@ -30,7 +29,7 @@ public partial class App : Application
                     await Task.Delay(500);
                     if (StartupOptions.EnableInteractiveStartup) await new FlowBloxAutoLoginExecutor().TryAutoLoginAsync();
                     var window = AppWindow.AppWindow.Instance;
-                    new Parser().ParseArguments<Options>(desktop.Args ?? Array.Empty<string>()).WithParsed(options =>
+                    new Parser().ParseArguments<DesktopLaunchOptions>(desktop.Args ?? Array.Empty<string>()).WithParsed(options =>
                     {
                         window.SetProjectFile(options.ProjectFile);
                         window.SetProjectSpaceGuid(options.ProjectSpaceGuid);

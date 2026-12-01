@@ -88,7 +88,6 @@ namespace FlowBlox.Core.Constants
         public const string RuntimeCacheMode = "Runtime.CacheMode";
         public const string RuntimeDebuggingStepTimeunit = "Runtime.Debugging.StepTimeunit";
         public const string RuntimeDebuggingStepwiseExecution = "Runtime.Debugging.StepwiseExecution";
-        public const string RuntimeDebuggingStopOnError = "Runtime.Debugging.StopOnError";
         public const string RuntimeDebuggingStopOnWarning = "Runtime.Debugging.StopOnWarning";
         public const string RuntimeProblemTracingMaxFieldValueLength = "Runtime.ProblemTracing.MaxFieldValueLength";
         public const string RuntimeStepTimeunit = "Runtime.StepTimeunit";
@@ -107,6 +106,8 @@ namespace FlowBlox.Core.Constants
         public const string UIStyle = "UI.Style";
 
         public const string UpdatesInstallerManifestUrl = "Updates.InstallerManifestUrl";
+        public const string UpdatesInstallOnExit = "Updates.InstallOnExit";
+        public const string UpdatesAutoDownload = "Updates.AutoDownload";
 
         public const string PopUpMediaDownloadQuickStartCompleted = "PopUp.MediaDownload.QuickStartCompleted";
         public const string PopUpFFmpegMediaDownloadQuickStartCompleted = "PopUp.FFmpegMediaDownload.QuickStartCompleted";

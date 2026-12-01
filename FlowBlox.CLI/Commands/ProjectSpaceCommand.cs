@@ -2,9 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using CommandLine;
-using CommandLine.Text;
-using FlowBlox.AvaloniaDesktop.Interop.Windows;
+using FlowBlox.CLI.Options;
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
@@ -15,34 +13,15 @@ using FlowBlox.Core.Util.Projects;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
-namespace FlowBlox.AvaloniaDesktop.CommandLine;
+namespace FlowBlox.CLI.Commands;
 
 internal static class ProjectSpaceCommand
 {
-    public static bool IsRequested(string[] args) => args.Any(argument =>
-        argument == "--list-ps-projects" || argument.StartsWith("--download-ps-project", StringComparison.Ordinal)
-        || argument.StartsWith("--upload-ps-project", StringComparison.Ordinal)
-        || argument.StartsWith("--reload-ps-project", StringComparison.Ordinal) || argument == "--ps-help");
-
-    public static int Run(string[] args)
+    public static int Run(ProjectSpaceOptions options)
     {
-        CommandConsole.Attach();
-        using var parser = new Parser(settings => settings.HelpWriter = null);
-        var parsed = parser.ParseArguments<ProjectSpaceCommandOptions>(args);
-        if (parsed is not Parsed<ProjectSpaceCommandOptions> success)
-        {
-            Console.Error.WriteLine(HelpText.AutoBuild(parsed));
-            return parsed.Errors.All(error => error is HelpRequestedError || error is VersionRequestedError) ? 0 : 2;
-        }
-        if (success.Value.Help)
-        {
-            Console.Out.WriteLine(HelpText.AutoBuild(parser.ParseArguments<ProjectSpaceCommandOptions>(new[] { "--help" })));
-            return 0;
-        }
-
         try
         {
-            ExecuteAsync(success.Value).GetAwaiter().GetResult();
+            ExecuteAsync(options).GetAwaiter().GetResult();
             return 0;
         }
         catch (Exception exception)
@@ -53,17 +32,17 @@ internal static class ProjectSpaceCommand
         }
     }
 
-    private static async Task ExecuteAsync(ProjectSpaceCommandOptions options)
+    private static async Task ExecuteAsync(ProjectSpaceOptions options)
     {
         if ((options.List ? 1 : 0) + (options.Download != null ? 1 : 0)
             + (options.Upload != null ? 1 : 0) + (options.Reload != null ? 1 : 0) != 1)
-            throw new ArgumentException("Specify exactly one Project Space command. Use --ps-help for usage.");
+            throw new ArgumentException("Specify exactly one Project Space command. Use project-space --help for usage.");
         if (options.Query != null && !options.List || options.Directory != null && options.Download == null
             || options.Mine && !options.List || options.Mine && options.Private
             || options.Overwrite && options.Download == null && options.Reload == null || options.New && options.Upload == null
             || options.Description != null && options.Upload == null || options.Visibility != null && options.Upload == null
             || options.Classification != null && options.Upload == null && !options.List)
-            throw new ArgumentException("An option does not apply to the selected command. Use --ps-help for usage.");
+            throw new ArgumentException("An option does not apply to the selected command. Use project-space --help for usage.");
         if (options.Reload != null && !options.Overwrite)
             throw new ArgumentException("Reload discards local project changes. Pass --overwrite to confirm replacement.");
 

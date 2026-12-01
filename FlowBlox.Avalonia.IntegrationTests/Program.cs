@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.Updates;
 using System;
 using System.IO;
 using FlowBlox.AvaloniaDesktop.Hosting;
@@ -9,6 +10,27 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--shutdown-test-process")
+        {
+            using var stop = new System.Threading.CancellationTokenSource();
+            using var listener = new global::FlowBlox.Core.Util.Updates.ApplicationShutdownListener(() =>
+            {
+                File.WriteAllText(args[1] + ".stopped", "Cooperative shutdown accepted.");
+                stop.Cancel();
+            });
+            File.WriteAllText(args[1], "Ready");
+            return stop.Token.WaitHandle.WaitOne(TimeSpan.FromSeconds(60)) ? 0 : 1;
+        }
+
+        if (args.Length == 4 && args[0] == "--start-update-download")
+        {
+            var update = new global::FlowBlox.AvaloniaDesktop.Services.Updates.InstallerUpdateInfo(new Version(args[1]), args[2]);
+            using var downloader = System.Diagnostics.Process.Start(
+                global::FlowBlox.AvaloniaDesktop.Services.Updates.InstallerUpdateDownloader.CreateStartInfo(update, args[3]));
+            System.Threading.Thread.Sleep(TimeSpan.FromSeconds(60));
+            return 0;
+        }
+
         // Emulate normal application startup for WPF pack URIs and application
         // metadata. WPF otherwise resolves /Icons/... against this runner executable.
         System.Reflection.Assembly.SetEntryAssembly(typeof(AvaloniaDesktop.App).Assembly);
@@ -22,6 +44,8 @@ internal static class Program
             && args[2] != "--list-view-edit-only"
             && args[2] != "--single-line-editors-only"
             && args[2] != "--dashboard-only"
+            && args[2] != "--updates-only"
+            && args[2] != "--project-open-errors-only"
             && args[2] != "--launcher-only"
             && args[2] != "--execution-views-only"
             && args[2] != "--password-editors-only"
@@ -30,7 +54,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--updates-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -53,6 +77,12 @@ internal static class Program
             {
                 WorkspaceDirectory = directory,
                 EnableInteractiveStartup = false,
+                InstallerUpdateService = args.Length == 3 && args[2] == "--updates-only"
+                    ? new InstallerUpdateScenarioService()
+                    : null,
+                UpdateShutdownService = args.Length == 3 && args[2] == "--updates-only"
+                    ? new UpdateShutdownScenarioService()
+                    : null,
                 OnStarted = async window => passed = args.Length == 3 && args[2] == "--node-styling-only"
                     ? await new WorkspaceIntegrationChecks(window).RunNodeStylingAsync(directory)
                     : args.Length == 3 && args[2] == "--assistant-project-live"
@@ -67,6 +97,8 @@ internal static class Program
                     fieldSelectionOnly: args.Length == 3 && args[2] == "--field-selection-only",
                     singleLineEditorsOnly: args.Length == 3 && args[2] == "--single-line-editors-only",
                     dashboardOnly: args.Length == 3 && args[2] == "--dashboard-only",
+                    updatesOnly: args.Length == 3 && args[2] == "--updates-only",
+                    projectOpenErrorsOnly: args.Length == 3 && args[2] == "--project-open-errors-only",
                     launcherOnly: args.Length == 3 && args[2] == "--launcher-only",
                     quickStartsOnly: args.Length == 3 && args[2] == "--quick-starts-only",
                     executionViewsOnly: args.Length == 3 && args[2] == "--execution-views-only",

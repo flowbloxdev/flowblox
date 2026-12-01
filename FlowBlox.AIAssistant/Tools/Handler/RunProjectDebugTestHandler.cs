@@ -106,7 +106,6 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 {
                     ProjectFile = projectFile,
                     AutoRestart = false,
-                    AbortOnError = false,
                     AbortOnWarning = false,
                     EnableAppNotifications = false,
                     UserFields = inputParameters,

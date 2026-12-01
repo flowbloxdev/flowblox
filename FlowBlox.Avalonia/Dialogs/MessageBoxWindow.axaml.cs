@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using System.Linq;
 using FlowBlox.Core;
 using Avalonia;
@@ -23,8 +22,8 @@ internal sealed partial class MessageBoxWindow : Window
     private static readonly Regex InfoBoxPattern = new(
         @"^:::box info(?: (?<icon>bulb|alert))?[^\S\r\n]*\r?\n(?<text>[\s\S]*?)\r?\n:::[^\S\r\n]*(?=\r?$)",
         RegexOptions.Multiline | RegexOptions.CultureInvariant);
-    private static readonly Geometry BulbGeometry = LoadIconGeometry(FlowBloxIcons.lightbulb_outline);
-    private static readonly Geometry AlertGeometry = LoadIconGeometry(FlowBloxIcons.alert_circle_outline);
+    private static readonly Geometry BulbGeometry = SvgIconGeometry.Parse(FlowBloxIcons.lightbulb_outline);
+    private static readonly Geometry AlertGeometry = SvgIconGeometry.Parse(FlowBloxIcons.alert_circle_outline);
     private static readonly IBrush InfoForeground = Brush.Parse("#D7D7DA");
     private static readonly IBrush BulbBrush = Brush.Parse("#E6C86E");
     private static readonly IBrush AlertBrush = Brush.Parse("#E6BD65");
@@ -101,13 +100,6 @@ internal sealed partial class MessageBoxWindow : Window
     {
         if (text.Length > 0)
             blocks.Children.Add(CreateMessageText(text, false));
-    }
-
-    private static Geometry LoadIconGeometry(byte[] svg)
-    {
-        var document = XDocument.Parse(System.Text.Encoding.UTF8.GetString(svg));
-        var path = document.Descendants().Single(element => element.Name.LocalName == "path");
-        return Geometry.Parse(path.Attribute("d").Value);
     }
 
     private static global::Avalonia.Controls.Grid CreateInfoHint(string text, string iconName)

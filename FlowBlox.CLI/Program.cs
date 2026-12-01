@@ -1,8 +1,11 @@
-﻿using CommandLine;
+using CommandLine;
+using FlowBlox.CLI.Commands;
+using FlowBlox.CLI.Options;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Runner;
 using FlowBlox.Core.Runner.Contracts;
 using FlowBlox.Core.Runner.Serialization;
+using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.CLI
 {
@@ -10,21 +13,29 @@ namespace FlowBlox.CLI
     {
         static int Main(string[] args)
         {
-            var exitCode = 1;
+            using var shutdown = new CancellationTokenSource();
+            using var shutdownListener = new ApplicationShutdownListener(shutdown.Cancel);
+            // Keep the existing execution syntax available while exposing explicit command groups.
+            if (args.Length > 0 && args[0].StartsWith('-') && args[0] is not ("--help" or "--version"))
+                args = ["run", .. args];
 
-            Parser.Default.ParseArguments<Options>(args)
-                .WithParsed(opts => exitCode = RunWithOptions(opts))
-                .WithNotParsed(_ =>
-                {
-                    WriteColored("Error parsing arguments.", ConsoleColor.Red);
-                    exitCode = 1;
-                });
-
-            return exitCode;
+            return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions, DownloadUpdateOptions, PrepareUpdateOptions>(args)
+                .MapResult(
+                    (RunProjectOptions options) => RunWithOptions(options, shutdown.Token),
+                    (ProjectSpaceOptions options) => ProjectSpaceCommand.Run(options),
+                    (DownloadUpdateOptions options) => UpdateDownloadCommand.RunAsync(options, shutdown.Token).GetAwaiter().GetResult(),
+                    (PrepareUpdateOptions options) => UpdatePreparationCommand.RunAsync(options).GetAwaiter().GetResult(),
+                    errors => errors.All(error => error is HelpRequestedError or HelpVerbRequestedError or VersionRequestedError) ? 0 : 2);
         }
 
-        private static int RunWithOptions(Options options)
+        private static int RunWithOptions(RunProjectOptions options, CancellationToken cancellationToken)
         {
+            if (string.IsNullOrWhiteSpace(options.ProjectFile) && string.IsNullOrWhiteSpace(options.ProjectSpaceGuid))
+            {
+                WriteColored("Error: --project or --project-space-guid is required.", ConsoleColor.Red);
+                return 2;
+            }
+
             if (options.ProjectSpaceVersion.HasValue && string.IsNullOrWhiteSpace(options.ProjectSpaceGuid))
             {
                 WriteColored("Error: --project-space-version requires --project-space-guid.", ConsoleColor.Red);
@@ -38,7 +49,6 @@ namespace FlowBlox.CLI
                 ProjectSpaceVersion = options.ProjectSpaceVersion,
 
                 AutoRestart = options.Restart,
-                AbortOnError = options.AbortOnError,
                 AbortOnWarning = options.AbortOnWarning,
 
                 UserFields = ParseKeyValueArgs(options.DynamicParameters),
@@ -61,7 +71,7 @@ namespace FlowBlox.CLI
 
                 WriteColored($"Starting execution of project '{displayName}'...", ConsoleColor.Gray);
 
-                var response = FlowBloxProjectRunner.Run(request);
+                var response = FlowBloxProjectRunner.Run(request, cancellationToken);
 
                 if (!string.IsNullOrWhiteSpace(options.OutputFile))
                 {
@@ -82,7 +92,7 @@ namespace FlowBlox.CLI
                     {
                         Console.WriteLine();
                         Console.WriteLine("Press any key to exit.");
-                        Console.ReadKey();
+                        WaitForExitKey(cancellationToken);
                     }
 
                     return response.ExitCode;
@@ -94,7 +104,7 @@ namespace FlowBlox.CLI
                 {
                     Console.WriteLine();
                     Console.WriteLine("Press any key to exit.");
-                    Console.ReadKey();
+                    WaitForExitKey(cancellationToken);
                 }
 
                 return response.ExitCode;
@@ -114,6 +124,23 @@ namespace FlowBlox.CLI
                 FlowBloxLogLevel.Info => ConsoleColor.Gray,
                 _ => ConsoleColor.White
             };
+        }
+
+        private static void WaitForExitKey(CancellationToken cancellationToken)
+        {
+            if (Console.IsInputRedirected)
+                return;
+
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                if (Console.KeyAvailable)
+                {
+                    Console.ReadKey();
+                    return;
+                }
+                if (cancellationToken.WaitHandle.WaitOne(100))
+                    return;
+            }
         }
 
         private static void WriteColored(string message, ConsoleColor color)

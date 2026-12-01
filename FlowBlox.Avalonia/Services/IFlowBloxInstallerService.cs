@@ -7,6 +7,8 @@ namespace FlowBlox.AvaloniaDesktop.Services
     {
         Task<InstallerUpdateInfo> GetLatestInstallerUpdateAsync(string manifestUrl);
 
-        Task<string> DownloadInstallerAsync(string installerUrl, string updateDownloadDirectoryName);
+        Task<string> GetDownloadedInstallerAsync(InstallerUpdateInfo update, string updateDownloadDirectoryName);
+
+        Task<string> DownloadInstallerAsync(InstallerUpdateInfo update, string updateDownloadDirectoryName);
     }
 }

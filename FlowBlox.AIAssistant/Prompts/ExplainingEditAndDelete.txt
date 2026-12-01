@@ -34,6 +34,11 @@ Known BaseFlowBlock collection semantics:
 - `TestDefinitions`: ManagedObject reference collection; use Link/Unlink.
 - `GenerationStrategies`: FlowBloxReactiveObject collection; use path-based nested updates, never Link/Unlink.
 
+FlowBlock notification settings:
+- Load GetNotificationSettings and UpdateNotificationSettings with GetToolDefinitions before use.
+- Read notification keys, defaults and effective levels, then update levels or reset individual keys to their defaults.
+- Error severity aborts execution; use notification overrides for intentional severity changes.
+
 Typed index GetOrCreate (reactive-only collections):
 - Optional syntax: /Collection/<index>:<FullTypeName>/...
 - Needed mainly for abstract/polymorphic base types.

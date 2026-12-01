@@ -785,7 +785,6 @@ namespace FlowBlox.UICore.ViewModels
                 ProjectSpaceGuid = string.IsNullOrWhiteSpace(task.ProjectSpaceGuid) ? null : task.ProjectSpaceGuid,
                 ProjectSpaceVersion = task.ProjectSpaceVersion,
                 AutoRestart = false,
-                AbortOnError = true,
                 AbortOnWarning = false,
                 UserFields = new Dictionary<string, string>(task.UserFields, StringComparer.OrdinalIgnoreCase),
                 OptionOverrides = task.OptionOverrides

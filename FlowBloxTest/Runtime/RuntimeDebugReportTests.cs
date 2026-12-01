@@ -22,6 +22,12 @@ public sealed class RuntimeDebugReportTests
         var debugger = runtime.Interceptors.OfType<RuntimeDebuggingInterceptor>().Single();
         debugger.NotifyBeforeRuntimeStarted();
         var exception = new InvalidOperationException("Diagnostic details");
+        var exceptionLevels = new List<FlowBloxLogLevel>();
+        runtime.LogMessageCreated += (_, message, severity) =>
+        {
+            if (message == exception.ToString())
+                exceptionLevels.Add(severity);
+        };
 
         runtime.Report("Info noise");
         runtime.Report("Repeated problem", level, exception);
@@ -35,7 +41,8 @@ public sealed class RuntimeDebugReportTests
         Assert.HasCount(2, result.Protocol.Where(entry => entry.EventType == level.ToString()).ToList());
         Assert.IsFalse(result.Protocol.Any(entry => entry.Message.Contains("Info noise")));
         Assert.IsFalse(runtime.Pause);
-        Assert.IsFalse(runtime.Aborted);
+        Assert.AreEqual(level == FlowBloxLogLevel.Error, runtime.Aborted);
+        CollectionAssert.AreEqual(new[] { level, level }, exceptionLevels);
     }
 
     [TestMethod]

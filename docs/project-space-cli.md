@@ -1,53 +1,53 @@
 # Project Space command line
 
-The Avalonia `FlowBlox.exe` supports Project Space commands without opening the desktop UI.
-Normal `--project` and `--projectSpaceGuid` arguments continue to open the application.
+`FlowBlox.CLI.exe project-space` provides Project Space commands without loading Avalonia or WPF UI.
+The desktop application keeps its normal project-opening arguments; CLI execution uses the `run` command.
 Only the latest Project Space content is used; version selection is not part of these commands.
 
 ## Commands
 
 ```powershell
 # Help; no UI and no login.
-.\FlowBlox.exe --ps-help | Out-String
+.\FlowBlox.CLI.exe project-space --help | Out-String
 
 # List public projects anonymously, optionally searching their names.
-.\FlowBlox.exe --list-ps-projects --query "IMAP" | Out-String
+.\FlowBlox.CLI.exe project-space --list-ps-projects --query "IMAP" | Out-String
 
 # List your private projects using remembered credentials.
-.\FlowBlox.exe --list-ps-projects --private | ConvertFrom-Json
+.\FlowBlox.CLI.exe project-space --list-ps-projects --private | ConvertFrom-Json
 
 # Include your own public projects as well.
-.\FlowBlox.exe --list-ps-projects --mine | ConvertFrom-Json
+.\FlowBlox.CLI.exe project-space --list-ps-projects --mine | ConvertFrom-Json
 
 # Filter by project purpose; omit this option to include all classifications.
-.\FlowBlox.exe --list-ps-projects --classification Function | ConvertFrom-Json
+.\FlowBlox.CLI.exe project-space --list-ps-projects --classification Function | ConvertFrom-Json
 
 # Download to the configured project directory.
-.\FlowBlox.exe --download-ps-project <PS-GUID> --private | Out-String
+.\FlowBlox.CLI.exe project-space --download-ps-project <PS-GUID> --private | Out-String
 
 # Choose a different working directory; explicitly replace existing local files.
-.\FlowBlox.exe --download-ps-project <PS-GUID> --private --directory .\work --overwrite | Out-String
+.\FlowBlox.CLI.exe project-space --download-ps-project <PS-GUID> --private --directory .\work --overwrite | Out-String
 
 # Refresh an existing hybrid project in place from the current online content.
-.\FlowBlox.exe --reload-ps-project .\work\Example.fbprj --overwrite | Out-String
+.\FlowBlox.CLI.exe project-space --reload-ps-project .\work\Example.fbprj --overwrite | Out-String
 
 # Reload a private project using remembered credentials.
-.\FlowBlox.exe --reload-ps-project .\work\Example.fbprj --overwrite --private | Out-String
+.\FlowBlox.CLI.exe project-space --reload-ps-project .\work\Example.fbprj --overwrite --private | Out-String
 
 # Update the PS project bound to a local file. An unbound file creates a new private project.
-.\FlowBlox.exe --upload-ps-project .\work\Example.fbprj | Out-String
+.\FlowBlox.CLI.exe project-space --upload-ps-project .\work\Example.fbprj | Out-String
 
 # Create a separate private PS project from an existing project.
-.\FlowBlox.exe --upload-ps-project .\work\Example.fbprj --new | Out-String
+.\FlowBlox.CLI.exe project-space --upload-ps-project .\work\Example.fbprj --new | Out-String
 
 # Explicitly choose visibility. An existing project's visibility is otherwise preserved.
-.\FlowBlox.exe --upload-ps-project .\work\Example.fbprj --visibility public | Out-String
+.\FlowBlox.CLI.exe project-space --upload-ps-project .\work\Example.fbprj --visibility public | Out-String
 
 # Classify a reusable function or a complete solution. Existing classification is otherwise preserved.
-.\FlowBlox.exe --upload-ps-project .\work\Example.fbprj --classification Function | Out-String
+.\FlowBlox.CLI.exe project-space --upload-ps-project .\work\Example.fbprj --classification Function | Out-String
 ```
 
-The PowerShell pipeline waits for the Windows GUI executable and captures its console output.
+The CLI writes directly to standard output and standard error.
 For scripts that must inspect the exit code, use `Start-Process -Wait -PassThru` with
 `-RedirectStandardOutput` and `-RedirectStandardError`. No separate console window is allocated.
 
@@ -123,7 +123,7 @@ description unless overridden with `--description`. A new project with automatic
 requires `--description`. This option is rejected while automatic transfer is enabled.
 New projects are private by default; `--new` on a bound project also assigns a new internal project identity.
 
-When wiring shared PS flows, set Execute Project to `AbortOnError=true`, `AbortOnWarning=false`.
+When wiring shared PS flows, keep `AbortOnWarning=false` on Execute Project. Errors always abort execution.
 
 ## AI Assistant
 

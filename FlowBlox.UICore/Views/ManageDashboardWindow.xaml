@@ -18,7 +18,7 @@
     <DockPanel Margin="12">
         <Border Style="{DynamicResource FlowBlox.DialogHeader}" DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal">
-                <icons:PackIconMaterial Kind="ViewDashboardOutline" Width="28" Height="28" Margin="0,0,10,0"
+                <icons:PackIconMaterial Kind="CogOutline" Width="28" Height="28" Margin="0,0,10,0"
                                        Foreground="{DynamicResource FlowBlox.Brush.DialogHeaderText}" VerticalAlignment="Center" />
                 <TextBlock Style="{DynamicResource FlowBlox.DialogHeaderTitle}" Text="{x:Static texts:ManageDashboardWindow.Title}" />
             </StackPanel>

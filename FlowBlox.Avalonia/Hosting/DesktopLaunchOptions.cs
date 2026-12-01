@@ -1,8 +1,8 @@
 using CommandLine;
 
-namespace FlowBlox.AvaloniaDesktop.CommandLine
+namespace FlowBlox.AvaloniaDesktop.Hosting
 {
-    public class Options
+    internal sealed class DesktopLaunchOptions
     {
         [Option('p', "project", Required = false, HelpText = "Set path to project file.")]
         public string ProjectFile { get; set; }

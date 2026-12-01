@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.EventLog;
+using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.WorkerService
 {
@@ -48,7 +49,9 @@ namespace FlowBlox.WorkerService
 
             builder.Services.AddHostedService<Worker>();
 
-            var host = builder.Build();
+            using var host = builder.Build();
+            using var shutdownListener = new ApplicationShutdownListener(
+                host.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication);
 
             await host.RunAsync();
             return 0;

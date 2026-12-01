@@ -286,10 +286,17 @@
 		<value>Could Not Open Page</value>
 	</data>
   <data name="AppWindow_ProjectLoadFailed_Message" xml:space="preserve">
-		<value>The project could not be fully loaded. When you close this window, an error report will be generated automatically. Please also check the log files for more details about the causes of the problem.</value>
+		<value>A problem occurred while opening the project.
+
+Possible causes and next steps:
+• The project may be incompatible with this FlowBlox version. Choose Help > Check for updates... and install any available update.
+• The project may be in an invalid state. Please contact its creator.
+• For other problems, choose Help > Report a problem to report an issue on GitHub.
+
+Technical details have been recorded in the log.</value>
 	</data>
   <data name="AppWindow_ProjectLoadFailed_Title" xml:space="preserve">
-		<value>Project Not Fully Loaded</value>
+		<value>Could Not Open Project</value>
 	</data>
   <data name="AppWindow_ProjectNotice_Title" xml:space="preserve">
 		<value>Notice on Open</value>
@@ -347,17 +354,51 @@ The application will now restart to restore a clean environment.</value>
 		<value>The update could not be installed. Please try again later or download the current version from the website.</value>
 	</data>
   <data name="AppWindow_Notification_UpdateAvailable_Message" xml:space="preserve">
-		<value>A new FlowBlox update is available.</value>
+		<value>FlowBlox {0} is available.</value>
 	</data>
   <data name="AppWindow_Notification_UpdateAvailable_Action_Text" xml:space="preserve">
 		<value>Download update</value>
 	</data>
   <data name="AppWindow_Notification_UpdateDownloaded_Message" xml:space="preserve">
-		<value>The update installer has been downloaded.</value>
+		<value>The update to FlowBlox {0} has been downloaded and is ready to install.</value>
 	</data>
   <data name="AppWindow_Notification_UpdateInstallDownloaded_Action_Text" xml:space="preserve">
-		<value>Install update</value>
+		<value>Install now</value>
 	</data>
+  <data name="AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" xml:space="preserve">
+    <value>The update to FlowBlox {0} has been downloaded and will be installed automatically when FlowBlox exits.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateDownloading_Message" xml:space="preserve">
+    <value>The update to FlowBlox {0} is downloading in the background. You can continue working.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateDownloadFailed_Message" xml:space="preserve">
+    <value>The update to FlowBlox {0} could not be downloaded. Please try again later.</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_StopProcesses_Title" xml:space="preserve">
+    <value>Install FlowBlox update?</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_StopProcesses_Message" xml:space="preserve">
+    <value>The following applications or services from this FlowBlox installation are still running:
+
+{0}
+
+Close them so the update can be installed?
+
+:::box info alert
+Running executions will be stopped in a controlled manner. Please save any changes in other FlowBlox windows. If you choose No, FlowBlox will exit without installing the update; the downloaded package will be kept.
+:::</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_Information_Title" xml:space="preserve">
+    <value>Install FlowBlox update</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_Information_Message" xml:space="preserve">
+    <value>FlowBlox will now close. The update to version {0} will then be installed using the package that has already been downloaded.
+
+Windows may display a security or administrator permission prompt during installation.</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_ShutdownFailed_Message" xml:space="preserve">
+    <value>Not all FlowBlox applications or services could be shut down. The update has not been started and FlowBlox will remain open. Please close the remaining applications or services and try again. The downloaded update will be kept. Technical details have been recorded in the log.</value>
+  </data>
   <data name="AppWindow_VisitOnline_Text" xml:space="preserve">
 		<value>Open FlowBlox website</value>
 	</data>
@@ -735,9 +776,6 @@ The application will now restart to restore a clean environment.</value>
 	</data>
   <data name="RuntimeView_cbStepwiseExecution_Text" xml:space="preserve">
 		<value>&amp;Run step by step</value>
-	</data>
-  <data name="RuntimeView_cbStopOnError_Text" xml:space="preserve">
-		<value>Stop on &amp;error</value>
 	</data>
   <data name="RuntimeView_cbStopOnWarning_Text" xml:space="preserve">
 		<value>Stop on &amp;warning</value>

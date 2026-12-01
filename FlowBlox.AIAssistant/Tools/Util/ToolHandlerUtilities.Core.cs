@@ -43,8 +43,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
             nameof(BaseFlowBlock.IterationContext),              // Computed; use snapshots/project JSON and AssociatedIterationContext.
             nameof(BaseFlowBlock.Location),                      // Available in snapshots/project JSON.
             nameof(BaseFlowBlock.NextFlowBlocks),                // Derived from connections; available in snapshots/project JSON.
-            nameof(BaseFlowBlock.NotificationTypes),             // Notifications are not exposed to the AI Assistant.
-            nameof(BaseFlowBlock.OverriddenNotificationEntries), // Notifications are not exposed to the AI Assistant.
+            nameof(BaseFlowBlock.NotificationTypes),             // Use GetNotificationSettings.
+            nameof(BaseFlowBlock.OverriddenNotificationEntries), // Use UpdateNotificationSettings.
             nameof(BaseFlowBlock.Parent),                        // Runtime-only relationship.
             nameof(BaseFlowBlock.ReferencedFlowBlocks),          // Managed by connection tools; available in snapshots/project JSON.
             nameof(BaseFlowBlock.Size),                          // Available in snapshots/project JSON.

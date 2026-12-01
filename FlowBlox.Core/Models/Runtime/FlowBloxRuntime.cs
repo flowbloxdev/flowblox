@@ -22,7 +22,6 @@ namespace FlowBlox.Core.Models.Runtime
             this.StepTimeunit = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeStepTimeunit].GetValueInt();
             this.StepwiseExecution = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeDebuggingStepwiseExecution].Value.ToLower().Equals("true");
             this.StopOnWarning = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeDebuggingStopOnWarning].Value.ToLower().Equals("true");
-            this.StopOnError = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeDebuggingStopOnError].Value.ToLower().Equals("true");
             this.AutoRestart = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeAutoRestart].Value.ToLower().Equals("true");
         }
 

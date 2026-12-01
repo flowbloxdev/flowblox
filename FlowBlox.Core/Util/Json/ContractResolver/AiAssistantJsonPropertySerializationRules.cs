@@ -1,5 +1,6 @@
 using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util.Compression;
 using FlowBlox.Core.Util.Json.Converters;
@@ -15,6 +16,13 @@ namespace FlowBlox.Core.Util.Json.ContractResolver
         private static readonly HashSet<string> IgnoredComponentPropertyNames = new(StringComparer.Ordinal)
         {
             nameof(FlowBloxComponent.Version)
+        };
+
+        private static readonly HashSet<string> IgnoredFlowBlockPropertyNames = new(StringComparer.Ordinal)
+        {
+            nameof(BaseFlowBlock.NotificationTypes),
+            nameof(BaseFlowBlock.OverriddenNotificationEntries),
+            nameof(BaseFlowBlock.HasOverriddenNotifications)
         };
 
         private static readonly HashSet<string> IgnoredProjectPropertyNames = new(StringComparer.Ordinal)
@@ -35,6 +43,11 @@ namespace FlowBlox.Core.Util.Json.ContractResolver
             // The preview duplicates StringValue and does not apply the password masking rule.
             if (member.DeclaringType == typeof(FieldElement) &&
                 property.PropertyName == nameof(FieldElement.ShortStringValue))
+                return true;
+
+            var declaringType = member.DeclaringType;
+            if (declaringType != null && typeof(BaseFlowBlock).IsAssignableFrom(declaringType)
+                && IgnoredFlowBlockPropertyNames.Contains(property.PropertyName))
                 return true;
 
             return member.DeclaringType == typeof(FlowBloxComponent) &&

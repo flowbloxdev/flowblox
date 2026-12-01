@@ -46,7 +46,9 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool projectSpaceOnly = false,
         bool listViewEditOnly = false,
         bool dashboardOnly = false,
-        bool singleLineEditorsOnly = false)
+        bool singleLineEditorsOnly = false,
+        bool updatesOnly = false,
+        bool projectOpenErrorsOnly = false)
     {
         var results = new List<string>();
         string error = null;
@@ -59,6 +61,17 @@ internal sealed partial class WorkspaceIntegrationChecks
         }
         try
         {
+            if (updatesOnly)
+            {
+                await CheckInstallerUpdatesAsync(Check, directory);
+                await CheckUpdateDownloadNotificationsAsync(Check);
+                return true;
+            }
+            if (projectOpenErrorsOnly)
+            {
+                await CheckProjectOpenFailureAsync(Check, directory);
+                return true;
+            }
             if (singleLineEditorsOnly)
             {
                 await CheckSingleLineEditorSizingAsync(directory, Check);

@@ -26,6 +26,7 @@ using System.Text.Json;
 using static FlowBlox.Core.Util.RunnerHostResolver;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util.Projects;
+using FlowBlox.Core.Util.Updates;
 using FlowBlox.Core.Util.DeepCopier;
 using JsonIgnore = Newtonsoft.Json.JsonIgnoreAttribute;
 
@@ -95,15 +96,6 @@ namespace FlowBlox.Core.Models.FlowBlocks
             GroupName = "ExecuteProjectFlowBlock_Groups_Project",
             Order = 2)]
         public int? ProjectSpaceVersion { get; set; }
-
-        [Display(
-            Name = "ExecuteProjectFlowBlock_AbortOnError",
-            Description = "ExecuteProjectFlowBlock_AbortOnError_Description",
-            ResourceType = typeof(FlowBloxTexts),
-            GroupName = "ExecuteProjectFlowBlock_Groups_Project",
-            Order = 3)]
-        [FlowBloxUI(UISelectionButtons.None)]
-        public bool AbortOnError { get; set; } = true;
 
         [Display(
             Name = "ExecuteProjectFlowBlock_AbortOnWarning",
@@ -300,7 +292,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 WriteJson(requestFile, request);
 
-                _ = StartRunnerHost(cmd, requestFile, responseFile);
+                _ = StartRunnerHost(cmd, requestFile, responseFile, runtime);
 
                 if (!File.Exists(responseFile))
                     throw new InvalidOperationException($"RunnerHost did not create a response file: {responseFile}");
@@ -333,17 +325,21 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 if (!response.Success)
                 {
-                    runtime.Report($"{projectContext}: Execution failed (ExitCode={response.ExitCode}).", FlowBloxLogLevel.Error);
+                    var failureMessage = !string.IsNullOrWhiteSpace(response.AbortMessage)
+                        ? response.AbortMessage
+                        : !string.IsNullOrWhiteSpace(response.ErrorMessage)
+                            ? response.ErrorMessage
+                            : $"Execution failed (ExitCode={response.ExitCode}).";
+                    runtime.Report($"{projectContext}: {failureMessage}", FlowBloxLogLevel.Error);
                     foreach (var error in new[] { response.ErrorMessage, response.AbortMessage, response.Exception, response.AbortException }
                         .Where(message => !string.IsNullOrWhiteSpace(message))
+                        .Where(message => !string.Equals(message, failureMessage, StringComparison.Ordinal))
                         .Distinct(StringComparer.Ordinal))
                         runtime.Report($"{projectContext}: {error}", FlowBloxLogLevel.Error);
 
                     runtime.CancelExecution(
                         RuntimeCancellationKind.Unknown,
-                        string.IsNullOrWhiteSpace(response.ErrorMessage)
-                            ? $"Child project execution failed (ExitCode={response.ExitCode})."
-                            : response.ErrorMessage);
+                        failureMessage);
                     return;
                 }
 
@@ -395,7 +391,6 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 ProjectSpaceCacheOnly = true,
 
                 AutoRestart = false, // hard requirement
-                AbortOnError = AbortOnError,
                 AbortOnWarning = AbortOnWarning,
                 EnableAppNotifications = runtime.EnableAppNotifications && EnableAppNotifications,
                 UserFields = userFields,
@@ -403,7 +398,11 @@ namespace FlowBlox.Core.Models.FlowBlocks
             };
         }
 
-        private static int StartRunnerHost(RunnerHostCommand runnerHostCommand, string requestFile, string responseFile)
+        private static int StartRunnerHost(
+            RunnerHostCommand runnerHostCommand,
+            string requestFile,
+            string responseFile,
+            BaseRuntime runtime)
         {
             var psi = new ProcessStartInfo
             {
@@ -413,9 +412,24 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 CreateNoWindow = true
             };
 
-            using var proc = Process.Start(psi);
+            using var proc = Process.Start(psi)
+                ?? throw new InvalidOperationException("The child RunnerHost could not be started.");
+            using var cancellation = runtime.GetCancellationToken().Register(() => RequestRunnerShutdown(runtime, proc));
             proc.WaitForExit();
             return proc.ExitCode;
+        }
+
+        private static void RequestRunnerShutdown(BaseRuntime runtime, Process process)
+        {
+            try
+            {
+                if (!process.HasExited)
+                    ApplicationShutdownListener.RequestAsync(process.Id).GetAwaiter().GetResult();
+            }
+            catch (Exception exception)
+            {
+                runtime.Report("Failed to request cooperative shutdown of the child RunnerHost.", FlowBloxLogLevel.Warning, exception);
+            }
         }
 
         private static void WriteJson(string path, object obj)

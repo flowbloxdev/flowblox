@@ -69,8 +69,8 @@ else
     private string ErrorDetails => string.Join(Environment.NewLine, new[]
     {
         _entry?.LaunchError,
-        _entry?.Response?.ErrorMessage,
         _entry?.Response?.AbortMessage,
+        _entry?.Response?.ErrorMessage,
         _entry?.Response?.CancellationReason,
         _entry?.Response?.Exception,
         _entry?.Response?.AbortException

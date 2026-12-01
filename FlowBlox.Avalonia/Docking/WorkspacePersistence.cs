@@ -10,7 +10,7 @@ namespace FlowBlox.AvaloniaDesktop.Docking;
 
 public static class WorkspacePersistence
 {
-    private static readonly string DirectoryPath = App.StartupOptions.WorkspaceDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlowBlox", "Avalonia");
+    private static readonly string DirectoryPath = App.StartupOptions.WorkspaceDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlowBlox", "avalonia");
     private static readonly DockSerializer Serializer = new();
     private static string _lastLayout;
     private static WindowBounds _lastWindow;

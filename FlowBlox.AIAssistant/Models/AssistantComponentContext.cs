@@ -105,6 +105,10 @@ namespace FlowBlox.AIAssistant.Models
                         string.Equals(item is FieldElement field ? field.FullyQualifiedName : item.Name,
                             args.Value<string>("name"), StringComparison.OrdinalIgnoreCase))!);
                     return;
+                case "UpdateNotificationSettings":
+                    EnsureWritable(Registry.GetFlowBlocks().FirstOrDefault(item =>
+                        string.Equals(item.Name, args.Value<string>("flowBlockName"), StringComparison.OrdinalIgnoreCase))!);
+                    return;
                 case "CreateField":
                     if (Target is not BaseResultFlowBlock source ||
                         !string.Equals(source.Name, args.Value<string>("sourceFlowBlockName"), StringComparison.OrdinalIgnoreCase))

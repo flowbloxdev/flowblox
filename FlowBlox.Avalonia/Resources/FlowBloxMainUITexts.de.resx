@@ -283,10 +283,17 @@
 		<value>Seite konnte nicht geöffnet werden</value>
 	</data>
   <data name="AppWindow_ProjectLoadFailed_Message" xml:space="preserve">
-		<value>Das Projekt konnte nicht vollständig geladen werden. Beim Schließen dieses Fensters wird automatisch ein Fehlerbericht generiert. Bitte prüfen Sie zusätzlich die Logdateien, um weitere Details zu den Ursachen des Problems zu erhalten.</value>
+		<value>Beim Öffnen des Projekts ist ein Problem aufgetreten.
+
+Mögliche Ursachen und nächste Schritte:
+• Das Projekt ist möglicherweise nicht mit dieser FlowBlox-Version kompatibel. Wählen Sie Hilfe > Nach aktualisierter Version suchen... und installieren Sie verfügbare Updates.
+• Das Projekt befindet sich möglicherweise in einem fehlerhaften Zustand. Bitte melden Sie dies dem Ersteller des Projekts.
+• Bei sonstigen Problemen können Sie über Hilfe > Problem melden ein Problem auf GitHub melden.
+
+Technische Details wurden im Log protokolliert.</value>
 	</data>
   <data name="AppWindow_ProjectLoadFailed_Title" xml:space="preserve">
-		<value>Projekt nicht vollständig geladen</value>
+		<value>Projekt konnte nicht geöffnet werden</value>
 	</data>
   <data name="AppWindow_ProjectNotice_Title" xml:space="preserve">
 		<value>Hinweis beim Öffnen</value>
@@ -721,9 +728,6 @@ Die Anwendung wird jetzt neu gestartet, um eine saubere Umgebung wiederherzustel
   <data name="RuntimeView_cbStepwiseExecution_Text" xml:space="preserve">
 		<value>Schrittweise &amp;ausführen</value>
 	</data>
-  <data name="RuntimeView_cbStopOnError_Text" xml:space="preserve">
-		<value>Bei &amp;Fehler anhalten</value>
-	</data>
   <data name="RuntimeView_cbStopOnWarning_Text" xml:space="preserve">
 		<value>Bei &amp;Warnung anhalten</value>
 	</data>
@@ -801,16 +805,50 @@ Der RecursiveCall-Flow-Block ruft den verbundenen, früheren Ziel-Flow-Block ern
     <value>Zuletzt geöffnete Projekte</value>
   </data>
   <data name="AppWindow_Notification_UpdateAvailable_Message" xml:space="preserve">
-    <value>Ein neues FlowBlox-Update ist verfügbar.</value>
+    <value>FlowBlox {0} ist verfügbar.</value>
   </data>
   <data name="AppWindow_Notification_UpdateAvailable_Action_Text" xml:space="preserve">
     <value>Update herunterladen</value>
   </data>
   <data name="AppWindow_Notification_UpdateDownloaded_Message" xml:space="preserve">
-    <value>Das Update-Installationspaket wurde heruntergeladen.</value>
+    <value>Das Update auf FlowBlox {0} wurde heruntergeladen und ist bereit zur Installation.</value>
   </data>
   <data name="AppWindow_Notification_UpdateInstallDownloaded_Action_Text" xml:space="preserve">
-    <value>Update installieren</value>
+    <value>Jetzt installieren</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" xml:space="preserve">
+    <value>Das Update auf FlowBlox {0} wurde heruntergeladen und wird beim Beenden von FlowBlox automatisch installiert.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateDownloading_Message" xml:space="preserve">
+    <value>Das Update auf FlowBlox {0} wird im Hintergrund heruntergeladen. Sie können weiterarbeiten.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateDownloadFailed_Message" xml:space="preserve">
+    <value>Das Update auf FlowBlox {0} konnte nicht heruntergeladen werden. Bitte versuchen Sie es später erneut.</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_StopProcesses_Title" xml:space="preserve">
+    <value>FlowBlox-Update installieren?</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_StopProcesses_Message" xml:space="preserve">
+    <value>Folgende Anwendungen oder Dienste dieser FlowBlox-Installation sind noch aktiv:
+
+{0}
+
+Sollen diese beendet werden, damit das Update installiert werden kann?
+
+:::box info alert
+Laufende Ausführungen werden kontrolliert beendet. Bitte speichern Sie Änderungen in anderen FlowBlox-Fenstern. Bei Nein wird FlowBlox ohne Update-Installation beendet; das heruntergeladene Paket bleibt erhalten.
+:::</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_Information_Title" xml:space="preserve">
+    <value>FlowBlox-Update installieren</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_Information_Message" xml:space="preserve">
+    <value>FlowBlox wird jetzt beendet. Anschließend wird das Update auf Version {0} mit dem bereits heruntergeladenen Installationspaket installiert.
+
+Windows kann dabei eine Sicherheits- oder Berechtigungsabfrage anzeigen.</value>
+  </data>
+  <data name="AppWindow_UpdateInstall_ShutdownFailed_Message" xml:space="preserve">
+    <value>Nicht alle FlowBlox-Anwendungen oder -Dienste konnten beendet werden. Die Installation wurde nicht gestartet und FlowBlox bleibt geöffnet. Bitte beenden Sie die noch laufenden Anwendungen oder Dienste und versuchen Sie es erneut. Das heruntergeladene Update bleibt erhalten. Technische Details wurden im Log protokolliert.</value>
   </data>
   <data name="SplashWindow_LabelMessage_Text" xml:space="preserve">
     <value>Build, Test, and Run Flows - Visually or with AI. Always Under Your Control.</value>

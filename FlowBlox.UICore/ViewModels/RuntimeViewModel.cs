@@ -24,7 +24,6 @@ namespace FlowBlox.UICore.ViewModels
         private bool _initialized;
         private bool _stepwiseExecution;
         private bool _stopOnWarning;
-        private bool _stopOnError;
         private int _debuggingStepTimeunit;
 
         public RuntimeViewModel()
@@ -76,20 +75,6 @@ namespace FlowBlox.UICore.ViewModels
                 _stopOnWarning = value;
                 OnPropertyChanged(nameof(StopOnWarning));
                 ApplyBooleanRuntimeOption(OptionsConstants.RuntimeDebuggingStopOnWarning, value, runtime => runtime.StopOnWarning = value);
-            }
-        }
-
-        public bool StopOnError
-        {
-            get => _stopOnError;
-            set
-            {
-                if (_stopOnError == value)
-                    return;
-
-                _stopOnError = value;
-                OnPropertyChanged(nameof(StopOnError));
-                ApplyBooleanRuntimeOption(OptionsConstants.RuntimeDebuggingStopOnError, value, runtime => runtime.StopOnError = value);
             }
         }
 
@@ -169,12 +154,10 @@ namespace FlowBlox.UICore.ViewModels
 
             _stepwiseExecution = GetBooleanOption(OptionsConstants.RuntimeDebuggingStepwiseExecution);
             _stopOnWarning = GetBooleanOption(OptionsConstants.RuntimeDebuggingStopOnWarning);
-            _stopOnError = GetBooleanOption(OptionsConstants.RuntimeDebuggingStopOnError);
             _debuggingStepTimeunit = CoerceDebuggingStepTimeunit(GetIntegerOption(OptionsConstants.RuntimeDebuggingStepTimeunit));
 
             OnPropertyChanged(nameof(StepwiseExecution));
             OnPropertyChanged(nameof(StopOnWarning));
-            OnPropertyChanged(nameof(StopOnError));
             OnPropertyChanged(nameof(DebuggingStepTimeunit));
             OnPropertyChanged(nameof(DebuggingStepTimeunitText));
 
@@ -224,7 +207,6 @@ namespace FlowBlox.UICore.ViewModels
 
             _runtime.StepwiseExecution = StepwiseExecution;
             _runtime.StopOnWarning = StopOnWarning;
-            _runtime.StopOnError = StopOnError;
             _runtime.DebuggingStepTimeunit = _debuggingStepTimeunit;
         }
 

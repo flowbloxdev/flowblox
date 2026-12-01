@@ -16,7 +16,7 @@ internal static class ProjectShortcutIcons
     public static Bitmap MoreActions { get; } = Create(FlowBloxIcons.dots_horizontal, new SKColor(0xF5, 0xF5, 0xF5));
     public static Bitmap ClearList { get; } = Create(FlowBloxIcons.delete, new SKColor(0xD9, 0x88, 0x7E));
     public static Bitmap Hide { get; } = Create(FlowBloxIcons.eye_off_outline, new SKColor(0xC5, 0xCA, 0xD1));
-    public static Bitmap Dashboard { get; } = Create(FlowBloxIcons.view_dashboard_outline, new SKColor(0xF5, 0xF5, 0xF5));
+    public static Bitmap Dashboard { get; } = Create(FlowBloxIcons.cog_outline, new SKColor(0xF5, 0xF5, 0xF5));
 
     private static Bitmap Create(byte[] svg, SKColor color)
     {
