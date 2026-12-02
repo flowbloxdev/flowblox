@@ -2,16 +2,50 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:dock="using:Dock.Avalonia.Themes.Fluent"
              x:Class="FlowBlox.AvaloniaDesktop.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#22252B" />
+    <SolidColorBrush x:Key="WorkspaceSurfaceBrush" Color="#252F38" />
+    <SolidColorBrush x:Key="WorkspaceBorderBrush" Color="#45606B" />
+    <LinearGradientBrush x:Key="WorkspaceChromeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Color="#2C3B43" Offset="0" />
+      <GradientStop Color="#252C34" Offset="1" />
+    </LinearGradientBrush>
+    <StaticResource x:Key="DockThemeBackgroundBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <StaticResource x:Key="DockThemeControlBackgroundBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="WorkspaceBackgroundBrush" />
+    <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="#28343D" />
+    <LinearGradientBrush x:Key="DockSurfaceHeaderActiveBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Color="#365563" Offset="0" />
+      <GradientStop Color="#2D424F" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DockBorderSubtleBrush" Color="#45606B" />
+    <StaticResource x:Key="DockBorderStrongBrush" ResourceKey="WorkspaceBorderBrush" />
+    <SolidColorBrush x:Key="DockSeparatorBrush" Color="#45606B" />
+    <SolidColorBrush x:Key="DockSplitterIdleBrush" Color="#32454F" />
+    <StaticResource x:Key="DockDocumentTabStripBackgroundBrush" ResourceKey="WorkspaceSurfaceBrush" />
+    <SolidColorBrush x:Key="DockTabForegroundBrush" Color="#BCCDD4" />
+    <SolidColorBrush x:Key="DockTabActiveForegroundBrush" Color="#E3EFF2" />
+    <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="#365563" />
+    <SolidColorBrush x:Key="DockTabHoverBackgroundBrush" Color="#3A535F" />
+    <SolidColorBrush x:Key="DockDocumentTabSelectedForegroundBrush" Color="#E3EFF2" />
+    <SolidColorBrush x:Key="DockDocumentTabPointerOverForegroundBrush" Color="#E3EFF2" />
+    <SolidColorBrush x:Key="DockChromeButtonForegroundBrush" Color="#BCCDD4" />
+    <SolidColorBrush x:Key="DockChromeButtonHoverBackgroundBrush" Color="#486876" />
+    <SolidColorBrush x:Key="DockChromeButtonPressedBackgroundBrush" Color="#334B56" />
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <dock:DockFluentTheme />
     <Style Selector="Window">
       <Setter Property="FontFamily" Value="Segoe UI" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Background" Value="#343434" />
+      <Setter Property="Background" Value="{DynamicResource WorkspaceBackgroundBrush}" />
     </Style>
     <Style Selector="Menu">
-      <Setter Property="Background" Value="#444444" />
+      <Setter Property="Background" Value="{DynamicResource WorkspaceChromeBrush}" />
     </Style>
     <Style Selector="MenuItem">
       <Setter Property="MinHeight" Value="24" />

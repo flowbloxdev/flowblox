@@ -136,7 +136,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Portable ONNX export · Model files exceed 1 GB; export needs additional disk space and RAM. CPU, CUDA or DirectML at runtime. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Portable ONNX export - Model files exceed 1 GB; export needs additional disk space and RAM. CPU, CUDA or DirectML at runtime. ähnelt.
         /// </summary>
         public static string ExtractiveQADetails
         {
@@ -224,7 +224,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die CPU download: about 4.9 GB · Plan for roughly 6–8 GB RAM or more, depending on context. CPU, CUDA or DirectML. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die CPU download: about 4.9 GB - Plan for roughly 6-8 GB RAM or more, depending on context. CPU, CUDA or DirectML. ähnelt.
         /// </summary>
         public static string Phi4MiniDetails
         {
@@ -279,7 +279,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die CPU download: about 2.6 GB · Plan for roughly 6–8 GB RAM or more, depending on context. CPU, CUDA or DirectML. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die CPU download: about 2.6 GB - Plan for roughly 6-8 GB RAM or more, depending on context. CPU, CUDA or DirectML. ähnelt.
         /// </summary>
         public static string Qwen3InstructDetails
         {

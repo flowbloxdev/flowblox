@@ -262,7 +262,7 @@ public partial class AppWindow
             Project = project,
             Execution = execution,
             Detail = execution == null ? string.Join(Environment.NewLine, project.Name, project.ProjectFile, project.ApiEndpoint) :
-                $"{status} · {execution.StartedUtc.ToLocalTime():g}",
+                $"{status} - {execution.StartedUtc.ToLocalTime():g}",
             OpenText = execution == null ? Texts.Open : FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString(
                 nameof(Texts.ViewExecution), typeof(Texts)),
             RunText = Texts.Execute,

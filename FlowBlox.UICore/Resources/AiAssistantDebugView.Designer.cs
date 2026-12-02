@@ -114,7 +114,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Context estimate: {0:N0} tokens · Effective input limit: {1:N0} tokens. Cached tokens count in full. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Context estimate: {0:N0} tokens - Effective input limit: {1:N0} tokens. Cached tokens count in full. ähnelt.
         /// </summary>
         public static string ContextStatistics
         {
@@ -169,7 +169,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die {0:N0} of {1:N0} messages · {2:N0} of {3:N0} estimated tokens ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0:N0} of {1:N0} messages - {2:N0} of {3:N0} estimated tokens ähnelt.
         /// </summary>
         public static string FilteredSystemStatistics
         {
@@ -235,7 +235,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Active history: {0:N0} tokens · Summarized history: {1:N0} tokens (local estimates) ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Active history: {0:N0} tokens - Summarized history: {1:N0} tokens (local estimates) ähnelt.
         /// </summary>
         public static string HistoryStatistics
         {
@@ -323,7 +323,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die {0:N0} selected · {1} ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0:N0} selected - {1} ähnelt.
         /// </summary>
         public static string SelectionStatistics
         {

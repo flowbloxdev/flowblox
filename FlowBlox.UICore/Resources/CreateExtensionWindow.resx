@@ -121,7 +121,7 @@
   <value>Please use the format CompanyName.ProjectName.ExtensionName. The ExtensionName must exactly match the assembly name (without file extension).</value>
 </data>
   <data name="Hint_Description" xml:space="preserve">
-  <value>The description should consist of 1–2 sentences summarizing the extension.</value>
+  <value>The description should consist of 1-2 sentences summarizing the extension.</value>
 </data>
   <data name="Label_Name" xml:space="preserve">
   <value>Name</value>

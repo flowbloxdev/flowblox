@@ -22,6 +22,7 @@ using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.AvaloniaDesktop.Services.Updates;
+using FlowBlox.AvaloniaDesktop.Commands;
 using FlowBlox.UICore.Models;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Enums;
@@ -262,8 +263,6 @@ namespace FlowBlox.AppWindow
             {
                 Id = ProjectGuidChangedNotificationId,
                 Message = message,
-                ActionText = string.Empty,
-                ActionType = AppNotificationActionType.None,
                 ExpiresUtc = DateTimeOffset.UtcNow.Add(DefaultNotificationLifetime)
             });
         }
@@ -1437,12 +1436,26 @@ private void itmUndo_Click(object sender, EventArgs e)
                 Id = UpdateNotificationId,
                 Message = string.Format(
                     FlowBloxResourceUtil.GetLocalizedString(
-                        InstallUpdatesOnExit ? "AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" : "AppWindow_Notification_UpdateDownloaded_Message",
+                        "AppWindow_Notification_UpdateDownloaded_Message",
                         typeof(FlowBloxMainUITexts)),
                     _latestInstallerUpdate.Version),
-                ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateInstallDownloaded_Action_Text", typeof(FlowBloxMainUITexts)),
-                ActionType = AppNotificationActionType.InstallDownloadedUpdate,
-                ActionData = _downloadedInstallerPath
+                UiActions =
+                [
+                    new NotificationUiAction
+                    {
+                        Id = "update.install",
+                        Text = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateInstallDownloaded_Action_Text", typeof(FlowBloxMainUITexts)),
+                        Command = new AsyncActionCommand(() => RunUpdateNotificationActionAsync(InstallDownloadedUpdateAsync))
+                    }
+                ],
+                UiOptions =
+                [
+                    new NotificationToggleOption(InstallUpdatesOnExit, TrySetInstallUpdatesOnExit)
+                    {
+                        Id = "update.installOnExit",
+                        Label = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateInstallOnExit_Label", typeof(FlowBloxMainUITexts))
+                    }
+                ]
             });
         }
 
@@ -1456,9 +1469,15 @@ private void itmUndo_Click(object sender, EventArgs e)
                         downloadFailed ? "AppWindow_Notification_UpdateDownloadFailed_Message" : "AppWindow_Notification_UpdateAvailable_Message",
                         typeof(FlowBloxMainUITexts)),
                     _latestInstallerUpdate.Version),
-                ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts)),
-                ActionType = AppNotificationActionType.DownloadUpdateInstaller,
-                ActionData = _latestInstallerUpdate.InstallerUrl
+                UiActions =
+                [
+                    new NotificationUiAction
+                    {
+                        Id = "update.download",
+                        Text = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts)),
+                        Command = new AsyncActionCommand(() => RunUpdateNotificationActionAsync(DownloadLatestUpdateAsync))
+                    }
+                ]
             });
         }
 
@@ -1471,8 +1490,7 @@ private void itmUndo_Click(object sender, EventArgs e)
                 Message = string.Format(
                     FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateDownloading_Message", typeof(FlowBloxMainUITexts)),
                     _latestInstallerUpdate.Version),
-                NotificationType = FlowBlox.Core.Attributes.NotificationType.Loading,
-                ActionType = AppNotificationActionType.None
+                NotificationType = FlowBlox.Core.Attributes.NotificationType.Loading
             });
 
             try
@@ -1503,66 +1521,55 @@ private void itmUndo_Click(object sender, EventArgs e)
             {
                 Id = UpdateStatusNotificationId,
                 Message = message,
-                ActionText = string.Empty,
-                ActionType = AppNotificationActionType.None,
                 ExpiresUtc = DateTimeOffset.UtcNow.Add(lifetime ?? DefaultNotificationLifetime)
             });
         }
 
-        private void AppNotificationService_NotificationsChanged(object sender, EventArgs e)
-        {
-            RefreshNotificationBar();
-        }
-
-        private void RefreshNotificationBar()
-        {
-            if (InvokeRequired) { BeginInvoke(new Action(RefreshNotificationBar)); return; }
-            _appNotificationService.RemoveExpiredNotifications();
-            var notification = _appNotificationService.GetCurrentNotification();
-            NotificationBar.IsVisible = notification != null;
-            NotificationMessage.Text = notification?.Message ?? string.Empty;
-            NotificationAction.Content = notification?.ActionText;
-            NotificationAction.IsVisible = !string.IsNullOrEmpty(notification?.ActionText);
-            ApplyNotificationAppearance(notification);
-        }
-
-        private async void lblNotificationAction_Click(object sender, EventArgs e)
+        private async Task RunUpdateNotificationActionAsync(Func<Task> action)
         {
             if (_isNotificationActionRunning || _isUpdateCheckRunning)
-                return;
-
-            var notification = _appNotificationService.GetCurrentNotification();
-            if (notification == null)
                 return;
 
             try
             {
                 _isNotificationActionRunning = true;
 
-                switch (notification.ActionType)
-                {
-                    case AppNotificationActionType.DownloadUpdateInstaller:
-                        await DownloadLatestUpdateAsync();
-                        break;
-                    case AppNotificationActionType.InstallDownloadedUpdate:
-                        var pathToInstall = notification.ActionData;
-                        if (string.IsNullOrWhiteSpace(pathToInstall))
-                            pathToInstall = _downloadedInstallerPath;
-
-                        if (!string.IsNullOrWhiteSpace(pathToInstall))
-                        {
-                            _installUpdateNow = true;
-                            await CloseApplicationControlledAsync();
-                        }
-                        break;
-                    case AppNotificationActionType.None:
-                    default:
-                        break;
-                }
+                await action();
             }
             finally
             {
                 _isNotificationActionRunning = false;
+            }
+        }
+
+        private async Task InstallDownloadedUpdateAsync()
+        {
+            if (string.IsNullOrWhiteSpace(_downloadedInstallerPath))
+                return;
+
+            _installUpdateNow = true;
+            await CloseApplicationControlledAsync();
+        }
+
+        private bool TrySetInstallUpdatesOnExit(bool enabled)
+        {
+            var options = FlowBloxOptions.GetOptionInstance();
+            var option = options.GetOption(OptionsConstants.UpdatesInstallOnExit);
+            var previousValue = option.PersistentValue;
+            try
+            {
+                option.PersistentValue = enabled ? "true" : "false";
+                options.Save(throwOnError: true);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                option.PersistentValue = previousValue;
+                FlowBloxLogManager.Instance.GetLogger().Error("Failed to save the update installation preference.", exception);
+                PublishUpdateStatusNotification(FlowBloxResourceUtil.GetLocalizedString(
+                    "AppWindow_Notification_UpdateInstallOnExit_SaveFailed",
+                    typeof(FlowBloxMainUITexts)));
+                return false;
             }
         }
 

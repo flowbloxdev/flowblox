@@ -53,12 +53,97 @@ public sealed class AssistantServiceUsageTests
         }
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task ManualCancellation_ExcludesUnmeasuredRequestsButPreservesReportedUsage(bool reportUsage)
+    {
+        var executor = new UsageExecutor { CachedTokens = 800 };
+        var service = CreateUsageService(executor);
+        try
+        {
+            await service.ExecutePromptAsync("First", CancellationToken.None);
+            var before = service.SessionUsage;
+            using var cancellation = new CancellationTokenSource();
+            executor.BeforeResponse = cancellation.Cancel;
+            executor.Success = false;
+            executor.ReportUsage = reportUsage;
+            try
+            {
+                await service.ExecutePromptAsync("Cancelled", cancellation.Token);
+                Assert.Fail("A manually cancelled response must propagate cancellation.");
+            }
+            catch (OperationCanceledException)
+            {
+            }
+
+            var multiplier = reportUsage ? 2 : 1;
+            var afterCancellation = service.SessionUsage;
+            Assert.AreEqual(before.Requests * multiplier, afterCancellation.Requests);
+            Assert.AreEqual(before.EstimatedCost * multiplier, afterCancellation.EstimatedCost);
+            Assert.AreEqual(before.SavedByCaching * multiplier, afterCancellation.SavedByCaching);
+            Assert.AreEqual(0, afterCancellation.UnpricedRequests);
+            Assert.AreEqual(0, afterCancellation.IncompleteUsageRequests);
+
+            executor.BeforeResponse = null;
+            executor.Success = true;
+            executor.ReportUsage = true;
+            await service.ExecutePromptAsync("Continue", CancellationToken.None);
+            var continued = service.SessionUsage;
+            Assert.AreEqual(before.EstimatedCost * (multiplier + 1), continued.EstimatedCost);
+            Assert.AreEqual(before.SavedByCaching * (multiplier + 1), continued.SavedByCaching);
+            Assert.AreEqual(0, continued.UnpricedRequests);
+            Assert.AreEqual(0, continued.IncompleteUsageRequests);
+
+            var saved = new AiAssistantHistoryDocument();
+            service.UpdateHistorySessionMetadata(saved);
+            service.RestoreSession(saved);
+            Assert.AreEqual(continued.EstimatedCost, service.SessionUsage.EstimatedCost);
+            Assert.AreEqual(0, service.SessionUsage.IncompleteUsageRequests);
+        }
+        finally
+        {
+            service.ResetSession();
+        }
+    }
+
+    [TestMethod]
+    public async Task MissingUsageWithoutManualCancellation_RemainsIncomplete()
+    {
+        var executor = new UsageExecutor { Success = false, ReportUsage = false };
+        var service = CreateUsageService(executor);
+        try
+        {
+            await service.ExecutePromptAsync("Failed request", CancellationToken.None);
+            Assert.AreEqual(1, service.SessionUsage.Requests);
+            Assert.AreEqual(1, service.SessionUsage.UnpricedRequests);
+            Assert.AreEqual(1, service.SessionUsage.IncompleteUsageRequests);
+        }
+        finally
+        {
+            service.ResetSession();
+        }
+    }
+
+    private static AiAssistantService CreateUsageService(UsageExecutor executor)
+    {
+        FlowBloxProjectManager.Instance.ActiveProject = new FlowBloxProject();
+        var configuration = new AssistantConfiguration { EnableAutomaticAdjustment = false };
+        configuration.Providers.Add(new OpenAIProvider { Name = "Fixture", DefaultModel = "synthetic" });
+        return new AiAssistantService(
+            executor,
+            new DefaultToolApi(),
+            configurationProvider: () => configuration,
+            pricingCatalogue: new FixturePricing());
+    }
+
     private sealed class FixturePricing : IModelPricingCatalogueService
     {
         public Task<ModelPricing?> GetPricingAsync(string provider, string model, CancellationToken cancellationToken)
             => Task.FromResult<ModelPricing?>(new ModelPricing
             {
                 InputCostPerToken = 0.001m,
+                CacheReadCostPerToken = 0.0001m,
                 OutputCostPerToken = 0.002m
             });
     }
@@ -67,6 +152,10 @@ public sealed class AssistantServiceUsageTests
     {
         public int Requests { get; private set; }
         public int SummaryRequests { get; private set; }
+        public long CachedTokens { get; set; }
+        public Action? BeforeResponse { get; set; }
+        public bool Success { get; set; } = true;
+        public bool ReportUsage { get; set; } = true;
 
         public Task<AiExecutorResult> ExecuteChatAsync(AIChatRequest request, AssistantConfiguration configuration, CancellationToken ct)
         {
@@ -74,18 +163,20 @@ public sealed class AssistantServiceUsageTests
             var summary = request.Source == "FlowBloxAIAssistantSummary";
             if (summary)
                 SummaryRequests++;
+            BeforeResponse?.Invoke();
             return Task.FromResult(new AiExecutorResult
             {
-                Success = true,
+                Success = Success,
+                Error = Success ? string.Empty : "Synthetic request failure",
                 OutputText = summary ? "Saved memory" : """{"assistantMessage":"Done","final":true,"toolCalls":[]}""",
-                Usage = new AIUsage
+                Usage = ReportUsage ? new AIUsage
                 {
                     TotalInputTokens = 1000,
-                    UncachedInputTokens = 1000,
-                    CachedInputTokens = 0,
+                    UncachedInputTokens = 1000 - CachedTokens,
+                    CachedInputTokens = CachedTokens,
                     CacheWriteInputTokens = 0,
                     OutputTokens = 50
-                }
+                } : new AIUsage()
             });
         }
     }

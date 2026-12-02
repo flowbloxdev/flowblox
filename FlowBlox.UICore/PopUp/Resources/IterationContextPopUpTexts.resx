@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Window_Title" xml:space="preserve"><value>Iteration context: a practical example</value></data>
   <data name="Step1_Headline" xml:space="preserve"><value>Practical example: combining book details</value></data>
-  <data name="Step1_Description" xml:space="preserve"><value>The **iteration context** answers two questions: **When** are datasets from multiple inputs processed together – and **how** are their values combined (input behavior)?
+  <data name="Step1_Description" xml:space="preserve"><value>The **iteration context** answers two questions: **When** are datasets from multiple inputs processed together - and **how** are their values combined (input behavior)?
 
 For example, a flow block retrieves the detail pages of several books. Each page is one dataset. Connected selectors extract the title, description, and author from the current page before processing continues with the next book.</value></data>
   <data name="Step2_Headline" xml:space="preserve"><value>One iteration, one output row</value></data>

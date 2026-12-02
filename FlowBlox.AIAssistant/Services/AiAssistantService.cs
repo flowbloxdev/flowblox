@@ -1089,7 +1089,12 @@ namespace FlowBlox.AIAssistant.Services
                 var localEstimate = EstimateRequestTokens(request, budget);
                 if (isConversationRequest)
                     CurrentContextTokens = localEstimate;
+                ct.ThrowIfCancellationRequested();
                 var response = await _executor.ExecuteChatAsync(request, config, ct).ConfigureAwait(false);
+                var manuallyCancelled = ct.IsCancellationRequested && !response.Success;
+                if (manuallyCancelled && !HasReportedUsage(response.Usage))
+                    ct.ThrowIfCancellationRequested();
+
                 if (isConversationRequest && response.Usage.TotalInputTokens.HasValue)
                     CurrentContextTokens = (int)Math.Min(int.MaxValue, response.Usage.TotalInputTokens.Value);
                 lock (_sessionSync)
@@ -1104,6 +1109,9 @@ namespace FlowBlox.AIAssistant.Services
                 }
                 RaiseSessionUsageChanged();
                 DebugStateChanged?.Invoke(this, EventArgs.Empty);
+                if (manuallyCancelled)
+                    ct.ThrowIfCancellationRequested();
+
                 return response;
             }
             finally
@@ -1111,6 +1119,11 @@ namespace FlowBlox.AIAssistant.Services
                 RaiseCommunicationStatus(null);
             }
         }
+
+        private static bool HasReportedUsage(AIUsage usage) =>
+            usage.TotalInputTokens.HasValue || usage.OutputTokens.HasValue ||
+            usage.UncachedInputTokens.HasValue || usage.CachedInputTokens.HasValue ||
+            usage.CacheWriteInputTokens > 0;
 
         private void RaiseCommunicationStatus(string? text)
         {

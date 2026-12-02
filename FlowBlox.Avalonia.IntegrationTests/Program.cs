@@ -44,7 +44,10 @@ internal static class Program
             && args[2] != "--list-view-edit-only"
             && args[2] != "--single-line-editors-only"
             && args[2] != "--dashboard-only"
+            && args[2] != "--gradient-background-only"
+            && args[2] != "--workspace-surfaces-only"
             && args[2] != "--updates-only"
+            && args[2] != "--notification-options-only"
             && args[2] != "--project-open-errors-only"
             && args[2] != "--launcher-only"
             && args[2] != "--execution-views-only"
@@ -54,7 +57,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--updates-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -77,10 +80,10 @@ internal static class Program
             {
                 WorkspaceDirectory = directory,
                 EnableInteractiveStartup = false,
-                InstallerUpdateService = args.Length == 3 && args[2] == "--updates-only"
+                InstallerUpdateService = args.Length == 3 && (args[2] == "--updates-only" || args[2] == "--notification-options-only")
                     ? new InstallerUpdateScenarioService()
                     : null,
-                UpdateShutdownService = args.Length == 3 && args[2] == "--updates-only"
+                UpdateShutdownService = args.Length == 3 && (args[2] == "--updates-only" || args[2] == "--notification-options-only")
                     ? new UpdateShutdownScenarioService()
                     : null,
                 OnStarted = async window => passed = args.Length == 3 && args[2] == "--node-styling-only"
@@ -97,7 +100,10 @@ internal static class Program
                     fieldSelectionOnly: args.Length == 3 && args[2] == "--field-selection-only",
                     singleLineEditorsOnly: args.Length == 3 && args[2] == "--single-line-editors-only",
                     dashboardOnly: args.Length == 3 && args[2] == "--dashboard-only",
+                    gradientBackgroundOnly: args.Length == 3 && args[2] == "--gradient-background-only",
+                    workspaceSurfacesOnly: args.Length == 3 && args[2] == "--workspace-surfaces-only",
                     updatesOnly: args.Length == 3 && args[2] == "--updates-only",
+                    notificationOptionsOnly: args.Length == 3 && args[2] == "--notification-options-only",
                     projectOpenErrorsOnly: args.Length == 3 && args[2] == "--project-open-errors-only",
                     launcherOnly: args.Length == 3 && args[2] == "--launcher-only",
                     quickStartsOnly: args.Length == 3 && args[2] == "--quick-starts-only",

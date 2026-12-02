@@ -387,6 +387,12 @@ pause/completion boundaries.
 Model, summary, and compaction requests share usage/cost tracking, communication
 status, and optional protocol logging. Auxiliary requests contribute to session cost
 but do not replace the reported context size of the working conversation request.
+Manually cancelled model requests without reported token measurements are excluded from session usage and cost
+aggregation; they do not count as unpriced/incomplete requests. Reported usage is retained even when cancellation
+occurs, and timeouts or other failures without a manual cancellation still remain explicitly unpriced/incomplete.
+Exclusion means that these estimates cover measured requests, not that an aborted provider request was necessarily free.
+Previously saved incomplete counters are not reclassified automatically, because aggregate history does not identify
+which missing measurements came from cancellation.
 Debug/history views retain original messages; context projections determine what is
 actually sent. Tests for these flows live in `FlowBloxTest/AIAssistant`, particularly
 the service-context, summary-compaction, tool-result-compaction, retention, and

@@ -9,6 +9,7 @@ This file summarizes core project conventions for AI/coding agents working in th
 - `FlowBlox.UICore` contains WPF-based UI infrastructure (property rendering, editors, factories, resolvers).
 - `FlowBlox.Core` contains execution/runtime logic and the core domain model.
 - FlowBlock execution logic belongs to `FlowBlox.Core` (runtime, testing, generation, execution pipeline).
+- Before changing UI styling, read [FlowBlox UI Style Manifest](docs/ui-style-manifest.md): DarkStyle covers the outer workspace; LightBlue Style covers content/configuration views. Preserve their use-case boundaries across Avalonia, WPF and native hosts.
 
 ## Code Formatting
 - Declare each class in its own file, especially models and DTOs. Use explicit classes rather than records for models and DTOs.
@@ -93,6 +94,8 @@ This file summarizes core project conventions for AI/coding agents working in th
 
 ## Localization and Logging Conventions (Mandatory)
 - Always create localization keys for new user-visible types/properties/tooltips.
+- Use plain ASCII hyphens (`-`) for bullets, separators and ranges in UI/resource text; avoid Unicode bullets, middle dots and typographic dashes. Preserve normal localized letters such as German umlauts.
+- Preserve Markdown formatting in project notices and popup/Quick Start content, including headings, emphasis, links, code, lists and paragraph breaks. Use Markdown list syntax (`- `); do not flatten Markdown into plain text when normalizing punctuation.
 - German localization files must contain real German umlauts (`ä`, `ö`, `ü`, `Ä`, `Ö`, `Ü`, `ß`). Do not use XML character codes for normal text and avoid mojibake such as `Ã¤`.
 - Key naming format:
   - Type display name: `ClassName_DisplayName`

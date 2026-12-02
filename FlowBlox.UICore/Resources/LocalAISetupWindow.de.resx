@@ -20,13 +20,13 @@
   <data name="Success" xml:space="preserve"><value>Local AI wurde erfolgreich eingerichtet. Speichern Sie das Projekt. Beim nächsten Start wird das Modell heruntergeladen oder exportiert; ein vorhandenes Modell wird wiederverwendet.</value></data>
   <data name="Qwen3InstructTitle" xml:space="preserve"><value>Qwen3 4B Instruct</value></data>
   <data name="Qwen3InstructDescription" xml:space="preserve"><value>Mehrsprachige Textgenerierung, Dokumentfragen und Schlüsselwortextraktion. Eine kompakte INT4-Option für lokale Workflows.</value></data>
-  <data name="Qwen3InstructDetails" xml:space="preserve"><value>CPU-Download: etwa 2,6 GB · Planen Sie je nach Kontext ungefähr 6–8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>
+  <data name="Qwen3InstructDetails" xml:space="preserve"><value>CPU-Download: etwa 2,6 GB - Planen Sie je nach Kontext ungefähr 6-8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>
   <data name="Phi4MiniTitle" xml:space="preserve"><value>Phi-4 Mini Instruct</value></data>
   <data name="Phi4MiniDescription" xml:space="preserve"><value>Mehrsprachige Textgenerierung und allgemeine Anweisungen. INT4-Modell; CPU-Ausführung bietet breite Hardwareunterstützung bei geringerer Geschwindigkeit.</value></data>
-  <data name="Phi4MiniDetails" xml:space="preserve"><value>CPU-Download: etwa 4,9 GB · Planen Sie je nach Kontext ungefähr 6–8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>
+  <data name="Phi4MiniDetails" xml:space="preserve"><value>CPU-Download: etwa 4,9 GB - Planen Sie je nach Kontext ungefähr 6-8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>
   <data name="ExtractiveQATitle" xml:space="preserve"><value>Mehrsprachige extraktive QA</value></data>
   <data name="ExtractiveQADescription" xml:space="preserve"><value>mDeBERTa SQuAD2 entnimmt die Antwort direkt dem übergebenen Text. Geeignet für kurze Faktenantworten; erzeugt keine freien Antworten.</value></data>
-  <data name="ExtractiveQADetails" xml:space="preserve"><value>Portabler ONNX-Export · Modelldateien über 1 GB; der Export benötigt zusätzlichen Speicherplatz und RAM. Zur Laufzeit CPU, CUDA oder DirectML.</value></data>
+  <data name="ExtractiveQADetails" xml:space="preserve"><value>Portabler ONNX-Export - Modelldateien über 1 GB; der Export benötigt zusätzlichen Speicherplatz und RAM. Zur Laufzeit CPU, CUDA oder DirectML.</value></data>
   <data name="Step1Title" xml:space="preserve"><value>1. Projekt und Skript prüfen</value></data>
   <data name="Step1Description" xml:space="preserve"><value>Kompatibilität, mitgeliefertes Skript und vorhandene Provider-Felder vor Änderungen am Projekt prüfen.</value></data>
   <data name="Step2Title" xml:space="preserve"><value>2. Provider-Eingabe einrichten</value></data>

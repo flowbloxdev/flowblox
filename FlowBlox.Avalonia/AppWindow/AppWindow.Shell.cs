@@ -33,7 +33,6 @@ public partial class AppWindow
     {
         AvaloniaXamlLoader.Load(this);
         MainMenu = this.FindControl<Menu>(nameof(MainMenu));
-        NotificationAction = this.FindControl<Button>(nameof(NotificationAction));
         NotificationMessage = this.FindControl<TextBlock>(nameof(NotificationMessage));
         NotificationBar = this.FindControl<Border>(nameof(NotificationBar));
         Welcome = this.FindControl<Image>(nameof(Welcome));
@@ -42,7 +41,6 @@ public partial class AppWindow
         LoadingText = this.FindControl<TextBlock>(nameof(LoadingText));
         InitializeMenu();
         MainMenu.ItemsSource = Menus.Select(BuildMenuItem).ToArray();
-        NotificationAction.Click += lblNotificationAction_Click;
         Opened += AppWindow_Load;
         Closing += AppWindow_FormClosing;
         ComponentDispatcher.ThreadFilterMessage += FilterHostedMessage;

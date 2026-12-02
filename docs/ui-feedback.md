@@ -1,5 +1,23 @@
 # UI feedback
 
+## Application notification bar (DarkStyle)
+
+The Avalonia `AppNotification` model exposes `UiActions` (labels and `ICommand` instances) and `UiOptions`
+(typed UI options, currently `NotificationToggleOption`). The bar renders options before the right-aligned action
+buttons. Additional option types require their own model/template, without adding feature-specific branches to the bar.
+Notification appearance is selected by `NotificationType`; the service handles ordering and optional expiration.
+
+Producers own command behavior, option persistence and result notifications. The renderer does not interpret update
+versions, installer paths, option keys or action IDs. IDs identify controls for automation; they do not dispatch behavior.
+Toggle callbacks accept or reject a new value; rejection restores the displayed value. Async commands suppress duplicate
+execution and restore availability on completion.
+
+For downloaded updates, the producer supplies an Install now action and an Install when exiting toggle backed by
+`Updates.InstallOnExit`. Toggling persists the preference without dismissing or replacing the ready notification or
+removing the cached package. Explicit installation remains available with either preference value.
+
+## WPF content feedback (LightBlue Style)
+
 `FlowBloxCustomStyles.xaml` owns the shared feedback styles. Their colors are semantic brush resources in
 `Views/Styles/Themes/FlowBloxTheme.xaml`; changing a palette updates all consumers.
 

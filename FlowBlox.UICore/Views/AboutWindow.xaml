@@ -15,7 +15,7 @@
         </ResourceDictionary>
     </Window.Resources>
     <DockPanel Margin="20">
-        <Border DockPanel.Dock="Top" Background="#353535" CornerRadius="8" Margin="0,0,0,20">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource FlowBlox.Brush.Chrome}" CornerRadius="8" Margin="0,0,0,20">
             <Image Source="/FlowBlox.UICore;component/Resources/Images/FlowBloxLogo.png" Height="160" Stretch="Uniform" AutomationProperties.Name="FlowBlox" />
         </Border>
         <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource MahApps.Brushes.Gray5}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,20,0,0">

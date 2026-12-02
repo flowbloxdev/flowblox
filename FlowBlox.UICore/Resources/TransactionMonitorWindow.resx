@@ -30,7 +30,7 @@
   <data name="Description" xml:space="preserve"><value>Live diagnostic view</value></data>
   <data name="ActiveTransactions" xml:space="preserve"><value>Active transactions</value></data>
   <data name="CurrentTransaction" xml:space="preserve"><value>Current transaction</value></data>
-  <data name="Current_Root" xml:space="preserve"><value>Root registry · direct repository access</value></data>
+  <data name="Current_Root" xml:space="preserve"><value>Root registry - direct repository access</value></data>
   <data name="RootExplanation" xml:space="preserve"><value>If no transaction is active, the root registry is current and changes are made directly in the repository. Completed transactions remain visible in the history.</value></data>
   <data name="Column_Target" xml:space="preserve"><value>Target</value></data>
   <data name="Column_Registry" xml:space="preserve"><value>Registry</value></data>

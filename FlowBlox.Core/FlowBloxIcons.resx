@@ -505,4 +505,16 @@
     <value>Resources\information-outline.svg;System.Byte[], mscorlib</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/information-outline/ (Apache-2.0).</comment>
   </data>
+  <data name="image_sync" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\image-sync.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/image-sync/ (Apache-2.0).</comment>
+  </data>
+  <data name="image_size_select_large" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\image-size-select-large.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/image-size-select-large/ (Apache-2.0).</comment>
+  </data>
+  <data name="crop" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\crop.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/crop/ (Apache-2.0).</comment>
+  </data>
 </root>

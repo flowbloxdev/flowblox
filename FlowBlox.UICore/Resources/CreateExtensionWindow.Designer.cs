@@ -125,7 +125,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The description should consist of 1–2 sentences summarizing the extension. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die The description should consist of 1-2 sentences summarizing the extension. ähnelt.
         /// </summary>
         public static string Hint_Description
         {

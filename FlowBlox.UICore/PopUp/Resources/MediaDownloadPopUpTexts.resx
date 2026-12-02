@@ -37,7 +37,7 @@ Reopen these instructions using **Quick Start** in the FlowBlock's actions.</val
 [Download FFmpeg for Windows x64 (ZIP, latest release)]({0})
 
 This Windows build is provided by Gyan, a distributor linked from the official FFmpeg page:
-[Official FFmpeg download page — other platforms and builds]({1})
+[Official FFmpeg download page - other platforms and builds]({1})
 
 Extract the ZIP. Keep **ffmpeg.exe** and **ffprobe.exe** together in its **bin** directory.
 The installation must be accessible on the machine executing the flow, including CLI/service runs.</value></data>

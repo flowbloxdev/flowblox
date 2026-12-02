@@ -151,7 +151,7 @@ namespace FlowBlox.UICore.Resources {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Root registry · direct repository access ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Root registry - direct repository access ähnelt.
         /// </summary>
         public static string Current_Root {
             get {

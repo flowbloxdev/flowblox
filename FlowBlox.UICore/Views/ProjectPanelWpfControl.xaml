@@ -8,13 +8,17 @@
              xmlns:converters="clr-namespace:FlowBlox.UICore.Converters"
              xmlns:projectPanelConverters="clr-namespace:FlowBlox.UICore.Converters.ProjectPanel"
              Focusable="True"
-             Background="#454545">
+             Background="#252C34">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/HostedControlStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <LinearGradientBrush x:Key="ProjectPanel.ChromeSurface" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#2C3B43" Offset="0" />
+                <GradientStop Color="#252C34" Offset="1" />
+            </LinearGradientBrush>
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
             <converters:BoolToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
             <projectPanelConverters:FlowBlockRowIconKindConverter x:Key="FlowBlockRowIconKindConverter"/>
@@ -68,9 +72,9 @@
             </DrawingBrush>
 
             <Style x:Key="ProjectPanel.ToolbarButton" TargetType="{x:Type Button}">
-                <Setter Property="Background" Value="#454545"/>
-                <Setter Property="Foreground" Value="#F2F2F2"/>
-                <Setter Property="BorderBrush" Value="#666666"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#E3EDF0"/>
+                <Setter Property="BorderBrush" Value="#45606B"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Padding" Value="8,3"/>
                 <Setter Property="Margin" Value="2,0"/>
@@ -105,13 +109,13 @@
                 </Setter>
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#3F5263" />
+                        <Setter Property="Background" Value="#3A535F" />
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">
                         <Setter Property="BorderBrush" Value="#8096A8" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="#334454" />
+                        <Setter Property="Background" Value="#334B56" />
                     </Trigger>
                     <Trigger Property="IsEnabled" Value="False">
                         <Setter Property="Opacity" Value="0.45" />
@@ -120,17 +124,17 @@
             </Style>
 
             <Style x:Key="ProjectPanel.ToolbarToggleButton" TargetType="{x:Type ToggleButton}">
-                <Setter Property="Background" Value="#454545"/>
-                <Setter Property="Foreground" Value="#F2F2F2"/>
-                <Setter Property="BorderBrush" Value="#666666"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#E3EDF0"/>
+                <Setter Property="BorderBrush" Value="#45606B"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Padding" Value="8,3"/>
                 <Setter Property="Margin" Value="2,0"/>
                 <Setter Property="MinHeight" Value="24"/>
                 <Style.Triggers>
                     <Trigger Property="IsChecked" Value="True">
-                        <Setter Property="Background" Value="#0A56C6"/>
-                        <Setter Property="BorderBrush" Value="#5FB4FF"/>
+                        <Setter Property="Background" Value="#365867"/>
+                        <Setter Property="BorderBrush" Value="#7CAAB8"/>
                         <Setter Property="BorderThickness" Value="1"/>
                     </Trigger>
                 </Style.Triggers>
@@ -173,8 +177,8 @@
             </ControlTemplate>
 
             <Style x:Key="ProjectPanel.ThinScrollBar" TargetType="{x:Type ScrollBar}">
-                <Setter Property="Background" Value="#555555"/>
-                <Setter Property="Foreground" Value="#9A9A9A"/>
+                <Setter Property="Background" Value="#252F38"/>
+                <Setter Property="Foreground" Value="#7A9AA5"/>
                 <Style.Triggers>
                     <Trigger Property="Orientation" Value="Vertical">
                         <Setter Property="Width" Value="7"/>
@@ -295,7 +299,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="#454545">
+    <Grid Background="#252C34">
         <Grid.RowDefinitions>
             <RowDefinition Height="30"/>
             <RowDefinition Height="30"/>
@@ -303,7 +307,9 @@
             <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
-        <ToolBar Grid.Row="0" Background="#454545" Foreground="#F5F5F5" HorizontalAlignment="Right">
+        <Border Grid.Row="0" Grid.RowSpan="2" Background="{StaticResource ProjectPanel.ChromeSurface}"
+                BorderBrush="#45606B" BorderThickness="0,0,0,1" />
+        <ToolBar Grid.Row="0" Background="Transparent" Foreground="#E3EDF0" HorizontalAlignment="Right">
             <Button Command="{Binding GridSettingsCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_Settings}">
                 <StackPanel Orientation="Horizontal">
                     <iconPacks:PackIconMaterial Kind="CogOutline" Width="14" Height="14" Foreground="#7DB7FF"/>
@@ -375,7 +381,7 @@
             </Button>
         </ToolBar>
 
-        <ToolBar Grid.Row="1" Background="#454545" Foreground="#F5F5F5">
+        <ToolBar Grid.Row="1" Background="Transparent" Foreground="#E3EDF0">
             <ToggleButton Command="{Binding SelectModeCommand}"
                           IsChecked="{Binding IsSelectionMode, Mode=OneWay}"
                           Style="{StaticResource ProjectPanel.ToolbarToggleButton}"
@@ -893,7 +899,9 @@
             </Grid>
         </ScrollViewer>
 
-        <DockPanel Grid.Row="3" Background="#454545" LastChildFill="False">
+        <Border Grid.Row="3" Background="{StaticResource ProjectPanel.ChromeSurface}"
+                BorderBrush="#45606B" BorderThickness="0,1,0,0">
+        <DockPanel LastChildFill="False">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" Margin="0,0,8,0">
                 <StackPanel Style="{StaticResource ProjectPanel.LegendItem}">
                     <StackPanel.ToolTip>
@@ -933,5 +941,6 @@
                 </StackPanel>
             </StackPanel>
         </DockPanel>
+        </Border>
     </Grid>
 </UserControl>

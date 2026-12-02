@@ -80,7 +80,7 @@ namespace FlowBlox.UICore.PopUp.Resources
         ///The official standalone yt-dlp release includes the EJS scripts; Python is not required.
         ///
         ///Other platforms and release details:
-        ///[yt-dlp releases]({2}) · [Deno releases]({3}) ähnelt.
+        ///[yt-dlp releases]({2}) - [Deno releases]({3}) ähnelt.
         /// </summary>
         public static string Step1_Description
         {

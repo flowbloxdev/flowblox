@@ -67,7 +67,7 @@ namespace FlowBlox.UICore.ViewModels
             ActiveTransactionCount = FlowBloxRegistryTransactionHistory.ActiveTransactionCount;
             CurrentTransaction = current == null
                 ? TransactionMonitorWindow.Current_Root
-                : $"#{current.Id} · {current.Target ?? TransactionMonitorWindow.Target_Unknown} · {TransactionMonitorWindow.Depth} {current.Depth}";
+                : $"#{current.Id} - {current.Target ?? TransactionMonitorWindow.Target_Unknown} - {TransactionMonitorWindow.Depth} {current.Depth}";
 
             Transactions.Clear();
             foreach (var snapshot in snapshots.OrderByDescending(x => x.Id))

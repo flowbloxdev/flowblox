@@ -19,7 +19,7 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
     // -Klasse über ein Tool wie ResGen oder Visual Studio automatisch generiert.
     // Um einen Member hinzuzufügen oder zu entfernen, bearbeiten Sie die .ResX-Datei und führen dann ResGen
     // mit der /str-Option erneut aus, oder Sie erstellen Ihr VS-Projekt neu.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class FlowBloxMainUITexts {
@@ -736,6 +736,24 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Install when exiting ähnelt.
+        /// </summary>
+        internal static string AppWindow_Notification_UpdateInstallOnExit_Label {
+            get {
+                return ResourceManager.GetString("AppWindow_Notification_UpdateInstallOnExit_Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The update installation preference could not be saved. The previous setting remains active. ähnelt.
+        /// </summary>
+        internal static string AppWindow_Notification_UpdateInstallOnExit_SaveFailed {
+            get {
+                return ResourceManager.GetString("AppWindow_Notification_UpdateInstallOnExit_SaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Notifications could not be loaded ähnelt.
         /// </summary>
         internal static string AppWindow_Notifications_LoadError_Title {
@@ -793,9 +811,10 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
         ///   Sucht eine lokalisierte Zeichenfolge, die A problem occurred while opening the project.
         ///
         ///Possible causes and next steps:
-        ///• The project may be incompatible with this FlowBlox version. Choose Help &gt; Check for updates... and install any available update.
-        ///• The project may be in an invalid state. Please contact its creator.
-        ///• For other problems, choose Help &gt; Report a problem to report an issue on GitHub.
+        ///- The project may be incompatible with this FlowBlox version.
+        ///- Choose Help &gt; Check for updates... and install any available update.
+        ///- The project may be in an invalid state. Please contact its creator.
+        ///- For other problems, choose Help &gt; Report a problem to report an issue on GitHub.
         ///
         ///Technical details have been recorded in the log. ähnelt.
         /// </summary>

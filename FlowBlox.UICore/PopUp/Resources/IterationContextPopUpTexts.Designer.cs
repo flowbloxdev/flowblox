@@ -70,7 +70,7 @@ namespace FlowBlox.UICore.PopUp.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The **iteration context** answers two questions: **When** are datasets from multiple inputs processed together – and **how** are their values combined (input behavior)?
+        ///   Sucht eine lokalisierte Zeichenfolge, die The **iteration context** answers two questions: **When** are datasets from multiple inputs processed together - and **how** are their values combined (input behavior)?
         ///
         ///For example, a flow block retrieves the detail pages of several books. Each page is one dataset. Connected selectors extract the title, description, and author from the current page before processing continues with the next book. ähnelt.
         /// </summary>

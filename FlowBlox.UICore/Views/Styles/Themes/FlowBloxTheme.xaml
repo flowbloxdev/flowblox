@@ -36,9 +36,12 @@
     <SolidColorBrush x:Key="FlowBlox.Brush.WindowBorder" Color="#E6E6E6" />
     <SolidColorBrush x:Key="FlowBlox.Brush.InactiveWindowBorder" Color="#E6E6E6" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Accent" Color="#2F6DB3" />
-    <SolidColorBrush x:Key="FlowBlox.Brush.Chrome" Color="#343434" />
-    <SolidColorBrush x:Key="FlowBlox.Brush.InactiveChrome" Color="#343434" />
-    <SolidColorBrush x:Key="FlowBlox.Brush.ChromeText" Color="#FFFFFF" />
+    <LinearGradientBrush x:Key="FlowBlox.Brush.Chrome" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#2C3B43" Offset="0" />
+        <GradientStop Color="#252C34" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FlowBlox.Brush.InactiveChrome" Color="#252F38" />
+    <SolidColorBrush x:Key="FlowBlox.Brush.ChromeText" Color="#E3EDF0" />
     <SolidColorBrush x:Key="FlowBlox.Brush.DialogHeader" Color="#EDF3F9" />
     <SolidColorBrush x:Key="FlowBlox.Brush.DialogHeaderText" Color="#202830" />
     <SolidColorBrush x:Key="FlowBlox.Brush.DialogDescriptionText" Color="#666666" />

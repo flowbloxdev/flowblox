@@ -6,7 +6,8 @@
         WindowStartupLocation="CenterOwner"
         Background="Transparent" TransparencyLevelHint="Transparent"
         Foreground="White" WindowDecorations="None">
-  <Border BorderBrush="#0097FB" BorderThickness="1" CornerRadius="8" Background="#2D2D30">
+  <Border BorderBrush="{DynamicResource WorkspaceBorderBrush}" BorderThickness="1" CornerRadius="8"
+          Background="{DynamicResource WorkspaceSurfaceBrush}">
     <Grid RowDefinitions="Auto,Auto">
       <Grid ColumnDefinitions="64,*" Margin="24,24,24,30">
         <Border x:Name="SymbolBackground" Width="32" Height="32" CornerRadius="16"
@@ -22,12 +23,12 @@
           </ScrollViewer>
         </StackPanel>
       </Grid>
-      <Border Grid.Row="1" Background="#242424" Padding="24" CornerRadius="0,0,7,7">
+      <Border Grid.Row="1" Background="Transparent" Padding="24" CornerRadius="0,0,7,7">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
           <Button x:Name="Affirmative" MinWidth="76" HorizontalContentAlignment="Center"
-                  Background="Transparent" BorderBrush="#666666" BorderThickness="1" />
+                  Background="Transparent" BorderBrush="{DynamicResource WorkspaceBorderBrush}" BorderThickness="1" />
           <Button x:Name="Negative" MinWidth="76" HorizontalContentAlignment="Center"
-                  Background="Transparent" BorderBrush="#666666" BorderThickness="1" />
+                  Background="Transparent" BorderBrush="{DynamicResource WorkspaceBorderBrush}" BorderThickness="1" />
         </StackPanel>
       </Border>
     </Grid>

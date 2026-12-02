@@ -3,7 +3,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using FlowBlox.AvaloniaDesktop.Services;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -68,9 +68,9 @@ public class ProjectShortcutSection : INotifyPropertyChanged
     public string OptionsText => FlowBloxResourceUtil.GetLocalizedString("BoxOptions", typeof(Texts));
     public string ResetText => FlowBloxResourceUtil.GetLocalizedString("ResetList", typeof(Texts));
     public string HideText => FlowBloxResourceUtil.GetLocalizedString("HideBox", typeof(Texts));
-    public Bitmap MoreActionsIcon => ProjectShortcutIcons.MoreActions;
-    public Bitmap ClearListIcon => ProjectShortcutIcons.ClearList;
-    public Bitmap HideIcon => ProjectShortcutIcons.Hide;
+    public IImage MoreActionsIcon => ProjectShortcutIcons.MoreActions;
+    public IImage ClearListIcon => ProjectShortcutIcons.ClearList;
+    public IImage HideIcon => ProjectShortcutIcons.Hide;
     public string ResizeWidthText => FlowBloxResourceUtil.GetLocalizedString("ResizeBoxWidth", typeof(Texts));
     public string ResizeHeightText => FlowBloxResourceUtil.GetLocalizedString("ResizeBoxHeight", typeof(Texts));
 

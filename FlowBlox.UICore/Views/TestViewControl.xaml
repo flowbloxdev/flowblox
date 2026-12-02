@@ -10,7 +10,8 @@
              xmlns:testViewModels="clr-namespace:FlowBlox.UICore.ViewModels.TestView"
              mc:Ignorable="d"
              d:DesignHeight="520"
-             d:DesignWidth="900">
+             d:DesignWidth="900"
+             Background="{DynamicResource FlowBlox.Brush.WindowBackground}">
 
     <UserControl.DataContext>
         <viewModels:TestViewModel />

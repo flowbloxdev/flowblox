@@ -1,17 +1,15 @@
 using System;
+using System.Collections.Generic;
 using FlowBlox.Core.Attributes;
 
 namespace FlowBlox.AvaloniaDesktop.Services
 {
-    public enum AppNotificationActionType
-    {
-        None = 0,
-        DownloadUpdateInstaller = 1,
-        InstallDownloadedUpdate = 2
-    }
-
     public class AppNotification
     {
+        private const string LoadingExpirationError =
+            "Loading notifications cannot have an expiration. " +
+            "Replace the loading notification with a success or error notification when the operation completes.";
+
         private NotificationType _notificationType;
         private DateTimeOffset? _expiresUtc;
 
@@ -25,17 +23,15 @@ namespace FlowBlox.AvaloniaDesktop.Services
             set
             {
                 if (value == NotificationType.Loading && _expiresUtc.HasValue)
-                    throw new InvalidOperationException("Loading notifications cannot have an expiration.");
+                    throw new InvalidOperationException(LoadingExpirationError);
 
                 _notificationType = value;
             }
         }
 
-        public string ActionText { get; set; }
+        public IReadOnlyList<NotificationUiAction> UiActions { get; set; } = [];
 
-        public AppNotificationActionType ActionType { get; set; }
-
-        public string ActionData { get; set; }
+        public IReadOnlyList<NotificationUiOption> UiOptions { get; set; } = [];
 
         public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
 
@@ -45,7 +41,7 @@ namespace FlowBlox.AvaloniaDesktop.Services
             set
             {
                 if (value.HasValue && _notificationType == NotificationType.Loading)
-                    throw new InvalidOperationException("Loading notifications cannot have an expiration.");
+                    throw new InvalidOperationException(LoadingExpirationError);
 
                 _expiresUtc = value;
             }

@@ -46,8 +46,11 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool projectSpaceOnly = false,
         bool listViewEditOnly = false,
         bool dashboardOnly = false,
+        bool gradientBackgroundOnly = false,
+        bool workspaceSurfacesOnly = false,
         bool singleLineEditorsOnly = false,
         bool updatesOnly = false,
+        bool notificationOptionsOnly = false,
         bool projectOpenErrorsOnly = false)
     {
         var results = new List<string>();
@@ -61,6 +64,24 @@ internal sealed partial class WorkspaceIntegrationChecks
         }
         try
         {
+            if (workspaceSurfacesOnly)
+            {
+                await CheckWorkspaceSurfacesAsync(Check, directory);
+                return true;
+            }
+
+            if (gradientBackgroundOnly)
+            {
+                CheckGradientBackground(Check, directory);
+                return true;
+            }
+
+            if (notificationOptionsOnly)
+            {
+                await CheckUpdateDownloadNotificationsAsync(Check);
+                return true;
+            }
+
             if (updatesOnly)
             {
                 await CheckInstallerUpdatesAsync(Check, directory);

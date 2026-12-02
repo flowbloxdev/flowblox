@@ -4810,7 +4810,7 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 	<data name="OnnxRuntimeGenAIFlowBlock_TopP_Tooltip" xml:space="preserve">
 
-		<value>Top-P (nucleus sampling). Range 0–1.</value>
+		<value>Top-P (nucleus sampling). Range 0-1.</value>
 
 	</data>
 
@@ -9258,7 +9258,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="OpenApiRestFlowBlock_FailOnHttpError" xml:space="preserve"><value>Abort on HTTP error</value></data>
 
-  <data name="OpenApiRestFlowBlock_FailOnHttpError_Tooltip" xml:space="preserve"><value>Abort the runtime on connection failures or HTTP responses outside 200–299. No result rows are forwarded.</value></data>
+  <data name="OpenApiRestFlowBlock_FailOnHttpError_Tooltip" xml:space="preserve"><value>Abort the runtime on connection failures or HTTP responses outside 200-299. No result rows are forwarded.</value></data>
 
   <data name="OpenApiRestFlowBlock_Paginate" xml:space="preserve"><value>Retrieve all offset pages</value></data>
 
@@ -9378,7 +9378,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="MediaDownloadProviderBase_TimeoutSeconds" xml:space="preserve"><value>Timeout (seconds)</value></data>
 
-  <data name="MediaDownloadProviderBase_TimeoutSeconds_Tooltip" xml:space="preserve"><value>Maximum duration of the complete download including playlist discovery, all entries and conversion (1–86400 seconds).</value></data>
+  <data name="MediaDownloadProviderBase_TimeoutSeconds_Tooltip" xml:space="preserve"><value>Maximum duration of the complete download including playlist discovery, all entries and conversion (1-86400 seconds).</value></data>
 
   <data name="YtDlpMediaDownloadProvider_DisplayName" xml:space="preserve"><value>yt-dlp media download provider</value></data>
 
@@ -9416,7 +9416,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="MediaDownloadFlowBlock_AudioBitrateKbps" xml:space="preserve"><value>Audio bitrate (kbps)</value></data>
 
-  <data name="MediaDownloadFlowBlock_AudioBitrateKbps_Tooltip" xml:space="preserve"><value>Optional target bitrate for converted audio (32–320 kbps). Empty uses the provider default. A higher bitrate cannot improve the original recording.</value></data>
+  <data name="MediaDownloadFlowBlock_AudioBitrateKbps_Tooltip" xml:space="preserve"><value>Optional target bitrate for converted audio (32-320 kbps). Empty uses the provider default. A higher bitrate cannot improve the original recording.</value></data>
 
   <data name="MediaDownloadFlowBlock_OverwriteFiles" xml:space="preserve"><value>Overwrite existing files</value></data>
 
@@ -10613,6 +10613,141 @@ Make sure the directory is available and writable, there is enough free disk spa
   </data>
   <data name="ValidationRule_Conditions_Tooltip" xml:space="preserve">
     <value>Conditions for valid input, including AND/OR and nested groups.</value>
+  </data>
+  <data name="FloxBloxCategory_Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImagePipeFlowBlock_OutputFormat" xml:space="preserve">
+    <value>Output format</value>
+  </data>
+  <data name="ImagePipeFlowBlock_OutputFormat_Tooltip" xml:space="preserve">
+    <value>PNG, JPEG, WebP or uncompressed 24-bit BMP. Input format is detected from the bytes, independently of file names or MIME types.</value>
+  </data>
+  <data name="ImagePipeFlowBlock_Quality" xml:space="preserve">
+    <value>Quality (%)</value>
+  </data>
+  <data name="ImagePipeFlowBlock_Quality_Tooltip" xml:space="preserve">
+    <value>JPEG/WebP quality from 0 to 100. Default: 90. Higher values usually create larger files. JPEG remains lossy at 100. Ignored for PNG and BMP.</value>
+  </data>
+  <data name="ImagePipeFlowBlock_BackgroundColor" xml:space="preserve">
+    <value>Background color</value>
+  </data>
+  <data name="ImagePipeFlowBlock_BackgroundColor_Tooltip" xml:space="preserve">
+    <value>Opaque background for JPEG/BMP in #RRGGBB notation, e.g. #FFFFFF. PNG/WebP retain transparency.</value>
+  </data>
+  <data name="ImagePipeFlowBlock_ByteArrayRequired" xml:space="preserve">
+    <value>Select a byte array field.</value>
+  </data>
+  <data name="ImageConvertFlowBlock_DisplayName" xml:space="preserve">
+    <value>Convert image</value>
+  </data>
+  <data name="ImageConvertFlowBlock_Description" xml:space="preserve">
+    <value>Converts encoded image bytes to PNG, JPEG, WebP or BMP. Also rasterizes standalone SVGs with optional color and size. Single frame; source metadata is not copied.</value>
+  </data>
+  <data name="ImageConvertFlowBlock_SvgWidth" xml:space="preserve">
+    <value>SVG width (px)</value>
+  </data>
+  <data name="ImageConvertFlowBlock_SvgHeight" xml:space="preserve">
+    <value>SVG height (px)</value>
+  </data>
+  <data name="ImageConvertFlowBlock_SvgSize_Tooltip" xml:space="preserve">
+    <value>SVG only: 0 uses the natural size or derives the missing side. Two dimensions define a bounding box with the aspect ratio preserved. Raster input is unchanged.</value>
+  </data>
+  <data name="ImageConvertFlowBlock_SvgColor" xml:space="preserve">
+    <value>SVG color</value>
+  </data>
+  <data name="ImageConvertFlowBlock_SvgColor_Tooltip" xml:space="preserve">
+    <value>Optional uniform color in #RRGGBB notation, e.g. #00AACC. Empty preserves original colors and transparency. SVG only.</value>
+  </data>
+  <data name="ImageResizeFlowBlock_DisplayName" xml:space="preserve">
+    <value>Resize image</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Description" xml:space="preserve">
+    <value>Resizes image bytes with high-quality sampling. Set target dimensions or use a percentage. EXIF orientation is applied first.</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Width" xml:space="preserve">
+    <value>Width (px)</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Height" xml:space="preserve">
+    <value>Height (px)</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Size_Tooltip" xml:space="preserve">
+    <value>0 derives the missing side. If both dimensions are 0, scaling uses the percentage. Maximum: 16384 pixels per side and 40 megapixels.</value>
+  </data>
+  <data name="ImageResizeFlowBlock_KeepRatio" xml:space="preserve">
+    <value>Keep aspect ratio</value>
+  </data>
+  <data name="ImageResizeFlowBlock_KeepRatio_Tooltip" xml:space="preserve">
+    <value>Fits inside the target dimensions without cropping or padding. Disable to stretch when both dimensions are specified.</value>
+  </data>
+  <data name="ImageResizeFlowBlock_ScalePercent" xml:space="preserve">
+    <value>Scale (%)</value>
+  </data>
+  <data name="ImageResizeFlowBlock_ScalePercent_Tooltip" xml:space="preserve">
+    <value>Used only when width and height are both 0. For example, 50 halves both dimensions and 200 doubles them.</value>
+  </data>
+  <data name="ImageCropFlowBlock_DisplayName" xml:space="preserve">
+    <value>Crop image</value>
+  </data>
+  <data name="ImageCropFlowBlock_Description" xml:space="preserve">
+    <value>Extracts a rectangular region relative to the selected anchor. Does not resize or pad; the region must fit inside the source image.</value>
+  </data>
+  <data name="ImageCropFlowBlock_Width" xml:space="preserve">
+    <value>Crop width (px)</value>
+  </data>
+  <data name="ImageCropFlowBlock_Height" xml:space="preserve">
+    <value>Crop height (px)</value>
+  </data>
+  <data name="ImageCropFlowBlock_Size_Tooltip" xml:space="preserve">
+    <value>Size of the crop in pixels after applying EXIF orientation. Must not exceed the source dimensions.</value>
+  </data>
+  <data name="ImageCropFlowBlock_Anchor" xml:space="preserve">
+    <value>Anchor</value>
+  </data>
+  <data name="ImageCropFlowBlock_Anchor_Tooltip" xml:space="preserve">
+    <value>Places the crop at the center, an edge or a corner of the source image.</value>
+  </data>
+  <data name="ImageCropAnchor_Center" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="ImageCropAnchor_TopLeft" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="ImageCropAnchor_Top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="ImageCropAnchor_TopRight" xml:space="preserve">
+    <value>Top right</value>
+  </data>
+  <data name="ImageCropAnchor_Left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="ImageCropAnchor_Right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="ImageCropAnchor_BottomLeft" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="ImageCropAnchor_Bottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="ImageCropAnchor_BottomRight" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Scaling" xml:space="preserve">
+    <value>Scaling method</value>
+  </data>
+  <data name="ImageResizeFlowBlock_Scaling_Tooltip" xml:space="preserve">
+    <value>Bicubic (Mitchell) is the default for smooth, high-quality scaling. Bilinear is faster. Nearest neighbor preserves hard pixel edges.</value>
+  </data>
+  <data name="ImageScaling_NearestNeighbor" xml:space="preserve">
+    <value>Nearest neighbor</value>
+  </data>
+  <data name="ImageScaling_Bilinear" xml:space="preserve">
+    <value>Bilinear</value>
+  </data>
+  <data name="ImageScaling_Bicubic" xml:space="preserve">
+    <value>Bicubic (Mitchell)</value>
   </data>
 </root>
 

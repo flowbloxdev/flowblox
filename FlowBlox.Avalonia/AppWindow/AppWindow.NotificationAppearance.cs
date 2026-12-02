@@ -24,9 +24,9 @@ public partial class AppWindow
         NotificationBar.Background = Brush.Parse(background);
         NotificationBar.BorderBrush = Brush.Parse(accent);
         NotificationMessage.Foreground = Brush.Parse(foreground);
-        NotificationAction.Background = Brush.Parse(background);
-        NotificationAction.BorderBrush = Brush.Parse(accent);
-        NotificationAction.Foreground = Brush.Parse(foreground);
+        NotificationBar.Resources["NotificationBackground"] = Brush.Parse(background);
+        NotificationBar.Resources["NotificationAccent"] = Brush.Parse(accent);
+        NotificationBar.Resources["NotificationForeground"] = Brush.Parse(foreground);
         var notificationIcon = this.FindControl<PathIcon>("NotificationIcon");
         notificationIcon.Data = icon;
         notificationIcon.Foreground = Brush.Parse(accent);

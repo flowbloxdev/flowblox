@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Window_Title" xml:space="preserve"><value>Iterationskontext: ein Praxisbeispiel</value></data>
   <data name="Step1_Headline" xml:space="preserve"><value>Praxisbeispiel: Buchdaten zusammenführen</value></data>
-  <data name="Step1_Description" xml:space="preserve"><value>Der **Iterationskontext** beantwortet zwei Fragen: **Wann** werden Datensätze mehrerer Eingänge gemeinsam verarbeitet – und **wie** werden ihre Werte kombiniert (Eingabeverhalten)?
+  <data name="Step1_Description" xml:space="preserve"><value>Der **Iterationskontext** beantwortet zwei Fragen: **Wann** werden Datensätze mehrerer Eingänge gemeinsam verarbeitet - und **wie** werden ihre Werte kombiniert (Eingabeverhalten)?
 
 Ein Flow-Block lädt beispielsweise die Detailseiten mehrerer Bücher. Jede Seite ist ein Datensatz. Verbundene Selektoren ermitteln Titel, Beschreibung und Autor der aktuellen Seite, bevor das nächste Buch verarbeitet wird.</value></data>
   <data name="Step2_Headline" xml:space="preserve"><value>Eine Iteration, eine Ergebniszeile</value></data>

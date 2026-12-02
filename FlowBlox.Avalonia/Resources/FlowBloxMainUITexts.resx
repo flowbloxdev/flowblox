@@ -289,9 +289,10 @@
 		<value>A problem occurred while opening the project.
 
 Possible causes and next steps:
-• The project may be incompatible with this FlowBlox version. Choose Help > Check for updates... and install any available update.
-• The project may be in an invalid state. Please contact its creator.
-• For other problems, choose Help > Report a problem to report an issue on GitHub.
+- The project may be incompatible with this FlowBlox version.
+- Choose Help > Check for updates... and install any available update.
+- The project may be in an invalid state. Please contact its creator.
+- For other problems, choose Help > Report a problem to report an issue on GitHub.
 
 Technical details have been recorded in the log.</value>
 	</data>
@@ -367,6 +368,12 @@ The application will now restart to restore a clean environment.</value>
 	</data>
   <data name="AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" xml:space="preserve">
     <value>The update to FlowBlox {0} has been downloaded and will be installed automatically when FlowBlox exits.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateInstallOnExit_Label" xml:space="preserve">
+    <value>Install when exiting</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateInstallOnExit_SaveFailed" xml:space="preserve">
+    <value>The update installation preference could not be saved. The previous setting remains active.</value>
   </data>
   <data name="AppWindow_Notification_UpdateDownloading_Message" xml:space="preserve">
     <value>The update to FlowBlox {0} is downloading in the background. You can continue working.</value>

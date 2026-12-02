@@ -13,7 +13,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <Border CornerRadius="14" Background="#353535" BorderThickness="1" BorderBrush="#6063B9D8" Padding="16">
+    <Border CornerRadius="14" Background="{DynamicResource FlowBlox.Brush.Chrome}" BorderThickness="1" BorderBrush="#45606B" Padding="16">
         <Grid VerticalAlignment="Center">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

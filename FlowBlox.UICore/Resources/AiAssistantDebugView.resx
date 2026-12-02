@@ -13,9 +13,9 @@
   <data name="SystemMessagesDescription" xml:space="preserve"><value>Initial guidance and dynamically bound runtime content.</value></data>
   <data name="Empty" xml:space="preserve"><value>No messages available in this area yet.</value></data>
   <data name="Tokens" xml:space="preserve"><value>Estimated tokens: {0:N0}</value></data>
-  <data name="HistoryStatistics" xml:space="preserve"><value>Active history: {0:N0} tokens · Summarized history: {1:N0} tokens (local estimates)</value></data>
+  <data name="HistoryStatistics" xml:space="preserve"><value>Active history: {0:N0} tokens - Summarized history: {1:N0} tokens (local estimates)</value></data>
   <data name="SystemStatistics" xml:space="preserve"><value>System messages: {0:N0} tokens</value></data>
-  <data name="ContextStatistics" xml:space="preserve"><value>Context estimate: {0:N0} tokens · Effective input limit: {1:N0} tokens. Cached tokens count in full.</value></data>
+  <data name="ContextStatistics" xml:space="preserve"><value>Context estimate: {0:N0} tokens - Effective input limit: {1:N0} tokens. Cached tokens count in full.</value></data>
   <data name="RuntimeBindingTooltip" xml:space="preserve"><value>Loaded dynamically and retained verbatim with the saved conversation history.</value></data>
   <data name="Active" xml:space="preserve"><value>Active history</value></data>
   <data name="Summarized" xml:space="preserve"><value>Summarized history</value></data>
@@ -38,11 +38,11 @@
   <data name="SelectAllFilters" xml:space="preserve"><value>Select all</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Reset filters</value></data>
   <data name="FilterHint" xml:space="preserve"><value>Combine kinds and origins. No selection in a group includes all its values.</value></data>
-  <data name="FilteredSystemStatistics" xml:space="preserve"><value>{0:N0} of {1:N0} messages · {2:N0} of {3:N0} estimated tokens</value></data>
+  <data name="FilteredSystemStatistics" xml:space="preserve"><value>{0:N0} of {1:N0} messages - {2:N0} of {3:N0} estimated tokens</value></data>
   <data name="AllEntries" xml:space="preserve"><value>All visible entries</value></data>
   <data name="Selection" xml:space="preserve"><value>Selection</value></data>
   <data name="SelectionTitle" xml:space="preserve"><value>{0:N0} entries selected</value></data>
-  <data name="SelectionStatistics" xml:space="preserve"><value>{0:N0} selected · {1}</value></data>
+  <data name="SelectionStatistics" xml:space="preserve"><value>{0:N0} selected - {1}</value></data>
   <data name="MultiSelectionHint" xml:space="preserve"><value>Use Ctrl to select individual entries or Shift to select a range.</value></data>
   <data name="Runtime_Label" xml:space="preserve"><value>AI-Assistant Runtime</value></data>
   <data name="Usage" xml:space="preserve"><value>Session Usage</value></data>

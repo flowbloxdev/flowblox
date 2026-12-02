@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.Core.Models.Project.Launcher;
 
@@ -15,9 +15,9 @@ public sealed class ProjectShortcutItem
     public bool IsExecution => Execution != null;
     public bool ShowLocalIcon => IsLocal && !IsExecution;
     public bool ShowOnlineIcon => IsOnline && !IsExecution;
-    public Bitmap ProjectIcon => ProjectShortcutIcons.Project;
-    public Bitmap ExecutionIcon => ProjectShortcutIcons.Execution;
-    public Bitmap OpenIcon => IsExecution ? ProjectShortcutIcons.ViewExecution : ProjectShortcutIcons.OpenProject;
+    public IImage ProjectIcon => ProjectShortcutIcons.Project;
+    public IImage ExecutionIcon => ProjectShortcutIcons.Execution;
+    public IImage OpenIcon => IsExecution ? ProjectShortcutIcons.ViewExecution : ProjectShortcutIcons.OpenProject;
     public bool IsRunning => Execution?.IsRunning == true;
     public bool IsFinished => Execution != null && !Execution.IsRunning;
     public string OutcomeColor => Execution?.Response?.Success == true ? "#75B96A" : "#E48372";

@@ -168,7 +168,7 @@ namespace FlowBlox.UICore.PopUp.Resources
         
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Link this provider to the **Media download** FlowBlock.
-        ///Its URL must point directly to a media file or HLS/DASH manifest, e.g. **https://example.org/video.mp4** or **stream.m3u8**.
+        ///Its URL must point directly to a media file or HLS/DASH manifest, e.g. [**https://example.org/video.mp4**](https://example.org/video.mp4) or [**stream.m3u8**](https://example.org/stream.m3u8).
         ///A website page URL requires a site extractor such as yt-dlp.
         ///
         ///**Video** copies streams into MKV; **Original audio** copies audio into MKA.
@@ -237,7 +237,7 @@ namespace FlowBlox.UICore.PopUp.Resources
         ///[Download FFmpeg for Windows x64 (ZIP, latest release)]({0})
         ///
         ///This Windows build is provided by Gyan, a distributor linked from the official FFmpeg page:
-        ///[Official FFmpeg download page — other platforms and builds]({1})
+        ///[Official FFmpeg download page - other platforms and builds]({1})
         ///
         ///Extract the ZIP. Keep **ffmpeg.exe** and **ffprobe.exe** together in its **bin** directory.
         ///The installation must be accessible on the machine executing the flow, including CLI/service runs. ähnelt.

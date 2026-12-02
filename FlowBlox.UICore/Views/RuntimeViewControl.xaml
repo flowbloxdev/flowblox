@@ -8,7 +8,8 @@
              xmlns:viewModels="clr-namespace:FlowBlox.UICore.ViewModels"
              mc:Ignorable="d"
              d:DesignHeight="545"
-             d:DesignWidth="976">
+             d:DesignWidth="976"
+             UseLayoutRounding="True">
     <UserControl.DataContext>
         <viewModels:RuntimeViewModel />
     </UserControl.DataContext>
@@ -20,11 +21,22 @@
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/HostedControlStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <SolidColorBrush x:Key="RuntimeViewSurfaceBrush" Color="#1B232D" />
+            <SolidColorBrush x:Key="RuntimeViewBorderBrush" Color="#45606B" />
+            <LinearGradientBrush x:Key="RuntimeViewToolbarBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#2C3B43" Offset="0" />
+                <GradientStop Color="#252C34" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="RuntimeViewControlsBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#293C46" Offset="0" />
+                <GradientStop Color="#23313B" Offset="1" />
+            </LinearGradientBrush>
+
             <Style x:Key="RuntimeViewToolbarButtonStyle" TargetType="{x:Type Button}">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Foreground" Value="#FFE5E7EB" />
+                <Setter Property="Foreground" Value="#FFE3EDF0" />
                 <Setter Property="Padding" Value="8,2" />
                 <Setter Property="Margin" Value="0,0,5,0" />
                 <Setter Property="MinHeight" Value="22" />
@@ -34,15 +46,15 @@
                         <ControlTemplate TargetType="{x:Type Button}">
                             <Border Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#FF585858" />
+                                    <Setter Property="Background" Value="#FF3A535F" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter Property="Background" Value="#FF3F3F3F" />
+                                    <Setter Property="Background" Value="#FF334B56" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Foreground" Value="#FF8A8F98" />
@@ -59,7 +71,7 @@
                    BasedOn="{StaticResource FlowBlox.ToolbarIconBase}">
                 <Setter Property="Margin" Value="0,0,5,0" />
                 <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Foreground" Value="#FF8FB7E8" />
+                <Setter Property="Foreground" Value="#FF89B9C8" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Value="False">
                         <Setter Property="Foreground" Value="#FF8A8F98" />
@@ -82,7 +94,7 @@
             <Style x:Key="RuntimeViewToolbarIconStyle.Refresh"
                    TargetType="{x:Type iconPacks:PackIconMaterial}"
                    BasedOn="{StaticResource RuntimeViewToolbarIconStyle}">
-                <Setter Property="Foreground" Value="#FF9FC5F8" />
+                <Setter Property="Foreground" Value="#FF91C4D0" />
             </Style>
 
             <Style x:Key="RuntimeViewToolbarIconStyle.Success"
@@ -111,14 +123,15 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="#FF2E2E2E">
+    <Grid Background="{StaticResource RuntimeViewSurfaceBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="25" />
             <RowDefinition Height="*" />
             <RowDefinition Height="29" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#FF464646">
+        <Border Grid.Row="0" Background="{StaticResource RuntimeViewToolbarBrush}"
+                BorderBrush="{StaticResource RuntimeViewBorderBrush}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Command="{Binding OpenLogFileCommand}" Style="{StaticResource RuntimeViewToolbarButtonStyle}">
                     <StackPanel Orientation="Horizontal">
@@ -139,7 +152,7 @@
                         <TextBlock Text="{x:Static resources:RuntimeView.Button_Refresh}" />
                     </StackPanel>
                 </Button>
-                <Separator Width="1" Margin="4,4" Background="#FF717171" />
+                <Separator Width="1" Margin="4,4" Background="{StaticResource RuntimeViewBorderBrush}" />
                 <Button Command="{Binding ContinueCommand}" Style="{StaticResource RuntimeViewToolbarButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <iconPacks:PackIconMaterial Kind="PlayCircleOutline" Style="{StaticResource RuntimeViewToolbarIconStyle.Success}" />
@@ -158,7 +171,7 @@
                         <TextBlock Text="{x:Static resources:RuntimeView.Button_StopExecution}" />
                     </StackPanel>
                 </Button>
-                <Separator Width="1" Margin="4,4" Background="#FF717171" />
+                <Separator Width="1" Margin="4,4" Background="{StaticResource RuntimeViewBorderBrush}" />
                 <Button Command="{Binding OpenExportDirectoryCommand}" Style="{StaticResource RuntimeViewToolbarButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <iconPacks:PackIconMaterial Kind="FolderOpenOutline" Style="{StaticResource RuntimeViewToolbarIconStyle.Folder}" />
@@ -170,9 +183,9 @@
 
         <RichTextBox x:Name="LogTextBox"
                      Grid.Row="1"
-                     Background="#FF2E2E2E"
+                     Background="Transparent"
                      BorderThickness="0"
-                     Foreground="White"
+                     Foreground="#E3EDF0"
                      FontFamily="JetBrains Mono"
                      FontSize="11"
                      IsReadOnly="True"
@@ -186,7 +199,9 @@
             </FlowDocument>
         </RichTextBox>
 
-        <Border Grid.Row="2" Background="SteelBlue">
+        <Border Grid.Row="2" Background="{StaticResource RuntimeViewControlsBrush}"
+                BorderBrush="{StaticResource RuntimeViewBorderBrush}" BorderThickness="0,1,0,0"
+                TextElement.Foreground="#E3EDF0">
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
@@ -224,7 +239,7 @@
                            TextAlignment="Right"
                            VerticalAlignment="Center"
                            Margin="0,0,6,0" />
-                <Separator Width="1" Margin="4,4" Background="#B3FFFFFF" />
+                <Separator Width="1" Margin="4,4" Background="{StaticResource RuntimeViewBorderBrush}" />
                 <CheckBox IsChecked="{Binding StopOnWarning, Mode=TwoWay}"
                           Foreground="White"
                           FontFamily="Calibri"

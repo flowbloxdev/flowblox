@@ -10,7 +10,8 @@
              xmlns:converters="clr-namespace:FlowBlox.UICore.Converters"
              mc:Ignorable="d"
              d:DesignHeight="450"
-             d:DesignWidth="450">
+             d:DesignWidth="450"
+             Background="{DynamicResource FlowBlox.Brush.WindowBackground}">
     <UserControl.DataContext>
         <viewModels:FieldViewModel />
     </UserControl.DataContext>

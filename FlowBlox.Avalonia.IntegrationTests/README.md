@@ -12,6 +12,20 @@ run through `dotnet test`.
 
 ## Running
 
+Use `--workspace-surfaces-only` to inspect the card-free loading overlay and the six LightBlue docked views.
+It activates Component Library, Managed Objects, Field view, AI Assistant, Problems and Tests in their native hosts,
+checks that their outer margins paint opaque white, and saves each content view plus `loading-without-card.png`.
+
+Use `--gradient-background-only` for background banding checks at 100% and 150% display scale. It renders before/after
+PNGs directly from the shared dashboard brushes, checks palette preservation and narrower constant-color bands,
+and verifies that repeated frames do not shimmer. Images are written as `gradient-before-100.png`,
+`gradient-after-100.png` and their `150` equivalents.
+
+Use `--notification-options-only` with the direct runner command for generic notification actions/options and the
+downloaded-update install-on-exit switch. It uses synthetic update/shutdown services and saves preferences in a test
+subdirectory. Checks cover command reentry and failure recovery, option rejection, control order, persistence and
+keeping immediate installation available. `--updates-only` additionally exercises real local download transport.
+
 To open a local project, run the Project Panel automatic layout command, save it through the application and close:
 
 ```powershell

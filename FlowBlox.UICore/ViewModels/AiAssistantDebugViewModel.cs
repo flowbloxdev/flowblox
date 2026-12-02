@@ -233,7 +233,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                     var content = firstRole + ":\n" + first + (pair != null ? "\n\n" + Text("ToolAPI") + ":\n" + response : "");
                     cards.Add(new(
                         "history:" + i,
-                        $"{i + 1} · {firstRole}",
+                        $"{i + 1} - {firstRole}",
                         Preview(first),
                         pair != null ? Text("ToolAPI") + ": " + Preview(response) : "",
                         content,

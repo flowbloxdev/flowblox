@@ -41,10 +41,23 @@ public partial class WpfPanel : NativeControlHost, IDisposable
             Width = Math.Max(1, (int)Bounds.Width),
             Height = Math.Max(1, (int)Bounds.Height)
         };
-        _source = new HwndSource(parameters) { RootVisual = Child };
-        // Match the existing ManagedObjects splitter beneath transparent WPF areas.
+        var background = Avalonia.Media.Color.Parse("#252F38");
+        if (this.TryFindResource("WorkspaceSurfaceBrush", out var resource))
+        {
+            var surface = resource as Avalonia.Media.ISolidColorBrush;
+            if (surface != null)
+                background = surface.Color;
+        }
+
+        _source = new HwndSource(parameters);
+        // Set the native backdrop before attaching WPF content to avoid a differently colored first frame.
         // Explicit backgrounds inside the shared views remain in control of their surfaces.
-        _source.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(0xE2, 0xE8, 0xEF);
+        _source.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromArgb(
+            background.A,
+            background.R,
+            background.G,
+            background.B);
+        _source.RootVisual = Child;
         _source.AddHook(FilterKeyboardMessage);
         AttachWpfFocusHandlers();
         if (!_loaded) { _loaded = true; OnLoad(EventArgs.Empty); }

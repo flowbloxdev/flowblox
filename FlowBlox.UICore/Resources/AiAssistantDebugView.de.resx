@@ -13,9 +13,9 @@
   <data name="SystemMessagesDescription" xml:space="preserve"><value>Initiale Vorgaben und dynamisch gebundene Laufzeitinhalte.</value></data>
   <data name="Empty" xml:space="preserve"><value>In diesem Bereich sind noch keine Nachrichten vorhanden.</value></data>
   <data name="Tokens" xml:space="preserve"><value>Geschätzte Tokens: {0:N0}</value></data>
-  <data name="HistoryStatistics" xml:space="preserve"><value>Aktive Historie: {0:N0} Tokens · Zusammengefasste Historie: {1:N0} Tokens (lokale Schätzungen)</value></data>
+  <data name="HistoryStatistics" xml:space="preserve"><value>Aktive Historie: {0:N0} Tokens - Zusammengefasste Historie: {1:N0} Tokens (lokale Schätzungen)</value></data>
   <data name="SystemStatistics" xml:space="preserve"><value>Systemnachrichten: {0:N0} Tokens</value></data>
-  <data name="ContextStatistics" xml:space="preserve"><value>Kontextschätzung: {0:N0} Tokens · Effektives Eingabelimit: {1:N0} Tokens. Gecachte Tokens zählen vollständig.</value></data>
+  <data name="ContextStatistics" xml:space="preserve"><value>Kontextschätzung: {0:N0} Tokens - Effektives Eingabelimit: {1:N0} Tokens. Gecachte Tokens zählen vollständig.</value></data>
   <data name="RuntimeBindingTooltip" xml:space="preserve"><value>Dynamisch nachgeladen und mit der gespeicherten Nachrichtenhistorie wortgetreu aufbewahrt.</value></data>
   <data name="Active" xml:space="preserve"><value>Aktive Historie</value></data>
   <data name="Summarized" xml:space="preserve"><value>Zusammengefasste Historie</value></data>
@@ -38,11 +38,11 @@
   <data name="SelectAllFilters" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Filter zurücksetzen</value></data>
   <data name="FilterHint" xml:space="preserve"><value>Art und Herkunft kombinieren. Ohne Auswahl in einer Gruppe gelten alle ihre Werte.</value></data>
-  <data name="FilteredSystemStatistics" xml:space="preserve"><value>{0:N0} von {1:N0} Nachrichten · {2:N0} von {3:N0} geschätzten Tokens</value></data>
+  <data name="FilteredSystemStatistics" xml:space="preserve"><value>{0:N0} von {1:N0} Nachrichten - {2:N0} von {3:N0} geschätzten Tokens</value></data>
   <data name="AllEntries" xml:space="preserve"><value>Alle sichtbaren Einträge</value></data>
   <data name="Selection" xml:space="preserve"><value>Auswahl</value></data>
   <data name="SelectionTitle" xml:space="preserve"><value>{0:N0} Einträge ausgewählt</value></data>
-  <data name="SelectionStatistics" xml:space="preserve"><value>{0:N0} ausgewählt · {1}</value></data>
+  <data name="SelectionStatistics" xml:space="preserve"><value>{0:N0} ausgewählt - {1}</value></data>
   <data name="MultiSelectionHint" xml:space="preserve"><value>Mit Strg einzelne Einträge oder mit Umschalt einen Bereich auswählen.</value></data>
   <data name="Runtime_Label" xml:space="preserve"><value>AI-Assistant Laufzeit</value></data>
   <data name="Usage" xml:space="preserve"><value>Sitzungsverbrauch</value></data>

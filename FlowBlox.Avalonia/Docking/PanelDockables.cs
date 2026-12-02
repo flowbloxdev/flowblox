@@ -69,6 +69,7 @@ internal sealed class PanelContent
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Stretch
         };
+        _host.Bind(ContentControl.BackgroundProperty, _host.GetResourceObservable("WorkspaceSurfaceBrush"));
         return _host;
     }
 }

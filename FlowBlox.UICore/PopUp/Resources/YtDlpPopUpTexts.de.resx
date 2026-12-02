@@ -16,7 +16,7 @@ yt-dlp.exe und die entpackte deno.exe in einem dauerhaften lokalen Ordner ablege
 Das offizielle eigenständige yt-dlp-Release enthält die EJS-Skripte; Python ist nicht erforderlich.
 
 Weitere Plattformen und Release-Details:
-[yt-dlp-Releases]({2}) · [Deno-Releases]({3})</value></data>
+[yt-dlp-Releases]({2}) - [Deno-Releases]({3})</value></data>
   <data name="Step2_Headline" xml:space="preserve"><value>Binaries auswählen und FFmpeg-Werkzeuge verknüpfen</value></data>
   <data name="Step2_Description" xml:space="preserve"><value>In diesem Anbieter konfigurieren:
 

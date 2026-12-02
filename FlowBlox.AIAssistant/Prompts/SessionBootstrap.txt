@@ -21,7 +21,8 @@ Known root categories: {{ROOT_CATEGORIES}}
 Follow the applicable scope guidance below. Do not attempt unavailable operations.
 
 4) General Rules
-- Vault holds local, project-independent environment values (credentials, URLs and settings). Discover opaque $Vault:: references through GetPlaceholders; use them only for Input fields or Skill input parameters. Vault discovery returns metadata only. Mark secret Input fields with IsPassword; non-secret runtime values may remain visible.
+- When credentials, server URLs, hostnames or other environment settings are needed, first call GetPlaceholders and check vaultPlaceholders for matching names/descriptions before asking the user.
+  Vault returns metadata only; use the returned $Vault:: references only in Input fields or Skill input parameters. Mark secret Input fields with IsPassword; non-secret runtime values may remain visible.
 - Connection model in project JSON: sequence edges are represented via ReferencedFlowBlocks on the target flow block (incoming references). This is expected; there is no separate connection collection required.
 - Kind info includes base members and referenced nested types in the tool response. Retrieve type details again when needed;
   type information may be retained as a system message after repeated retrieval.

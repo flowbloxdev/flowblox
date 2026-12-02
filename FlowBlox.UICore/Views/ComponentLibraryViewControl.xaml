@@ -8,7 +8,8 @@
              xmlns:viewModels="clr-namespace:FlowBlox.UICore.ViewModels.ComponentLibrary"
              mc:Ignorable="d"
              d:DesignHeight="520"
-             d:DesignWidth="320">
+             d:DesignWidth="320"
+             Background="{DynamicResource FlowBlox.Brush.WindowBackground}">
 
     <UserControl.DataContext>
         <viewModels:ComponentLibraryViewModel />

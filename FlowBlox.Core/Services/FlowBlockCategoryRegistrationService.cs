@@ -21,6 +21,7 @@ namespace FlowBlox.Core.Services
                 FlowBlockCategory.Sftp,
                 FlowBlockCategory.Generation,
                 FlowBlockCategory.Conversion,
+                FlowBlockCategory.Images,
                 FlowBlockCategory.ControlFlow,
                 FlowBlockCategory.Communication,
                 FlowBlockCategory.Authorization,

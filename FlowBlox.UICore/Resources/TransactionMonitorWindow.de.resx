@@ -30,7 +30,7 @@
   <data name="Description" xml:space="preserve"><value>Live-Diagnoseansicht</value></data>
   <data name="ActiveTransactions" xml:space="preserve"><value>Aktive Transaktionen</value></data>
   <data name="CurrentTransaction" xml:space="preserve"><value>Aktuelle Transaktion</value></data>
-  <data name="Current_Root" xml:space="preserve"><value>Root-Registry · direkter Repository-Zugriff</value></data>
+  <data name="Current_Root" xml:space="preserve"><value>Root-Registry - direkter Repository-Zugriff</value></data>
   <data name="RootExplanation" xml:space="preserve"><value>Ist keine Transaktion aktiv, ist die Root-Registry aktuell und Änderungen erfolgen direkt im Repository. Abgeschlossene Transaktionen bleiben im Verlauf sichtbar.</value></data>
   <data name="Column_Target" xml:space="preserve"><value>Ziel</value></data>
   <data name="Column_Registry" xml:space="preserve"><value>Registry</value></data>

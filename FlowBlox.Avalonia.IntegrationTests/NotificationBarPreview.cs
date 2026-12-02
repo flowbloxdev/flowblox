@@ -22,7 +22,14 @@ internal sealed partial class WorkspaceIntegrationChecks
             Message = string.Format(
                 FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Message", typeof(FlowBloxMainUITexts)),
                 "1.2.3"),
-            ActionText = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts))
+            UiActions =
+            [
+                new NotificationUiAction
+                {
+                    Text = FlowBloxResourceUtil.GetLocalizedString("AppWindow_Notification_UpdateAvailable_Action_Text", typeof(FlowBloxMainUITexts)),
+                    Command = new FlowBlox.UICore.Commands.RelayCommand(() => { })
+                }
+            ]
         });
         try
         {

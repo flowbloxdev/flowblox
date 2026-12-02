@@ -2,9 +2,15 @@
         x:Class="FlowBlox.AvaloniaDesktop.SplashWindow" Width="500" Height="180"
         CanResize="False" WindowDecorations="None" WindowStartupLocation="CenterScreen" Title="FlowBlox"
         ShowInTaskbar="False" Background="Transparent" TransparencyLevelHint="Transparent">
-  <Border x:Name="SplashSurface" CornerRadius="14" Background="#353535" BorderThickness="1" BorderBrush="#6063B9D8" Padding="16">
+  <Border x:Name="SplashSurface" CornerRadius="14" Background="{DynamicResource WorkspaceChromeBrush}"
+          BorderThickness="1" BorderBrush="{DynamicResource WorkspaceBorderBrush}" Padding="16">
     <StackPanel VerticalAlignment="Center">
-      <Image x:Name="Logo" Width="330" Height="73" Stretch="Uniform" Margin="0,0,0,6" />
+      <Grid Width="330" Height="73" ClipToBounds="True" Margin="0,0,0,6">
+        <!-- Clip transparent padding to preserve the splash wordmark's existing footprint. -->
+        <Image Source="/Assets/Welcome-transparent.png" Width="426" Height="142" Stretch="Uniform"
+               HorizontalAlignment="Center" VerticalAlignment="Center"
+               RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Grid>
       <TextBlock x:Name="Status" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,0,0,8" />
       <ProgressBar x:Name="Progress" IsIndeterminate="True" Height="4" Width="120" Foreground="#66D9EF" />
       <Button x:Name="Quit" Content="OK" IsVisible="False" HorizontalAlignment="Center" Margin="0,8,0,0" />

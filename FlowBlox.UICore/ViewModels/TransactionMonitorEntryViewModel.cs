@@ -44,7 +44,7 @@ namespace FlowBlox.UICore.ViewModels
                     : TransactionMonitorWindow.Type_Regular,
                 Depth = snapshot.Depth,
                 OpenedAt = snapshot.OpenedAt.ToString("HH:mm:ss.fff"),
-                ClosedAt = snapshot.ClosedAt?.ToString("HH:mm:ss.fff") ?? "—",
+                ClosedAt = snapshot.ClosedAt?.ToString("HH:mm:ss.fff") ?? "-",
                 State = GetStateText(snapshot.State)
             };
         }

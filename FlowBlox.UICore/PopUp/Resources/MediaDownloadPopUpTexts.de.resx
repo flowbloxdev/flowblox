@@ -37,7 +37,7 @@ Diese Anleitung über **QuickStart** in den FlowBlock-Aktionen erneut öffnen.</
 [FFmpeg für Windows x64 herunterladen (ZIP, neuestes Release)]({0})
 
 Dieser Windows-Build stammt von Gyan, einem auf der offiziellen FFmpeg-Seite verlinkten Anbieter:
-[Offizielle FFmpeg-Downloadseite — weitere Plattformen und Builds]({1})
+[Offizielle FFmpeg-Downloadseite - weitere Plattformen und Builds]({1})
 
 Das ZIP entpacken. **ffmpeg.exe** und **ffprobe.exe** zusammen im **bin**-Ordner belassen.
 Die Installation muss auf dem ausführenden Rechner erreichbar sein, auch bei CLI-/Dienst-Ausführung.</value></data>

@@ -9399,7 +9399,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optional target bitrate for converted audio (32–320 kbps). Empty uses the provider default. A higher bitrate cannot improve the original recording. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional target bitrate for converted audio (32-320 kbps). Empty uses the provider default. A higher bitrate cannot improve the original recording. ähnelt.
         /// </summary>
         public static string MediaDownloadFlowBlock_AudioBitrateKbps_Tooltip {
             get {
@@ -9642,7 +9642,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum duration of the complete download including playlist discovery, all entries and conversion (1–86400 seconds). ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum duration of the complete download including playlist discovery, all entries and conversion (1-86400 seconds). ähnelt.
         /// </summary>
         public static string MediaDownloadProviderBase_TimeoutSeconds_Tooltip {
             get {
@@ -11016,7 +11016,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Top-P (nucleus sampling). Range 0–1. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top-P (nucleus sampling). Range 0-1. ähnelt.
         /// </summary>
         public static string OnnxRuntimeGenAIFlowBlock_TopP_Tooltip {
             get {
@@ -11484,7 +11484,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Abort the runtime on connection failures or HTTP responses outside 200–299. No result rows are forwarded. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Abort the runtime on connection failures or HTTP responses outside 200-299. No result rows are forwarded. ähnelt.
         /// </summary>
         public static string OpenApiRestFlowBlock_FailOnHttpError_Tooltip {
             get {
@@ -19156,6 +19156,501 @@ namespace FlowBlox.Core {
         public static string ZipCompressionStrength_VeryHigh {
             get {
                 return ResourceManager.GetString("ZipCompressionStrength_VeryHigh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Images ähnelt.
+        /// </summary>
+        public static string FloxBloxCategory_Images
+        {
+            get
+            {
+                return ResourceManager.GetString("FloxBloxCategory_Images", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Converts encoded image bytes to PNG, JPEG, WebP or BMP. Also rasterizes standalone SVGs with optional color and size. Single frame; source metadata is not copied. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Convert image ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG color ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgColor
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional uniform color in #RRGGBB notation, e.g. #00AACC. Empty preserves original colors and transparency. SVG only. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgColor_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG height (px) ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgHeight
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgHeight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG only: 0 uses the natural size or derives the missing side. Two dimensions define a bounding box with the aspect ratio preserved. Raster input is unchanged. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgSize_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgSize_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG width (px) ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgWidth
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgWidth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Bottom
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_Bottom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_BottomLeft
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_BottomLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_BottomRight
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_BottomRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Center ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Center
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_Center", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Left
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_Left", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Right
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_Right", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Top
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_Top", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_TopLeft
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_TopLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_TopRight
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropAnchor_TopRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Anchor ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Anchor
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Anchor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Places the crop at the center, an edge or a corner of the source image. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Anchor_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Anchor_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Extracts a rectangular region relative to the selected anchor. Does not resize or pad; the region must fit inside the source image. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop image ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop height (px) ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Height
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Height", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Size of the crop in pixels after applying EXIF orientation. Must not exceed the source dimensions. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Size_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Size_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop width (px) ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Width
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageCropFlowBlock_Width", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Background color ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_BackgroundColor
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Opaque background for JPEG/BMP in #RRGGBB notation, e.g. #FFFFFF. PNG/WebP retain transparency. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_BackgroundColor_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select a byte array field. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_ByteArrayRequired
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_ByteArrayRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output format ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_OutputFormat
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die PNG, JPEG, WebP or uncompressed 24-bit BMP. Input format is detected from the bytes, independently of file names or MIME types. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_OutputFormat_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Quality (%) ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_Quality
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_Quality", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die JPEG/WebP quality from 0 to 100. Default: 90. Higher values usually create larger files. JPEG remains lossy at 100. Ignored for PNG and BMP. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_Quality_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImagePipeFlowBlock_Quality_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resizes image bytes with high-quality sampling. Set target dimensions or use a percentage. EXIF orientation is applied first. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resize image ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Height (px) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Height
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Height", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Keep aspect ratio ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_KeepRatio
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Fits inside the target dimensions without cropping or padding. Disable to stretch when both dimensions are specified. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_KeepRatio_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Scale (%) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_ScalePercent
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Used only when width and height are both 0. For example, 50 halves both dimensions and 200 doubles them. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_ScalePercent_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Scaling method ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Scaling
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) is the default for smooth, high-quality scaling. Bilinear is faster. Nearest neighbor preserves hard pixel edges. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Scaling_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die 0 derives the missing side. If both dimensions are 0, scaling uses the percentage. Maximum: 16384 pixels per side and 40 megapixels. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Size_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Size_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Width (px) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Width
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Width", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) ähnelt.
+        /// </summary>
+        public static string ImageScaling_Bicubic
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageScaling_Bicubic", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bilinear ähnelt.
+        /// </summary>
+        public static string ImageScaling_Bilinear
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageScaling_Bilinear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Nearest neighbor ähnelt.
+        /// </summary>
+        public static string ImageScaling_NearestNeighbor
+        {
+            get
+            {
+                return ResourceManager.GetString("ImageScaling_NearestNeighbor", resourceCulture);
             }
         }
     }

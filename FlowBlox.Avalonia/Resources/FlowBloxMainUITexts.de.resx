@@ -286,9 +286,10 @@
 		<value>Beim Öffnen des Projekts ist ein Problem aufgetreten.
 
 Mögliche Ursachen und nächste Schritte:
-• Das Projekt ist möglicherweise nicht mit dieser FlowBlox-Version kompatibel. Wählen Sie Hilfe > Nach aktualisierter Version suchen... und installieren Sie verfügbare Updates.
-• Das Projekt befindet sich möglicherweise in einem fehlerhaften Zustand. Bitte melden Sie dies dem Ersteller des Projekts.
-• Bei sonstigen Problemen können Sie über Hilfe > Problem melden ein Problem auf GitHub melden.
+- Das Projekt ist möglicherweise nicht mit dieser FlowBlox-Version kompatibel.
+- Wählen Sie Hilfe > Nach aktualisierter Version suchen... und installieren Sie verfügbare Updates.
+- Das Projekt befindet sich möglicherweise in einem fehlerhaften Zustand. Bitte melden Sie dies dem Ersteller des Projekts.
+- Bei sonstigen Problemen können Sie über Hilfe > Problem melden ein Problem auf GitHub melden.
 
 Technische Details wurden im Log protokolliert.</value>
 	</data>
@@ -818,6 +819,12 @@ Der RecursiveCall-Flow-Block ruft den verbundenen, früheren Ziel-Flow-Block ern
   </data>
   <data name="AppWindow_Notification_UpdateDownloaded_AutoInstall_Message" xml:space="preserve">
     <value>Das Update auf FlowBlox {0} wurde heruntergeladen und wird beim Beenden von FlowBlox automatisch installiert.</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateInstallOnExit_Label" xml:space="preserve">
+    <value>Beim Beenden installieren</value>
+  </data>
+  <data name="AppWindow_Notification_UpdateInstallOnExit_SaveFailed" xml:space="preserve">
+    <value>Die Update-Installationseinstellung konnte nicht gespeichert werden. Die bisherige Einstellung bleibt aktiv.</value>
   </data>
   <data name="AppWindow_Notification_UpdateDownloading_Message" xml:space="preserve">
     <value>Das Update auf FlowBlox {0} wird im Hintergrund heruntergeladen. Sie können weiterarbeiten.</value>
