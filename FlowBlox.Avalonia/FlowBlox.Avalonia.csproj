@@ -48,7 +48,7 @@
     <None Update="log4net.*.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\FlowBlox.Build\FlowBlox.Build.targets" />
-  <Target Name="CopyCLI" AfterTargets="Build">
+  <Target Name="CopyCLI" AfterTargets="Build" Condition="'$(PublishCLI)' != 'false'">
     <ItemGroup>
       <CLIFiles Include="..\FlowBlox.CLI\bin\$(Configuration)\$(TargetFramework)\FlowBlox.CLI.*" />
     </ItemGroup>

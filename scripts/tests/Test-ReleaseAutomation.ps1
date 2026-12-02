@@ -89,6 +89,13 @@ function dotnet {
         if ($name -eq 'FlowBlox.Avalonia') { $name = 'FlowBlox' }
         [System.IO.File]::WriteAllText((Join-Path $outputDirectory "$name.exe"), "fixture $name")
         [System.IO.File]::WriteAllText((Join-Path $outputDirectory 'shared.dll'), 'identical shared dependency')
+        # Model the CLI dependency-file conflict caused by an implicit portable desktop publish.
+        if ($name -eq 'FlowBlox' -and $arguments -notcontains '-p:PublishCLI=false') {
+            [System.IO.File]::WriteAllText((Join-Path $outputDirectory 'FlowBlox.CLI.deps.json'), 'portable CLI dependencies')
+        }
+        if ($name -eq 'FlowBlox.CLI') {
+            [System.IO.File]::WriteAllText((Join-Path $outputDirectory 'FlowBlox.CLI.deps.json'), 'runtime-specific CLI dependencies')
+        }
         if ($name -eq 'FlowBlox.WebServer') {
             [System.IO.File]::WriteAllText((Join-Path $outputDirectory 'Markdig.dll'), 'webserver-only dependency')
         }
@@ -109,6 +116,11 @@ $expectedChecksum = (Get-FileHash -LiteralPath $fixtureMsi -Algorithm SHA256).Ha
 $actualChecksum = [System.IO.File]::ReadAllText("$fixtureMsi.sha256")
 if ($actualChecksum -cne "$expectedChecksum  FlowBlox_1.2.3.0_x64.msi`n") {
     throw 'The release checksum did not describe the generated installer.'
+}
+
+$cliDependencies = Join-Path $fixture 'artifacts/installer/publish/win-x64/FlowBlox.CLI.deps.json'
+if ([System.IO.File]::ReadAllText($cliDependencies) -cne 'runtime-specific CLI dependencies') {
+    throw 'The MSI payload did not retain the separately published runtime-specific CLI dependencies.'
 }
 
 $markdownDependency = Join-Path $fixture 'artifacts/installer/publish/win-x64/Markdig.dll'

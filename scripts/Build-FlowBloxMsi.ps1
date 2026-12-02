@@ -121,7 +121,8 @@ if (-not $NoPublish) {
             $publishArgs += "-p:PublishRunnerHost=false"
         }
         if ($applicationProject.Name -eq 'FlowBlox.Avalonia') {
-            $publishArgs += "-p:PublishWebServer=false"
+            # CLI and WebServer are published separately with the selected RID.
+            $publishArgs += @("-p:PublishWebServer=false", "-p:PublishCLI=false")
         }
         if ($NoRestore) {
             $publishArgs += "--no-restore"
