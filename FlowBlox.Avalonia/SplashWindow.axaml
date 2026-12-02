@@ -5,8 +5,8 @@
   <Border x:Name="SplashSurface" CornerRadius="14" Background="{DynamicResource WorkspaceChromeBrush}"
           BorderThickness="1" BorderBrush="{DynamicResource WorkspaceBorderBrush}" Padding="16">
     <StackPanel VerticalAlignment="Center">
-      <Grid Width="330" Height="73" ClipToBounds="True" Margin="0,0,0,6">
-        <!-- Clip transparent padding to preserve the splash wordmark's existing footprint. -->
+      <Grid Width="330" Height="73" Margin="0,0,0,6">
+        <!-- Let the transparent image padding extend beyond the slot without clipping the wordmark. -->
         <Image Source="/Assets/Welcome-transparent.png" Width="426" Height="142" Stretch="Uniform"
                HorizontalAlignment="Center" VerticalAlignment="Center"
                RenderOptions.BitmapInterpolationMode="HighQuality" />
