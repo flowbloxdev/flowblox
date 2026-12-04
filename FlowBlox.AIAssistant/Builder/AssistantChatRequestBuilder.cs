@@ -183,7 +183,11 @@ namespace FlowBlox.AIAssistant.Builder
                 Role = string.Equals(message.Role, "assistant", StringComparison.OrdinalIgnoreCase)
                     ? "assistant"
                     : "user",
-                Content = message.CompleteMessage.Trim()
+                Content = message.CompleteMessage.Trim(),
+                SemanticContent = message.Role == "assistant"
+                    ? new ChatMessageContent(AuthorRole.Assistant, message.CompleteMessage.Trim(),
+                        metadata: provider?.BuildChatMessageMetadata(message.Metadata))
+                    : null
             });
         }
 
@@ -202,7 +206,9 @@ namespace FlowBlox.AIAssistant.Builder
                 requestMessages.Add(new AIChatMessage
                 {
                     Role = "assistant",
-                    Content = assistantRequestContent
+                    Content = assistantRequestContent,
+                    SemanticContent = new ChatMessageContent(AuthorRole.Assistant, assistantRequestContent,
+                        metadata: provider?.BuildChatMessageMetadata(pair.Metadata))
                 });
                 requestMessages.Add(new AIChatMessage
                 {
@@ -219,7 +225,9 @@ namespace FlowBlox.AIAssistant.Builder
                 requestMessages.Add(new AIChatMessage
                 {
                     Role = "assistant",
-                    Content = assistantRequestContent
+                    Content = assistantRequestContent,
+                    SemanticContent = new ChatMessageContent(AuthorRole.Assistant, assistantRequestContent,
+                        metadata: provider?.BuildChatMessageMetadata(pair.Metadata))
                 });
                 requestMessages.Add(new AIChatMessage
                 {

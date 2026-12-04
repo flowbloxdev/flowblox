@@ -20,6 +20,8 @@ Retry/polling example:
 - Flow: `TableReader -> result check -> no-result branch -> DelayFlowBlock -> RecursiveCallFlowBlock`.
 - Set the `RecursiveCallFlowBlock` target to `TableReader`.
 - Configure the no-result branch with conditions so Delay and Recursive call run only while no row/result is available.
+- Result blocks emit one dataset with null output fields when nothing matches. Guard the retry path with `HasNoValue` on the relevant
+  output field, and the success path with `HasValue`; do not test for zero datasets. This also applies to WebSelector and Regex.
 - `DelayFlowBlock` prevents a tight loop; the recursive call then executes `TableReader` again.
 - When rows are returned, route execution through the success branch instead, so the recursive call is no longer reached.
 - For bounded retries, execute an `IndexFlowBlock` in the retry branch and require its result to satisfy `Index < RetryLimit` before continuing to Delay and Recursive call. Set the Index block's `AssociatedContextualObject` to the flow block immediately before the recursive target (for example the predecessor of `TableReader`), so the counter resets for each new outer input context while recursive attempts within that context keep incrementing. Once the limit is reached, the condition is false and no further recursive iteration is created.

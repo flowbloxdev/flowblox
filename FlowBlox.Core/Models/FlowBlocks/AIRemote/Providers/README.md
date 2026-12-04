@@ -33,6 +33,40 @@ the provider, model, minimum prefix length, and cache lifetime.
 prompt boundaries for all providers. They are not caching enable/disable flags.
 Anthropic translates them into its own API markers. Other providers need not interpret them.
 
+## Provider-specific reasoning continuity
+
+OpenAI compatibility does not imply identical reasoning-history requirements. The providers
+own request preparation, response metadata capture, and compatibility normalization through
+OOP overrides. The existing usage transport invokes those callbacks; it contains no provider
+protocol rules. No additional message handler is required.
+
+- DeepSeek and Kimi explicitly preserve `reasoning_content` through the shared
+  `OpenAICompatibleProviderBase` capability (`PreservedAssistantMessageFields`).
+- Mistral preserves structured `content` chunks, including thinking and signatures.
+  Its provider exposes only text chunks to the OpenAI SDK and replays the original content.
+- Anthropic preserves original thinking/redacted-thinking content and signatures in its
+  own provider. The Assistant uses JSON text instructions rather than declared native API tools,
+  so Anthropic history replays the original assistant text and ordinary user text containing tool
+  results. It does not synthesize native `tool_use`/`tool_result` turns. Original thinking blocks,
+  signatures and text remain intact in working and maintenance history; cache markers stay on
+  the existing request boundaries. Other providers keep their existing history capabilities.
+- OpenAI and xAI use Chat Completions here, which does not expose replayable reasoning
+  items. Their providers do not add another provider's reasoning fields. Responses API
+  encrypted reasoning is a different protocol and is outside this implementation.
+
+Metadata is namespaced by provider, cloned with both single and paired Assistant messages,
+and persisted with history. Summary and compaction continuations retain it too. Provider
+metadata is independent of diagnostic trace settings and is not added to tool responses
+or application log messages. Existing history cannot reconstruct metadata already lost;
+start a new conversation if its provider rejects a legacy tool turn for missing reasoning.
+
+References: [DeepSeek thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/),
+[Kimi preserved thinking](https://github.com/MoonshotAI/Kimi-K3#6-model-usage),
+[Mistral reasoning](https://docs.mistral.ai/inference/conversations/reasoning),
+[Anthropic thinking workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows),
+[OpenAI reasoning](https://developers.openai.com/api/docs/guides/reasoning-best-practices),
+[xAI reasoning](https://docs.grok.com/developers/model-capabilities/text/reasoning).
+
 ## Assistant prompt layout and retained tool information
 
 The [Assistant request builder](../../../../../FlowBlox.AIAssistant/Builder/AssistantChatRequestBuilder.cs)

@@ -5,7 +5,7 @@ namespace FlowBlox.Core.Constants;
 /// </summary>
 public static class TraceSettings
 {
-    public static readonly bool AiAssistantEnabled = false;
+    public static readonly bool AiAssistantEnabled = true;
     public static readonly bool AutoLayoutEnabled = false;
     public static readonly bool ProjectPanelLayoutEnabled = false;
     public static readonly bool PropertyViewEnabled = false;

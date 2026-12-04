@@ -34,7 +34,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 ["maxProtocolEntries"] = "optional: int (default: 250). Returns the latest entries in chronological order.",
                 ["projectFile"] = "string? (defaults to the project currently targeted by project tools)",
                 ["reason"] = "string? (required for an external or active skill project; explain why execution is needed)",
-                ["inputParameters"] = "object? (Input name to scalar/text value. Current-project debug uses local inputs unless overridden; external projects use defaults. Empty overrides use defaults. Vault references remain references.)",
+                ["inputParameters"] = "object? (Input name to scalar/text value. Current-project debug uses local inputs unless overridden; external projects use defaults. Empty overrides use defaults; mandatory inputs without an effective value fail at startup. Vault references remain references.)",
                 ["usageHint"] = "Use this call for protocol output only. Read FieldValueChanges/GeneratedResults via GetLastDebugArtefact. Prefer one optimistic debug run first (usually includeTargetExecution=false). Tune maxProtocolEntries as needed."
             });
 

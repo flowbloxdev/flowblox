@@ -18,7 +18,7 @@ public sealed class AssistantSessionUsage
     public int IncompleteUsageRequests { get; set; }
     public decimal EstimatedCost { get; set; }
     public decimal CostWithoutCaching { get; set; }
-    public decimal SavedByCaching => CostWithoutCaching - EstimatedCost;
+    public decimal SavedByCaching => Math.Max(0m, CostWithoutCaching - EstimatedCost);
     public decimal? CostSavingRate => CostWithoutCaching > 0 ? SavedByCaching / CostWithoutCaching : null;
     public double? CacheHitRate => TotalInputTokens > 0 ? (double)CachedInputTokens / TotalInputTokens : null;
 

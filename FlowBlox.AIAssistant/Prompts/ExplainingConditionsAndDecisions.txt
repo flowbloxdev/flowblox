@@ -4,7 +4,10 @@ Choose the smallest decision level that fits the outcome:
 
 1) RequiredFields - presence guard
 - Use when a FlowBlock cannot run correctly without a field. A null, empty, or whitespace-only required value prevents execution.
-- A result FlowBlock may still emit one empty iteration when no data was produced, so downstream blocks can otherwise execute once. Prefer a type-native `IsRequired` mapping flag when available; otherwise link every execution-critical field to the consumer's `RequiredFields`.
+- A result FlowBlock emits one dataset with null own output fields when no data was produced; its successors are still invoked.
+  Each consumer owns its guards. Prefer a type-native `IsRequired` mapping flag; otherwise link execution-critical fields to `RequiredFields`.
+- `ProjectOutputFlowBlock.MappingEntries[].IsRequired=true` synchronizes the mapped field into `RequiredFields` on save.
+  Do not add a duplicate requirement manually; a missing required value prevents the output block from executing.
 - Field references and placeholders are not implicitly required. For each one, decide immediately: "Can this FlowBlock work correctly without this value?" If not, mark it as required.
 - Example: a `WebRequestFlowBlock` using a URL placeholder cannot work meaningfully without that value, so link the URL field to `RequiredFields`.
 

@@ -250,6 +250,9 @@ This file summarizes core project conventions for AI/coding agents working in th
 - If the icon is not imported yet, use `FlowBloxComponent` icon as temporary compile-safe fallback and switch to the final icon after import.
 
 ## FlowBlock Execute Contract
+- Result blocks always emit at least one dataset: when no results remain, `BaseResultFlowBlock` supplies one dataset with null own output
+  fields. This preserves chaining, including empty selections and transformations. Never suppress successor invocation just because
+  a result is empty; each successor owns its execution guards (`ActivationConditions`, `RequiredFields`, etc.). Runtime aborts still stop execution.
 - `BaseSingleResultFlowBlock` exposes exactly one output `FieldElement` (`ResultField`). Do not add output fields or override `Fields` to expose multiple outputs. Use a suitable multi-result base class for such contracts.
 - Keep notifications scoped to the concrete operation/context of the flow block.
 - Do not rely on `BaseFlowBlock` generic unexpected-error notification for expected domain failures.

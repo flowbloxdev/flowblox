@@ -11,6 +11,7 @@ namespace FlowBlox.AIAssistant.Builder
         public abstract string CompleteMessage { get; }
         public int CharacterCount => CompleteMessage?.Length ?? 0;
         public List<AssistantRetainedContent> RetainedContents { get; set; } = new();
+        public AIChatMessageMetadata Metadata { get; set; } = new();
 
         public abstract AssistantSessionMessage Clone();
     }
@@ -32,6 +33,7 @@ namespace FlowBlox.AIAssistant.Builder
             {
                 MessageRole = Role,
                 Message = Message,
+                Metadata = Metadata?.Clone() ?? new AIChatMessageMetadata(),
                 RetainedContents = RetainedContents.Select(content => content.Clone()).ToList()
             };
         }
@@ -45,8 +47,6 @@ namespace FlowBlox.AIAssistant.Builder
         /// Context-only replacements indexed by tool result position. Original history text remains unchanged.
         /// </summary>
         public Dictionary<int, string> CompactedToolResults { get; set; } = new();
-        public AIChatMessageMetadata Metadata { get; set; } = new();
-
         public override string Role => "user";
 
         public override string CompleteMessage
@@ -96,11 +96,6 @@ namespace FlowBlox.AIAssistant.Builder
                         writer.WritePropertyName(nameof(AssistantMessagePair.CompactedToolResults));
                         serializer.Serialize(writer, pair.CompactedToolResults);
                     }
-                    if (pair.Metadata?.HasValues == true)
-                    {
-                        writer.WritePropertyName(nameof(AssistantMessagePair.Metadata));
-                        serializer.Serialize(writer, pair.Metadata);
-                    }
                     break;
 
                 case AssistantSingleMessage single:
@@ -117,6 +112,12 @@ namespace FlowBlox.AIAssistant.Builder
 
                 default:
                     throw new JsonSerializationException($"Unsupported assistant session message type '{value.GetType().FullName}'.");
+            }
+
+            if (value?.Metadata?.HasValues == true)
+            {
+                writer.WritePropertyName(nameof(AssistantSessionMessage.Metadata));
+                serializer.Serialize(writer, value.Metadata);
             }
 
             if (value?.RetainedContents.Count > 0)
@@ -165,7 +166,9 @@ namespace FlowBlox.AIAssistant.Builder
                 Message = obj.Value<string>(nameof(AssistantSingleMessage.Message))
                     ?? obj.Value<string>("Content")
                     ?? string.Empty,
-                RetainedContents = retainedContent
+                RetainedContents = retainedContent,
+                Metadata = obj[nameof(AssistantSessionMessage.Metadata)]?.ToObject<AIChatMessageMetadata>(serializer)
+                    ?? new AIChatMessageMetadata()
             };
         }
     }

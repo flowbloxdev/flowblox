@@ -45,7 +45,7 @@ public partial class AiAssistantService
                     FlowBloxResourceUtil.GetLocalizedString("AiAssistantService_CompactingContext", typeof(FlowBloxTexts)),
                     ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                if (!response.Success || string.IsNullOrWhiteSpace(response.OutputText))
+                if (!response.Success)
                 {
                     _logger?.Warn($"AI Assistant context compaction failed: {response.Error}");
                     break;
@@ -53,7 +53,8 @@ public partial class AiAssistantService
 
                 if (prefix != null && request.SystemMessages.Count > 1)
                 {
-                    prefix = AssistantMaintenanceRequestBuilder.Continue(request, response.OutputText.Trim());
+                    prefix = AssistantMaintenanceRequestBuilder.Continue(
+                        request, response.OutputText.Trim(), response.MessageMetadata, config.SelectedProvider);
                 }
 
                 var candidate = response.OutputText.Trim();
@@ -70,6 +71,10 @@ public partial class AiAssistantService
         {
             if (TraceSettings.AiAssistantEnabled)
                 _logger?.Info($"AI Assistant compaction cancelled: kind={(isToolResult ? "tool-result" : "summary")}, remainingTokens={budget.EstimateTokens(compacted)}.");
+            throw;
+        }
+        catch (AIEmptyResponseException)
+        {
             throw;
         }
         catch (Exception ex)

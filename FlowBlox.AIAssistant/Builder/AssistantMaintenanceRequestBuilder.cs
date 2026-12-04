@@ -1,4 +1,6 @@
 using FlowBlox.Core.Models.FlowBlocks.AIRemote.Base;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 
 namespace FlowBlox.AIAssistant.Builder;
 
@@ -25,12 +27,22 @@ internal static class AssistantMaintenanceRequestBuilder
         return request;
     }
 
-    public static AIChatRequest Continue(AIChatRequest request, string response)
+    public static AIChatRequest Continue(
+        AIChatRequest request,
+        string response,
+        AIChatMessageMetadata? metadata = null,
+        AIProviderBase? provider = null)
     {
         var continuation = new AIChatRequest { Source = request.Source };
         continuation.SystemMessages.AddRange(request.SystemMessages);
         continuation.Messages.AddRange(request.Messages);
-        continuation.Messages.Add(new AIChatMessage { Role = "assistant", Content = response });
+        continuation.Messages.Add(new AIChatMessage
+        {
+            Role = "assistant",
+            Content = response,
+            SemanticContent = new ChatMessageContent(AuthorRole.Assistant, response,
+                metadata: provider?.BuildChatMessageMetadata(metadata))
+        });
         return continuation;
     }
 }

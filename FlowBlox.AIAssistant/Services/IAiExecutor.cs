@@ -10,6 +10,8 @@ namespace FlowBlox.AIAssistant.Services
         public string Error { get; set; }
         public string RawOutput { get; set; }
         public string ResponseId { get; set; }
+        public string? StopReason { get; set; }
+        public bool IsEmptyResponse { get; set; }
         public AIChatMessageMetadata MessageMetadata { get; set; } = new();
         public AIUsage Usage { get; set; } = new();
         public int? PromptTokens { get; set; }

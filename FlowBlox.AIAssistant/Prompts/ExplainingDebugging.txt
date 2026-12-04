@@ -4,6 +4,7 @@ Verification default:
 - After creating a complete flow or making larger flow behavior changes, verify the changed behavior with a debug/test run before finishing, unless the user explicitly says not to run verification.
 - Prefer the smallest focused debug run that proves the changed path; use a full debug run only when the end-to-end result must be proven.
 - If verification cannot be run, explain the blocker and do not present the work as fully verified.
+- Empty input overrides use defaults. A mandatory Input with no effective value (local input, override or default) fails at startup.
 
 ## Final Evidence Rule
 - A successful debug run without errors and with plausible observed field values is sufficient unless the task explicitly requires stronger end-result evidence.

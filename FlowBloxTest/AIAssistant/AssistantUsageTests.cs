@@ -89,7 +89,7 @@ public sealed class AssistantUsageTests
     }
 
     [TestMethod]
-    public void CacheWritePremium_CanProduceNegativeSavings()
+    public void CacheWritePremium_PreservesActualCostsAndBoundsSavingsAtZero()
     {
         var usage = new AIUsage
         {
@@ -101,8 +101,36 @@ public sealed class AssistantUsageTests
         };
         var session = new AssistantSessionUsage();
         session.Add(usage, Pricing());
-        Assert.AreEqual(-0.25m, session.SavedByCaching);
-        Assert.AreEqual(-0.25m, session.CostSavingRate);
+        Assert.AreEqual(1.25m, session.EstimatedCost);
+        Assert.AreEqual(1m, session.CostWithoutCaching);
+        Assert.AreEqual(0m, session.SavedByCaching);
+        Assert.AreEqual(0m, session.CostSavingRate);
+    }
+
+    [TestMethod]
+    public void CacheReadSavings_OffsetEarlierWritePremiumBeforeDisplayingSessionSavings()
+    {
+        var session = new AssistantSessionUsage();
+        session.Add(new AIUsage
+        {
+            TotalInputTokens = 1000,
+            UncachedInputTokens = 0,
+            CachedInputTokens = 0,
+            CacheWriteInputTokens = 1000,
+            OutputTokens = 0
+        }, Pricing());
+        session.Add(new AIUsage
+        {
+            TotalInputTokens = 1000,
+            UncachedInputTokens = 0,
+            CachedInputTokens = 1000,
+            CacheWriteInputTokens = 0,
+            OutputTokens = 0
+        }, Pricing());
+
+        Assert.AreEqual(1.35m, session.EstimatedCost);
+        Assert.AreEqual(0.65m, session.SavedByCaching);
+        Assert.AreEqual(0.325m, session.CostSavingRate);
     }
 
     [TestMethod]

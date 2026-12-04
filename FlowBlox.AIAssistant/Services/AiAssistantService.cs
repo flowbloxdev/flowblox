@@ -418,7 +418,7 @@ namespace FlowBlox.AIAssistant.Services
                     var parseResult = _instructionParser.Parse(assistantOutput, config.SelectedProvider);
                     if (!parseResult.Success || parseResult.Instruction == null)
                     {
-                        AppendSingleSessionMessage(session, "assistant", assistantOutput);
+                        AppendSingleSessionMessage(session, "assistant", assistantOutput, exec.MessageMetadata);
                         protocolWriter?.AppendAiText(toolRound, assistantOutput);
                         AddTranscript(
                             result,
@@ -471,7 +471,7 @@ namespace FlowBlox.AIAssistant.Services
                         var finalText = string.IsNullOrWhiteSpace(instruction.AssistantMessage)
                             ? assistantOutput
                             : instruction.AssistantMessage;
-                        AppendSingleSessionMessage(session, "assistant", finalText);
+                        AppendSingleSessionMessage(session, "assistant", finalText, exec.MessageMetadata);
 
                         if (hasExecutedLayoutRelevantToolCall)
                             await DelayAndRunAutomaticAdjustmentIfEnabledAsync("AI run completed", ct).ConfigureAwait(false);
@@ -583,7 +583,7 @@ namespace FlowBlox.AIAssistant.Services
                     finally
                     {
                         if (!assistantToolRequestPersisted)
-                            AppendSingleSessionMessage(session, "assistant", assistantInstructionContent);
+                            AppendSingleSessionMessage(session, "assistant", assistantInstructionContent, exec.MessageMetadata);
                     }
 
                     var executionSummary = BuildToolExecutionSummary(executedToolCalls);
@@ -779,7 +779,11 @@ namespace FlowBlox.AIAssistant.Services
             }
         }
 
-        private void AppendSingleSessionMessage(AssistantSessionState session, string role, string content)
+        private void AppendSingleSessionMessage(
+            AssistantSessionState session,
+            string role,
+            string content,
+            AIChatMessageMetadata? metadata = null)
         {
             if (session == null || string.IsNullOrWhiteSpace(content))
                 return;
@@ -791,7 +795,8 @@ namespace FlowBlox.AIAssistant.Services
                     MessageRole = string.Equals(role, "assistant", StringComparison.OrdinalIgnoreCase)
                         ? "assistant"
                         : "user",
-                    Message = content.Trim()
+                    Message = content.Trim(),
+                    Metadata = metadata?.Clone() ?? new AIChatMessageMetadata()
                 });
             }
             DebugStateChanged?.Invoke(this, EventArgs.Empty);
@@ -867,16 +872,18 @@ namespace FlowBlox.AIAssistant.Services
                 }
             }
 
-            var mergedSummary = await TryMergeSummaryRequestAsync(
+            var mergedResponse = await TryMergeSummaryRequestAsync(
                 session,
                 summaryRequest,
                 originalCount,
                 targetSummarizedMessageCount,
                 config,
                 ct).ConfigureAwait(false);
+            var mergedSummary = mergedResponse?.OutputText.Trim();
             var merged = mergedSummary != null;
             var branch = merged && summaryRequest!.SystemMessages.Count > 1
-                ? AssistantMaintenanceRequestBuilder.Continue(summaryRequest, mergedSummary!)
+                ? AssistantMaintenanceRequestBuilder.Continue(
+                    summaryRequest, mergedSummary!, mergedResponse!.MessageMetadata, config.SelectedProvider)
                 : null;
             var summary = await TryCompactConversationSummaryAsync(
                 session,
@@ -908,7 +915,7 @@ namespace FlowBlox.AIAssistant.Services
             return targetSummarizedMessageCount;
         }
 
-        private async Task<string?> TryMergeSummaryRequestAsync(
+        private async Task<AiExecutorResult?> TryMergeSummaryRequestAsync(
             AssistantSessionState session,
             AIChatRequest? request,
             int originalCount,
@@ -925,7 +932,7 @@ namespace FlowBlox.AIAssistant.Services
             {
                 var summary = await TryMergeConversationSummaryAsync(request, config, ct).ConfigureAwait(false);
                 if (TraceSettings.AiAssistantEnabled)
-                    _logger?.Info($"AI Assistant summary merge completed: accepted={summary != null}, outputCharacters={summary?.Length ?? 0}, sharedPrefix={request.SystemMessages.Count > 1}.");
+                    _logger?.Info($"AI Assistant summary merge completed: accepted={summary != null}, outputCharacters={summary?.OutputText?.Length ?? 0}, sharedPrefix={request.SystemMessages.Count > 1}.");
                 completionStage = summary == null ? "merge-rejected" : "merge-produced";
                 return summary;
             }
@@ -1002,7 +1009,7 @@ namespace FlowBlox.AIAssistant.Services
         private static long EstimateInputTokens(AIChatRequest request, AssistantTokenBudget budget) =>
             request.SystemMessages.Concat(request.Messages).Sum(message => (long)budget.EstimateTokens(message.Content));
 
-        private async Task<string?> TryMergeConversationSummaryAsync(
+        private async Task<AiExecutorResult?> TryMergeConversationSummaryAsync(
             AIChatRequest request,
             AssistantConfiguration config,
             CancellationToken ct)
@@ -1017,6 +1024,10 @@ namespace FlowBlox.AIAssistant.Services
             {
                 throw;
             }
+            catch (AIEmptyResponseException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger?.Warn("AI Assistant summary update failed.", ex);
@@ -1025,13 +1036,7 @@ namespace FlowBlox.AIAssistant.Services
 
             if (result.Success)
             {
-                if (!string.IsNullOrWhiteSpace(result.OutputText))
-                    return result.OutputText.Trim();
-
-                var exception = new InvalidOperationException(FlowBloxResourceUtil.GetLocalizedString(
-                    "AiAssistantService_SummaryCreationFailed", typeof(FlowBloxTexts)));
-                _logger?.Error("AI Assistant summary returned empty text; aborting without changing the history checkpoint.", exception);
-                throw exception;
+                return result;
             }
             if (!string.IsNullOrWhiteSpace(result.Error))
                 _logger?.Warn($"AI Assistant summary update failed: {result.Error}");
@@ -1162,7 +1167,7 @@ namespace FlowBlox.AIAssistant.Services
                     _logger?.Info($"AI Assistant request started: id={traceId}, source={request.Source}, model={request.Model ?? provider?.DefaultModel}, inputEstimate={localEstimate}, maxOutput={request.MaxTokens?.ToString() ?? "provider-default"}, systemMessages={request.SystemMessages.Count}.");
                 var response = await _executor.ExecuteChatAsync(request, config, ct).ConfigureAwait(false);
                 if (TraceSettings.AiAssistantEnabled)
-                    _logger?.Info($"AI Assistant request completed: id={traceId}, source={request.Source}, success={response.Success}, cancelled={ct.IsCancellationRequested}, elapsedMs={elapsed.ElapsedMilliseconds}, inputTokens={response.Usage.TotalInputTokens}, cachedTokens={response.Usage.CachedInputTokens}, outputTokens={response.Usage.OutputTokens}, outputCharacters={response.OutputText?.Length ?? 0}.");
+                    _logger?.Info($"AI Assistant request completed: id={traceId}, source={request.Source}, success={response.Success}, emptyResponse={response.IsEmptyResponse}, stopReason={response.StopReason ?? "unknown"}, cancelled={ct.IsCancellationRequested}, elapsedMs={elapsed.ElapsedMilliseconds}, inputTokens={response.Usage.TotalInputTokens}, cachedTokens={response.Usage.CachedInputTokens}, outputTokens={response.Usage.OutputTokens}, outputCharacters={response.OutputText?.Length ?? 0}.");
                 var manuallyCancelled = ct.IsCancellationRequested && !response.Success;
                 if (manuallyCancelled && !HasReportedUsage(response.Usage))
                     ct.ThrowIfCancellationRequested();
@@ -1186,6 +1191,9 @@ namespace FlowBlox.AIAssistant.Services
                 DebugStateChanged?.Invoke(this, EventArgs.Empty);
                 if (manuallyCancelled)
                     ct.ThrowIfCancellationRequested();
+
+                if (response.IsEmptyResponse || response.Success && string.IsNullOrWhiteSpace(response.OutputText))
+                    throw new AIEmptyResponseException(provider?.ProviderType ?? "AI", response.StopReason, response.Error);
 
                 return response;
             }

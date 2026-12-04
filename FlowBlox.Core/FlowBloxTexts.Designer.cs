@@ -205,15 +205,6 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Failed to create a conversation summary. ähnelt.
-        /// </summary>
-        public static string AiAssistantService_SummaryCreationFailed {
-            get {
-                return ResourceManager.GetString("AiAssistantService_SummaryCreationFailed", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Executes a prompt using a selected AI provider and returns the raw text response. ähnelt.
         /// </summary>
         public static string AIPromptFlowBlock_Description {
@@ -579,6 +570,24 @@ namespace FlowBlox.Core {
         public static string AIProvider_DefaultModel_Tooltip {
             get {
                 return ResourceManager.GetString("AIProvider_DefaultModel_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} returned an empty response. Processing has stopped. Stop reason: {1}. ähnelt.
+        /// </summary>
+        public static string AIProvider_EmptyResponse {
+            get {
+                return ResourceManager.GetString("AIProvider_EmptyResponse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die not supplied by the provider ähnelt.
+        /// </summary>
+        public static string AIProvider_EmptyResponse_UnknownReason {
+            get {
+                return ResourceManager.GetString("AIProvider_EmptyResponse_UnknownReason", resourceCulture);
             }
         }
         

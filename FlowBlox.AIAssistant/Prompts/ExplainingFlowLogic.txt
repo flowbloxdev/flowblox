@@ -1,9 +1,13 @@
 # Explaining FlowLogic
 
 1) Core normal-flow rules
-- Every flow block executes its next flow blocks.
-- For `BaseFlowBlock`: next flow blocks are executed once.
-- For `BaseResultFlowBlock`: next flow blocks are executed per result dataset.
+- Every executing flow block invokes its next flow blocks; each successor decides whether to execute using its own guards.
+- For `BaseFlowBlock`: next flow blocks are invoked once.
+- For `BaseResultFlowBlock`: next flow blocks are invoked per result dataset, with at least one dataset even when no result is produced.
+  In that fallback dataset, all of the block's own output fields are null. This is the core chaining contract, not a selector special case.
+- Empty results continue the chain so consumers can handle absence. For example, `Reader -> Regex -> Consumer` still invokes Consumer
+  when Regex finds no match. Consumer owns the decision to execute via `ActivationConditions`, `RequiredFields`, etc.
+- Test output fields with `HasValue` / `HasNoValue`; a dataset count of 1 does not prove a match. See `explaining_conditions_and_decisions`.
 - Before each invocation, field values are applied from the currently processed dataset.
 
 2) Execution Order of Next Flow-Blocks (Sibling case)

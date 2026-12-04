@@ -147,7 +147,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
 
             try
             {
-                return await ExecuteChatCoreAsync(request, cts.Token).ConfigureAwait(false);
+                var response = await ExecuteChatCoreAsync(request, cts.Token).ConfigureAwait(false);
+                if (response.Success && string.IsNullOrWhiteSpace(response.Text))
+                {
+                    response.Success = false;
+                    response.IsEmptyResponse = true;
+                    response.Error = new AIEmptyResponseException(ProviderType, response.StopReason).Message;
+                    Logging.FlowBloxLogManager.Instance.GetLogger().Warn(
+                        $"AI provider returned an empty response: provider={ProviderType}, stopReason={response.StopReason ?? "unknown"}.");
+                }
+                return response;
             }
             catch (TaskCanceledException ex)
             {
@@ -178,11 +187,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
             catch (HttpRequestException ex)
             {
                 runtime?.Report($"HTTP error during AI request.", FlowBloxLogLevel.Error, ex);
+                var transportCause = ex.GetBaseException();
 
                 return new AIResponse
                 {
                     Success = false,
-                    Error = ex.Message
+                    Error = ReferenceEquals(transportCause, ex) || string.Equals(transportCause.Message, ex.Message, StringComparison.Ordinal)
+                        ? ex.Message
+                        : $"{ex.Message} {transportCause.Message}"
                 };
             }
             catch (Exception ex)

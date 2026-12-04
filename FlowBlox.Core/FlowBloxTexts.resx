@@ -10737,14 +10737,17 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="ImageScaling_Bicubic" xml:space="preserve">
     <value>Bicubic (Mitchell)</value>
   </data>
-  <data name="AiAssistantService_SummaryCreationFailed" xml:space="preserve">
-    <value>Failed to create a conversation summary.</value>
-  </data>
   <data name="AssistantConfiguration_MaxOutputTokens" xml:space="preserve">
     <value>Maximum output tokens</value>
   </data>
   <data name="AssistantConfiguration_MaxOutputTokens_Tooltip" xml:space="preserve">
     <value>Maximum total output tokens per working, summary or compaction request, including reasoning and visible text. Default: 32768. Known lower model limits apply. Independent of the local context response reserve.</value>
+  </data>
+  <data name="AIProvider_EmptyResponse" xml:space="preserve">
+    <value>{0} returned an empty response. Processing has stopped. Stop reason: {1}.</value>
+  </data>
+  <data name="AIProvider_EmptyResponse_UnknownReason" xml:space="preserve">
+    <value>not supplied by the provider</value>
   </data>
 </root>
 

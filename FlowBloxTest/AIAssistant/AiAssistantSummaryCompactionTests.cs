@@ -1,6 +1,7 @@
 using FlowBlox.AIAssistant.Builder;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.AIAssistant.Services;
+using FlowBlox.Core.Models.FlowBlocks.AIRemote.Base;
 using FlowBloxTest.Services;
 
 namespace FlowBloxTest.AIAssistant;
@@ -151,8 +152,7 @@ public class AiAssistantSummaryCompactionTests
 
     [TestMethod]
     [DataRow(false, "ignored")]
-    [DataRow(true, " ")]
-    public async Task Generate_PreservesSummaryWhenCompactionFailsOrReturnsEmptyOutput(bool success, string output)
+    public async Task Generate_PreservesSummaryWhenCompactionFails(bool success, string output)
     {
         var executor = new RecordingAiExecutor
         {
@@ -167,6 +167,28 @@ public class AiAssistantSummaryCompactionTests
         Assert.IsTrue(result.Success);
         Assert.AreEqual(original, service.CurrentConversationSummary);
         Assert.AreEqual(1, executor.Requests.Count(request => request.Source == "FlowBloxAIAssistantCompaction"));
+    }
+
+    [TestMethod]
+    public async Task EmptySummaryCompaction_AbortsWithoutReplacingTheExistingSummary()
+    {
+        var executor = new RecordingAiExecutor
+        {
+            CompactionResponse = _ => new AiExecutorResult { Success = true, OutputText = " " }
+        };
+        var service = CreateService(executor);
+        var original = new string('s', 101);
+        service.RestoreSession(new AiAssistantHistoryDocument { ConversationSummary = original });
+        try
+        {
+            await Assert.ThrowsAsync<AIEmptyResponseException>(() => service.ExecutePromptAsync("Continue", CancellationToken.None));
+            Assert.AreEqual(original, service.CurrentConversationSummary);
+            Assert.AreEqual(1, executor.Requests.Count);
+        }
+        finally
+        {
+            service.ResetSession();
+        }
     }
 
     private static AssistantConfiguration CreateConfiguration()

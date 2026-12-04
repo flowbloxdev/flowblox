@@ -335,6 +335,11 @@ bases through `omitted`, including their history/system location. New overrides 
 included. Each reused declaration counts as another retrieval, so shared base definitions
 qualify for retention even when the requested derived types differ.
 
+The initial property list combines declarations across the hierarchy. Repeated names carry
+`declaringType`; consumers use the most-derived declaration for the requested concrete type.
+Base declarations remain available with their own attributes, including in the per-type cache.
+Do not deduplicate declarations by property name across types.
+
 Declared members are retained separately with references to their bases. At the existing
 summary transition, repeated declarations and their required bases are published together;
 ordinary metadata requests never change the system prefix. Pending definitions outside
@@ -427,13 +432,29 @@ Anthropic serialized-request tests.
 Additional tracing is controlled in code by `FlowBlox.Core.Constants.TraceSettings.AiAssistantEnabled`. Enable it temporarily for diagnosis and disable it afterwards.
 When enabled, application logs trace model requests by ID/source, duration, input/cache/output counts and output length.
 OpenAI-compatible Assistant responses additionally report finish reason and reasoning-token usage when supplied.
+Wire tracing additionally pairs HTTP request/response diagnostics by an ID and attempt number. It records the last four
+message roles, block types/counts and text lengths, pending/unmatched tool-call counts, text blocks following tool results,
+HTTP status, raw response block types/text length, stop reason and measured usage before SDK adaptation. It never logs
+HTTP headers, URLs, arguments, message/Thinking text or signatures. This tracing is currently enabled for the empty-response
+reproduction; disable `AiAssistantEnabled` again when diagnosis is complete.
 Summary merge/compaction traces distinguish attempts, rejected empty results, cancellation, target sizes and committed history checkpoints.
 Checkpoint traces include current/target active message counts, configured history limits and active-history token estimates.
-A successful provider response with an empty summary throws a localized error and stops the run. The existing summary,
-history checkpoint and pending retained content remain unchanged, allowing the saved conversation to be continued.
+All providers reject an otherwise successful response whose answer text is empty or whitespace. The common provider
+base marks it as an empty-response failure and retains usage, metadata and the provider stop reason. The Assistant's
+shared request boundary raises `AIEmptyResponseException` after accounting for reported usage, for working requests,
+summarization and both compaction kinds alike. Empty output never triggers JSON-format correction or a compaction retry,
+and never replaces existing content or advances the pending summary checkpoint. Ordinary transport/API failures retain
+their existing handling. Error messages are localized and explicitly say when the provider supplied no stop reason.
 Pricing traces report available rates, request pricing coverage and cumulative cost/savings, without message bodies or credentials.
 Partial cost displays include only priced requests and retain explicit coverage for older unpriced requests.
+Displayed cache savings and their percentage have a zero floor. Actual estimated costs still include cache-write
+premiums. Savings are calculated from the accumulated session totals before applying that floor, so later cache
+reads first offset previous write premiums. Unavailable measurements retain their existing unavailable display.
 Tracing does not alter requests, prefix ordering, cache boundaries or the summarization policy.
+
+Anthropic answer text is collected from all raw `text` blocks, independently of thinking metadata. Its `stop_reason`
+and Chat Completions providers' `finish_reason` feed the same empty-response diagnostic. There is no separate empty
+summary, Anthropic, or output-limit handling. Warnings contain no thinking text, message bodies or credentials.
 
 ### Output limits and context reserve
 

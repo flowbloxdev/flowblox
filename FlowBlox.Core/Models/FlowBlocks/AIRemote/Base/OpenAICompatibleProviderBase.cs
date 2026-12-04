@@ -7,6 +7,8 @@ using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
 using FlowBlox.Core.Constants;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
 {
@@ -18,6 +20,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
         protected virtual string? OrganizationIdForRequest => null;
 
         protected override bool SupportsReasoningEffort => true;
+
+        protected virtual IReadOnlyList<string> PreservedAssistantMessageFields => [];
 
         protected OpenAICompatibleProviderBase(string baseUrl, string defaultModel)
         {
@@ -45,7 +49,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
 
             var organizationId = this.Resolve(x => x.OrganizationIdForRequest);
             var timeoutSeconds = ResolveTimeoutSeconds(request);
-            using var usageCapture = new AIUsageCaptureHandler(false);
+            var responseMetadata = new AIChatMessageMetadata();
+            using var usageCapture = new AIUsageCaptureHandler(false,
+                PreservedAssistantMessageFields.Count > 0 ? payload => PrepareChatRequestPayload(payload, request) : null,
+                PreservedAssistantMessageFields.Count > 0 ? payload =>
+                {
+                    responseMetadata = ReadChatResponseMetadata(payload);
+                    return NormalizeChatResponsePayload(payload);
+                } : null);
             using var httpClient = new HttpClient(usageCapture)
             {
                 Timeout = TimeSpan.FromSeconds(timeoutSeconds)
@@ -76,11 +87,62 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
             {
                 Success = true,
                 Text = response?.Content ?? string.Empty,
+                StopReason = usageCapture.FinishReason,
                 Usage = usageCapture.Usage,
+                MessageMetadata = responseMetadata,
                 PromptTokens = usage.PromptTokens,
                 CompletionTokens = usage.CompletionTokens
             };
         }
+
+        public override IReadOnlyDictionary<string, object>? BuildChatMessageMetadata(AIChatMessageMetadata? metadata)
+        {
+            var values = new Dictionary<string, object>();
+            foreach (var field in PreservedAssistantMessageFields)
+                if (metadata?.Values.TryGetValue($"{ProviderType}.{field}", out var value) == true)
+                    values[field] = value;
+            return values.Count > 0 ? values : null;
+        }
+
+        protected virtual bool PrepareChatRequestPayload(JObject payload, AIChatRequest request)
+        {
+            var assistantMessages = request.SystemMessages.Concat(request.Messages)
+                .Where(message => string.Equals(message.Role, "assistant", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (!assistantMessages.Any(message => PreservedAssistantMessageFields.Any(field =>
+                message.SemanticContent?.Metadata?.ContainsKey(field) == true)))
+                return false;
+
+            var wireMessages = ((JArray)payload["messages"]!).OfType<JObject>()
+                .Where(message => (string?)message["role"] == "assistant")
+                .ToArray();
+            if (wireMessages.Length != assistantMessages.Length)
+                throw new InvalidOperationException($"{ProviderType} assistant message metadata does not match the serialized conversation.");
+
+            for (var index = 0; index < wireMessages.Length; index++)
+            {
+                var metadata = assistantMessages[index].SemanticContent?.Metadata;
+                foreach (var field in PreservedAssistantMessageFields)
+                    if (metadata?.TryGetValue(field, out var value) == true)
+                        wireMessages[index][field] = JToken.Parse((string)value);
+            }
+            return true;
+        }
+
+        protected virtual AIChatMessageMetadata ReadChatResponseMetadata(JObject payload)
+        {
+            var metadata = new AIChatMessageMetadata();
+            var message = payload["choices"]?.First?["message"];
+            foreach (var field in PreservedAssistantMessageFields)
+            {
+                var value = message?[field];
+                if (value != null && value.Type != JTokenType.Null && (field != "content" || value is JArray))
+                    metadata.Values[$"{ProviderType}.{field}"] = value.ToString(Formatting.None);
+            }
+            return metadata;
+        }
+
+        protected virtual bool NormalizeChatResponsePayload(JObject payload) => false;
 
         protected virtual OpenAIPromptExecutionSettings BuildExecutionSettings(AIChatRequest request)
         {

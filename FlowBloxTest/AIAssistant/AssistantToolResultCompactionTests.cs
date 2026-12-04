@@ -145,7 +145,6 @@ public sealed class AssistantToolResultCompactionTests
 
     [TestMethod]
     [DataRow("failure", 1)]
-    [DataRow("empty", 1)]
     [DataRow("larger", 2)]
     public async Task UnusableCompaction_PreservesOriginalActiveResultAndBoundsRetries(string mode, int attempts)
     {
@@ -166,6 +165,28 @@ public sealed class AssistantToolResultCompactionTests
             Assert.AreEqual(0, ((AssistantMessagePair)Save(service).SessionMessages[2]).CompactedToolResults.Count);
             StringAssert.Contains(executor.ChatRequests.Single().Messages.Single(message => message.Role == "tool").Content,
                 ((AssistantMessagePair)history.SessionMessages[2]).ToolApiResponse);
+        }
+        finally
+        {
+            service.ResetSession();
+        }
+    }
+
+    [TestMethod]
+    public async Task EmptyToolCompaction_AbortsWithoutReplacingTheActiveToolResult()
+    {
+        var executor = new ToolResultCompactionExecutor
+        {
+            CompactionResponse = _ => new AiExecutorResult { Success = true, OutputText = " " }
+        };
+        var history = CreateHistory(700);
+        var service = CreateService(executor, CreateConfiguration(threshold: 100), history);
+        try
+        {
+            await Assert.ThrowsAsync<AIEmptyResponseException>(() => service.ExecutePromptAsync("Continue", CancellationToken.None));
+            Assert.AreEqual(1, executor.ToolCompactions.Count);
+            Assert.IsEmpty(executor.ChatRequests);
+            Assert.IsEmpty(((AssistantMessagePair)Save(service).SessionMessages[2]).CompactedToolResults);
         }
         finally
         {

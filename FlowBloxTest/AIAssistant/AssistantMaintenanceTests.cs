@@ -20,7 +20,7 @@ public sealed class AssistantMaintenanceTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void NativeMaintenancePrefix_MatchesNormalRequestAndAnthropicUsesAtMostFourBreakpoints(bool emptyEntry)
+    public void MaintenancePrefix_MatchesAnthropicTextProtocolAndUsesAtMostFourBreakpoints(bool emptyEntry)
     {
         var history = History();
         if (emptyEntry)
@@ -43,13 +43,14 @@ public sealed class AssistantMaintenanceTests
         var markers = normalParameters.System.Count(block => block.CacheControl != null) +
             normalParameters.Messages.SelectMany(message => message.Content).Count(block => block.CacheControl != null);
         Assert.AreEqual(4, markers);
-        var call = prefixParameters.Messages.SelectMany(message => message.Content).OfType<ToolUseContent>().Single();
-        Assert.AreEqual(emptyEntry ? "flowblox_tool_call_2_0" : "flowblox_tool_call_1_0", call.Id);
+        Assert.IsFalse(prefixParameters.Messages.SelectMany(message => message.Content)
+            .Any(block => block is ToolUseContent or ToolResultContent));
+        StringAssert.Contains(prefix.GetInputText(), "LoadExplanation");
         Assert.IsFalse(prefix.GetInputText().Contains("Protected recent", StringComparison.Ordinal));
     }
 
     [TestMethod]
-    public void Promotion_LeavesNativeHistoryPayloadsAndCallIdsUnchanged()
+    public void Promotion_LeavesAnthropicTextHistoryPayloadsUnchanged()
     {
         var history = History();
         var provider = new AnthropicAIProvider();

@@ -19,6 +19,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Providers
         {
         }
 
+        protected override IReadOnlyList<string> PreservedAssistantMessageFields => ["reasoning_content"];
+
         protected override string GetReasoningEffortValue()
         {
             return GetRuntimeReasoningEffort() == AIReasoningEffort.Low

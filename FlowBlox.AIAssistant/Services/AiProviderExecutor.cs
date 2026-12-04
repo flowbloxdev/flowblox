@@ -50,6 +50,8 @@ namespace FlowBlox.AIAssistant.Services
                         RawOutput = response.Text ?? string.Empty,
                         Error = response.Error ?? string.Empty,
                         ResponseId = response.ResponseId ?? string.Empty,
+                        StopReason = response.StopReason,
+                        IsEmptyResponse = response.IsEmptyResponse,
                         MessageMetadata = response.MessageMetadata?.Clone() ?? new AIChatMessageMetadata(),
                         Usage = response.Usage,
                         PromptTokens = response.PromptTokens,

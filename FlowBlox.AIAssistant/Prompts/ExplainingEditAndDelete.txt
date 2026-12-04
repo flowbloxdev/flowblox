@@ -7,9 +7,12 @@ Scope:
 Type model:
 - Reference Components: FlowBlocks, ManagedObjects (including FieldElements).
 - FlowBloxReactiveObject-only (non-reference component): parent-scoped nested reactive values.
+- Type metadata includes inherited declarations; repeated property names are distinguished by `declaringType`. For the concrete type,
+  use the most-derived declaration. Keep base declarations and their attributes; cached bases are referenced through `omitted`.
 
 Update rules:
 - Always use path-based updates: /Property/0/Nested.
+- Set `/Location` to a string such as `"50, 400"`; it does not accept an `{X,Y}` object. `CreateFlowBlock` takes separate x/y arguments.
 - UpdateManagedObject accepts the fully qualified field name in name to target a FieldElement; other ManagedObjects use their Name.
 - Never update ManagedObject-internal data through a parent path such as `UpdateFlowBlock /<ManagedObjectCollection>/0/...`; target it directly with `UpdateManagedObject`.
 - Never guess/invent property names or nested paths; inspect target metadata first with `GetTypeKindsInfo` (or `GetManagedObjectKindsInfo` for managed objects) before write operations.
@@ -31,6 +34,8 @@ Update rules:
 - After CreateField, assign it to the appropriate result/reactive mapping with UpdateFlowBlock/UpdateManagedObject resolver syntax.
 
 Passing passwords through a flow:
+- Bind a discovered Vault reference to an Input field through `UpdateManagedObject` at `/StringValue`, for example `"$Vault::LoginPassword"`.
+  Set `IsPassword=true` for secret inputs. Password fields have no `DefaultValue`; never copy a secret value into the project or chat.
 - IsPassword applies only to the marked FieldElement and is not propagated through FlowBlocks. For example, copying a password input
   into an unprotected result field exposes that result. Explicitly set IsPassword=true on result fields that still contain secrets,
   including passwords or verification codes; assess each FlowBlock's output semantics.
