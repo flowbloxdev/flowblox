@@ -11,13 +11,13 @@
   <data name="Add" xml:space="preserve"><value>Add value</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
-  <data name="NameHint" xml:space="preserve"><value>Unique reference name: letters, numbers, underscores and hyphens. Names with spaces are joined with each word starting with a capital letter when you save: imap local pw becomes ImapLocalPw. Names without spaces are unchanged.</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Unique reference name: A-Z, a-z, 0-9 and underscores. Other characters are replaced with underscores when saving. Example: Doctolib E-Mail becomes Doctolib_E_Mail.</value></data>
   <data name="Label" xml:space="preserve"><value>Description</value></data>
   <data name="Password" xml:space="preserve"><value>Mask value as password</value></data>
   <data name="ShowValue" xml:space="preserve"><value>Show value</value></data>
   <data name="Value" xml:space="preserve"><value>Value</value></data>
   <data name="ProtectionHint" xml:space="preserve"><value>All values are encrypted locally, including URLs and other environment settings. Password masking only controls their display here. Other environments need their own Vault entries with matching names.</value></data>
-  <data name="InvalidNames" xml:space="preserve"><value>Each entry needs a unique name containing only letters, numbers, underscores or hyphens.</value></data>
+  <data name="InvalidNames" xml:space="preserve"><value>Each entry needs a nonempty name that remains unique after replacing special characters with underscores.</value></data>
   <data name="SaveError" xml:space="preserve"><value>The Vault could not be saved. See the application log files for details.</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>Discard unsaved Vault changes and close?</value></data>
   <data name="NoSelection" xml:space="preserve">

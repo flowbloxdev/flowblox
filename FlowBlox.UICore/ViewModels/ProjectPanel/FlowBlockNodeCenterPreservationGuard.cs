@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using System.Diagnostics;
 
 namespace FlowBlox.UICore.ViewModels.ProjectPanel
@@ -88,6 +89,9 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             => _node.FormatLayoutTraceNode();
 
         private static void Log(string message)
-            => Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        {
+            if (TraceSettings.ProjectPanelLayoutEnabled)
+                Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        }
     }
 }

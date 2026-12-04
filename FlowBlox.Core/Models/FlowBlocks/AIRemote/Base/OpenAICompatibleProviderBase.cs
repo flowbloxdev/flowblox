@@ -6,6 +6,7 @@ using FlowBlox.Core.Util.Resources;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
+using FlowBlox.Core.Constants;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
 {
@@ -64,6 +65,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                 ct).ConfigureAwait(false);
 
             var usage = new OpenAICompatibleUsageReporter(ProviderDisplayName).ReportUsage(response);
+            if (TraceSettings.AiAssistantEnabled &&
+                request.Source?.StartsWith("FlowBloxAIAssistant", StringComparison.Ordinal) == true)
+            {
+                Logging.FlowBloxLogManager.Instance.GetLogger().Info(
+                    $"AI Assistant provider response: source={request.Source}, finishReason={usageCapture.FinishReason}, reasoningTokens={usageCapture.ReasoningTokens}, outputTokens={usageCapture.Usage.OutputTokens}, outputCharacters={response?.Content?.Length ?? 0}.");
+            }
 
             return new AIResponse
             {

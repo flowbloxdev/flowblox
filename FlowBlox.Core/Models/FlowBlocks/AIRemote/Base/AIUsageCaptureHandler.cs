@@ -11,6 +11,8 @@ internal sealed class AIUsageCaptureHandler : DelegatingHandler
 {
     private readonly bool _anthropic;
     public AIUsage Usage { get; private set; } = new();
+    public string? FinishReason { get; private set; }
+    public long? ReasoningTokens { get; private set; }
 
     public AIUsageCaptureHandler(bool anthropic) : base(new HttpClientHandler())
     {
@@ -27,7 +29,10 @@ internal sealed class AIUsageCaptureHandler : DelegatingHandler
             var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                Usage = AIUsage.FromResponse(JObject.Parse(body), _anthropic);
+                var payload = JObject.Parse(body);
+                Usage = AIUsage.FromResponse(payload, _anthropic);
+                FinishReason = (string?)((payload["choices"] as JArray)?.First as JObject)?["finish_reason"];
+                ReasoningTokens = (long?)payload["usage"]?["completion_tokens_details"]?["reasoning_tokens"];
             }
             catch (Exception ex) when (ex is JsonException or FormatException or OverflowException or InvalidCastException)
             {

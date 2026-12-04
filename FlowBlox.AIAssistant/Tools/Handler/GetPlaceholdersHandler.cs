@@ -20,73 +20,91 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             "Returns available placeholders for string properties and field references for supported scalar properties. " +
             "Includes field placeholders ($FlowBlock::FieldName / $User::FieldName), $Project:: / $Options:: placeholders, " +
             "user-managed $Vault:: references (metadata only, never stored values), $InputFile::Path / $InputFile::RelativePath and $GenerationStrategy:: placeholders.",
-            new JObject());
+            new JObject
+            {
+                ["types"] = "required: non-empty array of Fields, Project, Options, Vault, InputFiles, GenerationStrategy; e.g. [\"Fields\",\"Vault\"]"
+            });
 
         public override Task<ToolResponse> HandleAsync(JObject args, CancellationToken ct)
         {
-            var registry = ToolHandlerUtilities.GetRegistry();
-            var project = ToolHandlerUtilities.GetProject();
-            var options = FlowBloxOptions.GetOptionInstance();
-
-            var fieldPlaceholders = registry.GetFieldElements()
-                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.FullyQualifiedName))
-                .GroupBy(x => x.FullyQualifiedName, StringComparer.OrdinalIgnoreCase)
-                .Select(x => x.First())
-                .OrderBy(x => x.UserField ? 0 : 1)
-                .ThenBy(x => x.FullyQualifiedName, StringComparer.OrdinalIgnoreCase)
-                .Select(ToFieldPlaceholderInfo)
-                .ToList();
-
-            var projectPlaceholders = project.GetProjectPropertyElements()
-                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Placeholder))
-                .OrderBy(x => x.Placeholder, StringComparer.OrdinalIgnoreCase)
-                .Select(ToProjectPlaceholderInfo)
-                .ToList();
-
-            var optionPlaceholders = options.GetOptions()
-                .Where(x => x != null && x.IsPlaceholderEnabled)
-                .Select(ToOptionPlaceholderInfo)
-                .OrderBy(x => x.Value<string>("placeholder"), StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            var inputFilePlaceholders = FlowBloxInputFilePlaceholderProvider.GetElements(project.ProjectInputDirectory)
-                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Placeholder))
-                .OrderBy(x => x.Placeholder, StringComparer.OrdinalIgnoreCase)
-                .Select(ToInputFilePlaceholderInfo)
-                .ToList();
-
-            var generationStrategyPlaceholders = FlowBloxGenerationStrategyPlaceholderProvider.GetElements()
-                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Placeholder))
-                .OrderBy(x => x.Placeholder, StringComparer.OrdinalIgnoreCase)
-                .Select(ToGenerationStrategyPlaceholderInfo)
-                .ToList();
-
-            return Task.FromResult(ToolHandlerUtilities.Ok(new JObject
+            var names = Enum.GetNames<PlaceholderSource>();
+            if (args["types"] is not JArray requested || requested.Count == 0 ||
+                requested.Any(item => item.Type != JTokenType.String ||
+                    !names.Contains(item.Value<string>(), StringComparer.OrdinalIgnoreCase)))
             {
-                ["vaultPlaceholders"] = new JArray(FlowBlox.Core.Util.Vault.FlowBloxVault.GetReferences().Select(entry => new JObject
+                return Task.FromResult(ToolHandlerUtilities.Fail(
+                    "types must be a non-empty array containing only: " + string.Join(", ", names) + "."));
+            }
+
+            var payload = new JObject();
+            var summary = new JObject();
+            foreach (var source in requested.Values<string>()
+                .Select(name => Enum.Parse<PlaceholderSource>(name!, true)).Distinct())
+            {
+                switch (source)
                 {
-                    ["name"] = entry.Name,
-                    ["description"] = entry.Description,
-                    ["placeholder"] = entry.Reference,
-                    ["isPassword"] = entry.IsPassword
-                })),
-                ["fieldPlaceholders"] = new JArray(fieldPlaceholders),
-                ["projectPlaceholders"] = new JArray(projectPlaceholders),
-                ["optionPlaceholders"] = new JArray(optionPlaceholders),
-                ["inputFilePlaceholders"] = new JArray(inputFilePlaceholders),
-                ["generationStrategyPlaceholders"] = new JArray(generationStrategyPlaceholders),
-                ["summary"] = new JObject
-                {
-                    ["fieldPlaceholderCount"] = fieldPlaceholders.Count,
-                    ["userFieldCount"] = fieldPlaceholders.Count(x => x.Value<bool?>("isUserField") == true),
-                    ["runtimeFieldCount"] = fieldPlaceholders.Count(x => x.Value<bool?>("isUserField") != true),
-                    ["projectPlaceholderCount"] = projectPlaceholders.Count,
-                    ["optionPlaceholderCount"] = optionPlaceholders.Count,
-                    ["inputFilePlaceholderCount"] = inputFilePlaceholders.Count,
-                    ["generationStrategyPlaceholderCount"] = generationStrategyPlaceholders.Count
-                },
-                ["hint"] = "Use placeholders in string properties or Skill inputParameters; use field references for supported scalar properties. Vault references are allowed only in project Input field values and Skill inputParameters; never in Memory fields or directly in FlowBlock properties."
-            }));
+                    case PlaceholderSource.Fields:
+                        var fields = ToolHandlerUtilities.GetRegistry().GetFieldElements()
+                            .Where(field => field != null && !string.IsNullOrWhiteSpace(field.FullyQualifiedName))
+                            .GroupBy(field => field.FullyQualifiedName, StringComparer.OrdinalIgnoreCase)
+                            .Select(group => group.First())
+                            .OrderBy(field => field.UserField ? 0 : 1)
+                            .ThenBy(field => field.FullyQualifiedName, StringComparer.OrdinalIgnoreCase)
+                            .Select(ToFieldPlaceholderInfo).ToArray();
+                        payload["fieldPlaceholders"] = new JArray(fields);
+                        summary["fieldPlaceholderCount"] = fields.Length;
+                        summary["userFieldCount"] = fields.Count(field => field.Value<bool?>("isUserField") == true);
+                        summary["runtimeFieldCount"] = fields.Count(field => field.Value<bool?>("isUserField") != true);
+                        break;
+                    case PlaceholderSource.Project:
+                        var properties = ToolHandlerUtilities.GetProject().GetProjectPropertyElements()
+                            .Where(property => property != null && !string.IsNullOrWhiteSpace(property.Placeholder))
+                            .OrderBy(property => property.Placeholder, StringComparer.OrdinalIgnoreCase)
+                            .Select(ToProjectPlaceholderInfo).ToArray();
+                        payload["projectPlaceholders"] = new JArray(properties);
+                        summary["projectPlaceholderCount"] = properties.Length;
+                        break;
+                    case PlaceholderSource.Options:
+                        var options = FlowBloxOptions.GetOptionInstance().GetOptions()
+                            .Where(option => option != null && option.IsPlaceholderEnabled)
+                            .Select(ToOptionPlaceholderInfo)
+                            .OrderBy(option => option.Value<string>("placeholder"), StringComparer.OrdinalIgnoreCase).ToArray();
+                        payload["optionPlaceholders"] = new JArray(options);
+                        summary["optionPlaceholderCount"] = options.Length;
+                        break;
+                    case PlaceholderSource.Vault:
+                        payload["vaultPlaceholders"] = new JArray(FlowBlox.Core.Util.Vault.FlowBloxVault.GetReferences().Select(entry => new JObject
+                        {
+                            ["name"] = entry.Name,
+                            ["description"] = entry.Description,
+                            ["placeholder"] = entry.Reference,
+                            ["isPassword"] = entry.IsPassword
+                        }));
+                        break;
+                    case PlaceholderSource.InputFiles:
+                        var inputFiles = FlowBloxInputFilePlaceholderProvider.GetElements(ToolHandlerUtilities.GetProject().ProjectInputDirectory)
+                            .Where(file => file != null && !string.IsNullOrWhiteSpace(file.Placeholder))
+                            .OrderBy(file => file.Placeholder, StringComparer.OrdinalIgnoreCase)
+                            .Select(ToInputFilePlaceholderInfo).ToArray();
+                        payload["inputFilePlaceholders"] = new JArray(inputFiles);
+                        summary["inputFilePlaceholderCount"] = inputFiles.Length;
+                        break;
+                    case PlaceholderSource.GenerationStrategy:
+                        var generation = FlowBloxGenerationStrategyPlaceholderProvider.GetElements()
+                            .Where(element => element != null && !string.IsNullOrWhiteSpace(element.Placeholder))
+                            .OrderBy(element => element.Placeholder, StringComparer.OrdinalIgnoreCase)
+                            .Select(ToGenerationStrategyPlaceholderInfo).ToArray();
+                        payload["generationStrategyPlaceholders"] = new JArray(generation);
+                        summary["generationStrategyPlaceholderCount"] = generation.Length;
+                        break;
+                }
+            }
+            if (summary.HasValues)
+                payload["summary"] = summary;
+            payload["hint"] = "Use placeholders in text properties and input parameters; field references also support scalar properties.";
+            if (payload.ContainsKey("vaultPlaceholders"))
+                payload["hint"] = payload["hint"]!.Value<string>() + " Vault references are allowed only in project Input field values and Skill inputParameters; never in Memory fields or directly in FlowBlock properties.";
+            return Task.FromResult(ToolHandlerUtilities.Ok(payload));
         }
 
         private static JObject ToFieldPlaceholderInfo(FieldElement field)

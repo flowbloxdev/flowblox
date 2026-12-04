@@ -10,10 +10,10 @@ public sealed class AssistantContextBudgetTests
     [TestMethod]
     [DataRow(48000)]
     [DataRow(0)]
-    public void ContextBudget_RespectsSmallerModelAndLargerConfiguredOutputReserve(int contextLimit)
+    public void ContextBudget_RespectsSmallerModelAndConfiguredResponseReserve(int contextLimit)
     {
         var budget = AssistantTokenBudget.Create(
-            new AssistantConfiguration { MaxContextTokens = contextLimit, ReservedResponseTokens = 4096, MaxTokens = 8000 },
+            new AssistantConfiguration { MaxContextTokens = contextLimit, ReservedResponseTokens = 8000 },
             new ModelPricing { MaxInputTokens = 32000 });
         Assert.AreEqual(32000, budget.MaxContextTokens);
         Assert.AreEqual(8000, budget.ReservedResponseTokens);

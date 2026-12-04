@@ -31,7 +31,7 @@ public sealed class AssistantHistoryRetentionTests
             var result = await service.ExecutePromptAsync("Inspect the type twice", CancellationToken.None);
             Assert.IsTrue(result.Success, string.Join(Environment.NewLine, result.Errors));
             var saved = SaveHistory(service);
-            var retained = saved.RetainedContents.Single(content => content.Kind == AssistantSystemMessageKind.TypeInfo);
+            var retained = saved.RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName);
             Assert.AreEqual(AssistantSystemMessageKind.TypeInfo, retained.Kind);
             Assert.AreEqual(2, saved.SessionMessages.OfType<AssistantMessagePair>().Count());
             Assert.IsFalse(executor.ChatRequests[1].SystemMessages.Any(message => message.Content == retained.Content));
@@ -50,7 +50,7 @@ public sealed class AssistantHistoryRetentionTests
     public async Task SummaryDoesNotPromoteFirstRetrieval_SecondRetrievalUsesPreservedSchema()
     {
         var history = await CreateTaggedHistoryAsync();
-        var retained = history.SessionMessages[1].RetainedContents.Single();
+        var retained = history.SessionMessages[1].RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName);
         var executor = new QueuedAiExecutor(TypeRequest(), FinalResponse);
         var service = CreateService(executor, maxLatestMessages: 1);
         service.RestoreSession(history);
@@ -61,9 +61,9 @@ public sealed class AssistantHistoryRetentionTests
             Assert.IsTrue(executor.Requests.Any(request => request.Source == "FlowBloxAIAssistantSummary"));
             Assert.IsFalse(executor.ChatRequests[0].SystemMessages.Any(message => message.Content == retained.Content));
             Assert.AreEqual(retained.Content, executor.ChatRequests[1].SystemMessages.Last().Content);
-            Assert.AreEqual(retained.Content, SaveHistory(service).RetainedContents.Single(content => content.Kind == AssistantSystemMessageKind.TypeInfo).Content);
+            Assert.AreEqual(retained.Content, SaveHistory(service).RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content);
             var firstSummary = executor.Requests.First(request => request.Source == "FlowBloxAIAssistantSummary");
-            Assert.IsTrue(firstSummary.GetInputText().Contains(retained.Content.Split('\n', 2)[1], StringComparison.Ordinal));
+            Assert.IsTrue(firstSummary.GetInputText().Contains(((AssistantMessagePair)history.SessionMessages[1]).ToolApiResponse, StringComparison.Ordinal));
         }
         finally
         {
@@ -83,14 +83,14 @@ public sealed class AssistantHistoryRetentionTests
         var executor = new QueuedAiExecutor(TypeRequest(), FinalResponse);
         var service = CreateService(executor, maxLatestMessages: 1);
         service.RestoreSession(restored);
-        restored.SessionMessages[1].RetainedContents.Single().Content = "MUTATED-SAVED-HISTORY";
+        restored.SessionMessages[1].RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content = "MUTATED-SAVED-HISTORY";
         try
         {
             var result = await service.ExecutePromptAsync("Inspect after reopening", CancellationToken.None);
             Assert.IsTrue(result.Success, string.Join(Environment.NewLine, result.Errors));
             var saved = SaveHistory(service);
-            var retained = saved.RetainedContents.Single(content => content.Kind == AssistantSystemMessageKind.TypeInfo);
-            Assert.AreEqual(history.SessionMessages[1].RetainedContents.Single().Content, retained.Content);
+            var retained = saved.RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName);
+            Assert.AreEqual(history.SessionMessages[1].RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content, retained.Content);
             Assert.AreEqual(retained.Content, executor.ChatRequests.Last().SystemMessages.Last().Content);
             Assert.AreEqual(2, saved.SessionMessages.OfType<AssistantMessagePair>().Count());
             Assert.AreEqual("system", location);
@@ -111,12 +111,19 @@ public sealed class AssistantHistoryRetentionTests
         service.RestoreSession(await CreateTaggedHistoryAsync());
         try
         {
-            var result = await service.ExecutePromptAsync("Inspect omitted type", CancellationToken.None);
-            Assert.IsTrue(result.Success, string.Join(Environment.NewLine, result.Errors));
+            if (success)
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(() => service.ExecutePromptAsync("Inspect omitted type", CancellationToken.None));
+            }
+            else
+            {
+                var result = await service.ExecutePromptAsync("Inspect omitted type", CancellationToken.None);
+                Assert.IsTrue(result.Success, string.Join(Environment.NewLine, result.Errors));
+            }
             var saved = SaveHistory(service);
             Assert.AreEqual(0, saved.SummarizedMessageCount);
             Assert.AreEqual(0, saved.RetainedContents.Count(content => content.Kind == AssistantSystemMessageKind.TypeInfo));
-            Assert.AreEqual(2, saved.SessionMessages.OfType<AssistantMessagePair>().Count());
+            Assert.AreEqual(success ? 1 : 2, saved.SessionMessages.OfType<AssistantMessagePair>().Count());
         }
         finally
         {
@@ -170,11 +177,11 @@ public sealed class AssistantHistoryRetentionTests
             var pair = saved.SessionMessages.OfType<AssistantMessagePair>().Single();
             var payload = ReadResult(pair);
             Assert.IsFalse(payload.Value<bool>("allOk"));
-            var retained = saved.RetainedContents.Single(content => content.Kind == AssistantSystemMessageKind.TypeInfo);
+            var retained = saved.RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName);
             Assert.IsNotNull(payload["batchResults"]![0]!["result"]!["kind"]);
             Assert.AreEqual("history", payload["batchResults"]![1]!["result"]!.Value<string>("location"));
             Assert.IsFalse(string.IsNullOrWhiteSpace(payload["batchResults"]![2]!.Value<string>("error")));
-            Assert.AreEqual(retained.Content, pair.RetainedContents.First().Content);
+            Assert.AreEqual(retained.Content, pair.RetainedContents.First(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content);
         }
         finally
         {
@@ -220,11 +227,13 @@ public sealed class AssistantHistoryRetentionTests
             var result = await service.ExecutePromptAsync("Inspect interleaved guidance", CancellationToken.None);
             Assert.IsTrue(result.Success, string.Join(Environment.NewLine, result.Errors));
             saved = SaveHistory(service);
-            CollectionAssert.AreEqual(new[] { AssistantSystemMessageKind.ToolDefinition, AssistantSystemMessageKind.Explanation, AssistantSystemMessageKind.TypeInfo,
-                AssistantSystemMessageKind.Explanation }, saved.RetainedContents.Select(content => content.Kind).ToArray());
+            Assert.AreEqual(AssistantSystemMessageKind.ToolDefinition, saved.RetainedContents[0].Kind);
+            Assert.AreEqual(AssistantSystemMessageKind.Explanation, saved.RetainedContents[1].Kind);
+            Assert.AreEqual(AssistantSystemMessageKind.Explanation, saved.RetainedContents[^1].Kind);
+            Assert.IsTrue(saved.RetainedContents.Skip(2).SkipLast(1).All(content => content.Kind == AssistantSystemMessageKind.TypeInfo));
             var contents = saved.RetainedContents.Skip(1).Select(content => content.Content).ToArray();
             Assert.AreEqual(contents[0], executor.ChatRequests[1].SystemMessages.Last().Content);
-            CollectionAssert.AreEqual(contents.Take(2).ToArray(), executor.ChatRequests[3].SystemMessages.Skip(3).Select(message => message.Content).ToArray());
+            CollectionAssert.AreEqual(contents.Take(contents.Length - 1).ToArray(), executor.ChatRequests[3].SystemMessages.Skip(3).Select(message => message.Content).ToArray());
             CollectionAssert.AreEqual(contents, executor.ChatRequests[4].SystemMessages.Skip(3).Select(message => message.Content).ToArray());
             Assert.AreEqual(4, saved.SessionMessages.OfType<AssistantMessagePair>().Count());
             Assert.IsTrue(executor.ChatRequests[4].Messages.Any(message => message.Role == "tool"));
@@ -254,7 +263,7 @@ public sealed class AssistantHistoryRetentionTests
     public async Task LegacyHistoryMarkersAreReadAndPromotedWithoutLosingTheirPayload()
     {
         var history = await CreateTaggedHistoryAsync();
-        var expected = history.SessionMessages[1].RetainedContents.Single().Content;
+        var expected = history.SessionMessages[1].RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content;
         var json = JsonConvert.SerializeObject(history).Replace("\"RetainedContents\":", "\"RetainOnSummarization\":", StringComparison.Ordinal);
         var restored = JsonConvert.DeserializeObject<AiAssistantHistoryDocument>(json)!;
         restored.RetainedContents = [KnownToolContract()];
@@ -264,7 +273,7 @@ public sealed class AssistantHistoryRetentionTests
         try
         {
             await service.ExecutePromptAsync("Inspect legacy schema", CancellationToken.None);
-            Assert.AreEqual(expected, SaveHistory(service).RetainedContents.Single(content => content.Kind == AssistantSystemMessageKind.TypeInfo).Content);
+            Assert.AreEqual(expected, SaveHistory(service).RetainedContents.Single(content => content.Key == "type-info:" + typeof(WebBrowserFlowBlock).FullName).Content);
             Assert.AreEqual(2, SaveHistory(service).SessionMessages.OfType<AssistantMessagePair>().Count());
         }
         finally

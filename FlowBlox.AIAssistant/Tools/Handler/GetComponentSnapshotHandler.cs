@@ -16,7 +16,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,
-            "Returns compact component JSON, or filters complete JSON including null/default values. Invalid/unmatched paths fail.",
+            "Returns compact component JSON, or filters serialized JSON including null/default values. Invalid/unmatched paths fail. " +
+            "An unmatched path can indicate intentional serialization exclusion, e.g. FieldElement.StringValue for Input fields or FieldElement.DefaultValue for password fields.",
             new JObject
             {
                 ["kind"] = "string (flowBlock|managedObject|field)",

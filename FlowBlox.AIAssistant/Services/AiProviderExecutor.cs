@@ -34,12 +34,7 @@ namespace FlowBlox.AIAssistant.Services
                 if (configuration.Temperature.HasValue)
                     request.Temperature = configuration.Temperature;
 
-                if (!request.MaxTokens.HasValue)
-                {
-                    var outputBudget = configuration.MaxTokens ?? configuration.ReservedResponseTokens;
-                    if (outputBudget > 0)
-                        request.MaxTokens = outputBudget;
-                }
+                request.MaxTokens ??= configuration.MaxOutputTokens;
 
                 if (string.IsNullOrWhiteSpace(request.Source))
                     request.Source = "FlowBloxAIAssistant";

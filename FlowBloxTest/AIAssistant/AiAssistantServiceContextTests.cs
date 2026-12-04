@@ -452,7 +452,7 @@ namespace FlowBloxTest.AIAssistant
             config.Providers.Add(provider);
             config.MaxToolRounds = 5;
             config.ApproximateCharactersPerToken = 1;
-            config.MaxContextTokens = AiAssistantService.ContinuationModelPrompt.Length + SizedToolApi.TypeInfoResponseLength + 50;
+            config.MaxContextTokens = SizedToolApi.TypeInfoResponseLength + 50;
 
             var service = CreateService(new AiProviderExecutor(), toolApi, config);
 

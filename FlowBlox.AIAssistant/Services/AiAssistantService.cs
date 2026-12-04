@@ -25,11 +25,6 @@ namespace FlowBlox.AIAssistant.Services
     public partial class AiAssistantService
     {
         private const int AutomaticAdjustmentDelayMilliseconds = 500;
-        internal const string ContinuationModelPrompt =
-            "Continue from the latest stored Tool API response in the conversation history. " +
-            "Return exactly one assistant JSON object using the required schema. " +
-            "Do not write prose outside the JSON object.";
-
         private readonly IAiExecutor _executor;
         private readonly IModelPricingCatalogueService _pricingCatalogue;
         private readonly IFlowBloxAIToolApi _tools;
@@ -65,6 +60,9 @@ namespace FlowBlox.AIAssistant.Services
             _outputFormatFeedbackQueue = new AssistantOutputFormatFeedbackQueue();
             _logger = logger;
             _configurationProvider = configurationProvider;
+
+            var budget = BuildTokenBudget(GetConfiguration(out _));
+            EffectiveContextLimit = Math.Max(0, budget.MaxContextTokens - budget.ReservedResponseTokens);
         }
 
         public void ResetSession()
@@ -157,7 +155,7 @@ namespace FlowBlox.AIAssistant.Services
         }
 
         public int CurrentContextTokens { get; private set; }
-        public int EffectiveContextLimit { get; private set; } = AssistantConfigurationLimits.DefaultMaxContextTokens - 4096;
+        public int EffectiveContextLimit { get; private set; }
 
         public string CurrentConversationSummary
         {
@@ -332,7 +330,7 @@ namespace FlowBlox.AIAssistant.Services
                         : string.Empty;
                     var modelPrompt = toolRound == 1
                         ? initialUserPrompt
-                        : ContinuationModelPrompt;
+                        : string.Empty;
 
                     var outputFormatFeedback = _outputFormatFeedbackQueue.DequeuePromptOrEmpty();
                     if (!string.IsNullOrWhiteSpace(outputFormatFeedback))
@@ -394,8 +392,9 @@ namespace FlowBlox.AIAssistant.Services
                         GetRuntimeSystemContents(session),
                         0);
                     var chatRequest = chatRequestResult.Request;
-                    if (toolRound == 1)
-                        AppendSingleSessionMessage(session, "user", initialUserPrompt);
+                    if (TraceSettings.AiAssistantEnabled)
+                        _logger?.Info($"AI Assistant history selection: session={session.SessionId}, summarized={session.SummarizedMessageCount}, firstIncluded={chatRequestResult.FirstIncludedHistoryMessageIndex}, includedMessages={chatRequestResult.IncludedHistoryMessageCount}, storedMessages={session.Messages.Count}.");
+                    AppendSingleSessionMessage(session, "user", modelPrompt);
 
                     var exec = await ExecuteChatWithCommunicationStatusAsync(
                         chatRequest,
@@ -868,9 +867,13 @@ namespace FlowBlox.AIAssistant.Services
                 }
             }
 
-            var mergedSummary = summaryRequest == null
-                ? null
-                : await TryMergeConversationSummaryAsync(summaryRequest, config, ct).ConfigureAwait(false);
+            var mergedSummary = await TryMergeSummaryRequestAsync(
+                session,
+                summaryRequest,
+                originalCount,
+                targetSummarizedMessageCount,
+                config,
+                ct).ConfigureAwait(false);
             var merged = mergedSummary != null;
             var branch = merged && summaryRequest!.SystemMessages.Count > 1
                 ? AssistantMaintenanceRequestBuilder.Continue(summaryRequest, mergedSummary!)
@@ -898,17 +901,64 @@ namespace FlowBlox.AIAssistant.Services
                 }
                 ConversationSummaryChanged?.Invoke(this, EventArgs.Empty);
                 DebugStateChanged?.Invoke(this, EventArgs.Empty);
+                TraceContextCheckpoint(session, config, "committed", originalCount, session.SummarizedMessageCount);
             }
             if (merged)
                 await TryCompactLatestToolResultsAsync(session, config, currentTask, modelPrompt ?? currentTask, ct).ConfigureAwait(false);
             return targetSummarizedMessageCount;
         }
 
+        private async Task<string?> TryMergeSummaryRequestAsync(
+            AssistantSessionState session,
+            AIChatRequest? request,
+            int originalCount,
+            int targetCount,
+            AssistantConfiguration config,
+            CancellationToken ct)
+        {
+            if (request == null)
+                return null;
+
+            TraceContextCheckpoint(session, config, "merge-started", originalCount, targetCount);
+            var completionStage = "merge-failed";
+            try
+            {
+                var summary = await TryMergeConversationSummaryAsync(request, config, ct).ConfigureAwait(false);
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Info($"AI Assistant summary merge completed: accepted={summary != null}, outputCharacters={summary?.Length ?? 0}, sharedPrefix={request.SystemMessages.Count > 1}.");
+                completionStage = summary == null ? "merge-rejected" : "merge-produced";
+                return summary;
+            }
+            finally
+            {
+                TraceContextCheckpoint(session, config, ct.IsCancellationRequested ? "merge-cancelled" : completionStage,
+                    originalCount, targetCount);
+            }
+        }
+
+        private void TraceContextCheckpoint(
+            AssistantSessionState session,
+            AssistantConfiguration config,
+            string stage,
+            int previousCount,
+            int targetCount)
+        {
+            if (!TraceSettings.AiAssistantEnabled || _logger == null)
+                return;
+            var budget = BuildTokenBudget(config);
+            lock (_sessionSync)
+            {
+                var activeTokens = session.Messages.Skip(session.SummarizedMessageCount)
+                    .Sum(message => budget.EstimateTokens(AssistantToolResultContext.GetCompleteContextMessage(message)));
+                _logger.Info($"AI Assistant context checkpoint: stage={stage}, session={session.SessionId}, previous={previousCount}, target={targetCount}, committed={session.SummarizedMessageCount}, messages={session.Messages.Count}, activeMessages={session.Messages.Count - session.SummarizedMessageCount}, targetActiveMessages={session.Messages.Count - targetCount}, minLatestMessages={config.MinLatestMessages}, maxLatestMessages={config.MaxLatestMessages}, activeHistoryTokens={activeTokens}, summaryTokens={budget.EstimateTokens(session.ConversationSummary)}, retainedContents={session.RetainedContents.Count}.");
+            }
+        }
+
         private bool FitsMaintenanceBudget(AIChatRequest request, AssistantConfiguration config)
         {
             var budget = BuildTokenBudget(config);
             var tokens = EstimateInputTokens(request, budget);
-            return tokens + Math.Max(config.ReservedResponseTokens, config.MaxTokens ?? 0) <= budget.MaxContextTokens;
+            return tokens + budget.ReservedResponseTokens <= budget.MaxContextTokens;
         }
 
         private AIChatRequest ChooseMaintenanceRequest(
@@ -957,14 +1007,11 @@ namespace FlowBlox.AIAssistant.Services
             AssistantConfiguration config,
             CancellationToken ct)
         {
+            AiExecutorResult result;
             try
             {
-                var result = await ExecuteChatWithCommunicationStatusAsync(request, config, "Summarize...", ct).ConfigureAwait(false);
+                result = await ExecuteChatWithCommunicationStatusAsync(request, config, "Summarize...", ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                if (result.Success && !string.IsNullOrWhiteSpace(result.OutputText))
-                    return result.OutputText.Trim();
-                if (!string.IsNullOrWhiteSpace(result.Error))
-                    _logger?.Warn($"AI Assistant summary update failed: {result.Error}");
             }
             catch (OperationCanceledException)
             {
@@ -972,8 +1019,22 @@ namespace FlowBlox.AIAssistant.Services
             }
             catch (Exception ex)
             {
-                _logger?.Warn($"AI Assistant summary update failed: {ex.Message}");
+                _logger?.Warn("AI Assistant summary update failed.", ex);
+                return null;
             }
+
+            if (result.Success)
+            {
+                if (!string.IsNullOrWhiteSpace(result.OutputText))
+                    return result.OutputText.Trim();
+
+                var exception = new InvalidOperationException(FlowBloxResourceUtil.GetLocalizedString(
+                    "AiAssistantService_SummaryCreationFailed", typeof(FlowBloxTexts)));
+                _logger?.Error("AI Assistant summary returned empty text; aborting without changing the history checkpoint.", exception);
+                throw exception;
+            }
+            if (!string.IsNullOrWhiteSpace(result.Error))
+                _logger?.Warn($"AI Assistant summary update failed: {result.Error}");
             return null;
         }
 
@@ -994,7 +1055,10 @@ namespace FlowBlox.AIAssistant.Services
             lock (_sessionSync)
             {
                 if (attemptKey == session.LastSummaryCompactionAttemptKey)
+                {
+                    _logger?.Info("AI Assistant summary compaction skipped: unchanged content already attempted.");
                     return summary;
+                }
             }
             var compacted = await TryCompactContentAsync(
                 summary,
@@ -1068,6 +1132,8 @@ namespace FlowBlox.AIAssistant.Services
             string statusText,
             CancellationToken ct)
         {
+            var traceId = Guid.NewGuid().ToString("N");
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
             RaiseCommunicationStatus(statusText);
             try
             {
@@ -1078,19 +1144,25 @@ namespace FlowBlox.AIAssistant.Services
                     ct).ConfigureAwait(false);
                 _currentModelPricing = pricing;
                 var budget = BuildTokenBudget(config);
-                var outputReserve = Math.Max(budget.ReservedResponseTokens, config.MaxTokens ?? 0);
+                var outputReserve = budget.ReservedResponseTokens;
                 EffectiveContextLimit = Math.Max(0, Math.Min(
                     budget.MaxContextTokens - outputReserve,
                     pricing?.MaxInputTokens ?? int.MaxValue));
                 var isConversationRequest = request.Source != "FlowBloxAIAssistantSummary" &&
                     request.Source != "FlowBloxAIAssistantCompaction";
-                if (outputReserve > 0)
-                    request.MaxTokens = Math.Min(outputReserve, pricing?.MaxOutputTokens ?? int.MaxValue);
+                var outputLimit = request.MaxTokens ?? config.MaxOutputTokens;
+                request.MaxTokens = pricing?.MaxOutputTokens is > 0
+                    ? Math.Min(outputLimit, pricing.MaxOutputTokens.Value)
+                    : outputLimit;
                 var localEstimate = EstimateRequestTokens(request, budget);
                 if (isConversationRequest)
                     CurrentContextTokens = localEstimate;
                 ct.ThrowIfCancellationRequested();
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Info($"AI Assistant request started: id={traceId}, source={request.Source}, model={request.Model ?? provider?.DefaultModel}, inputEstimate={localEstimate}, maxOutput={request.MaxTokens?.ToString() ?? "provider-default"}, systemMessages={request.SystemMessages.Count}.");
                 var response = await _executor.ExecuteChatAsync(request, config, ct).ConfigureAwait(false);
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Info($"AI Assistant request completed: id={traceId}, source={request.Source}, success={response.Success}, cancelled={ct.IsCancellationRequested}, elapsedMs={elapsed.ElapsedMilliseconds}, inputTokens={response.Usage.TotalInputTokens}, cachedTokens={response.Usage.CachedInputTokens}, outputTokens={response.Usage.OutputTokens}, outputCharacters={response.OutputText?.Length ?? 0}.");
                 var manuallyCancelled = ct.IsCancellationRequested && !response.Success;
                 if (manuallyCancelled && !HasReportedUsage(response.Usage))
                     ct.ThrowIfCancellationRequested();
@@ -1100,7 +1172,10 @@ namespace FlowBlox.AIAssistant.Services
                 lock (_sessionSync)
                 {
                     var session = GetOrCreateSession();
+                    var unpricedBefore = session.Usage.UnpricedRequests;
                     session.Usage.Add(response.Usage, pricing);
+                    if (TraceSettings.AiAssistantEnabled)
+                        _logger?.Info(FormattableString.Invariant($"AI Assistant usage updated: id={traceId}, priced={session.Usage.UnpricedRequests == unpricedBefore}, pricingAvailable={pricing != null}, unsupportedTiers={pricing?.HasUnsupportedTiers}, inputPrice={pricing?.InputCostPerToken}, outputPrice={pricing?.OutputCostPerToken}, cacheReadPrice={pricing?.CacheReadCostPerToken}, cacheWritePrice={pricing?.CacheWriteCostPerToken}, uncachedTokens={response.Usage.UncachedInputTokens}, cacheWriteTokens={response.Usage.CacheWriteInputTokens}, sessionRequests={session.Usage.Requests}, unpricedRequests={session.Usage.UnpricedRequests}, incompleteRequests={session.Usage.IncompleteUsageRequests}, sessionCost={session.Usage.EstimatedCost}, sessionSavings={session.Usage.SavedByCaching}."));
                     if (response.Usage.TotalInputTokens > 0 && localEstimate > 0 && isConversationRequest)
                     {
                         var observedMultiplier = budget.TokenEstimateMultiplier * response.Usage.TotalInputTokens.Value / localEstimate;
@@ -1113,6 +1188,18 @@ namespace FlowBlox.AIAssistant.Services
                     ct.ThrowIfCancellationRequested();
 
                 return response;
+            }
+            catch (OperationCanceledException)
+            {
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Info($"AI Assistant request cancelled: id={traceId}, source={request.Source}, elapsedMs={elapsed.ElapsedMilliseconds}.");
+                throw;
+            }
+            catch (Exception exception)
+            {
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Warn($"AI Assistant request failed: id={traceId}, source={request.Source}, elapsedMs={elapsed.ElapsedMilliseconds}.", exception);
+                throw;
             }
             finally
             {

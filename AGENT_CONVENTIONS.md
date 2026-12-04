@@ -39,6 +39,10 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Keep provider-specific cache activation and breakpoint placement inside the provider implementation.
   Automatic caching needs no additional request setting; Anthropic manages its explicit ephemeral breakpoints.
 - Preserve stable prompt prefixes and bootstrap boundaries while respecting the provider's breakpoint limits.
+- Cache-critical: ordinary tool/type requests must never insert or promote system messages into the prefix of an active conversation.
+  Record pending content and reuse references in history. Publish new retained system content only at the existing atomic
+  summary/context transition, where the following history necessarily changes already. Keep the protected latest messages,
+  append order and provider cache boundaries intact; never rewrite previous tool replies or regroup the system prefix.
 - See [AI provider prompt caching](FlowBlox.Core/Models/FlowBlocks/AIRemote/Providers/README.md)
   for the current implementation, Assistant history retention, and requirements for new providers.
 - See [AI Assistant processing and context lifecycle](FlowBlox.AIAssistant/Services/README.md)

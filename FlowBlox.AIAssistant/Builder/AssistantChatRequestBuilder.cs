@@ -73,11 +73,14 @@ namespace FlowBlox.AIAssistant.Builder
             if (contextBoundary != null)
                 contextBoundary.IsContextCacheBoundary = true;
 
-            request.Messages.Add(new AIChatMessage
+            if (!string.IsNullOrWhiteSpace(modelPrompt))
             {
-                Role = "user",
-                Content = modelPrompt
-            });
+                request.Messages.Add(new AIChatMessage
+                {
+                    Role = "user",
+                    Content = modelPrompt
+                });
+            }
 
             return new AssistantChatRequestBuildResult
             {

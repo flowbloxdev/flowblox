@@ -119,9 +119,10 @@ namespace FlowBlox.AIAssistant.Models
         [FlowBloxUI(UISelectionButtons.None)]
         public AssistantOptionsAccessLevel OptionsAccessLevel { get; set; } = AssistantOptionsAccessLevel.None;
 
-        [Display(Name = "AssistantConfiguration_MaxTokens", Description = "AssistantConfiguration_MaxTokens_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 0)]
+        [Display(Name = "AssistantConfiguration_MaxOutputTokens", Description = "AssistantConfiguration_MaxOutputTokens_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 0)]
+        [Range(1, int.MaxValue)]
         [FlowBloxUI(UISelectionButtons.None)]
-        public int? MaxTokens { get; set; }
+        public int MaxOutputTokens { get; set; } = 32768;
 
         [Display(Name = "AssistantConfiguration_MaxToolRounds", Description = "AssistantConfiguration_MaxToolRounds_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 1)]
         [FlowBloxUI(UISelectionButtons.None)]
@@ -130,7 +131,7 @@ namespace FlowBlox.AIAssistant.Models
         [Display(Name = "AssistantConfiguration_MaxLatestMessages", Description = "AssistantConfiguration_MaxLatestMessages_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 2)]
         [Range(AssistantConfigurationLimits.MinLatestMessages, AssistantConfigurationLimits.MaxLatestMessages)]
         [FlowBloxUI(UISelectionButtons.None)]
-        public int MaxLatestMessages { get; set; } = 20;
+        public int MaxLatestMessages { get; set; } = 40;
 
         [Display(Name = "AssistantConfiguration_MinLatestMessages", Description = "AssistantConfiguration_MinLatestMessages_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         [Range(AssistantConfigurationLimits.MinLatestMessages, AssistantConfigurationLimits.MaxLatestMessages)]
@@ -159,7 +160,7 @@ namespace FlowBlox.AIAssistant.Models
 
         [Display(Name = "AssistantConfiguration_MaxContextTokens", Description = "AssistantConfiguration_MaxContextTokens_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 6)]
         [FlowBloxUI(UISelectionButtons.None)]
-        public int MaxContextTokens { get; set; } = AssistantConfigurationLimits.DefaultMaxContextTokens;
+        public int MaxContextTokens { get; set; } = 128000;
 
         [Display(Name = "AssistantConfiguration_ReservedResponseTokens", Description = "AssistantConfiguration_ReservedResponseTokens_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 7)]
         [FlowBloxUI(UISelectionButtons.None)]

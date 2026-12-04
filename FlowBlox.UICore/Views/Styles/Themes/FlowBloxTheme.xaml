@@ -17,6 +17,9 @@
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Success.Background" Color="#E8F3EC" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Success.Border" Color="#91BCA2" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Success.Text" Color="#265F3D" />
+    <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Warning.Background" Color="#FFF7DB" />
+    <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Warning.Border" Color="#E2C56F" />
+    <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Warning.Text" Color="#8A6514" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Error.Background" Color="#FCE8E8" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Error.Border" Color="#E6A3A3" />
     <SolidColorBrush x:Key="FlowBlox.Brush.Notification.Error.Text" Color="#8A1F1F" />

@@ -30,6 +30,11 @@ Update rules:
   - Other ManagedObjects: create via CreateManagedObject, then reference via Update.
 - After CreateField, assign it to the appropriate result/reactive mapping with UpdateFlowBlock/UpdateManagedObject resolver syntax.
 
+Passing passwords through a flow:
+- IsPassword applies only to the marked FieldElement and is not propagated through FlowBlocks. For example, copying a password input
+  into an unprotected result field exposes that result. Explicitly set IsPassword=true on result fields that still contain secrets,
+  including passwords or verification codes; assess each FlowBlock's output semantics.
+
 Known BaseFlowBlock collection semantics:
 - `TestDefinitions`: ManagedObject reference collection; use Link/Unlink.
 - `GenerationStrategies`: FlowBloxReactiveObject collection; use path-based nested updates, never Link/Unlink.

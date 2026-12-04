@@ -171,12 +171,14 @@ public sealed class LiteLlmModelPricingCatalogueService : IModelPricingCatalogue
             return null;
         var tiers = new Dictionary<long, ModelPricingTier>();
         var unsupportedTiers = false;
-        foreach (var property in entry.Properties().Where(x => x.Name.Contains("_above_", StringComparison.Ordinal)))
+        foreach (var property in entry.Properties().Where(x => Regex.IsMatch(x.Name,
+            @"^(input_cost_per_token|output_cost_per_token|cache_read_input_token_cost|cache_creation_input_token_cost)_above_")))
         {
             var match = Regex.Match(property.Name, @"^(input_cost_per_token|output_cost_per_token|cache_read_input_token_cost|cache_creation_input_token_cost)_above_(\d+)(k|m)?_tokens$");
             if (!match.Success)
             {
-                if (!property.Name.EndsWith("_above_1hr", StringComparison.Ordinal))
+                // Other service tiers and cache lifetimes do not change the standard request tariff.
+                if (!Regex.IsMatch(property.Name, @"_(batches|flex|priority|ultrafast)$|_above_\d+hr(?:_|$)"))
                     unsupportedTiers = true;
                 continue;
             }

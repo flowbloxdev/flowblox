@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,7 +24,8 @@ namespace FlowBlox.AvaloniaDesktop.Services
 
         private void Preload(Assembly rootAssembly, params string[] importantAssemblies)
         {
-            Trace.WriteLine($"[FlowBlox] Preloading assemblies for: {rootAssembly.GetName().Name}");
+            if (TraceSettings.AssemblyPreloadingEnabled)
+                Trace.WriteLine($"[FlowBlox] Preloading assemblies for: {rootAssembly.GetName().Name}");
 
             foreach (var reference in rootAssembly.GetReferencedAssemblies())
             {
@@ -33,13 +35,15 @@ namespace FlowBlox.AvaloniaDesktop.Services
                 var loaded = Assembly.Load(reference);
                 _visitedAssemblies.Add(reference.FullName);
 
-                Trace.WriteLine($"[FlowBlox] Loaded: {loaded.FullName}");
+                if (TraceSettings.AssemblyPreloadingEnabled)
+                    Trace.WriteLine($"[FlowBlox] Loaded: {loaded.FullName}");
 
                 if (importantAssemblies.Contains(reference.Name, StringComparer.OrdinalIgnoreCase))
                     Preload(loaded, importantAssemblies);
             }
 
-            Trace.WriteLine($"[FlowBlox] Done preloading for {rootAssembly.GetName().Name}");
+            if (TraceSettings.AssemblyPreloadingEnabled)
+                Trace.WriteLine($"[FlowBlox] Done preloading for {rootAssembly.GetName().Name}");
         }
     }
 }

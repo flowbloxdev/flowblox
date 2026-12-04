@@ -107,11 +107,18 @@ namespace FlowBlox.UICore.Utilities
             object target,
             FieldSelectionWindowArgs args,
             ITextBoxLike textBox,
-            Window ownerWindow)
+            Window ownerWindow,
+            string defaultValue = null)
         {
             var result = ShowFieldSelectionDialog(args, ownerWindow);
             if (result == null)
                 return;
+
+            if (!string.IsNullOrEmpty(defaultValue) && textBox.Text == defaultValue)
+            {
+                textBox.SelectionStart = 0;
+                textBox.SelectionLength = textBox.Text.Length;
+            }
 
             if (result.SelectionMode == FieldSelectionMode.Fields)
             {
@@ -212,8 +219,7 @@ namespace FlowBlox.UICore.Utilities
 
                 if (selectionLength > 0)
                 {
-                    textBox.Text = textBox.Text.Remove(selectionStart, selectionLength);
-                    textBox.Text = textBox.Text.Insert(selectionStart, fieldDefinition);
+                    textBox.Text = textBox.Text.Remove(selectionStart, selectionLength).Insert(selectionStart, fieldDefinition);
                 }
                 else
                 {
@@ -221,8 +227,8 @@ namespace FlowBlox.UICore.Utilities
                 }
 
                 // Set caret to the end of inserted text
-                textBox.SelectionStart = selectionStart + fieldDefinition.Length;
                 textBox.SelectionLength = 0;
+                textBox.SelectionStart = selectionStart + fieldDefinition.Length;
             }
         }
 

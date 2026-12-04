@@ -88,7 +88,10 @@ public sealed class ToolDefinitionDiscoveryTests
         service.RestoreSession(HistoryWithContract(response));
         try
         {
-            await service.ExecutePromptAsync("Continue after failed summary", CancellationToken.None);
+            if (success)
+                await Assert.ThrowsAsync<InvalidOperationException>(() => service.ExecutePromptAsync("Continue after failed summary", CancellationToken.None));
+            else
+                await service.ExecutePromptAsync("Continue after failed summary", CancellationToken.None);
             var saved = new AiAssistantHistoryDocument();
             service.UpdateHistorySessionMetadata(saved);
             Assert.AreEqual(0, saved.SummarizedMessageCount);
@@ -146,6 +149,7 @@ public sealed class ToolDefinitionDiscoveryTests
     [TestMethod]
     [DataRow(false, "failed")]
     [DataRow(true, " ")]
+    [DataRow(true, "")]
     public async Task SecondRetrieval_KeepsContractPendingWhenSummaryFailsOrIsEmpty(bool success, string summary)
     {
         var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
@@ -155,7 +159,17 @@ public sealed class ToolDefinitionDiscoveryTests
         service.RestoreSession(HistoryWithContract(response));
         try
         {
-            await service.ExecutePromptAsync("Retrieve the contract again", CancellationToken.None);
+            if (success)
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    service.ExecutePromptAsync("Retrieve the contract again", CancellationToken.None));
+                Assert.AreEqual(1, executor.Requests.Count);
+                Assert.AreEqual("FlowBloxAIAssistantSummary", executor.Requests.Single().Source);
+            }
+            else
+            {
+                await service.ExecutePromptAsync("Retrieve the contract again", CancellationToken.None);
+            }
             var saved = new AiAssistantHistoryDocument();
             service.UpdateHistorySessionMetadata(saved);
             Assert.AreEqual(0, saved.SummarizedMessageCount);

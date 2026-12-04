@@ -136,7 +136,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Each entry needs a unique name containing only letters, numbers, underscores or hyphens. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Each entry needs a nonempty name that remains unique after replacing special characters with underscores. ähnelt.
         /// </summary>
         public static string InvalidNames
         {
@@ -169,7 +169,7 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Unique reference name: letters, numbers, underscores and hyphens. Names with spaces are joined with each word starting with a capital letter when you save: imap local pw becomes ImapLocalPw. Names without spaces are unchanged. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Unique reference name: A-Z, a-z, 0-9 and underscores. Other characters are replaced with underscores when saving. Example: Doctolib E-Mail becomes Doctolib_E_Mail. ähnelt.
         /// </summary>
         public static string NameHint
         {

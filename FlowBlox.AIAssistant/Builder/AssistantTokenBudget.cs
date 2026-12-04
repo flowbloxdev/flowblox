@@ -9,11 +9,10 @@ namespace FlowBlox.AIAssistant.Builder
         {
             var modelLimit = pricing?.MaxInputTokens ?? pricing?.MaxTokens ?? int.MaxValue;
             var contextLimit = Math.Max(AssistantConfigurationLimits.MinContextTokens, configuration.MaxContextTokens);
-            var responseReserve = Math.Max(configuration.MaxTokens ?? 0, configuration.ReservedResponseTokens);
             return new AssistantTokenBudget
             {
                 MaxContextTokens = contextLimit == 0 ? modelLimit : Math.Min(modelLimit, contextLimit),
-                ReservedResponseTokens = Math.Max(AssistantConfigurationLimits.MinReservedResponseTokens, responseReserve),
+                ReservedResponseTokens = Math.Max(AssistantConfigurationLimits.MinReservedResponseTokens, configuration.ReservedResponseTokens),
                 ApproximateCharactersPerToken = Math.Clamp(
                     configuration.ApproximateCharactersPerToken,
                     AssistantConfigurationLimits.MinApproximateCharactersPerToken,

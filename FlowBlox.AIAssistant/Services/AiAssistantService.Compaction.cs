@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.AIAssistant.Builder;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.Core;
@@ -21,6 +22,8 @@ public partial class AiAssistantService
     {
         var budget = BuildTokenBudget(config);
         var compacted = content;
+        if (TraceSettings.AiAssistantEnabled)
+            _logger?.Info($"AI Assistant compaction started: kind={(isToolResult ? "tool-result" : "summary")}, inputTokens={budget.EstimateTokens(content)}, threshold={threshold}, target={targetTokens}.");
         try
         {
             // Shared by summary and tool results: one attempt plus one corrective retry, never hard truncation.
@@ -54,6 +57,8 @@ public partial class AiAssistantService
                 }
 
                 var candidate = response.OutputText.Trim();
+                if (TraceSettings.AiAssistantEnabled)
+                    _logger?.Info($"AI Assistant compaction attempt completed: kind={(isToolResult ? "tool-result" : "summary")}, attempt={attempt + 1}, previousTokens={budget.EstimateTokens(compacted)}, candidateTokens={budget.EstimateTokens(candidate)}, target={targetTokens}.");
                 if (budget.EstimateTokens(candidate) < budget.EstimateTokens(compacted))
                     compacted = candidate;
 
@@ -63,6 +68,8 @@ public partial class AiAssistantService
         }
         catch (OperationCanceledException)
         {
+            if (TraceSettings.AiAssistantEnabled)
+                _logger?.Info($"AI Assistant compaction cancelled: kind={(isToolResult ? "tool-result" : "summary")}, remainingTokens={budget.EstimateTokens(compacted)}.");
             throw;
         }
         catch (Exception ex)
@@ -70,6 +77,8 @@ public partial class AiAssistantService
             _logger?.Warn("AI Assistant context compaction failed.", ex);
         }
 
+        if (TraceSettings.AiAssistantEnabled)
+            _logger?.Info($"AI Assistant compaction completed: kind={(isToolResult ? "tool-result" : "summary")}, outputTokens={budget.EstimateTokens(compacted)}, targetReached={budget.EstimateTokens(compacted) <= targetTokens}.");
         return compacted;
     }
 

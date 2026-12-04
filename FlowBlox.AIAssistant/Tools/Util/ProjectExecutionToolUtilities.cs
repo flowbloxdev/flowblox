@@ -12,15 +12,23 @@ namespace FlowBlox.AIAssistant.Tools.Util
     {
         public static Dictionary<string, string> ResolveInputParameters(
             JObject? inputParameters,
-            FlowBloxProject project)
+            FlowBloxProject project,
+            bool useLocalInputValues = false)
         {
-            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var result = useLocalInputValues
+                ? project.UserFields.Where(field => field.IsUserInputField())
+                    .ToDictionary(field => field.Name, field => field.StringValue ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (inputParameters == null)
                 return result;
 
             var snapshot = inputParameters.Annotation<ResolvedInputParameters>();
             if (snapshot != null)
-                return new Dictionary<string, string>(snapshot.Values, StringComparer.OrdinalIgnoreCase);
+            {
+                foreach (var parameter in snapshot.Values)
+                    result[parameter.Key] = parameter.Value;
+                return result;
+            }
 
             var availableFields = project.UserFields
                 .Where(x => x.UserFieldType == UserFieldTypes.Input)

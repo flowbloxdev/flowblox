@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Testing;
 using Newtonsoft.Json.Linq;
@@ -10,11 +11,19 @@ namespace FlowBlox.AIAssistant.Tools.Util
         public static JObject Capture(int executionId, string testDefinitionName, BaseFlowBlock target,
             FlowBloxTestResult result, string phase)
         {
+            var passwordFields = ToolHandlerUtilities.GetRegistry().GetFieldElements()
+                .Where(field => field.IsPassword)
+                .Select(field => field.FullyQualifiedName)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var rows = new JArray();
             if (target is BaseResultFlowBlock resultBlock)
             {
                 var datasets = resultBlock.GridElementResult?.Results;
                 if (datasets != null)
+                {
+                    passwordFields.UnionWith(datasets.SelectMany(dataset => dataset.FieldValueMappings)
+                        .Where(mapping => mapping.Field?.IsPassword == true)
+                        .Select(mapping => mapping.Field.FullyQualifiedName));
                     for (var i = 0; i < datasets.Count; i++)
                         rows.Add(new JObject
                         {
@@ -24,9 +33,12 @@ namespace FlowBlox.AIAssistant.Tools.Util
                             {
                                 ["fieldName"] = mapping.Field?.Name ?? string.Empty,
                                 ["fullyQualifiedFieldName"] = mapping.Field?.FullyQualifiedName ?? string.Empty,
-                                ["value"] = mapping.Value ?? string.Empty
+                                ["value"] = mapping.Field?.IsPassword == true
+                                    ? GlobalConstants.HiddenSensitiveValue
+                                    : mapping.Value ?? string.Empty
                             }))
                         });
+                }
             }
 
             var testResults = new JObject
@@ -50,7 +62,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
                 ["testResults"] = testResults,
                 ["fieldValueAssignments"] = JObject.FromObject(result.FieldValueAssignments
                     .Where(x => !x.Key.StartsWith("$user::", StringComparison.OrdinalIgnoreCase))
-                    .ToDictionary(x => x.Key, x => x.Value))
+                    .ToDictionary(x => x.Key, x => passwordFields.Contains(x.Key) ? GlobalConstants.HiddenSensitiveValue : x.Value))
             };
         }
 

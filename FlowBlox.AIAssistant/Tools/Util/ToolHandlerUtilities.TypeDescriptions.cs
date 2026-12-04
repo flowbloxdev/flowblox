@@ -20,7 +20,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
     internal static partial class ToolHandlerUtilities
     {
         internal const string TypeInfoCacheDescription =
-            "Includes base members and nested ReactiveObjects. " +
+            "Includes new members and nested ReactiveObjects; omitted lists previously supplied base declarations and their history/system location. " +
+            "Retained type declarations reference their bases the same way. " +
             "Conflicting inherited/overridden property names include declaringType. " +
             TypeDescriptionCompactionLayer.Description;
 
@@ -33,11 +34,20 @@ namespace FlowBlox.AIAssistant.Tools.Util
             if (!type.IsEnum && !typeof(FlowBloxReactiveObject).IsAssignableFrom(type))
                 return Fail($"Type '{fullName}' is not supported for kind info. Only FlowBloxReactiveObject types and Enums are supported.");
 
-            var retentionKey = "type-info:" + type.FullName;
-            var location = GetRetainedContentLocation(retentionKey);
-            if (location != null)
-            {
-                var cached = Ok(new JObject
+            var descriptions = new Dictionary<string, JObject>(StringComparer.Ordinal);
+            if (type.IsEnum)
+                descriptions[type.FullName!] = BuildEnumKindInfo(type);
+            else
+                BuildTypeKindInfo(type, true, descriptions);
+
+            var locations = descriptions.Keys.ToDictionary(
+                name => name,
+                name => GetRetainedContentLocation("type-info:" + name),
+                StringComparer.Ordinal);
+            var location = locations[type.FullName!];
+            var response = location == null
+                ? Ok(FormatTypePayload(RenderTypePayload(type.FullName!, descriptions, locations)))
+                : Ok(new JObject
                 {
                     ["type"] = AiAssistantTypeAliasHelper.CompressTypeName(type.FullName!),
                     ["location"] = location,
@@ -45,36 +55,41 @@ namespace FlowBlox.AIAssistant.Tools.Util
                         ? "Type information is available verbatim as a system message."
                         : "Type information is available in history and eligible for system retention at the next context transition."
                 });
-                RegisterRetainedContent(cached, new AssistantRetainedContent { Key = retentionKey });
-                return cached;
-            }
 
-            var descriptions = new Dictionary<string, JObject>(StringComparer.Ordinal);
-            if (type.IsEnum)
-                descriptions[type.FullName!] = BuildEnumKindInfo(type);
-            else
-                BuildTypeKindInfo(
-                    type,
-                    true,
-                    descriptions);
-
-            var response = Ok(FormatTypePayload(RenderTypePayload(type.FullName!, descriptions)));
-            RegisterRetainedContent(response, new AssistantRetainedContent
+            // Count every reused declaration, not just the requested derived type. No system prefix changes here.
+            foreach (var name in descriptions.Keys.Where(name => name != type.FullName).Append(type.FullName!))
             {
-                Key = retentionKey,
-                Title = type.Name,
-                Content = "Type information:\n" + response.Result.ToString(Newtonsoft.Json.Formatting.None)
-            });
+                if (location != null && locations[name] == null)
+                    continue; // An older whole-type record may not have separately retained its bases.
+
+                var retained = new AssistantRetainedContent
+                {
+                    Key = "type-info:" + name,
+                    Title = ResolveType(name)?.Name ?? name
+                };
+                if (locations[name] == null)
+                {
+                    // Each declaration owns its members. Repeated derived retrievals promote all required bases together.
+                    var declarationLocations = descriptions.Keys.ToDictionary(
+                        dependency => dependency,
+                        dependency => dependency == name ? null : "system",
+                        StringComparer.Ordinal);
+                    retained.Content = "Type information:\n" + FormatTypePayload(new JObject
+                    {
+                        ["kind"] = RenderTypeKind(name, descriptions, declarationLocations)
+                    }).ToString(Newtonsoft.Json.Formatting.None);
+                }
+                RegisterRetainedContent(response, retained);
+            }
             return response;
         }
 
         private static JObject RenderTypePayload(
             string type,
-            Dictionary<string, JObject> descriptions)
+            Dictionary<string, JObject> descriptions,
+            IReadOnlyDictionary<string, string?> locations)
         {
-            var kind = RenderTypeKind(
-                type,
-                descriptions);
+            var kind = RenderTypeKind(type, descriptions, locations);
             var payload = new JObject
             {
                 ["kind"] = kind
@@ -86,7 +101,9 @@ namespace FlowBlox.AIAssistant.Tools.Util
                 .Select(x => x.Value<string>("fullName"))
                 .ToHashSet(StringComparer.Ordinal);
             var additional = new JArray(descriptions.Keys.Where(x => !hierarchy.Contains(x) && referenced.Contains(x))
-                .Select(x => RenderTypeKind(x, descriptions)));
+                .Select(name => locations[name] == null
+                    ? RenderTypeKind(name, descriptions, locations)
+                    : new JObject { ["fullName"] = name, ["location"] = locations[name] }));
             if (additional.Count > 0)
                 payload["additionalTypeKindsInfo"] = additional;
 
@@ -95,7 +112,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
 
         private static JObject RenderTypeKind(
             string type,
-            Dictionary<string, JObject> descriptions)
+            Dictionary<string, JObject> descriptions,
+            IReadOnlyDictionary<string, string?> locations)
         {
             var result = (JObject)descriptions[type].DeepClone();
             if (result["properties"] == null)
@@ -112,12 +130,26 @@ namespace FlowBlox.AIAssistant.Tools.Util
                 .Select(x => x.Key)
                 .ToHashSet(StringComparer.Ordinal);
             var properties = new List<JObject>();
+            var omitted = new JArray();
             var usedTypes = new Dictionary<string, JToken>(StringComparer.Ordinal);
             foreach (var declaringType in declarations)
             {
                 var declaration = descriptions[declaringType];
                 var declaredProperties = declaration["properties"]?.Children<JObject>()
                     .ToArray() ?? [];
+                if (declaringType != type && locations[declaringType] != null)
+                {
+                    if (declaredProperties.Length > 0)
+                    {
+                        omitted.Add(new JObject
+                        {
+                            ["type"] = declaringType,
+                            ["location"] = locations[declaringType],
+                            ["properties"] = new JArray(declaredProperties.Select(property => property.Value<string>("name")))
+                        });
+                    }
+                    continue;
+                }
                 foreach (var property in declaredProperties)
                 {
                     var copy = (JObject)property.DeepClone();
@@ -132,6 +164,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
             }
 
             result["properties"] = new JArray(properties.OrderBy(x => x.Value<string>("name")));
+            if (omitted.Count > 0)
+                result["omitted"] = omitted;
             result.Remove("usedTypes");
             if (usedTypes.Count > 0)
                 result["usedTypes"] = new JArray(usedTypes.Values);

@@ -287,7 +287,10 @@ namespace FlowBlox.UICore.Resolver
                 fieldButton.Click += (s, e) =>
                 {
                     var args = Utilities.TextBoxHelper.CreateFieldSelectionWindowArgs(target, fieldSelectionAttribute, _parent);
-                    Utilities.TextBoxHelper.ShowFieldSelectionDialog(target, args, textBoxControl, _window);
+                    var defaultValue = string.IsNullOrWhiteSpace(textAttribute?.DefaultValueMember)
+                        ? null
+                        : target.GetType().GetProperty(textAttribute.DefaultValueMember)?.GetValue(target) as string;
+                    Utilities.TextBoxHelper.ShowFieldSelectionDialog(target, args, textBoxControl, _window, defaultValue);
                 };
 
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

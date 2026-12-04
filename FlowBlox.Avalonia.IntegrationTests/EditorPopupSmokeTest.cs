@@ -58,11 +58,13 @@ internal sealed partial class WorkspaceIntegrationChecks
             window.UpdateLayout();
             if (passwordEditorsOnly)
             {
+                await CheckDefaultFieldReferenceInsertionAsync(window, content, check);
                 await CheckPasswordFieldEditorChangesAsync(window, content, check);
                 return;
             }
             if (fieldEditorsOnly)
             {
+                await CheckDefaultFieldReferenceInsertionAsync(window, content, check);
                 await CheckFieldEditorChangesAsync(window, content, directory, check);
                 await CheckPasswordFieldEditorChangesAsync(window, content, check);
                 await CheckListViewEditRefreshAsync(window, directory, check);

@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.FlowBlocks.ControlFlow;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
@@ -20,7 +21,6 @@ namespace FlowBlox.Core.Util.FlowBlocks
         [ThreadStatic]
         private static List<FlowBloxMoveAction> _recordedMoveActions;
 
-        private static readonly bool EnableTrace = true;
         private const string TracePrefix = "[FlowBlockAutoLayout]";
         private const int DefaultOriginX = 60;
         private const int DefaultOriginY = 260;
@@ -370,6 +370,9 @@ namespace FlowBlox.Core.Util.FlowBlocks
             Dictionary<BaseFlowBlock, Size> sizeMap,
             Dictionary<BaseFlowBlock, List<BaseFlowBlock>> successors)
         {
+            if (!TraceSettings.AutoLayoutEnabled)
+                return;
+
             foreach (var block in blocks.OrderBy(x => x.Location.Y).ThenBy(x => x.Location.X))
             {
                 var size = sizeMap[block];
@@ -390,7 +393,7 @@ namespace FlowBlox.Core.Util.FlowBlocks
 
         private static void TraceLine(string message)
         {
-            if (!EnableTrace)
+            if (!TraceSettings.AutoLayoutEnabled)
                 return;
 
             Trace.WriteLine($"{TracePrefix} {message}");

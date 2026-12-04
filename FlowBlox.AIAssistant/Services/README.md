@@ -42,10 +42,13 @@ flowchart TD
     L -- No, or final --> N[Persist answer and finish run]
 ```
 
-The first round sends the formatted initial user prompt. Later rounds send a short
-continuation prompt; the original user request and completed tool operations are
-already in history. Bootstrap/system content is supplied on each request rather
-than stored repeatedly as conversation entries.
+The first round sends the formatted initial user prompt. Later rounds continue directly
+from the last tool result, without a synthetic continuation user message. Concrete
+response-format correction feedback is sent as a user message and persisted unchanged
+before execution, so subsequent requests preserve that message in their prefix. The
+original user request and completed tool operations are already in history.
+Bootstrap/system content is supplied on each request rather than stored repeatedly
+as conversation entries.
 
 `MaxToolRounds` bounds conversation-model iterations, not the number of individual
 tool calls. Several calls, including a batch, can be handled in one round. The final
@@ -139,7 +142,7 @@ Each conversation request is assembled in this order:
 3. One append-only sequence of retained explanations, type schemas, and tool contracts, in promotion order.
 4. Conversation summary, if present.
 5. Selected recent history entries.
-6. Current initial-user or continuation prompt, including pending format feedback.
+6. Current initial user prompt or concrete response-format feedback, when present.
 
 The persisted conversation has single user/assistant messages and
 `AssistantMessagePair` entries. A pair stores the normalized assistant tool-request
@@ -155,8 +158,7 @@ receive the corresponding assistant/tool text representation.
 
 The summary is represented as a user-compatible semantic message before recent
 history. It is historical context rather than a new system instruction. The current
-round prompt is appended once; on the first round it is then persisted for future
-requests.
+round prompt is appended only when present and persisted unchanged for future requests.
 
 ## Model responses and local tool dispatch
 
@@ -202,14 +204,14 @@ response loop. Their domain-specific details are outside this guide.
 The context budget counts complete input size, including cached system content, and
 reserves response capacity. Provider/model limits and measured usage can refine the
 estimate. Cache discounts affect cost, not how much context the model can accept.
-The default total budget is 64000 tokens, including the response reserve. With the
-default 4096-token response reserve, up to 59904 input tokens remain, subject to the
+The default total budget is 128000 tokens, including the response reserve. With the
+default 4096-token response reserve, up to 123904 input tokens remain, subject to the
 selected model's limits. System, summary, history, and current-prompt tokens all count.
 
 The request builder selects a contiguous recent window after the successful summary
 checkpoint. `MaxLatestMessages` caps the number of entries; the available token
 budget can reduce it. `MinLatestMessages` protects the newest entries even when their
-estimated size exceeds the remaining budget. Defaults are 20 maximum and 2 minimum.
+estimated size exceeds the remaining budget. Defaults are 40 maximum and 2 minimum.
 Retention never removes entries or rewrites their payloads. Existing history selection
 and `MinLatestMessages` continue to determine which original entries remain active.
 
@@ -228,6 +230,11 @@ necessary summary work when completing a run; a successful merge there uses the 
 post-summary processing. It does not invent an additional conversation/tool round.
 
 ## Prefix-preserving context maintenance
+
+Cache-critical: a normal tool/type request must not insert system messages before an existing conversation history.
+Pending declarations stay in history until the established atomic summary/context transition. Only that transition may
+append retained system content; the protected latest messages are the accepted cache-miss tail. Never rewrite earlier
+responses or reorder the prefix to deduplicate metadata. This applies to every provider, including DeepSeek.
 
 `AssistantChatRequestBuilder.BuildMaintenancePrefix` uses the same system/summary/history
 renderer as ordinary requests, through the existing absolute history indexes. It includes
@@ -321,9 +328,26 @@ Explanations included in the initial bootstrap already reside in the static pref
 
 ### Type descriptions: retention on the second retrieval
 
-`GetTypeKindsInfo` and `GetManagedObjectKindsInfo` share a retention key for the same
-type. The first payload remains in history; the second retrieval qualifies its exact
-content for system retention. Type properties, enums, and nested metadata stay intact.
+`GetTypeKindsInfo` and `GetManagedObjectKindsInfo` share retention keys per declaring
+type, including bases and nested metadata. The first response includes inherited
+members. Later derived-type requests return new declarations and reference available
+bases through `omitted`, including their history/system location. New overrides remain
+included. Each reused declaration counts as another retrieval, so shared base definitions
+qualify for retention even when the requested derived types differ.
+
+Declared members are retained separately with references to their bases. At the existing
+summary transition, repeated declarations and their required bases are published together;
+ordinary metadata requests never change the system prefix. Pending definitions outside
+selected history are sent again in full. Retrieval counts and declarations survive session
+save/restore. Tests cover separate requests, batches, summary transitions and restoration.
+
+### Scoped placeholder discovery
+
+`GetPlaceholders` requires a non-empty `types` array. Supported sources are `Fields`,
+`Project`, `Options`, `Vault`, `InputFiles` and `GenerationStrategy`; multiple sources
+may be requested together, for example `{"types":["Fields","Vault"]}`. Missing,
+empty or unknown sources are rejected. Only selected groups are returned; there is no
+unfiltered default. Vault discovery returns reference metadata, never stored values.
 
 ### Tool API descriptions: retention on the second retrieval
 
@@ -397,3 +421,26 @@ Debug/history views retain original messages; context projections determine what
 actually sent. Tests for these flows live in `FlowBloxTest/AIAssistant`, particularly
 the service-context, summary-compaction, tool-result-compaction, retention, and
 Anthropic serialized-request tests.
+
+### Application diagnostics
+
+Additional tracing is controlled in code by `FlowBlox.Core.Constants.TraceSettings.AiAssistantEnabled`. Enable it temporarily for diagnosis and disable it afterwards.
+When enabled, application logs trace model requests by ID/source, duration, input/cache/output counts and output length.
+OpenAI-compatible Assistant responses additionally report finish reason and reasoning-token usage when supplied.
+Summary merge/compaction traces distinguish attempts, rejected empty results, cancellation, target sizes and committed history checkpoints.
+Checkpoint traces include current/target active message counts, configured history limits and active-history token estimates.
+A successful provider response with an empty summary throws a localized error and stops the run. The existing summary,
+history checkpoint and pending retained content remain unchanged, allowing the saved conversation to be continued.
+Pricing traces report available rates, request pricing coverage and cumulative cost/savings, without message bodies or credentials.
+Partial cost displays include only priced requests and retain explicit coverage for older unpriced requests.
+Tracing does not alter requests, prefix ordering, cache boundaries or the summarization policy.
+
+### Output limits and context reserve
+
+`MaxOutputTokens` is the shared Assistant API output limit for working, summary and
+compaction requests. Its configurable default is 32768 tokens, including provider
+reasoning and visible text. Known lower model output limits cap the requested value.
+All providers receive this explicit limit, including Anthropic, whose API requires it.
+`ReservedResponseTokens` remains independent and is used only for local input-context
+planning; it is never used as an API output limit. Reasoning effort and measured
+cost/token reporting are unchanged. Core request limits remain available to other AI callers.

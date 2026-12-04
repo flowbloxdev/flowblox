@@ -1041,7 +1041,10 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         }
 
         private static void LogLayoutTrace(string message)
-            => Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        {
+            if (TraceSettings.ProjectPanelLayoutEnabled)
+                Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        }
 
         private static string FormatAction(FlowBloxBaseAction action)
             => action == null

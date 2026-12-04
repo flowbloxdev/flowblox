@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 ﻿using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Base;
@@ -254,7 +255,8 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
                 if (e.PropertyName == nameof(PropertyControlViewModel.HasChanges) && propertyControlViewModel.HasChanges)
                     this.IsDirty = propertyControlViewModel.HasChanges;
             };
-            Trace.TraceInformation(propertyControlViewModel.PropertyName);
+            if (TraceSettings.PropertyViewEnabled)
+                Trace.TraceInformation(propertyControlViewModel.PropertyName);
             propertyControlViewModel.AssociationBeforeLink += PropertyControlViewModel_AssociationBeforeLink;
         }
 

@@ -5372,18 +5372,6 @@ Multi-level XPath expressions are not allowed here.</value>
 
 	</data>
 
-	<data name="AssistantConfiguration_MaxTokens" xml:space="preserve">
-
-		<value>Max Tokens</value>
-
-	</data>
-
-	<data name="AssistantConfiguration_MaxTokens_Tooltip" xml:space="preserve">
-
-		<value>Optional max output token count for each model request.</value>
-
-	</data>
-
 	<data name="AssistantConfiguration_MaxToolRounds" xml:space="preserve">
 
 		<value>Max Tool Rounds</value>
@@ -10748,6 +10736,15 @@ Make sure the directory is available and writable, there is enough free disk spa
   </data>
   <data name="ImageScaling_Bicubic" xml:space="preserve">
     <value>Bicubic (Mitchell)</value>
+  </data>
+  <data name="AiAssistantService_SummaryCreationFailed" xml:space="preserve">
+    <value>Failed to create a conversation summary.</value>
+  </data>
+  <data name="AssistantConfiguration_MaxOutputTokens" xml:space="preserve">
+    <value>Maximum output tokens</value>
+  </data>
+  <data name="AssistantConfiguration_MaxOutputTokens_Tooltip" xml:space="preserve">
+    <value>Maximum total output tokens per working, summary or compaction request, including reasoning and visible text. Default: 32768. Known lower model limits apply. Independent of the local context response reserve.</value>
   </data>
 </root>
 

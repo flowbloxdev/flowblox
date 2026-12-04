@@ -34,7 +34,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 ["maxProtocolEntries"] = "optional: int (default: 250). Returns the latest entries in chronological order.",
                 ["projectFile"] = "string? (defaults to the project currently targeted by project tools)",
                 ["reason"] = "string? (required for an external or active skill project; explain why execution is needed)",
-                ["inputParameters"] = "object? (Input field name to scalar/text value; supports FlowBlox placeholders; omitted or empty inputs use the field's defaultValue)",
+                ["inputParameters"] = "object? (Input name to scalar/text value. Current-project debug uses local inputs unless overridden; external projects use defaults. Empty overrides use defaults. Vault references remain references.)",
                 ["usageHint"] = "Use this call for protocol output only. Read FieldValueChanges/GeneratedResults via GetLastDebugArtefact. Prefer one optimistic debug run first (usually includeTargetExecution=false). Tune maxProtocolEntries as needed."
             });
 
@@ -69,7 +69,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
                 var inputParameters = ProjectExecutionToolUtilities.ResolveInputParameters(
                     args["inputParameters"] as JObject,
-                    executionProject);
+                    executionProject,
+                    useLocalInputValues: !usesExternalProjectFile);
 
                 var maxRuntimeSeconds = Math.Max(1, args.Value<int?>("maxRuntimeSeconds") ?? 30);
                 var includeTargetExecution = args.Value<bool?>("includeTargetExecution") ?? false;

@@ -75,7 +75,8 @@
     <value>Beschreibe, was du an dieser Komponente ändern möchtest.</value>
   </data>
   <data name="Cost_Unavailable" xml:space="preserve"><value>nicht verfügbar / unvollständig</value></data>
+  <data name="Tooltip_PartialPricing" xml:space="preserve"><value>Achtung: Von {0} Anfragen konnten nur {1} bepreist werden. Die angezeigten Kosten und die Cache-Ersparnis sind daher unvollständig.</value></data>
   <data name="CacheSavings_Format" xml:space="preserve"><value>Cache-Ersparnis: {0}</value></data>
   <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache-Ersparnis: {0} ({1})</value></data>
-  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Geschätzte Ersparnis in USD gegenüber demselben Verbrauch ohne Caching. Der Prozentwert bezieht sich auf die Kosten ohne Caching. Fehlende Verbrauchs- oder Preisdaten werden als nicht verfügbar angezeigt.</value></data>
+  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Geschätzte Ersparnis in USD gegenüber demselben Verbrauch ohne Caching. Beträge und Prozentwerte berücksichtigen nur bepreiste Anfragen; Teilsummen zeigen deren Anteil. Ohne bepreiste Anfragen sind Beträge nicht verfügbar.</value></data>
 </root>

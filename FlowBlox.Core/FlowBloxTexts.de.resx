@@ -5260,18 +5260,6 @@ Mehrstufige XPath-Ausdrücke sind hier nicht erlaubt.</value>
 
 	</data>
 
-	<data name="AssistantConfiguration_MaxTokens" xml:space="preserve">
-
-		<value>Max. Tokens</value>
-
-	</data>
-
-	<data name="AssistantConfiguration_MaxTokens_Tooltip" xml:space="preserve">
-
-		<value>Optionale maximale Anzahl generierter Tokens je Modellanfrage.</value>
-
-	</data>
-
 	<data name="AssistantConfiguration_MaxToolRounds" xml:space="preserve">
 
 		<value>Max. Tool-Runden</value>
@@ -10752,6 +10740,15 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   </data>
   <data name="ImageScaling_Bicubic" xml:space="preserve">
     <value>Bikubisch (Mitchell)</value>
+  </data>
+  <data name="AiAssistantService_SummaryCreationFailed" xml:space="preserve">
+    <value>Fehler beim Erstellen einer Zusammenfassung.</value>
+  </data>
+  <data name="AssistantConfiguration_MaxOutputTokens" xml:space="preserve">
+    <value>Maximale Ausgabetokens</value>
+  </data>
+  <data name="AssistantConfiguration_MaxOutputTokens_Tooltip" xml:space="preserve">
+    <value>Maximale gesamte Ausgabetokens je Arbeits-, Zusammenfassungs- oder Verdichtungsanfrage, einschließlich Reasoning und sichtbarem Text. Standard: 32768. Bekannte niedrigere Modellgrenzen werden beachtet. Unabhängig von der lokalen Antwortreserve im Kontext.</value>
   </data>
 </root>
 

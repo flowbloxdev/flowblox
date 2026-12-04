@@ -84,7 +84,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Providers
                     Error =
                         $"Anthropic returned no text because the response stopped at the max_tokens limit ({messageParameters.MaxTokens}). " +
                         "Claude may have used the complete output budget for thinking before producing the required JSON response. " +
-                        "Increase the assistant MaxTokens setting and retry."
+                        "Increase the request output limit and retry."
                 };
             }
 

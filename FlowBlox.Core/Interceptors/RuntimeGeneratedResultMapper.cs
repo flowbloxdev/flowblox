@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.FlowBlocks.Additions;
 using FlowBlox.Core.Models.Runtime.Debugging;
 
@@ -26,7 +27,9 @@ namespace FlowBlox.Core.Interceptors
                         serializedDataset.FieldValueMappings.Add(new RuntimeGeneratedResultFieldValueMapping
                         {
                             FullyQualifiedFieldName = mapping?.Field?.FullyQualifiedName ?? string.Empty,
-                            Value = mapping?.Value
+                            Value = mapping?.Field?.IsPassword == true
+                                ? GlobalConstants.HiddenSensitiveValue
+                                : mapping?.Value
                         });
                     }
                 }

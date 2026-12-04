@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.FlowBlocks;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Runtime;
@@ -422,7 +423,10 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             => $"{Name} [{InternalFlowBlock.GetType().Name}], vm={LayoutTraceId}, flowBlock={RuntimeHelpers.GetHashCode(InternalFlowBlock)}";
 
         private static void LogLayoutTrace(string message)
-            => Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        {
+            if (TraceSettings.ProjectPanelLayoutEnabled)
+                Trace.TraceInformation($"ProjectPanel layout trace: {message}");
+        }
 
         private void OnPropertyChanged([CallerMemberName] string propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

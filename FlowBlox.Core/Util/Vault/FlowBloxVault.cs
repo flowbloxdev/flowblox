@@ -16,6 +16,8 @@ public static class FlowBloxVault
 
     public static bool ContainsReference(string text) => text != null && ReferencePattern.IsMatch(text);
 
+    public static string NormalizeName(string name) => Regex.Replace(name ?? string.Empty, @"[^A-Za-z0-9_]", "_");
+
     public static IReadOnlyList<VaultEntry> Load() => GetSnapshot().Select(entry => new VaultEntry
     {
         Name = entry.Name,
@@ -58,13 +60,19 @@ public static class FlowBloxVault
         {
             if (entry == null || !Regex.IsMatch(entry.Name ?? string.Empty, @"^[A-Za-z0-9öäüÖÄÜ_-]+$")
                 || !names.Add(entry.Name))
-                throw new ArgumentException("Vault names must be unique and contain only letters, numbers, underscores or hyphens.");
+                throw new ArgumentException("Vault names must be nonempty and unique after normalization.");
         }
     }
 
     public static void Save(IEnumerable<VaultEntry> entries)
     {
-        var snapshot = entries.ToList();
+        var snapshot = entries.Select(entry => entry == null ? null : new VaultEntry
+        {
+            Name = NormalizeName(entry.Name),
+            Description = entry.Description,
+            Value = entry.Value,
+            IsPassword = entry.IsPassword
+        }).ToList();
         ValidateEntries(snapshot);
 
         lock (Sync)

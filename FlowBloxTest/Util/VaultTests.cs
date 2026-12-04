@@ -261,7 +261,7 @@ public sealed class VaultTests : FlowBloxTestsBase
         var response = await api.ExecuteAsync(new ToolRequest
         {
             ToolName = "GetPlaceholders",
-            Arguments = new JObject()
+            Arguments = new JObject { ["types"] = new JArray("Vault") }
         }, CancellationToken.None);
 
         Assert.IsTrue(response.Ok, response.Error);
@@ -310,7 +310,11 @@ public sealed class VaultTests : FlowBloxTestsBase
     }
 
     [TestMethod]
-    public void Save_PersistsEncryptedJsonAndDoesNotShareMutableEditorValuesWithResolver()
+    [DataRow("Server", "Server")]
+    [DataRow("DoctolibE-Mail", "DoctolibE_Mail")]
+    [DataRow("Login user@demo.test", "Login_user_demo_test")]
+    [DataRow("Name/With:Symbols", "Name_With_Symbols")]
+    public void Save_PersistsNormalizedEncryptedEntriesWithoutSharingEditorValues(string name, string expectedName)
     {
         var previousDirectory = Environment.GetEnvironmentVariable("LOCALAPPDATA");
         var previousUserDataDirectory = GlobalPaths.UserDataDirectory;
@@ -319,16 +323,16 @@ public sealed class VaultTests : FlowBloxTestsBase
         {
             Environment.SetEnvironmentVariable("LOCALAPPDATA", directory);
             GlobalPaths.UseUserDataDirectory(Path.Combine(directory, "FlowBlox"));
-            FlowBloxVault.Save(new[] { new VaultEntry { Name = "Server", Value = Server } });
+            FlowBloxVault.Save(new[] { new VaultEntry { Name = name, Value = Server } });
             var document = new XmlDocument();
             document.Load(GlobalPaths.GlobalConfigurationXml);
             Assert.IsFalse(document.OuterXml.Contains(Server, StringComparison.Ordinal));
             var stored = OptionElement.FromXml(document.SelectSingleNode("//option_element[@name='Vault.Values']"));
             FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.VaultValues] = stored;
-            Assert.AreEqual(Server, FlowBloxVault.Resolve("$Vault::Server"));
+            Assert.AreEqual(Server, FlowBloxVault.Resolve("$Vault::" + expectedName));
             var draft = FlowBloxVault.Load().Single();
             draft.Value = "Not saved";
-            Assert.AreEqual(Server, FlowBloxVault.Resolve("$Vault::Server"));
+            Assert.AreEqual(Server, FlowBloxVault.Resolve("$Vault::" + expectedName));
         }
         finally
         {
@@ -346,7 +350,7 @@ public sealed class VaultTests : FlowBloxTestsBase
 
     [TestMethod]
     [DataRow("Duplicate", "duplicate")]
-    [DataRow("Valid", "invalid name")]
+    [DataRow("Name-Value", "Name Value")]
     [DataRow("Valid", "")]
     public void Save_RejectsAmbiguousOrInvalidReferencesBeforeChangingStore(string first, string second)
     {

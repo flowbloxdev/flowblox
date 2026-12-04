@@ -75,7 +75,8 @@
     <value>Describe what you want to change in this component.</value>
   </data>
   <data name="Cost_Unavailable" xml:space="preserve"><value>unavailable / incomplete</value></data>
+  <data name="Tooltip_PartialPricing" xml:space="preserve"><value>Warning: Only {1} of {0} requests could be priced. The displayed cost and cache savings are incomplete.</value></data>
   <data name="CacheSavings_Format" xml:space="preserve"><value>Cache savings: {0}</value></data>
   <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache savings: {0} ({1})</value></data>
-  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Estimated savings in USD compared with the same usage without caching. The percentage refers to the cost without caching. Missing usage or pricing data is shown as unavailable.</value></data>
+  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Estimated savings in USD compared with the same usage without caching. Amounts and percentages cover priced requests only; partial totals show their coverage. Without priced requests, amounts are unavailable.</value></data>
 </root>

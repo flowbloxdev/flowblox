@@ -205,6 +205,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Failed to create a conversation summary. ähnelt.
+        /// </summary>
+        public static string AiAssistantService_SummaryCreationFailed {
+            get {
+                return ResourceManager.GetString("AiAssistantService_SummaryCreationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Executes a prompt using a selected AI provider and returns the raw text response. ähnelt.
         /// </summary>
         public static string AIPromptFlowBlock_Description {
@@ -1087,6 +1096,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum output tokens ähnelt.
+        /// </summary>
+        public static string AssistantConfiguration_MaxOutputTokens {
+            get {
+                return ResourceManager.GetString("AssistantConfiguration_MaxOutputTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum total output tokens per working, summary or compaction request, including reasoning and visible text. Default: 32768. Known lower model limits apply. Independent of the local context response reserve. ähnelt.
+        /// </summary>
+        public static string AssistantConfiguration_MaxOutputTokens_Tooltip {
+            get {
+                return ResourceManager.GetString("AssistantConfiguration_MaxOutputTokens_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Summary compaction threshold (tokens) ähnelt.
         /// </summary>
         public static string AssistantConfiguration_MaxSummaryTokens {
@@ -1101,24 +1128,6 @@ namespace FlowBlox.Core {
         public static string AssistantConfiguration_MaxSummaryTokens_Tooltip {
             get {
                 return ResourceManager.GetString("AssistantConfiguration_MaxSummaryTokens_Tooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Max Tokens ähnelt.
-        /// </summary>
-        public static string AssistantConfiguration_MaxTokens {
-            get {
-                return ResourceManager.GetString("AssistantConfiguration_MaxTokens", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optional max output token count for each model request. ähnelt.
-        /// </summary>
-        public static string AssistantConfiguration_MaxTokens_Tooltip {
-            get {
-                return ResourceManager.GetString("AssistantConfiguration_MaxTokens_Tooltip", resourceCulture);
             }
         }
         
@@ -6520,6 +6529,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Images ähnelt.
+        /// </summary>
+        public static string FloxBloxCategory_Images {
+            get {
+                return ResourceManager.GetString("FloxBloxCategory_Images", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Input/output ähnelt.
         /// </summary>
         public static string FloxBloxCategory_IO {
@@ -7209,6 +7227,402 @@ namespace FlowBlox.Core {
         public static string HttpEncodeDecodeModifier_ObjectDisplayName {
             get {
                 return ResourceManager.GetString("HttpEncodeDecodeModifier_ObjectDisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Converts encoded image bytes to PNG, JPEG, WebP or BMP. Also rasterizes standalone SVGs with optional color and size. Single frame; source metadata is not copied. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_Description {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Convert image ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_DisplayName {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG color ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgColor {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional uniform color in #RRGGBB notation, e.g. #00AACC. Empty preserves original colors and transparency. SVG only. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgColor_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG height (px) ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgHeight {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG only: 0 uses the natural size or derives the missing side. Two dimensions define a bounding box with the aspect ratio preserved. Raster input is unchanged. ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgSize_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgSize_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die SVG width (px) ähnelt.
+        /// </summary>
+        public static string ImageConvertFlowBlock_SvgWidth {
+            get {
+                return ResourceManager.GetString("ImageConvertFlowBlock_SvgWidth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Bottom {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_Bottom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_BottomLeft {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_BottomLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_BottomRight {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_BottomRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Center ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Center {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_Center", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Left {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_Left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Right {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_Right", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_Top {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_Top", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top left ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_TopLeft {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_TopLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Top right ähnelt.
+        /// </summary>
+        public static string ImageCropAnchor_TopRight {
+            get {
+                return ResourceManager.GetString("ImageCropAnchor_TopRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Anchor ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Anchor {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Anchor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Places the crop at the center, an edge or a corner of the source image. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Anchor_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Anchor_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Extracts a rectangular region relative to the selected anchor. Does not resize or pad; the region must fit inside the source image. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Description {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop image ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_DisplayName {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop height (px) ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Height {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Height", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Size of the crop in pixels after applying EXIF orientation. Must not exceed the source dimensions. ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Size_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Size_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Crop width (px) ähnelt.
+        /// </summary>
+        public static string ImageCropFlowBlock_Width {
+            get {
+                return ResourceManager.GetString("ImageCropFlowBlock_Width", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Background color ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_BackgroundColor {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Opaque background for JPEG/BMP in #RRGGBB notation, e.g. #FFFFFF. PNG/WebP retain transparency. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_BackgroundColor_Tooltip {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select a byte array field. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_ByteArrayRequired {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_ByteArrayRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output format ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_OutputFormat {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die PNG, JPEG, WebP or uncompressed 24-bit BMP. Input format is detected from the bytes, independently of file names or MIME types. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_OutputFormat_Tooltip {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Quality (%) ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_Quality {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_Quality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die JPEG/WebP quality from 0 to 100. Default: 90. Higher values usually create larger files. JPEG remains lossy at 100. Ignored for PNG and BMP. ähnelt.
+        /// </summary>
+        public static string ImagePipeFlowBlock_Quality_Tooltip {
+            get {
+                return ResourceManager.GetString("ImagePipeFlowBlock_Quality_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resizes image bytes with high-quality sampling. Set target dimensions or use a percentage. EXIF orientation is applied first. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Description {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resize image ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_DisplayName {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Height (px) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Height {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Height", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Keep aspect ratio ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_KeepRatio {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Fits inside the target dimensions without cropping or padding. Disable to stretch when both dimensions are specified. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_KeepRatio_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Scale (%) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_ScalePercent {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Used only when width and height are both 0. For example, 50 halves both dimensions and 200 doubles them. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_ScalePercent_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Scaling method ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Scaling {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) is the default for smooth, high-quality scaling. Bilinear is faster. Nearest neighbor preserves hard pixel edges. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Scaling_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die 0 derives the missing side. If both dimensions are 0, scaling uses the percentage. Maximum: 16384 pixels per side and 40 megapixels. ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Size_Tooltip {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Size_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Width (px) ähnelt.
+        /// </summary>
+        public static string ImageResizeFlowBlock_Width {
+            get {
+                return ResourceManager.GetString("ImageResizeFlowBlock_Width", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) ähnelt.
+        /// </summary>
+        public static string ImageScaling_Bicubic {
+            get {
+                return ResourceManager.GetString("ImageScaling_Bicubic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bilinear ähnelt.
+        /// </summary>
+        public static string ImageScaling_Bilinear {
+            get {
+                return ResourceManager.GetString("ImageScaling_Bilinear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Nearest neighbor ähnelt.
+        /// </summary>
+        public static string ImageScaling_NearestNeighbor {
+            get {
+                return ResourceManager.GetString("ImageScaling_NearestNeighbor", resourceCulture);
             }
         }
         
@@ -8027,7 +8441,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("InputFileMaterializationException_InvalidPath", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The input files could not be materialized:
         ///
@@ -8436,7 +8850,7 @@ namespace FlowBlox.Core {
         ///
         ///- `$.addresses[?(@.Country == &apos;Germany&apos;)]` selects address objects whose Country is Germany.
         ///
-        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)].Street` selec [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)] [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string JPathSelectorFlowBlock_SpecialExplanation_PathExamples {
             get {
@@ -12601,9 +13015,7 @@ namespace FlowBlox.Core {
         ///
         ///- If no result is available: execute Index and check whether Index &lt; RetryLimit. Only then execute Delay -&gt; Recursive call with the database query as its target.
         ///
-        ///- As soon as a result is available, continue along the regular success branch.
-        ///
-        /// [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///- As soon as a result is available, continue along the regular success [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string RecursiveCallFlowBlock_SpecialExplanation_TargetInvocation {
             get {
@@ -17069,10 +17481,7 @@ namespace FlowBlox.Core {
         ///
         ///
         ///Repeat until no next-page element is available.
-        ///
-        ///
-        ///
-        ///Do/Don&apos;t [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        /// [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_BestPractice_MultiPageLinkExtraction {
             get {
@@ -18762,7 +19171,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_DenoPath_Tooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Downloads media through YoutubeDLSharp and external yt-dlp. Install yt-dlp, FFmpeg/ffprobe and Deno manually. Open Quick Start for download links and setup instructions. ähnelt.
         /// </summary>
@@ -18771,7 +19180,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die yt-dlp media download provider ähnelt.
         /// </summary>
@@ -18780,7 +19189,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die yt-dlp media download providers ähnelt.
         /// </summary>
@@ -18789,7 +19198,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_DisplayName_Plural", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Download playlist ähnelt.
         /// </summary>
@@ -18798,7 +19207,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_DownloadPlaylist", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Download all entries of a playlist, including video URLs with a playlist parameter. Returns one result per entry in playlist order. Unavailable entries produce failed results and a FlowBlock warning; other downloads continue. Disabled by default: detected playlists are rejected with a warning. The timeout applies to the entire operation. ähnelt.
         /// </summary>
@@ -18807,7 +19216,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_DownloadPlaylist_Tooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die yt-dlp executable ähnelt.
         /// </summary>
@@ -18816,7 +19225,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_ExecutablePath", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Path to the official standalone yt-dlp executable, e.g. C:\Tools\yt-dlp.exe, or its name on PATH. ähnelt.
         /// </summary>
@@ -18825,7 +19234,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("YtDlpMediaDownloadProvider_ExecutablePath_Tooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Read access ähnelt.
         /// </summary>
@@ -18834,7 +19243,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveAccessMode_ReadAccess", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Write access ähnelt.
         /// </summary>
@@ -18843,7 +19252,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveAccessMode_WriteAccess", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Compression strength ähnelt.
         /// </summary>
@@ -18852,7 +19261,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveCreatorFlowBlock_CompressionStrength", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Creates a new in-memory ZIP archive in the selected ZIP archive managed object. ähnelt.
         /// </summary>
@@ -18861,7 +19270,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveCreatorFlowBlock_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Create ZIP archive ähnelt.
         /// </summary>
@@ -18870,7 +19279,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveCreatorFlowBlock_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Password ähnelt.
         /// </summary>
@@ -18879,7 +19288,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveCreatorFlowBlock_Password", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive object ähnelt.
         /// </summary>
@@ -18888,7 +19297,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveCreatorFlowBlock_ZipArchiveObject", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Archive path ähnelt.
         /// </summary>
@@ -18897,7 +19306,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_ArchivePath", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Absolute path in the ZIP archive, for example &quot;/docs/reports&quot;. ähnelt.
         /// </summary>
@@ -18906,7 +19315,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_ArchivePath_Tooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Associated ZIP archive ähnelt.
         /// </summary>
@@ -18915,7 +19324,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_AssociatedZipArchive", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Content field ähnelt.
         /// </summary>
@@ -18924,7 +19333,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_ContentField", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Writes a file to a ZIP archive at an absolute archive path. ähnelt.
         /// </summary>
@@ -18933,7 +19342,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Write file to ZIP archive ähnelt.
         /// </summary>
@@ -18942,7 +19351,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die File name ähnelt.
         /// </summary>
@@ -18951,7 +19360,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_FileName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Name of the file that will be created or replaced in the ZIP archive. ähnelt.
         /// </summary>
@@ -18960,7 +19369,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_FileName_Tooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Password ähnelt.
         /// </summary>
@@ -18969,7 +19378,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_Password", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive object ähnelt.
         /// </summary>
@@ -18978,7 +19387,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileAppenderFlowBlock_ZipArchiveObject", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Associated ZIP archive ähnelt.
         /// </summary>
@@ -18987,7 +19396,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_AssociatedZipArchive", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Iterates recursively over all files in a ZIP archive and outputs file path and content. ähnelt.
         /// </summary>
@@ -18996,7 +19405,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Read ZIP archive files ähnelt.
         /// </summary>
@@ -19005,7 +19414,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Password ähnelt.
         /// </summary>
@@ -19014,7 +19423,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_Password", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Result fields ähnelt.
         /// </summary>
@@ -19023,7 +19432,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_ResultFields", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive object ähnelt.
         /// </summary>
@@ -19032,7 +19441,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFileIteratorFlowBlock_ZipArchiveObject", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Access mode ähnelt.
         /// </summary>
@@ -19041,7 +19450,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFlowBlock_AccessMode", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Creates a new ZIP archive or loads an existing archive from a data source. ähnelt.
         /// </summary>
@@ -19050,7 +19459,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFlowBlock_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive ähnelt.
         /// </summary>
@@ -19059,7 +19468,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFlowBlock_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Use existing ZIP archive ähnelt.
         /// </summary>
@@ -19068,7 +19477,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveFlowBlock_UseExistingArchive", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive ähnelt.
         /// </summary>
@@ -19077,7 +19486,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveObject_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP Archives ähnelt.
         /// </summary>
@@ -19086,7 +19495,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveObject_DisplayName_Plural", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Associated ZIP archive ähnelt.
         /// </summary>
@@ -19095,7 +19504,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveOutputFlowBlock_AssociatedZipArchive", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Outputs the ZIP archive as byte array. ähnelt.
         /// </summary>
@@ -19104,7 +19513,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveOutputFlowBlock_Description", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die ZIP archive output ähnelt.
         /// </summary>
@@ -19113,7 +19522,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipArchiveOutputFlowBlock_DisplayName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die High ähnelt.
         /// </summary>
@@ -19122,7 +19531,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipCompressionStrength_High", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Low ähnelt.
         /// </summary>
@@ -19131,7 +19540,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipCompressionStrength_Low", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Medium ähnelt.
         /// </summary>
@@ -19140,7 +19549,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipCompressionStrength_Medium", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die No compression (store) ähnelt.
         /// </summary>
@@ -19149,508 +19558,13 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ZipCompressionStrength_None", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Very high ähnelt.
         /// </summary>
         public static string ZipCompressionStrength_VeryHigh {
             get {
                 return ResourceManager.GetString("ZipCompressionStrength_VeryHigh", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Images ähnelt.
-        /// </summary>
-        public static string FloxBloxCategory_Images
-        {
-            get
-            {
-                return ResourceManager.GetString("FloxBloxCategory_Images", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Converts encoded image bytes to PNG, JPEG, WebP or BMP. Also rasterizes standalone SVGs with optional color and size. Single frame; source metadata is not copied. ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_Description
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Convert image ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_DisplayName
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_DisplayName", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die SVG color ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_SvgColor
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optional uniform color in #RRGGBB notation, e.g. #00AACC. Empty preserves original colors and transparency. SVG only. ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_SvgColor_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_SvgColor_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die SVG height (px) ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_SvgHeight
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_SvgHeight", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die SVG only: 0 uses the natural size or derives the missing side. Two dimensions define a bounding box with the aspect ratio preserved. Raster input is unchanged. ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_SvgSize_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_SvgSize_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die SVG width (px) ähnelt.
-        /// </summary>
-        public static string ImageConvertFlowBlock_SvgWidth
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageConvertFlowBlock_SvgWidth", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_Bottom
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_Bottom", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom left ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_BottomLeft
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_BottomLeft", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bottom right ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_BottomRight
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_BottomRight", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Center ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_Center
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_Center", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Left ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_Left
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_Left", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Right ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_Right
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_Right", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Top ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_Top
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_Top", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Top left ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_TopLeft
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_TopLeft", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Top right ähnelt.
-        /// </summary>
-        public static string ImageCropAnchor_TopRight
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropAnchor_TopRight", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Anchor ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Anchor
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Anchor", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Places the crop at the center, an edge or a corner of the source image. ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Anchor_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Anchor_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Extracts a rectangular region relative to the selected anchor. Does not resize or pad; the region must fit inside the source image. ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Description
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Crop image ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_DisplayName
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_DisplayName", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Crop height (px) ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Height
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Height", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Size of the crop in pixels after applying EXIF orientation. Must not exceed the source dimensions. ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Size_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Size_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Crop width (px) ähnelt.
-        /// </summary>
-        public static string ImageCropFlowBlock_Width
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageCropFlowBlock_Width", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Background color ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_BackgroundColor
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Opaque background for JPEG/BMP in #RRGGBB notation, e.g. #FFFFFF. PNG/WebP retain transparency. ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_BackgroundColor_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_BackgroundColor_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Select a byte array field. ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_ByteArrayRequired
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_ByteArrayRequired", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Output format ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_OutputFormat
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die PNG, JPEG, WebP or uncompressed 24-bit BMP. Input format is detected from the bytes, independently of file names or MIME types. ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_OutputFormat_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_OutputFormat_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Quality (%) ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_Quality
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_Quality", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die JPEG/WebP quality from 0 to 100. Default: 90. Higher values usually create larger files. JPEG remains lossy at 100. Ignored for PNG and BMP. ähnelt.
-        /// </summary>
-        public static string ImagePipeFlowBlock_Quality_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImagePipeFlowBlock_Quality_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Resizes image bytes with high-quality sampling. Set target dimensions or use a percentage. EXIF orientation is applied first. ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Description
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Resize image ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_DisplayName
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_DisplayName", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Height (px) ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Height
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Height", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Keep aspect ratio ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_KeepRatio
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Fits inside the target dimensions without cropping or padding. Disable to stretch when both dimensions are specified. ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_KeepRatio_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_KeepRatio_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Scale (%) ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_ScalePercent
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Used only when width and height are both 0. For example, 50 halves both dimensions and 200 doubles them. ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_ScalePercent_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_ScalePercent_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Scaling method ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Scaling
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) is the default for smooth, high-quality scaling. Bilinear is faster. Nearest neighbor preserves hard pixel edges. ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Scaling_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Scaling_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die 0 derives the missing side. If both dimensions are 0, scaling uses the percentage. Maximum: 16384 pixels per side and 40 megapixels. ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Size_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Size_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Width (px) ähnelt.
-        /// </summary>
-        public static string ImageResizeFlowBlock_Width
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageResizeFlowBlock_Width", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bicubic (Mitchell) ähnelt.
-        /// </summary>
-        public static string ImageScaling_Bicubic
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageScaling_Bicubic", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Bilinear ähnelt.
-        /// </summary>
-        public static string ImageScaling_Bilinear
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageScaling_Bilinear", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Nearest neighbor ähnelt.
-        /// </summary>
-        public static string ImageScaling_NearestNeighbor
-        {
-            get
-            {
-                return ResourceManager.GetString("ImageScaling_NearestNeighbor", resourceCulture);
             }
         }
     }

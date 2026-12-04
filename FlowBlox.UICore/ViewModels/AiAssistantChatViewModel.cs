@@ -146,6 +146,17 @@ namespace FlowBlox.UICore.ViewModels
                 ComponentContext.Target.Name)
             : FlowBloxResourceUtil.GetLocalizedString("Header_Description", typeof(Resources.AiAssistantChatView));
         public bool HasSessionUsage => _service.SessionUsage.Requests > 0;
+        public bool HasIncompletePricing => _service.SessionUsage.UnpricedRequests > 0;
+        public string IncompletePricingTooltip
+        {
+            get
+            {
+                var usage = _service.SessionUsage;
+                return string.Format(CultureInfo.CurrentCulture,
+                    FlowBloxResourceUtil.GetLocalizedString("Tooltip_PartialPricing", typeof(Resources.AiAssistantChatView)),
+                    usage.Requests, usage.Requests - usage.UnpricedRequests);
+            }
+        }
         public string CommunicationStatusText
         {
             get => _communicationStatusText;
@@ -163,27 +174,24 @@ namespace FlowBlox.UICore.ViewModels
 
         public bool HasCommunicationStatus => !string.IsNullOrWhiteSpace(CommunicationStatusText);
 
-        public string EstimatedCostText => string.Format(
-            CultureInfo.CurrentCulture,
-            FlowBloxResourceUtil.GetLocalizedString("TokenMonitor_Format", typeof(Resources.AiAssistantChatView)),
-            _service.SessionUsage.UnpricedRequests > 0
-                ? FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(Resources.AiAssistantChatView))
-                : "$" + _service.SessionUsage.EstimatedCost.ToString("0.00", CultureInfo.InvariantCulture));
+        public string EstimatedCostText
+        {
+            get
+            {
+                var usage = _service.SessionUsage;
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    FlowBloxResourceUtil.GetLocalizedString("TokenMonitor_Format", typeof(Resources.AiAssistantChatView)),
+                    FormatCostAmount(usage, usage.EstimatedCost));
+            }
+        }
 
         public string CacheSavingsText
         {
             get
             {
                 var usage = _service.SessionUsage;
-                if (usage.UnpricedRequests > 0 || usage.IncompleteUsageRequests > 0)
-                {
-                    return string.Format(
-                        CultureInfo.CurrentCulture,
-                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(Resources.AiAssistantChatView)),
-                        FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(Resources.AiAssistantChatView)));
-                }
-
-                var savedAmount = "$" + usage.SavedByCaching.ToString("0.00", CultureInfo.InvariantCulture);
+                var savedAmount = FormatCostAmount(usage, usage.SavedByCaching);
                 return usage.CostSavingRate.HasValue
                     ? string.Format(
                         CultureInfo.CurrentCulture,
@@ -195,6 +203,15 @@ namespace FlowBlox.UICore.ViewModels
                         FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(Resources.AiAssistantChatView)),
                         savedAmount);
             }
+        }
+
+        private static string FormatCostAmount(AssistantSessionUsage usage, decimal amount)
+        {
+            var pricedRequests = usage.Requests - usage.UnpricedRequests;
+            if (usage.Requests > 0 && pricedRequests == 0)
+                return FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(Resources.AiAssistantChatView));
+
+            return "$" + amount.ToString("0.00", CultureInfo.InvariantCulture);
         }
 
         public bool CanUndoProjectState =>
@@ -564,6 +581,8 @@ namespace FlowBlox.UICore.ViewModels
             OnPropertyChanged(nameof(HasSessionUsage));
             OnPropertyChanged(nameof(EstimatedCostText));
             OnPropertyChanged(nameof(CacheSavingsText));
+            OnPropertyChanged(nameof(HasIncompletePricing));
+            OnPropertyChanged(nameof(IncompletePricingTooltip));
             ResetSessionUsageCommand?.Invalidate();
         }
 

@@ -107,7 +107,10 @@ public sealed class AssistantToolResultCompactionTests
         var service = CreateService(executor, CreateConfiguration(threshold: 100), CreateHistory(700));
         try
         {
-            await service.ExecutePromptAsync("Continue", CancellationToken.None);
+            if (success)
+                await Assert.ThrowsAsync<InvalidOperationException>(() => service.ExecutePromptAsync("Continue", CancellationToken.None));
+            else
+                await service.ExecutePromptAsync("Continue", CancellationToken.None);
             Assert.AreEqual(0, executor.ToolCompactions.Count);
             Assert.AreEqual(0, ((AssistantMessagePair)Save(service).SessionMessages[2]).CompactedToolResults.Count);
         }

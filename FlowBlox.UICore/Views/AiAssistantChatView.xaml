@@ -189,6 +189,24 @@
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center" />
                 </Button>
+                <Border DockPanel.Dock="Right"
+                        Width="16" Height="16" Margin="4,0,0,0"
+                        Background="Transparent" VerticalAlignment="Center"
+                        AutomationProperties.Name="{Binding IncompletePricingTooltip}"
+                        Visibility="{Binding HasIncompletePricing, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Border.ToolTip>
+                        <ToolTip Content="{Binding PlacementTarget.DataContext.IncompletePricingTooltip, RelativeSource={RelativeSource Self}}"
+                                 MaxWidth="320"
+                                 Background="{DynamicResource FlowBlox.Brush.Notification.Warning.Background}"
+                                 BorderBrush="{DynamicResource FlowBlox.Brush.Notification.Warning.Border}"
+                                 Foreground="{DynamicResource FlowBlox.Brush.Notification.Warning.Text}" />
+                    </Border.ToolTip>
+                    <iconPacks:PackIconMaterial Kind="AlertCircleOutline"
+                                                Width="14" Height="14"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Foreground="{DynamicResource FlowBlox.Brush.Notification.Warning.Text}"
+                                                IsHitTestVisible="False" />
+                </Border>
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,2,16,2">
                         <iconPacks:PackIconMaterial Kind="CurrencyUsd"

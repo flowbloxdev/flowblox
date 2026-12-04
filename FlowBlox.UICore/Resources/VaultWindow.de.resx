@@ -11,13 +11,13 @@
   <data name="Add" xml:space="preserve"><value>Wert hinzufügen</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
-  <data name="NameHint" xml:space="preserve"><value>Eindeutiger Referenzname: Buchstaben, Zahlen, Unterstriche und Bindestriche. Namen mit Leerzeichen werden beim Speichern mit großem Anfangsbuchstaben je Wort zusammengefügt: imap local pw wird ImapLocalPw. Namen ohne Leerzeichen bleiben unverändert.</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Eindeutiger Referenzname: A-Z, a-z, 0-9 und Unterstriche. Andere Zeichen werden beim Speichern durch Unterstriche ersetzt. Beispiel: Doctolib E-Mail wird Doctolib_E_Mail.</value></data>
   <data name="Label" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Password" xml:space="preserve"><value>Wert als Passwort ausblenden</value></data>
   <data name="ShowValue" xml:space="preserve"><value>Wert anzeigen</value></data>
   <data name="Value" xml:space="preserve"><value>Wert</value></data>
   <data name="ProtectionHint" xml:space="preserve"><value>Alle Werte werden lokal verschlüsselt, auch URLs und andere Umgebungseinstellungen. Die Passwortoption steuert nur die Anzeige hier. Andere Umgebungen benötigen eigene Vault-Einträge mit denselben Namen.</value></data>
-  <data name="InvalidNames" xml:space="preserve"><value>Jeder Eintrag benötigt einen eindeutigen Namen aus Buchstaben, Zahlen, Unterstrichen oder Bindestrichen.</value></data>
+  <data name="InvalidNames" xml:space="preserve"><value>Jeder Eintrag benötigt einen nicht leeren Namen, der nach dem Ersetzen von Sonderzeichen durch Unterstriche eindeutig bleibt.</value></data>
   <data name="SaveError" xml:space="preserve"><value>Der Vault konnte nicht gespeichert werden. Details stehen in den Anwendungslogdateien.</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>Ungespeicherte Vault-Änderungen verwerfen und schließen?</value></data>
   <data name="NoSelection" xml:space="preserve">

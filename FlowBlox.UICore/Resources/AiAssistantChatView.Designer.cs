@@ -8,8 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace FlowBlox.UICore.Resources
-{
+namespace FlowBlox.UICore.Resources {
     using System;
     
     
@@ -20,31 +19,26 @@ namespace FlowBlox.UICore.Resources
     // -Klasse über ein Tool wie ResGen oder Visual Studio automatisch generiert.
     // Um einen Member hinzuzufügen oder zu entfernen, bearbeiten Sie die .ResX-Datei und führen dann ResGen
     // mit der /str-Option erneut aus, oder Sie erstellen Ihr VS-Projekt neu.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class AiAssistantChatView
-    {
+    public class AiAssistantChatView {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal AiAssistantChatView()
-        {
+        internal AiAssistantChatView() {
         }
         
         /// <summary>
         ///   Gibt die zwischengespeicherte ResourceManager-Instanz zurück, die von dieser Klasse verwendet wird.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Resources.ResourceManager ResourceManager
-        {
-            get
-            {
-                if (object.ReferenceEquals(resourceMan, null))
-                {
+        public static global::System.Resources.ResourceManager ResourceManager {
+            get {
+                if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("FlowBlox.UICore.Resources.AiAssistantChatView", typeof(AiAssistantChatView).Assembly);
                     resourceMan = temp;
                 }
@@ -57,14 +51,11 @@ namespace FlowBlox.UICore.Resources
         ///   Ressourcenzuordnungen, die diese stark typisierte Ressourcenklasse verwenden.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Globalization.CultureInfo Culture
-        {
-            get
-            {
+        public static global::System.Globalization.CultureInfo Culture {
+            get {
                 return resourceCulture;
             }
-            set
-            {
+            set {
                 resourceCulture = value;
             }
         }
@@ -72,10 +63,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Continue ähnelt.
         /// </summary>
-        public static string Button_Continue
-        {
-            get
-            {
+        public static string Button_Continue {
+            get {
                 return ResourceManager.GetString("Button_Continue", resourceCulture);
             }
         }
@@ -83,10 +72,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Examples ähnelt.
         /// </summary>
-        public static string Button_DemoPrompts
-        {
-            get
-            {
+        public static string Button_DemoPrompts {
+            get {
                 return ResourceManager.GetString("Button_DemoPrompts", resourceCulture);
             }
         }
@@ -94,10 +81,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Pause ähnelt.
         /// </summary>
-        public static string Button_Pause
-        {
-            get
-            {
+        public static string Button_Pause {
+            get {
                 return ResourceManager.GetString("Button_Pause", resourceCulture);
             }
         }
@@ -105,10 +90,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Pausing… ähnelt.
         /// </summary>
-        public static string Button_PausePending
-        {
-            get
-            {
+        public static string Button_PausePending {
+            get {
                 return ResourceManager.GetString("Button_PausePending", resourceCulture);
             }
         }
@@ -116,10 +99,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Stop ähnelt.
         /// </summary>
-        public static string Button_Stop
-        {
-            get
-            {
+        public static string Button_Stop {
+            get {
                 return ResourceManager.GetString("Button_Stop", resourceCulture);
             }
         }
@@ -127,10 +108,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Submit ähnelt.
         /// </summary>
-        public static string Button_Submit
-        {
-            get
-            {
+        public static string Button_Submit {
+            get {
                 return ResourceManager.GetString("Button_Submit", resourceCulture);
             }
         }
@@ -138,10 +117,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Cache savings: {0} ähnelt.
         /// </summary>
-        public static string CacheSavings_Format
-        {
-            get
-            {
+        public static string CacheSavings_Format {
+            get {
                 return ResourceManager.GetString("CacheSavings_Format", resourceCulture);
             }
         }
@@ -149,10 +126,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Cache savings: {0} ({1}) ähnelt.
         /// </summary>
-        public static string CacheSavings_WithRate_Format
-        {
-            get
-            {
+        public static string CacheSavings_WithRate_Format {
+            get {
                 return ResourceManager.GetString("CacheSavings_WithRate_Format", resourceCulture);
             }
         }
@@ -160,10 +135,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Copy ähnelt.
         /// </summary>
-        public static string ContextMenu_Copy
-        {
-            get
-            {
+        public static string ContextMenu_Copy {
+            get {
                 return ResourceManager.GetString("ContextMenu_Copy", resourceCulture);
             }
         }
@@ -171,10 +144,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Open in Editor ähnelt.
         /// </summary>
-        public static string ContextMenu_OpenInEditor
-        {
-            get
-            {
+        public static string ContextMenu_OpenInEditor {
+            get {
                 return ResourceManager.GetString("ContextMenu_OpenInEditor", resourceCulture);
             }
         }
@@ -182,10 +153,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die unavailable / incomplete ähnelt.
         /// </summary>
-        public static string Cost_Unavailable
-        {
-            get
-            {
+        public static string Cost_Unavailable {
+            get {
                 return ResourceManager.GetString("Cost_Unavailable", resourceCulture);
             }
         }
@@ -193,10 +162,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die {0}: Configure this component. Save applies your changes; Cancel discards pending changes. ähnelt.
         /// </summary>
-        public static string Header_ComponentDescription
-        {
-            get
-            {
+        public static string Header_ComponentDescription {
+            get {
                 return ResourceManager.GetString("Header_ComponentDescription", resourceCulture);
             }
         }
@@ -204,10 +171,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The AI Assistant can help you adjust the current flow or create a complete flow from a description. ähnelt.
         /// </summary>
-        public static string Header_Description
-        {
-            get
-            {
+        public static string Header_Description {
+            get {
                 return ResourceManager.GetString("Header_Description", resourceCulture);
             }
         }
@@ -215,10 +180,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI Assistant ähnelt.
         /// </summary>
-        public static string Header_Title
-        {
-            get
-            {
+        public static string Header_Title {
+            get {
                 return ResourceManager.GetString("Header_Title", resourceCulture);
             }
         }
@@ -226,10 +189,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Ctrl/Alt + Enter: line break ähnelt.
         /// </summary>
-        public static string Hint_LineBreakShortcut
-        {
-            get
-            {
+        public static string Hint_LineBreakShortcut {
+            get {
                 return ResourceManager.GetString("Hint_LineBreakShortcut", resourceCulture);
             }
         }
@@ -237,10 +198,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The communication protocol directory does not exist: {0} ähnelt.
         /// </summary>
-        public static string Message_CommunicationProtocolDirectory_NotFound_Description
-        {
-            get
-            {
+        public static string Message_CommunicationProtocolDirectory_NotFound_Description {
+            get {
                 return ResourceManager.GetString("Message_CommunicationProtocolDirectory_NotFound_Description", resourceCulture);
             }
         }
@@ -248,10 +207,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Communication Protocol Directory Not Found ähnelt.
         /// </summary>
-        public static string Message_CommunicationProtocolDirectory_NotFound_Title
-        {
-            get
-            {
+        public static string Message_CommunicationProtocolDirectory_NotFound_Title {
+            get {
                 return ResourceManager.GetString("Message_CommunicationProtocolDirectory_NotFound_Title", resourceCulture);
             }
         }
@@ -259,10 +216,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The communication protocol directory could not be opened. Details: {0} ähnelt.
         /// </summary>
-        public static string Message_CommunicationProtocolDirectory_OpenFailed_Description
-        {
-            get
-            {
+        public static string Message_CommunicationProtocolDirectory_OpenFailed_Description {
+            get {
                 return ResourceManager.GetString("Message_CommunicationProtocolDirectory_OpenFailed_Description", resourceCulture);
             }
         }
@@ -270,10 +225,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Failed to Open Communication Protocol Directory ähnelt.
         /// </summary>
-        public static string Message_CommunicationProtocolDirectory_OpenFailed_Title
-        {
-            get
-            {
+        public static string Message_CommunicationProtocolDirectory_OpenFailed_Title {
+            get {
                 return ResourceManager.GetString("Message_CommunicationProtocolDirectory_OpenFailed_Title", resourceCulture);
             }
         }
@@ -281,10 +234,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Your message has not been sent yet. If you leave this chat now, the draft will be lost. Do you want to continue? ähnelt.
         /// </summary>
-        public static string Message_DiscardUnsentDraft_Description
-        {
-            get
-            {
+        public static string Message_DiscardUnsentDraft_Description {
+            get {
                 return ResourceManager.GetString("Message_DiscardUnsentDraft_Description", resourceCulture);
             }
         }
@@ -292,10 +243,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Discard Unsent Message? ähnelt.
         /// </summary>
-        public static string Message_DiscardUnsentDraft_Title
-        {
-            get
-            {
+        public static string Message_DiscardUnsentDraft_Title {
+            get {
                 return ResourceManager.GetString("Message_DiscardUnsentDraft_Title", resourceCulture);
             }
         }
@@ -303,10 +252,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The AI Assistant requested execution of the input-file script for &apos;{0}&apos;. Do you want to continue? ähnelt.
         /// </summary>
-        public static string Message_ExecuteInputFileCommand_Confirm_Description
-        {
-            get
-            {
+        public static string Message_ExecuteInputFileCommand_Confirm_Description {
+            get {
                 return ResourceManager.GetString("Message_ExecuteInputFileCommand_Confirm_Description", resourceCulture);
             }
         }
@@ -314,10 +261,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Confirm Script Execution ähnelt.
         /// </summary>
-        public static string Message_ExecuteInputFileCommand_Confirm_Title
-        {
-            get
-            {
+        public static string Message_ExecuteInputFileCommand_Confirm_Title {
+            get {
                 return ResourceManager.GetString("Message_ExecuteInputFileCommand_Confirm_Title", resourceCulture);
             }
         }
@@ -325,10 +270,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The currently open skill project will be executed. ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ActiveSkillProject
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ActiveSkillProject {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ActiveSkillProject", resourceCulture);
             }
         }
@@ -336,10 +279,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Always allow ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_AlwaysAllow
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_AlwaysAllow {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_AlwaysAllow", resourceCulture);
             }
         }
@@ -347,10 +288,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Allows future AI Assistant executions of this project without prompting. To reset this approval, remove the project entry in Options &gt; AI.ApprovedSkillProjects. ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ApprovalPersistence
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ApprovalPersistence {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ApprovalPersistence", resourceCulture);
             }
         }
@@ -358,10 +297,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Cancel ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Cancel
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Cancel {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Cancel", resourceCulture);
             }
         }
@@ -369,10 +306,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The AI Assistant wants to execute a skill project or external FlowBlox project to obtain information. Review the reason and project before continuing. ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Confirm_Description
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Confirm_Description {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Confirm_Description", resourceCulture);
             }
         }
@@ -380,10 +315,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Confirm Project Execution ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Confirm_Title
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Confirm_Title {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Confirm_Title", resourceCulture);
             }
         }
@@ -391,10 +324,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Allow once ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Execute
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Execute {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Execute", resourceCulture);
             }
         }
@@ -402,10 +333,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Input parameters ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_InputParameters
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_InputParameters {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_InputParameters", resourceCulture);
             }
         }
@@ -413,10 +342,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Name ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ParameterName
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ParameterName {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ParameterName", resourceCulture);
             }
         }
@@ -424,10 +351,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Value ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ParameterValue
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ParameterValue {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ParameterValue", resourceCulture);
             }
         }
@@ -435,10 +360,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Project file: {0} ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ProjectFile
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ProjectFile {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ProjectFile", resourceCulture);
             }
         }
@@ -446,10 +369,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Reason: ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Reason
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Reason {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Reason", resourceCulture);
             }
         }
@@ -457,10 +378,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Review project ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_Review
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_Review {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_Review", resourceCulture);
             }
         }
@@ -468,10 +387,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die View complete value (read-only) ähnelt.
         /// </summary>
-        public static string Message_ExternalProjectExecution_ViewParameterContent
-        {
-            get
-            {
+        public static string Message_ExternalProjectExecution_ViewParameterContent {
+            get {
                 return ResourceManager.GetString("Message_ExternalProjectExecution_ViewParameterContent", resourceCulture);
             }
         }
@@ -479,10 +396,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Set up the AI Assistant ähnelt.
         /// </summary>
-        public static string Message_ProviderConfiguration_Title
-        {
-            get
-            {
+        public static string Message_ProviderConfiguration_Title {
+            get {
                 return ResourceManager.GetString("Message_ProviderConfiguration_Title", resourceCulture);
             }
         }
@@ -490,10 +405,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Paused after completing the current round. ähnelt.
         /// </summary>
-        public static string Status_Paused
-        {
-            get
-            {
+        public static string Status_Paused {
+            get {
                 return ResourceManager.GetString("Status_Paused", resourceCulture);
             }
         }
@@ -501,10 +414,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Stopped. ähnelt.
         /// </summary>
-        public static string Status_Stopped
-        {
-            get
-            {
+        public static string Status_Stopped {
+            get {
                 return ResourceManager.GetString("Status_Stopped", resourceCulture);
             }
         }
@@ -512,10 +423,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Estimated Cost: {0} ähnelt.
         /// </summary>
-        public static string TokenMonitor_Format
-        {
-            get
-            {
+        public static string TokenMonitor_Format {
+            get {
                 return ResourceManager.GetString("TokenMonitor_Format", resourceCulture);
             }
         }
@@ -523,21 +432,17 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Back to histories ähnelt.
         /// </summary>
-        public static string Tooltip_BackToHistory
-        {
-            get
-            {
+        public static string Tooltip_BackToHistory {
+            get {
                 return ResourceManager.GetString("Tooltip_BackToHistory", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Estimated savings in USD compared with the same usage without caching. The percentage refers to the cost without caching. Missing usage or pricing data is shown as unavailable. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Estimated savings in USD compared with the same usage without caching. Amounts and percentages cover priced requests only; partial totals show their coverage. Without priced requests, amounts are unavailable. ähnelt.
         /// </summary>
-        public static string Tooltip_CacheSavings
-        {
-            get
-            {
+        public static string Tooltip_CacheSavings {
+            get {
                 return ResourceManager.GetString("Tooltip_CacheSavings", resourceCulture);
             }
         }
@@ -545,10 +450,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Configure AI Assistant ähnelt.
         /// </summary>
-        public static string Tooltip_Configure
-        {
-            get
-            {
+        public static string Tooltip_Configure {
+            get {
                 return ResourceManager.GetString("Tooltip_Configure", resourceCulture);
             }
         }
@@ -556,10 +459,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Resume the paused assistant run. Staged messages are processed next. ähnelt.
         /// </summary>
-        public static string Tooltip_Continue
-        {
-            get
-            {
+        public static string Tooltip_Continue {
+            get {
                 return ResourceManager.GetString("Tooltip_Continue", resourceCulture);
             }
         }
@@ -567,10 +468,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Choose an example prompt ähnelt.
         /// </summary>
-        public static string Tooltip_DemoPrompts
-        {
-            get
-            {
+        public static string Tooltip_DemoPrompts {
+            get {
                 return ResourceManager.GetString("Tooltip_DemoPrompts", resourceCulture);
             }
         }
@@ -578,10 +477,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Start new chat ähnelt.
         /// </summary>
-        public static string Tooltip_NewHistory
-        {
-            get
-            {
+        public static string Tooltip_NewHistory {
+            get {
                 return ResourceManager.GetString("Tooltip_NewHistory", resourceCulture);
             }
         }
@@ -589,21 +486,26 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Open communication protocol directory ähnelt.
         /// </summary>
-        public static string Tooltip_OpenCommunicationProtocolDirectory
-        {
-            get
-            {
+        public static string Tooltip_OpenCommunicationProtocolDirectory {
+            get {
                 return ResourceManager.GetString("Tooltip_OpenCommunicationProtocolDirectory", resourceCulture);
             }
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Warning: Only {1} of {0} requests could be priced. The displayed cost and cache savings are incomplete. ähnelt.
+        /// </summary>
+        public static string Tooltip_PartialPricing {
+            get {
+                return ResourceManager.GetString("Tooltip_PartialPricing", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Finish the current round, then pause the active assistant run. ähnelt.
         /// </summary>
-        public static string Tooltip_Pause
-        {
-            get
-            {
+        public static string Tooltip_Pause {
+            get {
                 return ResourceManager.GetString("Tooltip_Pause", resourceCulture);
             }
         }
@@ -611,10 +513,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Redo last AI project state change ähnelt.
         /// </summary>
-        public static string Tooltip_Redo
-        {
-            get
-            {
+        public static string Tooltip_Redo {
+            get {
                 return ResourceManager.GetString("Tooltip_Redo", resourceCulture);
             }
         }
@@ -622,10 +522,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Reset session usage and costs ähnelt.
         /// </summary>
-        public static string Tooltip_ResetTokenUsage
-        {
-            get
-            {
+        public static string Tooltip_ResetTokenUsage {
+            get {
                 return ResourceManager.GetString("Tooltip_ResetTokenUsage", resourceCulture);
             }
         }
@@ -633,10 +531,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Stop immediately by requesting cancellation of the current AI request or tool execution. Work already performed remains. ähnelt.
         /// </summary>
-        public static string Tooltip_Stop
-        {
-            get
-            {
+        public static string Tooltip_Stop {
+            get {
                 return ResourceManager.GetString("Tooltip_Stop", resourceCulture);
             }
         }
@@ -644,10 +540,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Undo last AI project state change ähnelt.
         /// </summary>
-        public static string Tooltip_Undo
-        {
-            get
-            {
+        public static string Tooltip_Undo {
+            get {
                 return ResourceManager.GetString("Tooltip_Undo", resourceCulture);
             }
         }
@@ -655,10 +549,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI provider or API key missing. Configure via the gear icon. ähnelt.
         /// </summary>
-        public static string Warning_MissingProvider
-        {
-            get
-            {
+        public static string Warning_MissingProvider {
+            get {
                 return ResourceManager.GetString("Warning_MissingProvider", resourceCulture);
             }
         }
@@ -666,10 +558,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Describe what you want to change in this component. ähnelt.
         /// </summary>
-        public static string Watermark_ComponentPrompt
-        {
-            get
-            {
+        public static string Watermark_ComponentPrompt {
+            get {
                 return ResourceManager.GetString("Watermark_ComponentPrompt", resourceCulture);
             }
         }
@@ -677,10 +567,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Add instructions or clarifications while the assistant is working. ähnelt.
         /// </summary>
-        public static string Watermark_FollowUpPrompt
-        {
-            get
-            {
+        public static string Watermark_FollowUpPrompt {
+            get {
                 return ResourceManager.GetString("Watermark_FollowUpPrompt", resourceCulture);
             }
         }
@@ -688,10 +576,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Ask a question or describe a flow to create or edit. ähnelt.
         /// </summary>
-        public static string Watermark_InitialPrompt
-        {
-            get
-            {
+        public static string Watermark_InitialPrompt {
+            get {
                 return ResourceManager.GetString("Watermark_InitialPrompt", resourceCulture);
             }
         }
@@ -699,10 +585,8 @@ namespace FlowBlox.UICore.Resources
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die FlowBlox AI-Assistant ähnelt.
         /// </summary>
-        public static string Watermark_Title
-        {
-            get
-            {
+        public static string Watermark_Title {
+            get {
                 return ResourceManager.GetString("Watermark_Title", resourceCulture);
             }
         }

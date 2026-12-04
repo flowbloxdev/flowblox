@@ -65,10 +65,35 @@ public sealed class ProjectInputDefaultTests
     }
 
     [TestMethod]
-    [DataRow(null, "Default")]
-    [DataRow("", "Default")]
-    [DataRow("Explicit", "Explicit")]
-    public void Runner_UsesDefaultForMissingOrEmptyParametersInsteadOfSavedLocalOverride(string? value, string expected)
+    public void DebugInputs_PreserveLocalVaultReferencesWhenOverlayingResolvedParameters()
+    {
+        var project = new FlowBloxProject
+        {
+            UserFields =
+            [
+                CreateInput("Patient", null, "Local patient"),
+                CreateInput("Password", null, "$Vault::LoginPassword", password: true)
+            ]
+        };
+        var parameters = new JObject();
+        parameters.AddAnnotation(new ProjectExecutionToolUtilities.ResolvedInputParameters(
+            new Dictionary<string, string> { ["Patient"] = "Test patient" }));
+
+        var inputs = ProjectExecutionToolUtilities.ResolveInputParameters(parameters, project, useLocalInputValues: true);
+
+        Assert.AreEqual("Test patient", inputs["Patient"]);
+        Assert.AreEqual("$Vault::LoginPassword", inputs["Password"]);
+        Assert.AreEqual("Local patient", project.UserFields[0].StringValue);
+    }
+
+    [TestMethod]
+    [DataRow(null, false, "Default")]
+    [DataRow("", false, "Default")]
+    [DataRow("Explicit", false, "Explicit")]
+    [DataRow(null, true, "Local override")]
+    [DataRow("", true, "Default")]
+    [DataRow("Explicit", true, "Explicit")]
+    public void Runner_UsesLocalDebugInputsAndHonorsExplicitParameterFallback(string? value, bool useLocalInputs, string expected)
     {
         var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
         var directory = Path.Combine(Environment.CurrentDirectory, "TestResults", "runner-default-" + Guid.NewGuid().ToString("N"));
@@ -91,9 +116,12 @@ public sealed class ProjectInputDefaultTests
             output.MappingEntries.Add(new ProjectOutputMappingEntry { Field = field, OutputPropertyName = "Text" });
             var path = Path.Combine(directory, "project.fbprj");
             project.Save(path);
-            var request = new RunnerRequest { ProjectFile = path };
-            if (value != null)
-                request.UserFields["Input"] = value;
+            var parameters = value == null ? null : new JObject { ["Input"] = value };
+            var request = new RunnerRequest
+            {
+                ProjectFile = path,
+                UserFields = ProjectExecutionToolUtilities.ResolveInputParameters(parameters, project, useLocalInputs)
+            };
 
             var response = FlowBloxProjectRunner.Run(request);
 
