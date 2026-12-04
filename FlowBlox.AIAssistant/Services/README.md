@@ -435,8 +435,8 @@ OpenAI-compatible Assistant responses additionally report finish reason and reas
 Wire tracing additionally pairs HTTP request/response diagnostics by an ID and attempt number. It records the last four
 message roles, block types/counts and text lengths, pending/unmatched tool-call counts, text blocks following tool results,
 HTTP status, raw response block types/text length, stop reason and measured usage before SDK adaptation. It never logs
-HTTP headers, URLs, arguments, message/Thinking text or signatures. This tracing is currently enabled for the empty-response
-reproduction; disable `AiAssistantEnabled` again when diagnosis is complete.
+HTTP headers, URLs, arguments, message/Thinking text or signatures. This tracing is disabled by default; enable
+`AiAssistantEnabled` only temporarily when diagnosing a problem.
 Summary merge/compaction traces distinguish attempts, rejected empty results, cancellation, target sizes and committed history checkpoints.
 Checkpoint traces include current/target active message counts, configured history limits and active-history token estimates.
 All providers reject an otherwise successful response whose answer text is empty or whitespace. The common provider
