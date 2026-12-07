@@ -119,6 +119,27 @@ public sealed class ProviderTransportRetryTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task ProviderCancellation_IsReportedAsTimeout(bool taskCancellation)
+    {
+        var provider = new TransportFailureTestProvider
+        {
+            Name = "Fixture",
+            FailuresRemaining = 1,
+            Failure = taskCancellation
+                ? new TaskCanceledException("Synthetic provider deadline")
+                : new OperationCanceledException("Synthetic provider deadline")
+        };
+
+        var result = await new AiProviderExecutor().ExecuteChatAsync(CreateRequest(), CreateConfiguration(provider), CancellationToken.None);
+
+        Assert.IsFalse(result.Success);
+        Assert.AreEqual(1, provider.Attempts);
+        StringAssert.Contains(result.Error, "timed out");
+    }
+
+    [TestMethod]
     public async Task ProviderTimeout_CoversRetryBackoff()
     {
         var provider = new TransportFailureTestProvider { Name = "Fixture", FailuresRemaining = 10, TimeoutSeconds = 1 };

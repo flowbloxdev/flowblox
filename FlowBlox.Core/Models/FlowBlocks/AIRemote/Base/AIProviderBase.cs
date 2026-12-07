@@ -160,7 +160,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                 }
                 return response;
             }
-            catch (TaskCanceledException ex)
+            catch (OperationCanceledException ex)
             {
                 runtime?.Report($"AI request cancelled or timed out.", FlowBloxLogLevel.Error, ex);
                 var innerMessage = ex.InnerException?.Message;
