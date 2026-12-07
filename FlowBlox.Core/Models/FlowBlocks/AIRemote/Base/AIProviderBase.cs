@@ -19,6 +19,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
     [FlowBloxUIGroup("Global_Groups_Requirements", hide: true)]
     public abstract class AIProviderBase : ManagedObject, IAIProvider
     {
+        public event EventHandler<AITransportRetryEventArgs>? TransportRetrying;
+
         public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.robot_outline, 16, new SKColor(3, 105, 161));
 
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.robot_outline, 32, new SKColor(3, 105, 161));
@@ -147,7 +149,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
 
             try
             {
-                var response = await ExecuteChatCoreAsync(request, cts.Token).ConfigureAwait(false);
+                var response = await ExecuteChatWithTransportRetriesAsync(request, cts.Token).ConfigureAwait(false);
                 if (response.Success && string.IsNullOrWhiteSpace(response.Text))
                 {
                     response.Success = false;
@@ -187,14 +189,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
             catch (HttpRequestException ex)
             {
                 runtime?.Report($"HTTP error during AI request.", FlowBloxLogLevel.Error, ex);
-                var transportCause = ex.GetBaseException();
 
                 return new AIResponse
                 {
                     Success = false,
-                    Error = ReferenceEquals(transportCause, ex) || string.Equals(transportCause.Message, ex.Message, StringComparison.Ordinal)
-                        ? ex.Message
-                        : $"{ex.Message} {transportCause.Message}"
+                    Error = ex.ToString()
                 };
             }
             catch (Exception ex)
@@ -207,6 +206,61 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                     Error = ex.ToString()
                 };
             }
+        }
+
+        private async Task<AIResponse> ExecuteChatWithTransportRetriesAsync(AIChatRequest request, CancellationToken ct)
+        {
+            for (var retry = 0; ; retry++)
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    return await ExecuteChatCoreAsync(request, ct).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (!ct.IsCancellationRequested &&
+                    retry < request.TransportRetryCount && IsTransientTransportFailure(exception))
+                {
+                    var delay = TimeSpan.FromSeconds(Math.Pow(2, Math.Min(retry, 3)));
+                    Logging.FlowBloxLogManager.Instance.GetLogger().Warn(
+                        $"AI provider transport failure: provider={ProviderType}, retry={retry + 1}/{request.TransportRetryCount}, delaySeconds={delay.TotalSeconds}.",
+                        exception);
+                    TransportRetrying?.Invoke(this, new AITransportRetryEventArgs(retry + 1, request.TransportRetryCount));
+                    await Task.Delay(delay, ct).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private static bool IsTransientTransportFailure(Exception exception)
+        {
+            var isHttpFailure = false;
+            for (Exception? cause = exception; cause != null; cause = cause.InnerException)
+            {
+                // An aggregate can represent exhausted SDK retries; do not multiply that retry budget.
+                if (cause is AggregateException)
+                    return false;
+
+                if (cause is HttpRequestException requestException)
+                {
+                    if (requestException.StatusCode.HasValue)
+                        return false;
+
+                    isHttpFailure = true;
+                    if (requestException.HttpRequestError is HttpRequestError.NameResolutionError or
+                        HttpRequestError.ConnectionError or HttpRequestError.ResponseEnded)
+                        return true;
+                }
+
+                if (cause is HttpIOException ioException && ioException.HttpRequestError == HttpRequestError.ResponseEnded)
+                    return true;
+
+                if (isHttpFailure && cause is System.Net.Sockets.SocketException socketException &&
+                    socketException.SocketErrorCode is System.Net.Sockets.SocketError.HostNotFound or
+                        System.Net.Sockets.SocketError.TryAgain or System.Net.Sockets.SocketError.NetworkUnreachable or
+                        System.Net.Sockets.SocketError.ConnectionReset or System.Net.Sockets.SocketError.ConnectionAborted)
+                    return true;
+            }
+
+            return false;
         }
 
         public override void RuntimeStarted(BaseRuntime runtime)

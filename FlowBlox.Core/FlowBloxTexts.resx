@@ -10750,6 +10750,12 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="AIProvider_EmptyResponse_UnknownReason" xml:space="preserve">
     <value>not supplied by the provider</value>
   </data>
+  <data name="AssistantConfiguration_TransportRetryCount" xml:space="preserve">
+    <value>Transport retries</value>
+  </data>
+  <data name="AssistantConfiguration_TransportRetryCount_Tooltip" xml:space="preserve">
+    <value>Additional attempts after transient AI transport failures, including connection loss and DNS lookup failures. Default: 3 retries after the initial attempt; 0 disables additional retries. Retries use increasing delays within the provider request timeout. Authentication and request validation errors are not retried.</value>
+  </data>
 </root>
 
 

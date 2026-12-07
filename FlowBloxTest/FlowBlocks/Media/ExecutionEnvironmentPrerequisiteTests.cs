@@ -158,7 +158,11 @@ public sealed class ExecutionEnvironmentPrerequisiteTests : FlowBloxTestsBase
             var file = Path.Combine(directory, "prerequisites.fbprj");
             project.Save(file);
 
-            var response = FlowBloxProjectRunner.Run(new RunnerRequest { ProjectFile = file });
+            var response = FlowBloxProjectRunner.Run(new RunnerRequest
+            {
+                EnableAppNotifications = false,
+                ProjectFile = file
+            });
 
             Assert.IsFalse(response.Success);
             Assert.IsTrue(response.ErrorMessage.Contains(provider.ExecutablePath, StringComparison.Ordinal), response.Exception ?? response.ErrorMessage);

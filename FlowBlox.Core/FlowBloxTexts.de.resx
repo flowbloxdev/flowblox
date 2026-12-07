@@ -10754,6 +10754,12 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="AIProvider_EmptyResponse_UnknownReason" xml:space="preserve">
     <value>vom Provider nicht angegeben</value>
   </data>
+  <data name="AssistantConfiguration_TransportRetryCount" xml:space="preserve">
+    <value>Transport-Wiederholungen</value>
+  </data>
+  <data name="AssistantConfiguration_TransportRetryCount_Tooltip" xml:space="preserve">
+    <value>Zusätzliche Versuche bei vorübergehenden AI-Transportfehlern, etwa Verbindungsabbrüchen oder fehlgeschlagener DNS-Auflösung. Standard: 3 Wiederholungen nach dem ersten Versuch; 0 deaktiviert zusätzliche Wiederholungen. Die Wartezeit steigt innerhalb des Provider-Zeitlimits. Authentifizierungsfehler und ungültige Requests werden nicht wiederholt.</value>
+  </data>
 </root>
 
 

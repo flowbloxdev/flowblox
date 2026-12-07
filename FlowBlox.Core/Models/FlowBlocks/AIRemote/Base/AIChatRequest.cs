@@ -8,6 +8,10 @@
         public double? Temperature { get; set; }
         public int? MaxTokens { get; set; }
         public int? TimeoutSecondsOverride { get; set; }
+        /// <summary>
+        /// Additional provider attempts for transient transport failures, within the request timeout.
+        /// </summary>
+        public int TransportRetryCount { get; set; }
         public string Source { get; set; } = string.Empty;
         public Dictionary<string, object> Meta { get; set; } = new();
     }

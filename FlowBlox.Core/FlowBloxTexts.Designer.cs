@@ -1328,6 +1328,24 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("AssistantConfiguration_ToolResultCompactionThreshold_Tooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Transport retries ähnelt.
+        /// </summary>
+        public static string AssistantConfiguration_TransportRetryCount {
+            get {
+                return ResourceManager.GetString("AssistantConfiguration_TransportRetryCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Additional attempts after transient AI transport failures, including connection loss and DNS lookup failures. Default: 3 retries after the initial attempt; 0 disables additional retries. Retries use increasing delays within the provider request timeout. Authentication and request validation errors are not retried. ähnelt.
+        /// </summary>
+        public static string AssistantConfiguration_TransportRetryCount_Tooltip {
+            get {
+                return ResourceManager.GetString("AssistantConfiguration_TransportRetryCount_Tooltip", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die No permission ähnelt.

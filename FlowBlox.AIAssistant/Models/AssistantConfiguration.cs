@@ -124,6 +124,11 @@ namespace FlowBlox.AIAssistant.Models
         [FlowBloxUI(UISelectionButtons.None)]
         public int MaxToolRounds { get; set; } = 100;
 
+        [Display(Name = "AssistantConfiguration_TransportRetryCount", Description = "AssistantConfiguration_TransportRetryCount_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 11)]
+        [Range(0, 10)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        public int TransportRetryCount { get; set; } = 3;
+
         [Display(Name = "AssistantConfiguration_MaxLatestMessages", Description = "AssistantConfiguration_MaxLatestMessages_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 2)]
         [Range(AssistantConfigurationLimits.MinLatestMessages, AssistantConfigurationLimits.MaxLatestMessages)]
         [FlowBloxUI(UISelectionButtons.None)]

@@ -35,6 +35,7 @@ namespace FlowBlox.AIAssistant.Services
                     request.Temperature = configuration.Temperature;
 
                 request.MaxTokens ??= configuration.MaxOutputTokens;
+                request.TransportRetryCount = configuration.TransportRetryCount;
 
                 if (string.IsNullOrWhiteSpace(request.Source))
                     request.Source = "FlowBloxAIAssistant";

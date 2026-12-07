@@ -35,6 +35,7 @@ namespace FlowBlox.AIAssistant.Services
         private readonly object _sessionSync = new();
         private int _activeRunCount;
         private ModelPricing? _currentModelPricing;
+        private bool _hasMeasuredContextUsage;
         private AssistantSessionState? _session;
 
         public AssistantComponentContext? ComponentContext { get; set; }
@@ -76,6 +77,7 @@ namespace FlowBlox.AIAssistant.Services
             }
 
             CurrentContextTokens = 0;
+            _hasMeasuredContextUsage = false;
             _currentModelPricing = null;
             var budget = BuildTokenBudget(GetConfiguration(out _));
             EffectiveContextLimit = Math.Max(0, budget.MaxContextTokens - budget.ReservedResponseTokens);
@@ -89,6 +91,7 @@ namespace FlowBlox.AIAssistant.Services
         {
             _currentModelPricing = null;
             CurrentContextTokens = Math.Max(0, history?.CurrentContextTokens ?? 0);
+            _hasMeasuredContextUsage = CurrentContextTokens > 0;
             var configuration = GetConfiguration(out _);
             var budget = BuildTokenBudget(configuration);
             EffectiveContextLimit = history?.EffectiveContextLimit ?? Math.Max(0, budget.MaxContextTokens - budget.ReservedResponseTokens);
@@ -303,6 +306,12 @@ namespace FlowBlox.AIAssistant.Services
             var hasExecutedLayoutRelevantToolCall = false;
             protocolWriter?.AppendAiAssistantServiceText("System prompt prepared", systemPrompt);
             protocolWriter?.AppendAiAssistantServiceText("Session bootstrap prompt prepared", sessionBootstrapPrompt);
+
+            EventHandler<AITransportRetryEventArgs> transportRetryHandler = (_, retry) =>
+                AddTranscript(result, AssistantTranscriptKind.Status,
+                    $"Transport error. Retrying ({retry.RetryCount}/{retry.MaxRetries})...");
+            if (selectedProvider != null)
+                selectedProvider.TransportRetrying += transportRetryHandler;
 
             try
             {
@@ -619,6 +628,8 @@ namespace FlowBlox.AIAssistant.Services
             }
             finally
             {
+                if (selectedProvider != null)
+                    selectedProvider.TransportRetrying -= transportRetryHandler;
                 CompleteRunControl(session, runControl);
                 ToolHandlerUtilities.SetCurrentSessionGuid(null);
                 DebugStateChanged?.Invoke(this, EventArgs.Empty);
@@ -1174,7 +1185,7 @@ namespace FlowBlox.AIAssistant.Services
                     ? Math.Min(outputLimit, pricing.MaxOutputTokens.Value)
                     : outputLimit;
                 var localEstimate = EstimateRequestTokens(request, budget);
-                if (isConversationRequest)
+                if (isConversationRequest && !_hasMeasuredContextUsage)
                 {
                     CurrentContextTokens = localEstimate;
                     DebugStateChanged?.Invoke(this, EventArgs.Empty);
@@ -1189,8 +1200,11 @@ namespace FlowBlox.AIAssistant.Services
                 if (manuallyCancelled && !HasReportedUsage(response.Usage))
                     ct.ThrowIfCancellationRequested();
 
-                if (isConversationRequest && response.Usage.TotalInputTokens.HasValue)
+                if (isConversationRequest && response.Usage.TotalInputTokens > 0)
+                {
                     CurrentContextTokens = (int)Math.Min(int.MaxValue, response.Usage.TotalInputTokens.Value);
+                    _hasMeasuredContextUsage = true;
+                }
                 lock (_sessionSync)
                 {
                     var session = GetOrCreateSession();

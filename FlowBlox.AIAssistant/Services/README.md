@@ -442,8 +442,10 @@ Previously saved incomplete counters are not reclassified automatically, because
 which missing measurements came from cancellation.
 
 The chat footer shows a context-usage ring once positive usage and an effective input
-limit are available. It starts with the local request estimate and updates with measured
-usage. The tooltip shows percentage and input-token counts against the effective budget
+limit are available. It starts with the local request estimate; after the first measurement,
+it holds the last measured usage through tool processing and subsequent requests until
+new positive usage arrives. Smaller measured contexts, including after compaction, still
+reduce the ring. The tooltip shows percentage and input-token counts against the effective budget
 after response reserve and known model limits; cached tokens count in full. The arc is
 capped at 100%, while the tooltip can show over-capacity usage. A fresh chat hides it;
 restoring history restores its saved usage.
@@ -491,3 +493,18 @@ All providers receive this explicit limit, including Anthropic, whose API requir
 `ReservedResponseTokens` remains independent and is used only for local input-context
 planning; it is never used as an API output limit. Reasoning effort and measured
 cost/token reporting are unchanged. Core request limits remain available to other AI callers.
+
+### Transport retries
+
+`TransportRetryCount` controls additional provider attempts after transient connection,
+DNS lookup, or prematurely ended response failures. The Assistant default is 3 retries
+(initial attempt plus up to three retries); 0 disables additional attempts. The shared
+`AIProviderBase` applies increasing delays of 1, 2, 4, then at most 8 seconds, within the
+original request timeout. Cancellation, authentication, invalid requests and exhausted
+SDK aggregate retries do not trigger this additional retry loop.
+
+Each retry emits an English status transcript such as `Transport error. Retrying (1/3)...`.
+The final failure retains the full exception. Requests keep their original messages and
+prefix order; tools are dispatched only after a successful model response. Missing usage
+from a disconnected request cannot be reconstructed, and a final failed request continues
+to mark the cost coverage incomplete.

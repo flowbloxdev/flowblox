@@ -13,6 +13,50 @@ namespace FlowBloxTest.AIAssistant;
 public sealed class AssistantServiceUsageTests
 {
     [TestMethod]
+    [DataRow(2000L, true, 2000)]
+    [DataRow(500L, true, 500)]
+    [DataRow(0L, true, 1000)]
+    [DataRow(0L, false, 1000)]
+    public async Task ContextUsage_KeepsLastMeasurementUntilNewPositiveUsageArrives(
+        long nextInputTokens,
+        bool reportUsage,
+        int expectedContextTokens)
+    {
+        var executor = new UsageExecutor();
+        var service = CreateUsageService(executor);
+        try
+        {
+            await service.ExecutePromptAsync("First", CancellationToken.None);
+            Assert.AreEqual(1000, service.CurrentContextTokens);
+            var displayedValues = new List<int>();
+            service.DebugStateChanged += (_, _) => displayedValues.Add(service.CurrentContextTokens);
+            executor.BeforeResponse = () => Assert.AreEqual(1000, service.CurrentContextTokens);
+            executor.InputTokens = nextInputTokens;
+            executor.ReportUsage = reportUsage;
+
+            await service.ExecutePromptAsync("Continue", CancellationToken.None);
+
+            Assert.AreEqual(expectedContextTokens, service.CurrentContextTokens);
+            Assert.IsTrue(displayedValues.All(value => value == 1000 || value == expectedContextTokens));
+
+            var history = new AiAssistantHistoryDocument();
+            service.UpdateHistorySessionMetadata(history);
+            service.RestoreSession(history);
+            executor.BeforeResponse = () => Assert.AreEqual(expectedContextTokens, service.CurrentContextTokens);
+            await service.ExecutePromptAsync("Restored", CancellationToken.None);
+
+            service.ResetSession();
+            Assert.AreEqual(0, service.CurrentContextTokens);
+            executor.BeforeResponse = () => Assert.IsTrue(service.CurrentContextTokens > 0);
+            await service.ExecutePromptAsync("Fresh", CancellationToken.None);
+        }
+        finally
+        {
+            service.ResetSession();
+        }
+    }
+
+    [TestMethod]
     public async Task Usage_IncludesSummariesOnceAndResetPreservesHistoryAndContext()
     {
         FlowBloxProjectManager.Instance.ActiveProject = new FlowBloxProject();
@@ -153,6 +197,7 @@ public sealed class AssistantServiceUsageTests
         public int Requests { get; private set; }
         public int SummaryRequests { get; private set; }
         public long CachedTokens { get; set; }
+        public long InputTokens { get; set; } = 1000;
         public Action? BeforeResponse { get; set; }
         public bool Success { get; set; } = true;
         public bool ReportUsage { get; set; } = true;
@@ -171,8 +216,8 @@ public sealed class AssistantServiceUsageTests
                 OutputText = summary ? "Saved memory" : """{"assistantMessage":"Done","final":true,"toolCalls":[]}""",
                 Usage = ReportUsage ? new AIUsage
                 {
-                    TotalInputTokens = 1000,
-                    UncachedInputTokens = 1000 - CachedTokens,
+                    TotalInputTokens = InputTokens,
+                    UncachedInputTokens = InputTokens - CachedTokens,
                     CachedInputTokens = CachedTokens,
                     CacheWriteInputTokens = 0,
                     OutputTokens = 50

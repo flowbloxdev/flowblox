@@ -119,6 +119,7 @@ public sealed class ProjectInputDefaultTests
             var parameters = value == null ? null : new JObject { ["Input"] = value };
             var request = new RunnerRequest
             {
+                EnableAppNotifications = false,
                 ProjectFile = path,
                 UserFields = ProjectExecutionToolUtilities.ResolveInputParameters(parameters, project, useLocalInputs)
             };
