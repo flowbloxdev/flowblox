@@ -7,6 +7,7 @@
              xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
              xmlns:aiModels="clr-namespace:FlowBlox.AIAssistant.Models;assembly=FlowBlox.AIAssistant"
              xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
+             xmlns:views="clr-namespace:FlowBlox.UICore.Views"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="450">
@@ -403,6 +404,17 @@
                         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                     </Style>
                 </StackPanel.Resources>
+                <views:ContextUsageRing x:Name="ContextUsageIndicator"
+                                        Width="18" Height="18"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        Focusable="False"
+                                        Background="{DynamicResource FlowBlox.Brush.Border}"
+                                        Foreground="{DynamicResource FlowBlox.Brush.Accent}"
+                                        Percentage="{Binding ContextUsagePercentage}"
+                                        ToolTip="{Binding ContextUsageTooltip}"
+                                        AutomationProperties.Name="{Binding ContextUsageTooltip}"
+                                        Visibility="{Binding HasContextUsage, Converter={StaticResource BoolToVisibilityConverter}}" />
                 <Button Margin="0,0,6,0"
                         Command="{Binding SubmitCommand}"
                         ToolTip="{x:Static resources:AiAssistantChatView.Button_Submit}"

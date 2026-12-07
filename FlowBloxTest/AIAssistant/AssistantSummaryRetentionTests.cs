@@ -183,7 +183,6 @@ public sealed class AssistantSummaryRetentionTests
             MaxContextTokens = 1000000,
             MaxSummaryTokens = 100000,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         var service = new AiAssistantService(executor, new EmptyToolApi(), configurationProvider: () => configuration);
         service.RestoreSession(new AiAssistantHistoryDocument
@@ -281,6 +280,5 @@ public sealed class AssistantSummaryRetentionTests
         MaxSummaryTokens = 100000,
         SummaryCompactionRate = 1d,
         EnableAutomaticAdjustment = false,
-        AttachProjectJsonAutomatically = false
     };
 }

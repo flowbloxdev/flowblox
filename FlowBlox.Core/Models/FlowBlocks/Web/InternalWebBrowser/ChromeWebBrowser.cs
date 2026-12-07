@@ -12,6 +12,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser
             chromeDriverService.HideCommandPromptWindow = settings.HideCommandPromptWindow;
 
             var chromeOptions = new ChromeOptions();
+            // Browser-owned password dialogs can consume trusted input without a Selenium error,
+            // including in headless mode. Credentials are supplied by the flow, not Chrome.
+            chromeOptions.AddUserProfilePreference("credentials_enable_service", settings.EnablePasswordManager);
+            chromeOptions.AddUserProfilePreference("profile.password_manager_enabled", settings.EnablePasswordManager);
+            chromeOptions.AddUserProfilePreference("profile.password_manager_leak_detection", settings.EnablePasswordLeakDetection);
+
             if (settings.Arguments != null)
             {
                 foreach (var arg in settings.Arguments)

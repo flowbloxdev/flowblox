@@ -58,6 +58,8 @@ internal sealed partial class WorkspaceIntegrationChecks
             var content = panel.WpfContent;
             check(panel.Handle != IntPtr.Zero && content.IsLoaded && content.ActualWidth > 0 && content.ActualHeight > 0,
                 name + " is loaded in its native desktop host");
+            if (name == "AIAssistantView")
+                await CheckAssistantContextUsageAsync(content, check, directory);
             content.UpdateLayout();
             var width = Math.Max(1, (int)content.ActualWidth);
             var height = Math.Max(1, (int)content.ActualHeight);

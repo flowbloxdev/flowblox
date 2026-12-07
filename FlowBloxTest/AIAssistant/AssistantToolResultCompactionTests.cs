@@ -391,7 +391,6 @@ public sealed class AssistantToolResultCompactionTests
             SummaryCompactionRate = 1d,
             SummaryCompactionTargetRatio = 0.5d,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         if (threshold.HasValue)
             configuration.ToolResultCompactionThreshold = threshold.Value;

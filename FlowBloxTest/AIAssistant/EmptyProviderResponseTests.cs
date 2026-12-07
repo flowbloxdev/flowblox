@@ -57,7 +57,7 @@ public sealed class EmptyProviderResponseTests
     public async Task EmptyWorkingResponse_AbortsOnceWithoutFormatCorrectionOrFakeAssistantHistory()
     {
         var executor = new QueuedAiExecutor(" \n ");
-        var configuration = new AssistantConfiguration { EnableAutomaticAdjustment = false, AttachProjectJsonAutomatically = false };
+        var configuration = new AssistantConfiguration { EnableAutomaticAdjustment = false };
         var service = new AiAssistantService(executor, new EmptyToolApi(), configurationProvider: () => configuration);
         try
         {

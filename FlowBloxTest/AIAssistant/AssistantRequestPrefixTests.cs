@@ -108,7 +108,6 @@ public sealed class AssistantRequestPrefixTests
             MinLatestMessages = 1,
             MaxContextTokens = 1000000,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         configuration.Providers.Add(new HistoryProvider { Native = native });
         return new AiAssistantService(executor, new DefaultToolApi(), configurationProvider: () => configuration);

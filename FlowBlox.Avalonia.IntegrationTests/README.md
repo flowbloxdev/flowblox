@@ -15,6 +15,8 @@ run through `dotnet test`.
 Use `--workspace-surfaces-only` to inspect the card-free loading overlay and the six LightBlue docked views.
 It activates Component Library, Managed Objects, Field view, AI Assistant, Problems and Tests in their native hosts,
 checks that their outer margins paint opaque white, and saves each content view plus `loading-without-card.png`.
+The AI Assistant check also restores synthetic context usage at 25%, 50%, 75%, 100% and above capacity,
+captures `assistant-context-*.png`, and verifies that a fresh chat clears and hides the usage ring.
 
 Use `--gradient-background-only` for background banding checks at 100% and 150% display scale. It renders before/after
 PNGs directly from the shared dashboard brushes, checks palette preservation and narrower constant-color bands,
@@ -126,3 +128,15 @@ Set `FLOWBLOX_ASSISTANT_URL`, `FLOWBLOX_ASSISTANT_PROMPT`, `FLOWBLOX_ASSISTANT_E
 The runner compares workbook cells with an independent extraction from the page. It isolates histories,
 uses the configured provider, and accepts research confirmations only when their inputs contain the supplied URL.
 It writes usage details, screenshots, the transcript, extraction results and `smoke-result.json`.
+
+## Browser regression tests
+
+The separate MSTest suite in `FlowBloxTest` covers clicks after login with immediate
+or delayed DOM changes, navigation and form submission, including duplicate-submission
+checks. It uses its own loopback server on a free port, without Apache or local htdocs sites.
+Chrome and a matching ChromeDriver must be available. Run from the repository root:
+
+```powershell
+$env:FLOWBLOX_BROWSER_TESTS = '1'
+dotnet test FlowBloxTest/FlowBloxTest.csproj --no-restore --filter "FullyQualifiedName~WebClickAfterLoginIntegrationTests"
+```

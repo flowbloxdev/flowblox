@@ -5,9 +5,8 @@
 - Property paths for updates use JSON-path-like slash syntax: /Property/0/NestedProperty.
 
 2) Project JSON And Snapshot Contract
-- Snapshot rule: rely on GetProjectJson for state verification and use identifiers only (FlowBlock=Name, FieldElement=FullyQualifiedFieldName, ManagedObject=Name).
-- If the initial prompt already contains the current project JSON snapshot, do not call GetProjectJson again unless the project has changed since that snapshot.
-- Use GetProjectJson mainly after larger structural changes to verify the updated state; otherwise prefer GetComponentSnapshot to review individual components.
+- Follow the shared state-source contract: use GetProjectJson for a needed project overview or broad structural verification,
+  and GetComponentSnapshot for targeted component details. Reuse current attached JSON and successful snapshot responses from either tool.
 
 3) Layout Rules
 - Layout rule: flows are built from left to right and should follow a center line.

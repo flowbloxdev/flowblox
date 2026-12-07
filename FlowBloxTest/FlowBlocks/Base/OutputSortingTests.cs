@@ -155,6 +155,135 @@ public sealed class OutputSortingTests
         Assert.AreEqual(OutputSortDirection.Descending, block.OutputSorting.Single(rule => rule.Field == field).Direction);
     }
 
+    [TestMethod]
+    [DataRow(OutputBehavior.First, OutputSortDirection.Ascending, "2")]
+    [DataRow(OutputBehavior.Last, OutputSortDirection.Ascending, "10")]
+    [DataRow(OutputBehavior.First, OutputSortDirection.Descending, "10")]
+    [DataRow(OutputBehavior.Last, OutputSortDirection.Descending, "2")]
+    public void Sorting_SelectsFirstAndLastFromOrderedDatasets(
+        OutputBehavior behavior,
+        OutputSortDirection direction,
+        string expected)
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.OutputBehavior = behavior;
+        block.OutputSorting.Single().Direction = direction;
+
+        block.Emit(new TransientRuntime(_project), ["7"], ["10"], ["2"]);
+
+        CollectionAssert.AreEqual(new[] { expected }, Values(block));
+    }
+
+    [TestMethod]
+    [DataRow(OutputSortDirection.Ascending, "2", "7")]
+    [DataRow(OutputSortDirection.Descending, "7", "2")]
+    public void Sorting_AppliesRangeToOrderedDatasets(OutputSortDirection direction, string first, string last)
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.StartIndex = 1;
+        block.EndIndex = 2;
+        block.OutputSorting.Single().Direction = direction;
+
+        block.Emit(new TransientRuntime(_project), ["10"], ["1"], ["7"], ["2"]);
+
+        CollectionAssert.AreEqual(new[] { first, last }, Values(block));
+    }
+
+    [TestMethod]
+    public void Sorting_StartValueSelectsTheTailOfOrderedDatasets()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.StartValue = "7";
+        block.OutputSorting.Single().Direction = OutputSortDirection.Ascending;
+
+        block.Emit(new TransientRuntime(_project), ["10"], ["7"], ["2"]);
+
+        CollectionAssert.AreEqual(new[] { "7", "10" }, Values(block));
+    }
+
+    [TestMethod]
+    public void Sorting_FirstUsesModifiedValues()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.Fields[0].Modifiers.Add(new TextLengthModifier());
+        block.OutputBehavior = OutputBehavior.First;
+        block.OutputSorting.Single().Direction = OutputSortDirection.Ascending;
+
+        block.Emit(new TransientRuntime(_project), ["long text"], ["ab"]);
+
+        CollectionAssert.AreEqual(new[] { "2" }, Values(block));
+    }
+
+    [TestMethod]
+    public void Sorting_RangeCountsDistinctModifiedDatasets()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.Fields[0].Modifiers.Add(new TextLengthModifier());
+        block.OutputIgnoreDuplicates = true;
+        block.StartIndex = 1;
+        block.EndIndex = 2;
+        block.OutputSorting.Single().Direction = OutputSortDirection.Ascending;
+
+        block.Emit(new TransientRuntime(_project), ["aaa"], ["x"], ["bbb"], ["cc"]);
+
+        CollectionAssert.AreEqual(new[] { "2", "3" }, Values(block));
+    }
+
+    [TestMethod]
+    [DataRow(OutputBehavior.First)]
+    [DataRow(OutputBehavior.Last)]
+    [DataRow(OutputBehavior.Range)]
+    public void Sorting_EmptyResultsPreserveTheNullDatasetContract(OutputBehavior behavior)
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.StartIndex = 0;
+        block.EndIndex = 1;
+        block.OutputBehavior = behavior;
+        block.OutputSorting.Single().Direction = OutputSortDirection.Ascending;
+
+        block.Emit(new TransientRuntime(_project));
+
+        CollectionAssert.AreEqual(new string[] { null }, Values(block));
+    }
+
+    [TestMethod]
+    public void DisabledSorting_PreservesSourceOrder()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.Fields[0].Modifiers.Add(new TextLengthModifier());
+        block.OutputBehavior = OutputBehavior.First;
+
+        block.Emit(new TransientRuntime(_project), ["long text"], ["ab"]);
+
+        CollectionAssert.AreEqual(new[] { "9" }, Values(block));
+    }
+
+    [TestMethod]
+    public void DisabledSorting_StartValueUsesModifiedValues()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.Fields[0].Modifiers.Add(new TextLengthModifier());
+        block.StartValue = "2";
+
+        block.Emit(new TransientRuntime(_project), ["abc"], ["ab"], ["long text"]);
+
+        CollectionAssert.AreEqual(new[] { "2", "9" }, Values(block));
+    }
+
+    [TestMethod]
+    public void DisabledSorting_RangeCountsDistinctModifiedDatasets()
+    {
+        var block = CreateBlock(FieldTypes.Integer);
+        block.Fields[0].Modifiers.Add(new TextLengthModifier());
+        block.OutputIgnoreDuplicates = true;
+        block.StartIndex = 1;
+        block.EndIndex = 2;
+
+        block.Emit(new TransientRuntime(_project), ["aaa"], ["bbb"], ["x"], ["cc"]);
+
+        CollectionAssert.AreEqual(new[] { "1", "2" }, Values(block));
+    }
+
     private OutputSortProbeFlowBlock CreateBlock(params FieldTypes[] types)
     {
         var block = new OutputSortProbeFlowBlock { Name = "Sort" };

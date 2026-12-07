@@ -79,4 +79,7 @@
   <data name="CacheSavings_Format" xml:space="preserve"><value>Cache-Ersparnis: {0}</value></data>
   <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache-Ersparnis: {0} ({1})</value></data>
   <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Geschätzte Ersparnis in USD gegenüber demselben Verbrauch ohne Caching. Beträge und Prozentwerte berücksichtigen nur bepreiste Anfragen; Teilsummen zeigen deren Anteil. Ohne bepreiste Anfragen sind Beträge nicht verfügbar.</value></data>
+  <data name="Tooltip_ContextUsage" xml:space="preserve"><value>Kontextfenster: {0:P0} belegt
+{1:N0} / {2:N0} Eingabetokens (gemessen oder geschätzt).
+Die Antwortreserve ist vom verfügbaren Eingabebudget abgezogen.</value></data>
 </root>

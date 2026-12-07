@@ -41,7 +41,6 @@ public sealed class ProviderReasoningHistoryTests
         var configuration = new AssistantConfiguration
         {
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false,
             MaxContextTokens = 128000
         };
         configuration.Providers.Add(provider);

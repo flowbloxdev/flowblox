@@ -109,7 +109,6 @@ public sealed class AssistantActivityTests
             MaxContextTokens = 1000000,
             MaxLatestMessages = 50,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         });
 
     private static string BuildInstruction(string message, string name, JObject arguments) => new JObject

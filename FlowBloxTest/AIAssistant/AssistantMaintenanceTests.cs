@@ -229,7 +229,6 @@ public sealed class AssistantMaintenanceTests
         MaxSummaryTokens = 20,
         SummaryCompactionTargetRatio = 0.5d,
         EnableAutomaticAdjustment = false,
-        AttachProjectJsonAutomatically = false
     };
 
     private static string ContentIdentity(ContentBase block)

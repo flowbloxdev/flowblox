@@ -79,4 +79,7 @@
   <data name="CacheSavings_Format" xml:space="preserve"><value>Cache savings: {0}</value></data>
   <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache savings: {0} ({1})</value></data>
   <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Estimated savings in USD compared with the same usage without caching. Amounts and percentages cover priced requests only; partial totals show their coverage. Without priced requests, amounts are unavailable.</value></data>
+  <data name="Tooltip_ContextUsage" xml:space="preserve"><value>Context window: {0:P0} used
+{1:N0} / {2:N0} input tokens (measured or estimated).
+The response reserve is excluded from the available input budget.</value></data>
 </root>

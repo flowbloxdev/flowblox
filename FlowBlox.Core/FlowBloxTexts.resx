@@ -452,7 +452,7 @@
 
 	<data name="BaseResultFlowBlock_OutputBehavior_Tooltip" xml:space="preserve">
 
-		<value>Limits output. Default: “All”; for successor flow blocks with iteration context, prefer their input behavior.</value>
+		<value>Limits output. When output sorting is enabled, First, Last and Range select from the sorted results. Default: “All”; for successor flow blocks with iteration context, prefer their input behavior.</value>
 
 	</data>
 
@@ -7064,6 +7064,17 @@ If a web action fails, an empty text value is written to the result field, for e
 
   </data>
 
+	<data name="WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom" xml:space="preserve">
+    <value>Troubleshooting: DOM unchanged after a successful web action? Check browser-owned dialogs and asynchronous page updates.$$CONTINUE$$
+
+- Browser-owned dialogs, such as a password leak warning after login, can block input even when Selenium reports click success.
+- FlowBlox disables Chrome password manager prompts and leak checks by default. Enabling them can restore this interference.
+- For asynchronous page updates, configure WaitingTimeAfterExecution and verify the expected content.
+- The AI Assistant can inspect the Selenium configuration in WebBrowser.ServiceSettings, including EnablePasswordManager and
+  EnablePasswordLeakDetection for Chrome. Ask the user before changing browser options.
+- Do not blindly repeat actions that submit data.</value>
+  </data>
+
 	<data name="WebEventFlowBlock_SpecialExplanation_BestPractice_LinkExtractionAndSwitch" xml:space="preserve">
 
 <value>Best practice: extract links, then open links.$$CONTINUE$$
@@ -8164,17 +8175,7 @@ If a Join collector should aggregate links across all page iterations:
 
 	</data>
 
-	<data name="AssistantConfiguration_AttachProjectJsonAutomatically" xml:space="preserve">
 
-		<value>Send project JSON automatically</value>
-
-	</data>
-
-	<data name="AssistantConfiguration_AttachProjectJsonAutomatically_Tooltip" xml:space="preserve">
-
-		<value>Sends the project JSON when it was not sent before or has changed. Disabling this can save tokens; the assistant will request the project JSON only when needed. Faster processing vs. token saving.</value>
-
-	</data>
 
   <data name="FlowBloxTaskScheduleType_Manual" xml:space="preserve">
 
@@ -9622,7 +9623,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="BaseResultFlowBlock_OutputSorting_Tooltip" xml:space="preserve">
 
-    <value>One row is maintained automatically for each output field. None keeps the supplied order. Enable ascending or descending sorting; move rows to choose primary and secondary keys. Uses typed field values after output selection and modifiers, before flushing datasets. Equal keys retain their input order.</value>
+    <value>One row is maintained automatically for each output field. None keeps the supplied order. Enable ascending or descending sorting; move rows to choose primary and secondary keys. Uses typed field values after modifiers, field conditions and duplicate filtering, before First/Last/Range output selection. Equal keys retain their input order.</value>
 
   </data>
 

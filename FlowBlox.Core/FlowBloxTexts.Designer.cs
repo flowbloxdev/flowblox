@@ -952,24 +952,6 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Send project JSON automatically ähnelt.
-        /// </summary>
-        public static string AssistantConfiguration_AttachProjectJsonAutomatically {
-            get {
-                return ResourceManager.GetString("AssistantConfiguration_AttachProjectJsonAutomatically", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Sends the project JSON when it was not sent before or has changed. Disabling this can save tokens; the assistant will request the project JSON only when needed. Faster processing vs. token saving. ähnelt.
-        /// </summary>
-        public static string AssistantConfiguration_AttachProjectJsonAutomatically_Tooltip {
-            get {
-                return ResourceManager.GetString("AssistantConfiguration_AttachProjectJsonAutomatically_Tooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Configure provider, request defaults, and automatic flow layout behavior for the AI Assistant. ähnelt.
         /// </summary>
         public static string AssistantConfiguration_Description {
@@ -1948,7 +1930,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Limits output. Default: “All”; for successor flow blocks with iteration context, prefer their input behavior. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Limits output. When output sorting is enabled, First, Last and Range select from the sorted results. Default: “All”; for successor flow blocks with iteration context, prefer their input behavior. ähnelt.
         /// </summary>
         public static string BaseResultFlowBlock_OutputBehavior_Tooltip {
             get {
@@ -1966,7 +1948,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die One row is maintained automatically for each output field. None keeps the supplied order. Enable ascending or descending sorting; move rows to choose primary and secondary keys. Uses typed field values after output selection and modifiers, before flushing datasets. Equal keys retain their input order. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die One row is maintained automatically for each output field. None keeps the supplied order. Enable ascending or descending sorting; move rows to choose primary and secondary keys. Uses typed field values after modifiers, field conditions and duplicate filtering, before First/Last/Range output selection. Equal keys retain their input order. ähnelt.
         /// </summary>
         public static string BaseResultFlowBlock_OutputSorting_Tooltip {
             get {
@@ -17536,6 +17518,20 @@ namespace FlowBlox.Core {
         public static string WebEventFlowBlock_SpecialExplanation_ResultBehavior {
             get {
                 return ResourceManager.GetString("WebEventFlowBlock_SpecialExplanation_ResultBehavior", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Troubleshooting: DOM unchanged after a successful web action? Check browser-owned dialogs and asynchronous page updates.$$CONTINUE$$
+        ///
+        ///- Browser-owned dialogs, such as a password leak warning after login, can block input even when Selenium reports click success.
+        ///- FlowBlox disables Chrome password manager prompts and leak checks by default. Enabling them can restore this interference.
+        ///- For asynchronous page updates, configure WaitingTimeAfterExecution and verify the expected content.
+        ///- The AI Assistant [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        /// </summary>
+        public static string WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom {
+            get {
+                return ResourceManager.GetString("WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom", resourceCulture);
             }
         }
         

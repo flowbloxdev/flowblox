@@ -11,6 +11,45 @@ namespace FlowBloxTest.AIAssistant;
 public class AiAssistantSummaryCompactionTests
 {
     [TestMethod]
+    public async Task Generate_DefaultRetentionKeepsFourOriginalEntriesAfterSummaryTransition()
+    {
+        var executor = new RecordingAiExecutor();
+        var configuration = new AssistantConfiguration
+        {
+            MaxLatestMessages = 4,
+            EnableAutomaticAdjustment = false
+        };
+        var service = CreateService(executor, configuration);
+        var messages = Enumerable.Range(0, 8)
+            .Select(index => new AssistantSingleMessage
+            {
+                MessageRole = index % 2 == 0 ? "user" : "assistant",
+                Message = $"Original history entry {index}"
+            })
+            .ToArray();
+        service.RestoreSession(new AiAssistantHistoryDocument
+        {
+            SessionMessages = messages.Cast<AssistantSessionMessage>().ToList()
+        });
+
+        await service.ExecutePromptAsync("Continue the open work", CancellationToken.None);
+
+        var history = new AiAssistantHistoryDocument();
+        service.UpdateHistorySessionMetadata(history);
+        Assert.AreEqual(4, history.SummarizedMessageCount);
+        var workingRequest = executor.ChatRequests.Single();
+        var selectedHistory = workingRequest.Messages
+            .Where(message => message.Role != "summary")
+            .Take(4)
+            .Select(message => message.Content)
+            .ToArray();
+        CollectionAssert.AreEqual(messages.Skip(4).Select(message => message.Message).ToArray(), selectedHistory);
+        CollectionAssert.AreEqual(
+            messages.Select(message => message.CompleteMessage).ToArray(),
+            history.SessionMessages.Take(8).Select(message => message.CompleteMessage).ToArray());
+    }
+
+    [TestMethod]
     public async Task Generate_CompactsRestoredSummaryWithoutConsumingUnmergedMessages()
     {
         var executor = new RecordingAiExecutor();

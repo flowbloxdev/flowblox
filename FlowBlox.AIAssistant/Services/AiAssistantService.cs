@@ -288,9 +288,8 @@ namespace FlowBlox.AIAssistant.Services
             var currentContextJsonHash = ComputeJsonHash(currentContextJson);
             var hasKnownContextJsonHash = !string.IsNullOrWhiteSpace(session.LastContextJsonHash);
             var contextJsonChanged = !string.Equals(session.LastContextJsonHash, currentContextJsonHash, StringComparison.OrdinalIgnoreCase);
-            var shouldAttachContextJson = config.AttachProjectJsonAutomatically && contextJsonChanged;
+            var shouldAttachContextJson = contextJsonChanged;
             var attachmentInformation = ResolveSnapshotAttachmentInformation(
-                config.AttachProjectJsonAutomatically,
                 hasKnownContextJsonHash,
                 contextJsonChanged);
             var toolDefinitions = _tools.GetToolDefinitions();
@@ -863,10 +862,21 @@ namespace FlowBlox.AIAssistant.Services
                         targetSummarizedMessageCount,
                         config.SelectedProvider,
                         GetRuntimeSystemContents(session));
-                    summaryRequest = AssistantSummaryRequestBuilder.Build(originalSummary, messages, retained, prefix);
+                    summaryRequest = AssistantSummaryRequestBuilder.Build(
+                        originalSummary,
+                        messages,
+                        retained,
+                        prefix,
+                        currentTask,
+                        config.MaxSummaryTokens);
                     summaryRequest = ChooseMaintenanceRequest(
                         summaryRequest,
-                        AssistantSummaryRequestBuilder.Build(originalSummary, messages, retained),
+                        AssistantSummaryRequestBuilder.Build(
+                            originalSummary,
+                            messages,
+                            retained,
+                            currentTask: currentTask,
+                            maxSummaryTokens: config.MaxSummaryTokens),
                         prefix,
                         config);
                 }
@@ -1017,7 +1027,11 @@ namespace FlowBlox.AIAssistant.Services
             AiExecutorResult result;
             try
             {
-                result = await ExecuteChatWithCommunicationStatusAsync(request, config, "Summarize...", ct).ConfigureAwait(false);
+                result = await ExecuteChatWithCommunicationStatusAsync(
+                    request,
+                    config,
+                    FlowBloxResourceUtil.GetLocalizedString("AiAssistantService_CompactingContext", typeof(FlowBloxTexts)),
+                    ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
             }
             catch (OperationCanceledException)
@@ -1161,7 +1175,10 @@ namespace FlowBlox.AIAssistant.Services
                     : outputLimit;
                 var localEstimate = EstimateRequestTokens(request, budget);
                 if (isConversationRequest)
+                {
                     CurrentContextTokens = localEstimate;
+                    DebugStateChanged?.Invoke(this, EventArgs.Empty);
+                }
                 ct.ThrowIfCancellationRequested();
                 if (TraceSettings.AiAssistantEnabled)
                     _logger?.Info($"AI Assistant request started: id={traceId}, source={request.Source}, model={request.Model ?? provider?.DefaultModel}, inputEstimate={localEstimate}, maxOutput={request.MaxTokens?.ToString() ?? "provider-default"}, systemMessages={request.SystemMessages.Count}.");
@@ -1230,28 +1247,15 @@ namespace FlowBlox.AIAssistant.Services
         }
 
         private static SnapshotAttachmentInformation ResolveSnapshotAttachmentInformation(
-            bool attachJsonAutomatically,
             bool hasKnownJsonHash,
             bool jsonChanged)
         {
-            if (attachJsonAutomatically)
-            {
-                if (!jsonChanged)
-                    return SnapshotAttachmentInformation.UnchangedSinceLastConversation;
+            if (!jsonChanged)
+                return SnapshotAttachmentInformation.UnchangedSinceLastConversation;
 
-                return hasKnownJsonHash
-                    ? SnapshotAttachmentInformation.ChangedSinceLastConversation
-                    : SnapshotAttachmentInformation.InitialTransmission;
-            }
-            else
-            {
-                if (!hasKnownJsonHash)
-                    return SnapshotAttachmentInformation.JsonDisabledInitialState;
-
-                return jsonChanged
-                    ? SnapshotAttachmentInformation.JsonDisabledStateChanged
-                    : SnapshotAttachmentInformation.JsonDisabledStateUnchanged;
-            }
+            return hasKnownJsonHash
+                ? SnapshotAttachmentInformation.ChangedSinceLastConversation
+                : SnapshotAttachmentInformation.InitialTransmission;
         }
 
         private void UpdateKnownContextJsonHash(AssistantSessionState session)

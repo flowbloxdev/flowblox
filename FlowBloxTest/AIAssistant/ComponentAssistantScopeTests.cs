@@ -758,7 +758,6 @@ public sealed class ComponentAssistantScopeTests
         {
             MaxContextTokens = 200000,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = true
         }) { ComponentContext = _api.ComponentContext };
         var history = new AiAssistantHistoryDocument();
         service.RestoreSession(history);
@@ -796,7 +795,6 @@ public sealed class ComponentAssistantScopeTests
             MaxContextTokens = 200000,
             MaxToolRounds = 2,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = true
         }) { ComponentContext = _api.ComponentContext };
         var response = await service.ExecutePromptAsync("Configure this block", CancellationToken.None);
         Assert.IsTrue(response.Success, string.Join("\n", response.Errors));

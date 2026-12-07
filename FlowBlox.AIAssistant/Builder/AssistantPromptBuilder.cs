@@ -178,17 +178,6 @@ namespace FlowBlox.AIAssistant.Builder
                 SnapshotAttachmentInformation.UnchangedSinceLastConversation =>
                     "The current component JSON is omitted because the component has not changed since the last conversation state was saved. " +
                     "Continue using the latest component state already available in this conversation.",
-                SnapshotAttachmentInformation.JsonDisabledInitialState =>
-                    "The current component JSON is omitted because automatic JSON attachment is disabled. " +
-                    "No component hash/state is stored for this conversation yet. Request a component snapshot if component context is needed.",
-                SnapshotAttachmentInformation.JsonDisabledStateChanged =>
-                    "The current component JSON is omitted because automatic JSON attachment is disabled. " +
-                    "The component changed since the last saved conversation state. " +
-                    "Request a component snapshot if the current component state is needed.",
-                SnapshotAttachmentInformation.JsonDisabledStateUnchanged =>
-                    "The current component JSON is omitted because automatic JSON attachment is disabled. " +
-                    "The component has not changed since the last saved conversation state. " +
-                    "Continue using the latest component state already available in this conversation, if one was requested earlier.",
                 _ => string.Empty
             };
         }
@@ -203,12 +192,6 @@ namespace FlowBlox.AIAssistant.Builder
                     "The current project JSON is attached because the project changed since the last conversation state was saved. Treat it as the latest project state.",
                 SnapshotAttachmentInformation.UnchangedSinceLastConversation =>
                     "The current project JSON is omitted because the project has not changed since the last conversation state was saved. Continue using the latest project state already available in this conversation.",
-                SnapshotAttachmentInformation.JsonDisabledInitialState =>
-                    "The current project JSON is omitted because automatic project JSON attachment is disabled. No project hash/state is stored for this conversation yet. Request the project JSON with the available project tool if project context is needed.",
-                SnapshotAttachmentInformation.JsonDisabledStateChanged =>
-                    "The current project JSON is omitted because automatic project JSON attachment is disabled. The project changed since the last saved conversation state. Request the project JSON with the available project tool if the current project state is needed.",
-                SnapshotAttachmentInformation.JsonDisabledStateUnchanged =>
-                    "The current project JSON is omitted because automatic project JSON attachment is disabled. The project has not changed since the last saved conversation state. Continue using the latest project state already available in this conversation, if one was requested earlier.",
                 _ => string.Empty
             };
         }

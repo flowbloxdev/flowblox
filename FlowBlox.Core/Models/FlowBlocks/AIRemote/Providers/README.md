@@ -75,7 +75,8 @@ places content in this order:
 1. Fixed system instructions and session bootstrap, including applicable initial guidance.
 2. One ordered sequence of dynamically retained explanations, type information, and tool contracts.
 3. Conversation summary, then the selected recent history.
-4. Current user or continuation prompt.
+4. Initial user prompt or concrete response-format feedback, when present. Later tool
+   rounds continue from the last tool result without a synthetic continuation prompt.
 
 Keep the earliest content stable across requests. Changing an earlier prefix prevents
 reuse of cached processing after that change, even if later text remains identical.

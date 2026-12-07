@@ -143,6 +143,8 @@ The AI Assistant translates a natural-language request into a **normal, editable
 
 Flow rules, type metadata, and explanations provide application-specific knowledge. Additional explanations are loaded on demand, and reusable context is prepared for provider prompt caching where supported. Compact context and caching reduce repeated input overhead.
 
+Relevance-weighted memory preserves open goals and essential continuation details while condensing completed work. Once a chat uses context, a small ring in the chat footer shows its usage. See the [AI Assistant context lifecycle](FlowBlox.AIAssistant/Services/README.md) for processing details and defaults.
+
 <a href="docs/images/flowblox-assistant-architecture.png"><img src="docs/images/flowblox-assistant-architecture.png" alt="FlowBlox AI Assistant: cloud providers, compact knowledge, Tool API, editable workflows, and execution approval" width="650"></a>
 
 ### What the assistant can do

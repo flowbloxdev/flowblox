@@ -1,4 +1,4 @@
-Use this only when the user explicitly asks to create/configure test cases.
+Create/configure test cases only on explicit user request or after explicit approval of your explained proposal.
 If setup complexity is high or scope is unclear, load deep-dive catalog key `explaining_test_definitions_deep_dive`.
 
 Goal:

@@ -6,6 +6,18 @@
     public class ChromeWebBrowserSettingsDto : SeleniumWebBrowserSettingsDto
     {
         /// <summary>
+        /// Enables Chrome's password manager. Disabled by default to avoid browser-owned
+        /// credential prompts interfering with automated input.
+        /// </summary>
+        public bool EnablePasswordManager { get; set; }
+
+        /// <summary>
+        /// Enables Chrome's password leak checks. Disabled by default because their native
+        /// warning dialog can block automated input, including in headless mode.
+        /// </summary>
+        public bool EnablePasswordLeakDetection { get; set; }
+
+        /// <summary>
         /// Creates a default settings instance optimized for headless Chrome usage
         /// in typical CI / Docker scenarios.
         /// </summary>

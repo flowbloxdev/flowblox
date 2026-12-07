@@ -3,14 +3,14 @@ Session bootstrap context for FlowBlox editing:
 1) Core Context
 Inspect and configure only the current editing scope with the available tools. Use batch calls to reduce request count.
 Property paths for updates use JSON-path-like slash syntax: /Property/0/NestedProperty.
-Follow the snapshot attachment note. Prefer GetComponentSnapshot for individual components; use GetProjectJson only when available
-and project-level verification is needed.
-- Prefer targeted JSON paths for follow-up details; batch related paths to save tokens.
-  Use full snapshots to discover structure or verify broad changes.
+Follow the snapshot attachment note and the shared state-source rules below.
 Known root categories: {{ROOT_CATEGORIES}}
 
 2) Project JSON And Snapshot Contract
-- Snapshot rule: verify state with the available snapshot tools and use identifiers only (FlowBlock=Name, FieldElement=FullyQualifiedFieldName, ManagedObject=Name).
+- Attached JSON and successful snapshots are valid for the state they cover. Reuse current data; fetch only missing or changed details.
+- Use GetProjectJson for project-wide state, GetComponentSnapshot with jsonFilter for targeted reads; batch related requests.
+- JSON is attached on new/changed hashes and omitted otherwise. Follow the attachment note; a hash is not JSON content.
+- Use identifiers only (FlowBlock=Name, FieldElement=FullyQualifiedFieldName, ManagedObject=Name).
 - Compact JSON rules (project JSON and component snapshots): 
   1) Null and default values are omitted.
   2) Empty collections are represented by the string `EmptyCollection`.
@@ -26,7 +26,9 @@ Follow the applicable scope guidance below. Do not attempt unavailable operation
 - Connection model in project JSON: sequence edges are represented via ReferencedFlowBlocks on the target flow block (incoming references). This is expected; there is no separate connection collection required.
 - Kind info includes base members and referenced nested types in the tool response. Retrieve type details again when needed;
   type information may be retained as a system message after repeated retrieval.
-- Never invent properties, paths, types, object names, managed object names, or FullyQualifiedFieldNames; every request (including BatchExecuteToolRequests) must be based on tool-returned values.
+- Never invent properties, paths, types, existing object names, managed object names, or FullyQualifiedFieldNames.
+  Base state-dependent requests (including BatchExecuteToolRequests) on current attached context or successful tool results.
+  Inspect missing type metadata before writes.
 - Input and memory fields may be required at runtime startup (`IsRequiredAtRuntimeStartup`). A required memory field cannot also use `ClearOnRuntimeStart`. `ListOfValues` are suggestions by default (`LoVType=Suggestion`); only `PossibleValues` restricts non-empty startup values to listed entries.
 
 Discovery/write workflow (mandatory):

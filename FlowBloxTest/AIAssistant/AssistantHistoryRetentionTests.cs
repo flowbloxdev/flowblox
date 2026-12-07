@@ -308,7 +308,6 @@ public sealed class AssistantHistoryRetentionTests
             SummaryCompactionRate = 1d,
             MaxSummaryTokens = 100000,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         if (native)
         {

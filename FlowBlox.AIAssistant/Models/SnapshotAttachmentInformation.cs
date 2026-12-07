@@ -4,9 +4,6 @@ namespace FlowBlox.AIAssistant.Models
     {
         InitialTransmission,
         ChangedSinceLastConversation,
-        UnchangedSinceLastConversation,
-        JsonDisabledInitialState,
-        JsonDisabledStateChanged,
-        JsonDisabledStateUnchanged
+        UnchangedSinceLastConversation
     }
 }

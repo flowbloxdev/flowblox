@@ -43,4 +43,7 @@
 - Every BaseResultFlowBlock maintains one OutputSorting row per own output field, initially Direction=None.
 - Find the output field by FQName in the component snapshot, then update its existing row through the normal indexed path, e.g. `/OutputSorting/0/Direction`, with Ascending, Descending, or None.
 - Do not create sorting rows or link fields. Rows synchronize automatically. List order defines primary/secondary keys.
-- Sorting uses typed field values after output selection/modifiers, before dataset flush.
+- Processing order: modifiers -> field conditions -> duplicate filtering -> typed sorting -> OutputBehavior (First/Last/Range,
+  including StartIndex/EndIndex/StartValue) -> dataset flush. Field conditions inspect the modified values.
+- Ascending + First selects the first dataset of the prepared, sorted result; it does not select from the original source order.
+- Without enabled sorting, the prepared datasets keep their source order before output selection.

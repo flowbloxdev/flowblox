@@ -4,8 +4,11 @@
 replaced or removed; existing priorities/directions survive. A new row defaults to `None`, preserving the supplied order.
 Move rows to choose primary and secondary keys; enable `Ascending` or `Descending` as needed.
 
-Sorting runs after output selection, modifiers and duplicate filtering, before dataset flushing. It is stable for equal
-keys and uses each field's `TypeElement` configuration, including date formats and decimal/group separators.
+Modifiers and field conditions run first, then duplicate filtering, then sorting, then output selection (`First`, `Last`,
+or `Range`, including `StartIndex`, `EndIndex` and `StartValue`), before dataset flushing. Ascending plus `First` therefore
+selects the smallest remaining value, even when the source results are unordered. Range indexes refer to the sorted,
+deduplicated result. Sorting is stable for equal keys and uses each field's `TypeElement` configuration, including date
+formats and decimal/group separators. Without enabled sorting, prepared datasets keep their source order before selection.
 Nulls sort before values ascending and after values descending; strings use ordinal comparison and byte arrays compare
 lexicographically. Current field values are not overwritten while sorting. Field-bound `FieldElement.Value` is unchanged.
 

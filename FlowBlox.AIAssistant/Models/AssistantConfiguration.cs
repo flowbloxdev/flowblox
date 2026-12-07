@@ -111,10 +111,6 @@ namespace FlowBlox.AIAssistant.Models
         [FlowBloxUI(UISelectionButtons.None)]
         public bool EnableAutomaticAdjustment { get; set; } = true;
 
-        [Display(Name = "AssistantConfiguration_AttachProjectJsonAutomatically", Description = "AssistantConfiguration_AttachProjectJsonAutomatically_Tooltip", GroupName = "AssistantConfiguration_Groups_General", ResourceType = typeof(FlowBloxTexts), Order = 4)]
-        [FlowBloxUI(UISelectionButtons.None)]
-        public bool AttachProjectJsonAutomatically { get; set; } = false;
-
         [Display(Name = "AssistantConfiguration_OptionsAccessLevel", Description = "AssistantConfiguration_OptionsAccessLevel_Tooltip", GroupName = "AssistantConfiguration_Groups_Permissions", ResourceType = typeof(FlowBloxTexts), Order = 0)]
         [FlowBloxUI(UISelectionButtons.None)]
         public AssistantOptionsAccessLevel OptionsAccessLevel { get; set; } = AssistantOptionsAccessLevel.None;
@@ -136,7 +132,7 @@ namespace FlowBlox.AIAssistant.Models
         [Display(Name = "AssistantConfiguration_MinLatestMessages", Description = "AssistantConfiguration_MinLatestMessages_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         [Range(AssistantConfigurationLimits.MinLatestMessages, AssistantConfigurationLimits.MaxLatestMessages)]
         [FlowBloxUI(UISelectionButtons.None)]
-        public int MinLatestMessages { get; set; } = 2;
+        public int MinLatestMessages { get; set; } = 4;
 
         [Display(Name = "AssistantConfiguration_SummaryCompactionRate", Description = "AssistantConfiguration_SummaryCompactionRate_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 4)]
         [Range(AssistantConfigurationLimits.MinSummaryCompactionRate, AssistantConfigurationLimits.MaxSummaryCompactionRate)]
@@ -146,7 +142,7 @@ namespace FlowBlox.AIAssistant.Models
         [Display(Name = "AssistantConfiguration_MaxSummaryTokens", Description = "AssistantConfiguration_MaxSummaryTokens_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 5)]
         [Range(1, int.MaxValue)]
         [FlowBloxUI(UISelectionButtons.None)]
-        public int MaxSummaryTokens { get; set; } = 10000;
+        public int MaxSummaryTokens { get; set; } = 8000;
 
         [Display(Name = "AssistantConfiguration_SummaryCompactionTargetRatio", Description = "AssistantConfiguration_SummaryCompactionTargetRatio_Tooltip", GroupName = "AssistantConfiguration_Groups_Extended", ResourceType = typeof(FlowBloxTexts), Order = 5)]
         [Range(0.1d, 0.9d)]

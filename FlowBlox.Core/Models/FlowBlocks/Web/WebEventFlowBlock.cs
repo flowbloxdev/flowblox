@@ -15,6 +15,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
     [Display(Name = "WebEventFlowBlock_DisplayName", Description = "WebEventFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
     [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_ResultBehavior", Icon = SpecialExplanationIcon.Information)]
     [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_BestPractice_LinkExtractionAndSwitch", Icon = SpecialExplanationIcon.Hint)]
+    [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom", Icon = SpecialExplanationIcon.Hint)]
     [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_EventType_ClickAll", Icon = SpecialExplanationIcon.Hint)]
     [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_EventType_UpdateDOM", Icon = SpecialExplanationIcon.Hint)]
     [FlowBloxSpecialExplanation("WebEventFlowBlock_SpecialExplanation_BestPractice_MultiPageLinkExtraction", Icon = SpecialExplanationIcon.Hint)]

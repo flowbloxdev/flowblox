@@ -132,7 +132,6 @@ public sealed class TypeDeclarationRetentionTests
             MaxContextTokens = 1000000,
             MaxSummaryTokens = 100000,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         var definition = new GetTypeKindsInfoHandler().Definition;
         var service = new AiAssistantService(executor, new DefaultToolApi(), configurationProvider: () => configuration);

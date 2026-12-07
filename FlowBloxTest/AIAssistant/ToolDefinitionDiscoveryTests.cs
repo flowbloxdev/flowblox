@@ -466,7 +466,6 @@ public sealed class ToolDefinitionDiscoveryTests
             MaxSummaryTokens = 100000,
             SummaryCompactionRate = 1d,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         return new AiAssistantService(executor, new DefaultToolApi(), configurationProvider: () => configuration);
     }

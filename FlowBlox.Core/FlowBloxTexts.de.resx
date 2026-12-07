@@ -452,7 +452,7 @@
 
 	<data name="BaseResultFlowBlock_OutputBehavior_Tooltip" xml:space="preserve">
 
-		<value>Begrenzt die Ausgabe. Standard: „Alle“; bei Folge-Flow-Blocks mit Iterationskontext bevorzugt deren Eingabeverhalten nutzen.</value>
+		<value>Begrenzt die Ausgabe. Bei aktiver Ausgabesortierung wählen Erster, Letzter und Bereich aus den sortierten Ergebnissen. Standard: „Alle“; bei Folge-Flow-Blocks mit Iterationskontext bevorzugt deren Eingabeverhalten nutzen.</value>
 
 	</data>
 
@@ -6652,6 +6652,17 @@ Wenn eine Web-Aktion fehlschlägt, wird ein leerer Text in das Ergebnisfeld gesc
 
   </data>
 
+	<data name="WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom" xml:space="preserve">
+    <value>Troubleshooting: DOM nach einer erfolgreichen Web-Aktion unverändert? Prüfe browserinterne Dialoge und asynchrone Seitenänderungen.$$CONTINUE$$
+
+- Browserinterne Dialoge, etwa eine Passwortleckwarnung nach dem Login, können Eingaben blockieren, obwohl Selenium den Klick als erfolgreich meldet.
+- FlowBlox deaktiviert Passwortmanager-Dialoge und Passwortleckprüfungen in Chrome standardmäßig. Ihre Aktivierung kann diese Störung wieder verursachen.
+- Konfiguriere bei asynchronen Seitenänderungen WaitingTimeAfterExecution und prüfe den erwarteten Inhalt.
+- Der AI Assistant kann die Selenium-Konfiguration in WebBrowser.ServiceSettings prüfen, einschließlich EnablePasswordManager und
+  EnablePasswordLeakDetection für Chrome. Änderungen an Browseroptionen nur nach Rückfrage beim Anwender vornehmen.
+- Wiederhole Aktionen, die Daten absenden, nicht blind.</value>
+  </data>
+
 	<data name="WebEventFlowBlock_SpecialExplanation_BestPractice_LinkExtractionAndSwitch" xml:space="preserve">
 
     <value>Best Practice: Links zuerst extrahieren, dann aufrufen.$$CONTINUE$$
@@ -8060,17 +8071,7 @@ Wenn ein Join-Collector Links über alle Seiten-Iterationen sammeln soll:
 
 	</data>
 
-	<data name="AssistantConfiguration_AttachProjectJsonAutomatically" xml:space="preserve">
 
-		<value>Projekt-JSON automatisch mitsenden</value>
-
-	</data>
-
-	<data name="AssistantConfiguration_AttachProjectJsonAutomatically_Tooltip" xml:space="preserve">
-
-		<value>Sendet das Projekt-JSON, wenn es noch nicht gesendet wurde oder sich geändert hat. Das Deaktivieren kann Tokens sparen; der Assistent fordert das Projekt-JSON nur bei Bedarf an. Schnellere Verarbeitung vs. Token sparen.</value>
-
-	</data>
 
   <data name="FlowBloxTaskScheduleType_Manual" xml:space="preserve">
 
@@ -9626,7 +9627,7 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
 
   <data name="BaseResultFlowBlock_OutputSorting_Tooltip" xml:space="preserve">
 
-    <value>F?r jedes Ausgabefeld wird automatisch eine Zeile angelegt. Keine Sortierung erh?lt die ?bergebene Reihenfolge. Aufsteigend oder absteigend aktivieren; Zeilen verschieben, um Haupt- und Folgeschl?ssel festzulegen. Sortiert typisierte Feldwerte nach Ausgabefilterung und Modifikatoren, vor dem Flush. Gleiche Schl?ssel behalten ihre Eingangsreihenfolge.</value>
+    <value>Für jedes Ausgabefeld wird automatisch eine Zeile angelegt. Keine Sortierung erhält die übergebene Reihenfolge. Aufsteigend oder absteigend aktivieren; Zeilen verschieben, um Haupt- und Folgeschlüssel festzulegen. Sortiert typisierte Feldwerte nach Modifikatoren, Feldbedingungen und Duplikatfilterung, vor der Auswahl Erster/Letzter/Bereich. Gleiche Schlüssel behalten ihre Eingangsreihenfolge.</value>
 
   </data>
 

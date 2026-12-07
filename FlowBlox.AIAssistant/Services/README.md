@@ -105,15 +105,18 @@ for on-demand guidance, through the same mechanism as static tool and type descr
 
 The initial user prompt includes the user's text, current editing/skill context,
 and information about whether a project or component snapshot is attached. Snapshot
-attachment depends on configuration and the known snapshot hash. It is not an
-unconditional full-project attachment on every request.
+attachment is always hash-based: new or changed state is attached automatically;
+unchanged state reuses the conversation's existing context. There is no attachment
+configuration switch. Legacy configuration JSON containing that removed option
+still loads, and serialization omits it. The same mechanism applies to component
+working copies. Current attached JSON and successful snapshot responses are equally
+valid state sources; choose project-wide or targeted component reads by scope and need.
 
 ## Tool catalog and on-demand contracts
 
-The bootstrap dynamically lists each scope-available tool by name and short purpose.
-The purpose lives on the handler's `ToolPurpose` annotation. Only `GetToolDefinitions`,
-`LoadExplanation`, and `BatchExecuteToolRequests` include their full contracts in
-the bootstrap so discovery, guidance loading, and batching work immediately.
+The bootstrap groups scope-available tools into full core contracts and short-purpose
+entries for on-demand contracts, as described above. Each handler's `ToolPurpose`
+annotation supplies its purpose and `IncludeContractInBootstrap` classification.
 
 `GetToolDefinitions(toolNames=[...])` retrieves one or several full contracts from
 the same definitions previously rendered in the bootstrap: descriptions and argument
@@ -131,7 +134,7 @@ programmatic Tool API calls outside Assistant execution retain their existing be
 Contracts use [Verbatim Context Retention](#verbatim-context-retention).
 A contract outside the selected history without a retained system entry is fetched
 in full again. New handlers must provide a short purpose annotation and their complete
-`Definition`; mark a contract for bootstrap inclusion only when needed to bootstrap discovery.
+`Definition`; include core contracts in the bootstrap and keep specialized contracts on demand.
 
 ## Message layout and history representation
 
@@ -190,7 +193,7 @@ The principal handlers relevant to this lifecycle are:
 
 | Handler | Effect on the conversation |
 | --- | --- |
-| `LoadExplanation` | Adds on-demand system guidance for subsequent requests. |
+| `LoadExplanation` | Loads guidance into tool history; eligible content is promoted verbatim at the next successful context transition. |
 | `GetToolDefinitions` | Loads complete tool contracts using Verbatim Context Retention. |
 | `GetTypeKindsInfo` / `GetManagedObjectKindsInfo` | Return type metadata, or refer to metadata already available in the active context; successful full responses carry retention tags. |
 | `GetProjectJson` / `GetComponentSnapshot` | Supply current state when the model needs inspection or verification. |
@@ -198,6 +201,11 @@ The principal handlers relevant to this lifecycle are:
 
 Other discovery, editing, execution, and debugging handlers use the same request /
 response loop. Their domain-specific details are outside this guide.
+
+Verification guidance favors execution and debugging tools. A debug target is a stop
+boundary, not a new entry point or a resumable execution. TestDefinitions may be
+proposed for useful, technically feasible partial verification, but creating or
+configuring them requires an explicit user request or approval of the explained proposal.
 
 ## Selecting recent history and summarizing older entries
 
@@ -211,7 +219,7 @@ selected model's limits. System, summary, history, and current-prompt tokens all
 The request builder selects a contiguous recent window after the successful summary
 checkpoint. `MaxLatestMessages` caps the number of entries; the available token
 budget can reduce it. `MinLatestMessages` protects the newest entries even when their
-estimated size exceeds the remaining budget. Defaults are 40 maximum and 2 minimum.
+estimated size exceeds the remaining budget. Defaults are 40 maximum and 4 minimum.
 Retention never removes entries or rewrites their payloads. Existing history selection
 and `MinLatestMessages` continue to determine which original entries remain active.
 
@@ -224,6 +232,16 @@ commit the proposed boundary. Summary input uses the
 instructs the summarizer to treat matching references as available content and correct
 obsolete missing-schema/blocker claims in the existing memory. Original history entries
 remain stored with unchanged roles, content, and tool-call associations.
+
+The merge aims directly for `MaxSummaryTokens` (default 8000), using the same relevance
+priorities as summary compaction: preserve active goals, constraints, unresolved work,
+essential decisions and exact continuation details, regardless of age. Condense completed
+work to outcomes, reasons and useful lessons. Current-task guidance determines relevance
+but is not merged as new history. The existing structured memory sections and retention
+inventory remain in use. Oversized results still pass through separate summary compaction
+with the existing target ratio and bounded retry behavior; no hard truncation is applied.
+Both operations display the localized "Compacting context..." status, while technical
+request sources and diagnostics continue to distinguish summary merges from compaction.
 
 The main conversation request is rebuilt after this work. The service also retries
 necessary summary work when completing a run; a successful merge there uses the same
@@ -273,7 +291,7 @@ changes the existing context. Original history and tool IDs stay intact.
 | --- | --- | --- |
 | History summarization | Older entries no longer fit the selected recent window. | Merge original older history into the running memory and advance the checkpoint on success. |
 | Verbatim Context Retention | A successful summary or summary-compaction context transition. | Copy eligible payloads into ordered system messages while preserving history; see the dedicated topic below. |
-| Summary compaction | Existing memory exceeds `MaxSummaryTokens` (default 10000). | Shorten only that existing summary; do not consume additional history or move the checkpoint. |
+| Summary compaction | Existing memory exceeds `MaxSummaryTokens` (default 8000). | Shorten only that existing summary; do not consume additional history or move the checkpoint. |
 | Tool-result compaction | A history summary merge has just succeeded. | Independently examine remaining latest messages and condense each tool result strictly exceeding `ToolResultCompactionThreshold` (default 4000 tokens). |
 
 Tool-result compaction is a separate orchestration step reacting to successful
@@ -422,6 +440,14 @@ occurs, and timeouts or other failures without a manual cancellation still remai
 Exclusion means that these estimates cover measured requests, not that an aborted provider request was necessarily free.
 Previously saved incomplete counters are not reclassified automatically, because aggregate history does not identify
 which missing measurements came from cancellation.
+
+The chat footer shows a context-usage ring once positive usage and an effective input
+limit are available. It starts with the local request estimate and updates with measured
+usage. The tooltip shows percentage and input-token counts against the effective budget
+after response reserve and known model limits; cached tokens count in full. The arc is
+capped at 100%, while the tooltip can show over-capacity usage. A fresh chat hides it;
+restoring history restores its saved usage.
+
 Debug/history views retain original messages; context projections determine what is
 actually sent. Tests for these flows live in `FlowBloxTest/AIAssistant`, particularly
 the service-context, summary-compaction, tool-result-compaction, retention, and

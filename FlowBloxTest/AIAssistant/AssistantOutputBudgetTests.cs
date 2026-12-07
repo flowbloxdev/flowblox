@@ -31,7 +31,6 @@ public sealed class AssistantOutputBudgetTests
             MinLatestMessages = 1,
             MaxSummaryTokens = 10,
             EnableAutomaticAdjustment = false,
-            AttachProjectJsonAutomatically = false
         };
         var executor = new ToolResultCompactionExecutor
         {

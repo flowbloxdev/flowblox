@@ -146,6 +146,16 @@ namespace FlowBlox.UICore.ViewModels
                 ComponentContext.Target.Name)
             : FlowBloxResourceUtil.GetLocalizedString("Header_Description", typeof(Resources.AiAssistantChatView));
         public bool HasSessionUsage => _service.SessionUsage.Requests > 0;
+        public bool HasContextUsage => _service.CurrentContextTokens > 0 && _service.EffectiveContextLimit > 0;
+        public double ContextUsagePercentage => _service.EffectiveContextLimit > 0
+            ? 100d * _service.CurrentContextTokens / _service.EffectiveContextLimit
+            : 0d;
+        public string ContextUsageTooltip => string.Format(
+            CultureInfo.CurrentCulture,
+            FlowBloxResourceUtil.GetLocalizedString("Tooltip_ContextUsage", typeof(Resources.AiAssistantChatView)),
+            ContextUsagePercentage / 100d,
+            _service.CurrentContextTokens,
+            _service.EffectiveContextLimit);
         public bool HasIncompletePricing => _service.SessionUsage.UnpricedRequests > 0;
         public string IncompletePricingTooltip
         {
@@ -249,6 +259,7 @@ namespace FlowBlox.UICore.ViewModels
                 FlowBloxLogManager.Instance.GetLogger());
             _service.TranscriptLineAdded += Service_TranscriptLineAdded;
             _service.SessionUsageChanged += Service_SessionUsageChanged;
+            _service.DebugStateChanged += Service_ContextUsageChanged;
             _service.CommunicationStatusChanged += Service_CommunicationStatusChanged;
             _service.ConversationSummaryChanged += Service_ConversationSummaryChanged;
             _service.BeforeAutomaticLayoutAdjustment += Service_BeforeAutomaticLayoutAdjustment;
@@ -574,6 +585,18 @@ namespace FlowBlox.UICore.ViewModels
                 return;
             }
             NotifySessionUsageChanged();
+        }
+
+        private void Service_ContextUsageChanged(object? sender, EventArgs args)
+        {
+            SynchronizationContextHelper.PostToUi(_uiContext, NotifyContextUsageChanged);
+        }
+
+        private void NotifyContextUsageChanged()
+        {
+            OnPropertyChanged(nameof(HasContextUsage));
+            OnPropertyChanged(nameof(ContextUsagePercentage));
+            OnPropertyChanged(nameof(ContextUsageTooltip));
         }
 
         private void NotifySessionUsageChanged()
@@ -1058,6 +1081,7 @@ namespace FlowBlox.UICore.ViewModels
 
             _service.TranscriptLineAdded -= Service_TranscriptLineAdded;
             _service.SessionUsageChanged -= Service_SessionUsageChanged;
+            _service.DebugStateChanged -= Service_ContextUsageChanged;
             _service.CommunicationStatusChanged -= Service_CommunicationStatusChanged;
             _service.ConversationSummaryChanged -= Service_ConversationSummaryChanged;
             _service.BeforeAutomaticLayoutAdjustment -= Service_BeforeAutomaticLayoutAdjustment;
