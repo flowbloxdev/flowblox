@@ -160,7 +160,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                 }
                 return response;
             }
-            catch (OperationCanceledException ex)
+            catch (Exception ex) when (IsRequestCancellation(ex, cts.Token))
             {
                 runtime?.Report($"AI request cancelled or timed out.", FlowBloxLogLevel.Error, ex);
                 var innerMessage = ex.InnerException?.Message;
@@ -206,6 +206,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                     Error = ex.ToString()
                 };
             }
+        }
+
+        private static bool IsRequestCancellation(Exception exception, CancellationToken cancellationToken)
+        {
+            if (exception is OperationCanceledException)
+                return true;
+
+            return exception is HttpRequestException && cancellationToken.IsCancellationRequested;
         }
 
         private async Task<AIResponse> ExecuteChatWithTransportRetriesAsync(AIChatRequest request, CancellationToken ct)

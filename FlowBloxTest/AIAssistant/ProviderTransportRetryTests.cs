@@ -140,6 +140,27 @@ public sealed class ProviderTransportRetryTests
     }
 
     [TestMethod]
+    public async Task CancellationDuringTransportAttempt_TakesPrecedenceOverNetworkFailure()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var provider = new TransportFailureTestProvider
+        {
+            Name = "Fixture",
+            FailuresRemaining = 1,
+            OnAttempt = cancellation.Cancel
+        };
+        var retries = 0;
+        provider.TransportRetrying += (_, _) => retries++;
+
+        var result = await new AiProviderExecutor().ExecuteChatAsync(CreateRequest(), CreateConfiguration(provider), cancellation.Token);
+
+        Assert.IsFalse(result.Success);
+        Assert.AreEqual(1, provider.Attempts);
+        Assert.AreEqual(0, retries);
+        StringAssert.Contains(result.Error, "cancelled");
+    }
+
+    [TestMethod]
     public async Task ProviderTimeout_CoversRetryBackoff()
     {
         var provider = new TransportFailureTestProvider { Name = "Fixture", FailuresRemaining = 10, TimeoutSeconds = 1 };
