@@ -1,5 +1,6 @@
 using FlowBlox.UICore.Factory;
-using FlowBlox.UICore.PopUp.Implementations;
+using FlowBlox.Core.DependencyInjection;
+using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.ViewModels.ProjectPanel;
 using FlowBlox.UICore.Utilities;
 using System.Windows;
@@ -54,7 +55,8 @@ namespace FlowBlox.UICore.Views
             => TransactionMonitorWindowFactory.Show();
 
         private void IterationContextQuickStartButton_Click(object sender, RoutedEventArgs e)
-            => IterationContextQuickStart.Show(Window.GetWindow(this));
+            => FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+                ?.ShowForForced(ViewModel, owner: Window.GetWindow(this));
 
         private void TransactionMenuButton_Click(object sender, RoutedEventArgs e)
         {

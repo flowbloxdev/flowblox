@@ -26,6 +26,10 @@ namespace FlowBlox.Core.Models.Components.IO
         [Range(0, int.MaxValue)]
         [Display(Name = "ExcelTable_WorksheetIndex", Description = "ExcelTable_WorksheetIndex_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         public int WorksheetIndex { get; set; }
+
+        [Display(Name = "ExcelTable_ReadHyperlinkTargets", Description = "ExcelTable_ReadHyperlinkTargets_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
+        public bool ReadHyperlinkTargets { get; set; } = true;
+
         public ExcelTable() : base() 
         {
 
@@ -52,11 +56,16 @@ namespace FlowBlox.Core.Models.Components.IO
                         return dataTable;
 
                     var firstRowHeader = this.Resolve(table => table.FirstRowHeader);
+                    var readHyperlinkTargets = this.Resolve(table => table.ReadHyperlinkTargets);
+                    var hyperlinkTargetColumns = new HashSet<int>();
                     for (var column = 1; column <= dimension.End.Column; column++)
                     {
                         var name = firstRowHeader ? worksheet.Cells[1, column].Text : string.Empty;
                         if (string.IsNullOrWhiteSpace(name))
                             name = $"Column {column}";
+
+                        if (readHyperlinkTargets && firstRowHeader && name.Trim().EndsWith("Url", StringComparison.OrdinalIgnoreCase))
+                            hyperlinkTargetColumns.Add(column);
 
                         var uniqueName = name;
                         var suffix = 2;
@@ -72,7 +81,11 @@ namespace FlowBlox.Core.Models.Components.IO
                         DataRow row = dataTable.Rows.Add();
                         for (var column = 1; column <= dimension.End.Column; column++)
                         {
-                            var value = worksheet.Cells[rowNum, column].Text;
+                            var cell = worksheet.Cells[rowNum, column];
+                            var useHyperlinkTarget = hyperlinkTargetColumns.Contains(column)
+                                && cell.Hyperlink != null
+                                && !string.IsNullOrEmpty(cell.Hyperlink.OriginalString);
+                            var value = useHyperlinkTarget ? cell.Hyperlink.OriginalString : cell.Text;
                             if (!string.IsNullOrEmpty(value))
                                 row[column - 1] = value;
                         }

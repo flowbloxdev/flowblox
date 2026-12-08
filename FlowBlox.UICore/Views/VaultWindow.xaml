@@ -74,7 +74,17 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#263238" TextTrimming="CharacterEllipsis"/>
+                                <DockPanel LastChildFill="True">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource FlowBlox.CopyIconButton}"
+                                            Click="CopyReference_Click" Tag="{Binding Reference}" Margin="8,0,0,0"
+                                            ToolTip="{x:Static resources:VaultWindow.CopyReference}"
+                                            AutomationProperties.Name="{x:Static resources:VaultWindow.CopyReference}">
+                                        <icons:PackIconMaterial Kind="ContentCopy" Width="16" Height="16"
+                                                                Style="{StaticResource FlowBlox.CopyIcon}"/>
+                                    </Button>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#263238"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
                                 <TextBlock Text="{Binding Reference}" FontSize="11" Foreground="#547282" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Preview}" Foreground="#607D8B" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
                             </StackPanel>

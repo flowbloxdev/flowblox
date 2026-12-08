@@ -248,7 +248,8 @@ namespace FlowBlox.UICore.ViewModels
             _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
-            var toolApi = new DefaultToolApi
+            var toolApi = new DefaultToolApi(
+                quickStartService: FlowBloxServiceLocator.Instance.GetService<FlowBlox.Core.Interfaces.IQuickStartService>())
             {
                 ToolExecutionConfirmationCallback = ConfirmToolExecutionRequest
             };

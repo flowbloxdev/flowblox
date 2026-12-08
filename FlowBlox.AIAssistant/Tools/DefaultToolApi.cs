@@ -1,3 +1,4 @@
+using FlowBlox.Core.Interfaces;
 using FlowBlox.AIAssistant.Models;
 using Newtonsoft.Json.Linq;
 using FlowBlox.Core.Provider;
@@ -18,10 +19,12 @@ namespace FlowBlox.AIAssistant.Tools
         public Func<ToolRequest, bool>? ToolExecutionConfirmationCallback { get; set; }
         public AssistantComponentContext? ComponentContext { get; set; }
 
-        public DefaultToolApi(Func<AssistantConfiguration>? assistantConfigurationProvider = null)
+        public DefaultToolApi(
+            Func<AssistantConfiguration>? assistantConfigurationProvider = null,
+            IQuickStartService? quickStartService = null)
         {
             ToolHandlerUtilities.SetAssistantConfigurationProvider(assistantConfigurationProvider);
-            var handlers = CreateHandlers();
+            var handlers = CreateHandlers(quickStartService);
 
             _handlers = handlers.ToDictionary(
                 handler => handler.Name,
@@ -333,7 +336,7 @@ namespace FlowBlox.AIAssistant.Tools
             };
         }
 
-        private List<IToolHandler> CreateHandlers()
+        private List<IToolHandler> CreateHandlers(IQuickStartService? quickStartService)
         {
             return
             [
@@ -379,7 +382,7 @@ namespace FlowBlox.AIAssistant.Tools
                 new CreateOrUpdateInputFileHandler(),
                 new ExecuteInputFileCommandHandler(),
                 new DeleteInputFileHandler(),
-                new RunProjectDebugTestHandler(),
+                new RunProjectDebugTestHandler(quickStartService),
                 new ExecuteExternalProjectHandler(),
                 new RunTestDefinitionHandler(),
                 new RunGenerationStrategiesHandler(),

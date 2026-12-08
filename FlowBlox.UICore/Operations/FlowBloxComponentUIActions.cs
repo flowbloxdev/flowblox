@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Base;
@@ -17,25 +18,25 @@ namespace FlowBlox.UICore.Operations
     {
         private readonly IDialogService _dialogService;
         private readonly IRuntimeStateService _runtimeStateService;
-        private readonly IComponentPopupService _componentPopupService;
+        private readonly IQuickStartViewService _quickStartViewService;
 
         public FlowBloxComponentUIActions(FlowBloxComponent component) : base(component)
         {
             _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
-            _componentPopupService = FlowBloxServiceLocator.Instance.GetService<IComponentPopupService>();
+            _quickStartViewService = FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>();
         }
 
         public SKImage ManageUserFieldsIcon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.account_cog, 16, SKColors.SteelBlue);
         public SKImage QuickStartIcon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.play_box_outline, 16, SKColors.SteelBlue);
 
         public bool IsQuickStartVisible() =>
-            _componentPopupService?.HasProviderFor(Component, ComponentPopupEvent.Open) == true;
+            _quickStartViewService?.HasProviderFor(Component, QuickStartEvent.Open) == true;
 
         [Display(Name = "FlowBloxComponentUIActions_QuickStart", ResourceType = typeof(FlowBloxTexts))]
         public void QuickStart()
         {
-            _componentPopupService?.ShowForForced(Component, ComponentPopupEvent.Open);
+            _quickStartViewService?.ShowForForced(Component, QuickStartEvent.Open);
         }
 
         public bool CanManageUserFields()

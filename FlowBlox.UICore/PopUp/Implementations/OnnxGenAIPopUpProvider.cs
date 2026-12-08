@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -19,29 +20,29 @@ namespace FlowBlox.UICore.PopUp.Implementations
 
         protected override string WindowTitle => Text("Window_Title");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(OnnxGenAIFlowBlock target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(OnnxGenAIFlowBlock target)
         {
             var scriptPageUri = GetScriptPageUri("download_phi4_mini_instruct_onnx.html");
             var largeScriptPageUri = GetScriptPageUri("download_large_cuda_genai_model.html");
 
             return
             [
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step1_Headline"),
                     string.Format(CultureInfo.CurrentCulture, Text("Step1_Description"), GlobalUrls.PythonDownloads),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxGenAIPopUpImages.ResourceManager,
                         nameof(OnnxGenAIPopUpImages.OnnxGenAIQuickStart_1))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step2_Headline"),
                     string.Format(CultureInfo.CurrentCulture, Text("Step2_Description"), scriptPageUri, largeScriptPageUri),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxGenAIPopUpImages.ResourceManager,
                         nameof(OnnxGenAIPopUpImages.OnnxGenAIQuickStart_2))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step3_Headline"),
                     Text("Step3_Description"),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxGenAIPopUpImages.ResourceManager,
                         nameof(OnnxGenAIPopUpImages.OnnxGenAIQuickStart_3)))
             ];

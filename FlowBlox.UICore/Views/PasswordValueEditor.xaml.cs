@@ -14,6 +14,15 @@ public partial class PasswordValueEditor : UserControl
     public static readonly DependencyProperty IsReadOnlyProperty = DependencyProperty.Register(
         nameof(IsReadOnly), typeof(bool), typeof(PasswordValueEditor), new PropertyMetadata(false, ValueChanged));
 
+    public static readonly DependencyProperty IsCodingModeProperty = DependencyProperty.Register(
+        nameof(IsCodingMode), typeof(bool), typeof(PasswordValueEditor), new PropertyMetadata(false));
+
+    public bool IsCodingMode
+    {
+        get => (bool)GetValue(IsCodingModeProperty);
+        set => SetValue(IsCodingModeProperty, value);
+    }
+
     private bool _updating;
 
     public string Text

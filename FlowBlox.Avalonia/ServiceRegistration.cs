@@ -1,6 +1,7 @@
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Interceptors;
 using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.UICore.Factory;
 using Microsoft.Extensions.DependencyInjection;
 using FlowBlox.UICore.Interfaces;
@@ -18,6 +19,9 @@ namespace FlowBlox.AvaloniaDesktop
     {
         public void RegisterServices(IServiceCollection serviceCollection)
         {
+            serviceCollection.AddSingleton<IOnnxHardwareProbe, OnnxHardwareProbe>();
+            serviceCollection.AddSingleton<IOnnxProviderDetector, OnnxProviderDetector>();
+            serviceCollection.AddSingleton<IOptionsRegistration, OnnxProviderOptionsRegistration>();
             serviceCollection.AddTransient<IRuntimeInterceptor, RuntimeBacktraceInterceptor>();
             var componentProvider = new FlowBloxProjectComponentProvider();
             serviceCollection.AddSingleton(componentProvider);

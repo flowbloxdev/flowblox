@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlowBlox Qwen3 14B Instruct ONNX GenAI download script</title>
+  <style>html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; } body { overflow: hidden; }</style>
+</head>
+<body>
+  <iframe id="page" src="export-script-base.html" title="FlowBlox model script"></iframe>
+  <script>
+    const page = {
+      documentTitle: 'FlowBlox Qwen3 14B Instruct ONNX GenAI download script',
+      title: 'Download Qwen3 14B Instruct for ONNX Runtime GenAI',
+      notice: '<strong>Before you start:</strong> plan for a powerful GPU with 16 GB VRAM or more, depending on context. Download: about 9.5 GB on GPU; about 12 GB on CPU. Python, internet access and free disk space are required.',
+      description: 'Download the pinned INT4 ONNX Runtime GenAI package. Pass --provider Default, CUDA or DirectML. Complete packages are reused from the shared model root; a project-local directory link avoids copying weights.',
+      specialHint: 'Use the Local AI setup assistant to add this script to project input files and pass the project provider. DirectML requires Windows; CUDA requires an NVIDIA GPU and compatible CUDA/cuDNN libraries. CPU execution is supported but slow for a 14B model. Restart FlowBlox after changing its native provider.',
+      filename: 'download_qwen3_14b_instruct_onnx.py',
+      scriptUrl: '../python/download_qwen3_14b_instruct_onnx.py'
+    };
+    const frame = document.getElementById('page');
+    const send = () => frame.contentWindow.postMessage({ type: 'flowblox-export-script', page }, '*');
+    frame.addEventListener('load', send);
+    window.addEventListener('message', event => {
+      if (event.source === frame.contentWindow && event.data?.type === 'flowblox-export-script-ready') send();
+    });
+  </script>
+</body>
+</html>

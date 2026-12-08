@@ -75,6 +75,8 @@ namespace FlowBlox.UICore.Utilities
                     };
                     hyperlink.RequestNavigate += Hyperlink_RequestNavigate;
                     textBlock.Inlines.Add(hyperlink);
+                    if (linkText.Length < match.Length)
+                        textBlock.Inlines.Add(new Run(match.Value[linkText.Length..]));
                 }
                 else
                 {

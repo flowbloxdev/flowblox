@@ -20,6 +20,9 @@ namespace FlowBlox.Core.Constants
         public const string FFmpegWindowsEssentialsZip = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
 
         public const string PythonDownloads = "https://www.python.org/downloads/";
+        public const string ChromeDownloads = "https://www.google.com/chrome/";
+        public const string ChromeDriverDownloads = "https://googlechromelabs.github.io/chrome-for-testing/#stable";
+        public const string ChromeForTestingStableMetadata = "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json";
 
         public static IReadOnlyDictionary<string, string> GetAll()
         {

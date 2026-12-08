@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -14,7 +15,7 @@ namespace FlowBlox.UICore.PopUp.Implementations
         public override string OptionKey => OptionsConstants.PopUpFFmpegToolQuickStartCompleted;
         protected override string WindowTitle => MediaDownloadQuickStartContent.Text("Tool_WindowTitle");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(FFmpegTool target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(FFmpegTool target)
         {
             return
             [

@@ -1,0 +1,93 @@
+using System.Xml;
+using FlowBlox.Core.Constants;
+using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Util.LocalAI;
+using NSubstitute;
+
+namespace FlowBloxTest.LocalAI;
+
+[TestClass]
+[TestCategory(FlowBloxTestCategories.UnitTest)]
+public sealed class OnnxProviderInitializationTests
+{
+    [TestMethod]
+    [DataRow(true, true, AiExecutionProviders.CUDA)]
+    [DataRow(true, false, AiExecutionProviders.CUDA)]
+    [DataRow(false, true, AiExecutionProviders.DirectML)]
+    [DataRow(false, false, AiExecutionProviders.Default)]
+    public void Detection_SelectsUsableGpuWithCpuFallback(bool cuda, bool directML, AiExecutionProviders expected)
+    {
+        var hardware = Substitute.For<IOnnxHardwareProbe>();
+        hardware.SupportsCuda().Returns(cuda);
+        hardware.SupportsAmdDirectML().Returns(directML);
+
+        var detector = new OnnxProviderDetector(hardware);
+
+        Assert.AreEqual(expected, detector.Detect());
+        if (cuda)
+            hardware.DidNotReceive().SupportsAmdDirectML();
+    }
+
+    [TestMethod]
+    public void Initialization_PersistsSelectionAndMarkerAcrossSerializedReload()
+    {
+        var detector = Substitute.For<IOnnxProviderDetector>();
+        detector.Detect().Returns(AiExecutionProviders.CUDA);
+        var defaults = CreateDefaults();
+        var registration = new OnnxProviderOptionsRegistration(detector);
+        registration.OptionsInit(defaults, []);
+        Assert.AreEqual("CUDA", defaults[0].PersistentValue);
+        Assert.AreEqual(bool.TrueString, defaults[1].PersistentValue);
+
+        var document = new XmlDocument();
+        var reloaded = defaults
+            .Select(option => OptionElement.FromXml(option.SaveXml(document)))
+            .ToList();
+        // A later explicit CPU selection must survive subsequent application starts.
+        reloaded[0].PersistentValue = "Default";
+        new OnnxProviderOptionsRegistration(detector).OptionsInit(CreateDefaults(), reloaded);
+
+        Assert.AreEqual("Default", reloaded[0].PersistentValue);
+        detector.Received(1).Detect();
+    }
+
+    [TestMethod]
+    [DataRow("CUDA")]
+    [DataRow("DirectML")]
+    [DataRow("OpenVINO")]
+    public void Initialization_RetainsExistingManualSelection(string selected)
+    {
+        var detector = Substitute.For<IOnnxProviderDetector>();
+        var current = CreateDefaults();
+        current[0].PersistentValue = selected;
+
+        new OnnxProviderOptionsRegistration(detector).OptionsInit(CreateDefaults(), current);
+
+        Assert.AreEqual(selected, current[0].PersistentValue);
+        Assert.AreEqual(bool.TrueString, current[1].PersistentValue);
+        detector.DidNotReceive().Detect();
+    }
+
+    [TestMethod]
+    public void Initialization_FailedProbeUsesCpuAndDoesNotRetry()
+    {
+        var detector = Substitute.For<IOnnxProviderDetector>();
+        detector.Detect().Returns(_ => throw new InvalidOperationException("Simulated driver failure"));
+        var current = CreateDefaults();
+        var registration = new OnnxProviderOptionsRegistration(detector);
+
+        registration.OptionsInit(CreateDefaults(), current);
+        new OnnxProviderOptionsRegistration(detector).OptionsInit(CreateDefaults(), current);
+
+        Assert.AreEqual("Default", current[0].PersistentValue);
+        Assert.AreEqual(bool.TrueString, current[1].PersistentValue);
+        detector.Received(1).Detect();
+    }
+
+    private static List<OptionElement> CreateDefaults() =>
+    [
+        new OptionElement(OptionsConstants.AIOnnxProvider, "Default", "Provider", OptionElement.OptionType.Text),
+        new OptionElement(OptionsConstants.AIOnnxProviderInitialized, "False", "Initialized", OptionElement.OptionType.Boolean)
+    ];
+}

@@ -70,6 +70,18 @@ namespace FlowBlox.UICore.PopUp.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die **Latest Stable**: [Download ChromeDriver {0} for Windows ({1}-bit)]({2}).
+        ///Use an up-to-date Google Chrome version with this driver. ähnelt.
+        /// </summary>
+        public static string LatestChromeDriverDownloadParagraph
+        {
+            get
+            {
+                return ResourceManager.GetString("LatestChromeDriverDownloadParagraph", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die **First** install a supported web browser. To automate it, you also need at least one matching **WebDriver**. ähnelt.
         /// </summary>
         public static string Step1_Description
@@ -93,10 +105,12 @@ namespace FlowBlox.UICore.PopUp.Resources
         
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Browser: **Google Chrome** is configured by default. Install it here:
-        ///[**Google Chrome**](https://www.google.com/chrome)
+        ///[**Google Chrome**]({0})
         ///
         ///**WebDriver**: **ChromeDriver** is also preconfigured. Download the version matching your browser here:
-        ///[**ChromeDriver**](https://developer.chrome.com/docs/chromedriver/downloads) ähnelt.
+        ///[**ChromeDriver downloads**]({1})
+        ///
+        ///{2} ähnelt.
         /// </summary>
         public static string Step2_Description
         {

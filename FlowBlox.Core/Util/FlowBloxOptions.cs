@@ -154,10 +154,12 @@ namespace FlowBlox.Core.Util
 
                 new OptionElement("Modifier.DefaultSeparator", ",", "If a modifier returns multiple result values, these values are separated by this delimiter.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
 
-                new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text)
+                new OptionElement("AI.Onnx.ProviderInitialized", "False", "Whether initial ONNX provider detection has completed. Subsequent application starts preserve the selected provider.", OptionElement.OptionType.Boolean),
+                new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text, isPlaceholderEnabled: true)
             };
 
-            foreach(var optionsRegistration in FlowBloxServiceLocator.Instance.GetServices<IOptionsRegistration>())
+            var optionsRegistrations = FlowBloxServiceLocator.Instance.GetServices<IOptionsRegistration>().ToList();
+            foreach(var optionsRegistration in optionsRegistrations)
             {
                 optionsRegistration.OptionsInit(defaultOptions, [.. OptionCollection.Values]);
             }
@@ -181,6 +183,9 @@ namespace FlowBlox.Core.Util
                         OptionCollection[option.Name] = option;
                 }
             }
+
+            foreach (var optionsRegistration in optionsRegistrations)
+                optionsRegistration.OptionsInitialized(this);
         }
 
         public List<OptionElement> GetOptions()
@@ -263,15 +268,20 @@ namespace FlowBlox.Core.Util
 
             var persistentValue = option.PersistentValue ?? string.Empty;
             if (_instance == null)
-                return Environment.ExpandEnvironmentVariables(persistentValue);
+                return NormalizeResolvedOptionValue(option, Environment.ExpandEnvironmentVariables(persistentValue));
 
             var resolvingOptions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (!string.IsNullOrWhiteSpace(option.Name))
                 resolvingOptions.Add(option.Name);
 
-            return Environment.ExpandEnvironmentVariables(
-                _instance.ResolveOptionPlaceholders(persistentValue, resolvingOptions));
+            return NormalizeResolvedOptionValue(option, Environment.ExpandEnvironmentVariables(
+                _instance.ResolveOptionPlaceholders(persistentValue, resolvingOptions)));
         }
+
+        private static string NormalizeResolvedOptionValue(OptionElement option, string value) =>
+            option.Name == OptionsConstants.AIOnnxProvider
+                ? FlowBlox.Core.Util.LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString()
+                : value;
 
         private string ResolveOptionPlaceholders(string value, HashSet<string> resolvingOptions)
         {
@@ -287,7 +297,7 @@ namespace FlowBlox.Core.Util
                     continue;
 
                 resolvingOptions.Add(option.Name);
-                var replacement = ResolveOptionPlaceholders(option.PersistentValue, resolvingOptions);
+                var replacement = NormalizeResolvedOptionValue(option, ResolveOptionPlaceholders(option.PersistentValue, resolvingOptions));
                 resolvingOptions.Remove(option.Name);
                 value = value.Replace(placeholder, replacement, StringComparison.Ordinal);
             }

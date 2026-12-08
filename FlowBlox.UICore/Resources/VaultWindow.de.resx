@@ -23,4 +23,6 @@
   <data name="NoSelection" xml:space="preserve">
     <value>Aktuell ist kein Eintrag ausgewählt. Wählen Sie eine Karte aus, um die Details anzuzeigen oder zu bearbeiten.</value>
   </data>
+  <data name="CopyReference" xml:space="preserve"><value>Platzhalter kopieren</value></data>
+  <data name="CopyError" xml:space="preserve"><value>Der Platzhalter konnte nicht kopiert werden. Weitere Informationen stehen im Anwendungsprotokoll.</value></data>
 </root>

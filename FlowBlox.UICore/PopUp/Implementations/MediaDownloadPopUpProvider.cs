@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -14,7 +15,7 @@ namespace FlowBlox.UICore.PopUp.Implementations
         public override string OptionKey => OptionsConstants.PopUpMediaDownloadQuickStartCompleted;
         protected override string WindowTitle => MediaDownloadQuickStartContent.Text("Download_WindowTitle");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(MediaDownloadFlowBlock target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(MediaDownloadFlowBlock target)
         {
             return
             [

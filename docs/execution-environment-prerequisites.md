@@ -13,6 +13,27 @@ ONNX initializes in `RuntimeStarted`; browser sessions and media processes are c
 Checks must use the resolved values at that point. Flow-generated paths are not evaluated by a separate startup scan.
 Existing media output can still be reused without starting or requiring FFmpeg.
 
+## Global ONNX execution provider
+
+ONNX GenAI, extractive QA and local embeddings read `AI.Onnx.Provider` through
+`OnnxExecutionProviderSettings`. Their provider property is displayed read-only and is not serialized.
+Legacy block values and provider field selections cannot override the application setting. Invalid option values
+resolve to `Default` (CPU), including when expanded in an input-file command.
+
+The desktop initializes the provider once through its options registration and persists
+`AI.Onnx.ProviderInitialized`. It prefers usable CUDA hardware, then supported AMD DirectML hardware on Windows,
+and otherwise CPU. Native provider changes require an application restart.
+
+Local AI setup creates no provider input. Model commands pass `--provider "$Options::AI.Onnx.Provider"`
+directly; GenAI model bootstraps cache separate CPU/GPU packages under the configured global model root.
+Each project uses a stable directory link to its selected central package; the link contains no copied weights.
+Projects reuse the same download, and changing the global provider repoints the link to the matching cached variant.
+Other cached variants remain available for reuse.
+QA and embedding weights are portable; their native sessions still use the same global provider.
+The optional legacy `download_large_cuda_genai_model.py` is CUDA-only and accepts no `--provider`;
+use it only with an explicitly chosen global CUDA configuration. Assistant setup instructions must never
+set `AiExecutionProvider` or introduce a project provider input.
+
 ## Extension API
 
 Extensions can connect a prerequisite failure to their own
@@ -118,14 +139,14 @@ Old responses without this field remain readable. Unknown or unavailable provide
 ## Automatic Help menu
 
 Register the existing popup provider as `IComponentPopupProvider`. Providers derived from `ComponentPopupProviderBase<TTarget>`
-with `PopupEvent.Open` appear automatically under Help → Quick Starts. No AppWindow changes or target instance creation are needed.
+with `PopupEvent = QuickStartEvent.Open` appear automatically under Help → Quick Starts. No AppWindow changes or target instance creation are needed.
 The title defaults to the target's display name, with the provider window title as a fallback for targets without `DisplayAttribute`.
 
 Manual opening always works, even after onboarding has been completed, and does not change the automatic onboarding-completed option.
 Providers with instance-specific instructions can override `CreateQuickStartItems()` to supply target-independent guidance,
 or opt out of the menu with `IsQuickStart = false`. The default calls `CreateItems(default)`; generic instructions must not depend
-on a configured target instance. A provider implementing the interface directly can expose `IsQuickStart`, `QuickStartTitle`
-and `CreateQuickStartWindow()` itself.
+on a configured target instance. A provider implementing the interface directly supplies `IsQuickStart`, `QuickStartTitle`,
+`CreateQuickStart()` and `CreateDefinition(target)`; the service handles rendering and visibility.
 
 ## Built-in checks
 
@@ -137,3 +158,39 @@ and `CreateQuickStartWindow()` itself.
 - ONNX keeps its existing eager native-runtime/model initialization and cleanup; failures now include the matching Quick Start.
 
 Requirements are checked when used, and do not become global requirements for unrelated blocks or providers.
+
+## Shared Quick Start service and assistant debugging
+
+`IQuickStartService` in Core is the single UI-independent entry point. `Get(Type)` returns the complete localized
+`QuickStartDefinition`: target type, title/display name, ordered `QuickStartStep` entries with Markdown instructions
+and optional PNG bytes, default `DisplayMode` (`OnFirstUse` or `OnDemand`), and current user `Metadata.Visible`.
+`Get(typeName, assemblyName)` matches runner metadata against registered providers without loading assemblies.
+`GetTargetTypes()` lists available guides. `UpdateMetadata(type, new QuickStartMetadata { Visible = false })` disables
+future automatic opening; `Visible = true` enables it again. Content retrieval never updates visibility.
+
+`QuickStartService` implements only `IQuickStartService`; it has no window, dispatcher or dialog dependencies.
+Instance guidance uses `Get(target, QuickStartEvent.Open)` or `QuickStartEvent.ValidationFailed`.
+`GetForAutomaticDisplay(target, event)` evaluates default policy and saved visibility before generating content.
+`UpdateMetadata(target, event, metadata)` updates the matching instance/event provider; type-based updates target generic guides.
+
+The desktop has a separate `QuickStartViewService : IQuickStartViewService`, which receives `IQuickStartService` through DI.
+The two interfaces are independent. The view service only creates/displays windows, reports completion through
+`UpdateMetadata`, and forwards prerequisite guidance to the specialized `ExecutionEnvironmentPrerequisiteQuickStartService`.
+It neither resolves providers nor reads/writes options. ViewModels and UI actions use the view service for presentation;
+Help uses the content service for its entries and the view service to create windows. Assistant tools use only the content service.
+Both services are registered as separate singletons. Providers only supply content and default policy.
+`CreateDefinition(target)` handles instance guidance; `CreateQuickStart()` supplies target-independent content without
+constructing a component or window.
+
+Extension libraries register `IComponentPopupProvider` through DI as before. Derive from
+`ComponentPopupProviderBase<TTarget>` and return Core `QuickStartStep` objects from `CreateItems`; images are PNG bytes
+rather than WPF image sources. Override `DisplayMode` for on-demand guidance. `OptionKey` is internal provider metadata:
+only the service maps `Metadata.Visible` to the existing per-user completion options. Existing completion flags remain
+compatible. A hidden guide is still available explicitly from Help/UI actions and after prerequisite failures.
+Completing an onboarding/forced popup hides future automatic opening; Help and prerequisite windows leave visibility unchanged.
+
+`RunProjectDebugTest` returns `executionEnvironmentPrerequisiteFailures` even when the runner reports success alongside
+setup notifications. Each entry retains the component, type, assembly, location and diagnostic message, and adds matching
+Quick Start title/steps obtained from the same service. Image bytes stay out of tool responses. The assistant uses these
+instructions and links to explain setup directly in chat and waits for setup before repeating a debug run. Unknown or broken
+extension guides retain the underlying failure diagnostics. Transcript HTTP/HTTPS links are clickable using the shared renderer.

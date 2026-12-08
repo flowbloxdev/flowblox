@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -11,26 +12,26 @@ namespace FlowBlox.UICore.PopUp.Implementations
         ComponentPopupProviderBase<IFlowBloxComponent>,
         IOptionsRegistration
     {
-        public override ComponentPopupEvent PopupEvent => ComponentPopupEvent.ValidationFailed;
+        public override QuickStartEvent PopupEvent => QuickStartEvent.ValidationFailed;
 
         public override string OptionKey => OptionsConstants.PopUpComponentValidationGuidanceCompleted;
 
         protected override string WindowTitle => ComponentValidationFailedPopUpTexts.Window_Title;
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(IFlowBloxComponent target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(IFlowBloxComponent target)
         {
             return
             [
-                new ComponentPopupItem(
+                new QuickStartStep(
                     ComponentValidationFailedPopUpTexts.Step1_Headline,
                     ComponentValidationFailedPopUpTexts.Step1_Description,
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         ComponentValidationFailedPopUpImages.ResourceManager,
                         nameof(ComponentValidationFailedPopUpImages.ComponentValidationFailed_1))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     ComponentValidationFailedPopUpTexts.Step2_Headline,
                     ComponentValidationFailedPopUpTexts.Step2_Description,
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         ComponentValidationFailedPopUpImages.ResourceManager,
                         nameof(ComponentValidationFailedPopUpImages.ComponentValidationFailed_2)))
             ];

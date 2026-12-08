@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Constants;
@@ -57,18 +59,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [Display(Name = "OnnxQAFlowBlock_AiExecutionProvider", Description = "OnnxQAFlowBlock_AiExecutionProvider_Tooltip",
             GroupName = "OnnxQAFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 0)]
-        public AiExecutionProviders? AiExecutionProvider { get; set; }
+        [JsonIgnore]
+        [FlowBloxUI(UISelectionButtons.None, ReadOnly = true)]
+        public AiExecutionProviders AiExecutionProvider => OnnxExecutionProviderSettings.Current;
 
-        internal AiExecutionProviders GetResolvedExecutionProvider()
+        internal AiExecutionProviders GetResolvedExecutionProvider() => AiExecutionProvider;
+
+        public override void OnAfterLoad()
         {
-            var selectedProvider = this.Resolve(block => block.AiExecutionProvider);
-            if (selectedProvider.HasValue)
-                return selectedProvider.Value;
-
-            var providerName = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider)?.Value?.Trim();
-            return Enum.TryParse<AiExecutionProviders>(providerName, ignoreCase: true, out var provider)
-                ? provider
-                : AiExecutionProviders.Default;
+            base.OnAfterLoad();
+            PropertySelectedFieldMap.Remove(nameof(AiExecutionProvider));
         }
 
         [Range(16, 4096)]
@@ -100,7 +100,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         public OnnxQAFlowBlock()
         {
             ModelFolder = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}\\{DefaultModelFolderName}";
-            AiExecutionProvider = AiExecutionProviders.Default;
             MaxSequenceLength = 384;
             DocumentStride = 128;
             MaxAnswerLength = 30;
@@ -331,25 +330,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         private SessionOptions CreateSessionOptions(BaseRuntime runtime)
         {
-            var options = new SessionOptions();
-            switch (GetResolvedExecutionProvider())
-            {
-                case AiExecutionProviders.OpenVINO:
-                    options.AppendExecutionProvider_OpenVINO("GPU");
-                    runtime.Report("Using OpenVINO Execution Provider (GPU).");
-                    break;
-                case AiExecutionProviders.DirectML:
-                    options.AppendExecutionProvider_DML();
-                    runtime.Report("Using DirectML Execution Provider.");
-                    break;
-                case AiExecutionProviders.CUDA:
-                    options.AppendExecutionProvider_CUDA();
-                    runtime.Report("Using CUDA Execution Provider.");
-                    break;
-                default:
-                    runtime.Report("Using default CPU Execution Provider.");
-                    break;
-            }
+            var provider = GetResolvedExecutionProvider();
+            var options = OnnxSessionOptionsFactory.Create(provider);
+            runtime.Report($"Using {provider} ONNX execution provider.");
 
             return options;
         }

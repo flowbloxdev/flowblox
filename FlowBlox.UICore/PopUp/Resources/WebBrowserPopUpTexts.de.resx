@@ -9,8 +9,12 @@
   <data name="Step1_Description" xml:space="preserve"><value>Installiere zuerst einen unterstützten Webbrowser. Um ihn zu automatisieren, benötigst du außerdem mindestens einen passenden **WebDriver**.</value></data>
   <data name="Step2_Headline" xml:space="preserve"><value>Chrome ist bereits vorkonfiguriert</value></data>
   <data name="Step2_Description" xml:space="preserve"><value>Browser: **Google Chrome** ist standardmäßig konfiguriert. Installiere ihn hier:
-[**Google Chrome**](https://www.google.com/chrome)
+[**Google Chrome**]({0})
 
 **WebDriver**: **ChromeDriver** ist ebenfalls vorkonfiguriert. Lade hier die zu deinem Browser passende Version herunter:
-[**ChromeDriver**](https://developer.chrome.com/docs/chromedriver/downloads)</value></data>
+[**ChromeDriver-Downloads**]({1})
+
+{2}</value></data>
+  <data name="LatestChromeDriverDownloadParagraph" xml:space="preserve"><value>**Neueste Stable-Version**: [ChromeDriver {0} für Windows ({1} Bit) herunterladen]({2}).
+Verwende dafür eine aktuelle Google-Chrome-Version.</value></data>
 </root>

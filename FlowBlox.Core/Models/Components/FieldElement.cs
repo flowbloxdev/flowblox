@@ -274,8 +274,10 @@ namespace FlowBlox.Core.Models.Components
         [FlowBloxFieldSelection(DefaultRequiredValue = false, HideRequiredCheckbox = true, 
             AllowedFieldSelectionModes = FieldSelectionModes.ProjectProperties | FieldSelectionModes.Options | FieldSelectionModes.Vault,
             AllowedFieldSelectionModesMethod = nameof(GetValueFieldSelectionModes))]
-        [FlowBloxTextBox(IsMultilineMember = nameof(IsMultiline), IsCodingMode = true,
-            IsPasswordMethod = nameof(ShouldMaskValue), SyntaxHighlightingMember = nameof(SyntaxHighlighting),
+        [FlowBloxTextBox(IsMultilineMember = nameof(IsMultiline), 
+            IsCodingMode = true,
+            IsPasswordMethod = nameof(ShouldMaskValue), 
+            SyntaxHighlightingMember = nameof(SyntaxHighlighting),
             DefaultValueMember = nameof(DefaultValue))]
         [FlowBloxItemsSource(
             Method = nameof(GetPossibleValues),

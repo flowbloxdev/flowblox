@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Models.Runtime;
 using System.Text.Json;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.Core.Enums;
@@ -14,6 +16,13 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     [ToolPurpose("Run a project in debug mode and collect runtime output.", IncludeContractInBootstrap = true)]
     internal sealed class RunProjectDebugTestHandler : ToolHandlerBase
     {
+        private readonly IQuickStartService? _quickStartService;
+
+        public RunProjectDebugTestHandler(IQuickStartService? quickStartService = null)
+        {
+            _quickStartService = quickStartService;
+        }
+
         public override AssistantScope Scope => AssistantScope.Project;
 
         public override string Name => "RunProjectDebugTest";
@@ -23,6 +32,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             "Runs the current project or an explicitly supplied project file in RunnerHost debug mode and returns runtime protocol output. " +
             "For an explicitly supplied external project or an active skill project, provide a reason and call directly; FlowBlox requests user approval unless the project is already in the user's AI.ApprovedSkillProjects option. The main project requires neither. " +
             "FieldValueChanges and GeneratedResults must be read via GetLastDebugArtefact. " +
+            "When executionEnvironmentPrerequisiteFailures is nonempty, explain the missing setup directly in chat using its quickStart steps and download links. " +
+            "Do not repeat debug runs until the user has completed setup. " +
             "warningCount/errorCount count runtime reports; warningNotificationCount/errorNotificationCount count flow-block notifications separately. " +
             "If a target is set, runtime always stops at target: default is stopping before target execution. Set includeTargetExecution=true to execute target once and then stop.",
             new JObject
@@ -189,7 +200,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                     ["warningNotificationCount"] = warningNotifications.Count,
                     ["errorNotificationCount"] = errorNotifications.Count,
                     ["protocol"] = protocolLimited,
-                    ["outputSummary"] = BuildOutputSummary(response)
+                    ["outputSummary"] = BuildOutputSummary(response),
+                    ["executionEnvironmentPrerequisiteFailures"] = BuildSetupGuidance(response.ExecutionEnvironmentPrerequisiteFailures)
                 };
 
                 if (response.Success || response.CancellationKind == RuntimeCancellationKind.DebuggingTargetReached)
@@ -201,6 +213,49 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             {
                 return Task.FromResult(ToolHandlerUtilities.Fail(ex.Message));
             }
+        }
+
+        internal JArray BuildSetupGuidance(IEnumerable<ExecutionEnvironmentPrerequisiteFailure>? failures)
+        {
+            var guidance = new JArray();
+            var included = new HashSet<(string, string, string, string)>();
+            foreach (var failure in failures ?? [])
+            {
+                if (!included.Add((failure.QuickStartTargetTypeName, failure.QuickStartTargetAssemblyName, failure.ComponentName, failure.Location)))
+                    continue;
+
+                var entry = new JObject
+                {
+                    ["componentName"] = failure.ComponentName,
+                    ["targetType"] = failure.QuickStartTargetTypeName,
+                    ["targetAssembly"] = failure.QuickStartTargetAssemblyName,
+                    ["location"] = failure.Location,
+                    ["message"] = failure.Message
+                };
+                try
+                {
+                    var definition = _quickStartService?.Get(failure.QuickStartTargetTypeName, failure.QuickStartTargetAssemblyName);
+                    if (definition != null)
+                    {
+                        entry["quickStart"] = new JObject
+                        {
+                            ["title"] = definition.Title,
+                            ["steps"] = new JArray(definition.Steps.Select(step => new JObject
+                            {
+                                ["headline"] = step.Headline,
+                                ["description"] = step.Description
+                            }))
+                        };
+                    }
+                }
+                catch (Exception exception)
+                {
+                    // A broken extension guide must not discard the runner's diagnostics.
+                    entry["quickStartResolutionError"] = exception.Message;
+                }
+                guidance.Add(entry);
+            }
+            return guidance;
         }
 
         private static JArray BuildProtocol(JArray protocol, int maxEntries)

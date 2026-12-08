@@ -15,5 +15,7 @@
 Für größere, komplexe Anforderungen mit geeigneter NVIDIA-CUDA-Hardware verwende das erweiterte Modellskript. Standard ist Mistral 7B; weitere Modelle werden über `--model-id` ausgewählt:
 [Erweitertes Modellskript (CUDA)]({1})</value></data>
   <data name="Step3_Headline" xml:space="preserve"><value>Fertigen Modellordner auswählen</value></data>
-  <data name="Step3_Description" xml:space="preserve"><value>`ModelFolder` verweist auf die GenAI-Modellstammordner-Option und den Phi-4-Mini-Instruct-Unterordner. Er muss `genai_config.json`, `tokenizer.json`, `model.onnx`, `model.onnx.data` und die weiteren vom Skript geladenen Tokenizer-Dateien enthalten.</value></data>
+  <data name="Step3_Description" xml:space="preserve"><value>`ModelFolder` verweist auf die GenAI-Modellstammordner-Option und den Phi-4-Mini-Instruct-Unterordner. Er muss `genai_config.json`, `tokenizer.json`, `model.onnx`, `model.onnx.data` und die weiteren vom Skript geladenen Tokenizer-Dateien enthalten.
+
+Der Ausführungsprovider wird schreibgeschützt angezeigt und stammt ausschließlich aus `AI.Onnx.Provider` in den Anwendungsoptionen. Modellbefehle sollten diese Option über `--provider` übergeben. Der Local-AI-Einrichtungsassistent konfiguriert dies automatisch. Nach einer Änderung des globalen Providers FlowBlox neu starten.</value></data>
 </root>

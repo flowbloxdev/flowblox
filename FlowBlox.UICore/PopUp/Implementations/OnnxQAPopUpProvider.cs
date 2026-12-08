@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -19,28 +20,28 @@ namespace FlowBlox.UICore.PopUp.Implementations
 
         protected override string WindowTitle => Text("Window_Title");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(OnnxQAFlowBlock target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(OnnxQAFlowBlock target)
         {
             var scriptPageUri = GetScriptPageUri();
 
             return
             [
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step1_Headline"),
                     string.Format(CultureInfo.CurrentCulture, Text("Step1_Description"), GlobalUrls.PythonDownloads),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxQAPopUpImages.ResourceManager,
                         nameof(OnnxQAPopUpImages.OnnxQAQuickStart_1))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step2_Headline"),
                     string.Format(CultureInfo.CurrentCulture, Text("Step2_Description"), scriptPageUri),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxQAPopUpImages.ResourceManager,
                         nameof(OnnxQAPopUpImages.OnnxQAQuickStart_2))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step3_Headline"),
                     Text("Step3_Description"),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         OnnxQAPopUpImages.ResourceManager,
                         nameof(OnnxQAPopUpImages.OnnxQAQuickStart_3)))
             ];

@@ -1,5 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using FlowBlox.UICore.Utilities;
 using System.Threading.Tasks;
 using System.Windows;
 using FlowBlox.AIAssistant.History;
@@ -25,6 +29,21 @@ internal sealed partial class WorkspaceIntegrationChecks
         check(ring.Visibility == Visibility.Collapsed, "Context ring is hidden before the chat has context usage");
         try
         {
+            const string setupText = "Download [Python](https://example.com/python). Driver: https://example.com/driver.";
+            viewModel.Transcript.Add(new AssistantTranscriptLine { Kind = AssistantTranscriptKind.Assistant, Text = setupText });
+            await Task.Delay(100);
+            view.UpdateLayout();
+            var renderedText = MenuVisuals<TextBlock>(view)
+                .Single(block => TextBlockLinkHelper.GetFormattedText(block) == setupText);
+            var links = renderedText.Inlines.OfType<Hyperlink>().ToArray();
+            check(links.Length == 2 && links[0].NavigateUri.AbsoluteUri == "https://example.com/python"
+                && links[1].NavigateUri.AbsoluteUri == "https://example.com/driver",
+                "Assistant transcript renders Markdown and plain HTTP/HTTPS destinations as clickable links");
+            var renderedContent = new TextRange(renderedText.ContentStart, renderedText.ContentEnd).Text;
+            check(renderedContent == setupText,
+                $"Transcript link rendering preserves surrounding text and punctuation (actual: {renderedContent})");
+            SaveMenuImage(directory, view, "assistant-setup-links.png");
+
             foreach (var percentage in new[] { 25, 50, 75, 100, 125 })
             {
                 var history = new AiAssistantHistoryDocument

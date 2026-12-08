@@ -1,4 +1,6 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
+using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Util.LocalAI;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
@@ -11,16 +13,14 @@ internal sealed class OnnxEmbeddingModel : IDisposable
     private static readonly string[] TokenizerFiles =
         ["config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "sentence_bert_config.json"];
 
-    internal OnnxEmbeddingModel(string folder)
+    internal OnnxEmbeddingModel(string folder, AiExecutionProviders provider)
     {
         _tokenizer = new OnnxEmbeddingTokenizer(folder);
         var modelPath = ResolveModelPath(folder);
         Profile = GetProfile(folder, modelPath);
-        using var options = new SessionOptions
-        {
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
-            IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4)
-        };
+        using var options = OnnxSessionOptionsFactory.Create(provider);
+        options.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL;
+        options.IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         _session = new InferenceSession(modelPath, options);
         if (!_session.InputMetadata.ContainsKey("input_ids")
             || !_session.InputMetadata.ContainsKey("attention_mask")

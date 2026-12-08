@@ -93,6 +93,10 @@
                                     <icons:PackIconMaterial Kind="Brain" Width="24" Height="24" Foreground="#397EAD" Margin="0,0,9,0" />
                                     <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </StackPanel>
+                                <Border BorderBrush="{DynamicResource FlowBlox.Brush.Border}" BorderThickness="1"
+                                        CornerRadius="3" Padding="7,3" Margin="0,8,0,0" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding HardwareRecommendation}" FontSize="11" FontWeight="SemiBold" />
+                                </Border>
                                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,9,0,0" Foreground="#40566B" />
                                 <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="0,9,0,0" Foreground="#64788B" FontSize="12" />
                             </StackPanel>

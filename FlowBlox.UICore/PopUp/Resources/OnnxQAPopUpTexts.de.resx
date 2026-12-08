@@ -12,5 +12,7 @@
   <data name="Step2_Description" xml:space="preserve"><value>Öffne die mitgelieferte Seite und führe das veröffentlichte Python-Skript aus oder lade es herunter. Standardmäßig verwendet es das mehrsprachige mDeBERTa-v3-Modell. Mit `--model-id` wählst du ein anderes Modell, mit `--model-root-directory` einen benutzerspezifischen Stammordner und mit `--output-directory` einen exakten Modellordner:
 [mDeBERTa-v3-Exportskript]({0})</value></data>
   <data name="Step3_Headline" xml:space="preserve"><value>Fertigen Modellordner auswählen</value></data>
-  <data name="Step3_Description" xml:space="preserve"><value>`ModelFolder` verweist auf die QA-Modellstammordner-Option und den Unterordner des Standardmodells. Der Ordner muss `model.onnx`, `config.json`, `tokenizer_config.json` und die exportierten Tokenizer-Dateien enthalten. Aktiviere `AllowNoAnswer` bei Bedarf und stimme den Schwellwert mit repräsentativen Daten ab.</value></data>
+  <data name="Step3_Description" xml:space="preserve"><value>`ModelFolder` verweist auf die QA-Modellstammordner-Option und den Unterordner des Standardmodells. Der Ordner muss `model.onnx`, `config.json`, `tokenizer_config.json` und die exportierten Tokenizer-Dateien enthalten. Aktiviere `AllowNoAnswer` bei Bedarf und stimme den Schwellwert mit repräsentativen Daten ab.
+
+Der Ausführungsprovider wird schreibgeschützt angezeigt und stammt ausschließlich aus `AI.Onnx.Provider` in den Anwendungsoptionen. Modellbefehle sollten diese Option über `--provider` übergeben. Der Local-AI-Einrichtungsassistent konfiguriert dies automatisch. Nach einer Änderung des globalen Providers FlowBlox neu starten.</value></data>
 </root>

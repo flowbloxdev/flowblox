@@ -1,38 +1,36 @@
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Resources;
-using System.Runtime.InteropServices;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace FlowBlox.UICore.PopUp.Utilities
+namespace FlowBlox.UICore.PopUp.Utilities;
+
+internal static class PopUpImageResourceHelper
 {
-    internal static class PopUpImageResourceHelper
+    public static byte[] GetImageData(ResourceManager resourceManager, string resourceName)
     {
-        public static ImageSource GetImageSource(ResourceManager resourceManager, string resourceName)
-        {
-            var resource = resourceManager.GetObject(resourceName);
-            if (resource is not Bitmap bitmap)
-                return null;
+        if (resourceManager.GetObject(resourceName) is not Bitmap bitmap)
+            return null;
 
-            var handle = bitmap.GetHbitmap();
-            try
-            {
-                var source = Imaging.CreateBitmapSourceFromHBitmap(
-                    handle,
-                    IntPtr.Zero,
-                    System.Windows.Int32Rect.Empty,
-                    BitmapSizeOptions.FromEmptyOptions());
-                source.Freeze();
-                return source;
-            }
-            finally
-            {
-                DeleteObject(handle);
-            }
-        }
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, ImageFormat.Png);
+        return stream.ToArray();
+    }
 
-        [DllImport("gdi32.dll")]
-        private static extern bool DeleteObject(IntPtr hObject);
+    public static ImageSource CreateImageSource(byte[] image)
+    {
+        if (image == null || image.Length == 0)
+            return null;
+
+        using var stream = new MemoryStream(image, writable: false);
+        var source = new BitmapImage();
+        source.BeginInit();
+        source.CacheOption = BitmapCacheOption.OnLoad;
+        source.StreamSource = stream;
+        source.EndInit();
+        source.Freeze();
+        return source;
     }
 }

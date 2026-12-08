@@ -1,130 +1,107 @@
 using System.Text;
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Enums;
-using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Util;
+using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.LocalAI;
 
 namespace FlowBloxTest.LocalAI;
 
 [TestClass]
+[DoNotParallelize]
 [TestCategory(FlowBloxTestCategories.UnitTest)]
 public sealed class LocalAISetupTests
 {
+    private string _previousProvider = string.Empty;
+    private bool _previousPlaceholderEnabled;
+
+    [TestInitialize]
+    public void InitializeProvider()
+    {
+        var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider);
+        _previousProvider = option.PersistentValue;
+        _previousPlaceholderEnabled = option.IsPlaceholderEnabled;
+        option.PersistentValue = "Default";
+        option.IsPlaceholderEnabled = true;
+    }
+
+    [TestCleanup]
+    public void RestoreProvider()
+    {
+        var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider);
+        option.PersistentValue = _previousProvider;
+        option.IsPlaceholderEnabled = _previousPlaceholderEnabled;
+    }
+
     [TestMethod]
-    public void RepeatedSetup_ReusesProviderAndScriptAcrossBlocks()
+    [DataRow(LocalAIModel.Qwen3Instruct)]
+    [DataRow(LocalAIModel.Phi4Mini)]
+    [DataRow(LocalAIModel.Phi4)]
+    [DataRow(LocalAIModel.Qwen3LargeInstruct)]
+    [DataRow(LocalAIModel.ExtractiveQA)]
+    public void PortableProject_FollowsGlobalProviderWithoutCreatingInputs(LocalAIModel model)
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var first = AddBlock(project, new OnnxGenAIFlowBlock { Name = "First" });
-        var second = AddBlock(project, new OnnxGenAIFlowBlock { Name = "Second" });
-        var provider = new FieldElement(FieldTypes.Text)
+        BaseFlowBlock block = model == LocalAIModel.ExtractiveQA ? new OnnxQAFlowBlock() : new OnnxGenAIFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var setup = Configure(project, block, model, ReadDistributedScript);
+        var file = project.InputFiles.Single();
+        Assert.AreEqual(ReadDistributedScript(setup.ScriptName).TrimStart('\uFEFF'), Encoding.UTF8.GetString(file.ContentBytes));
+        Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
+        Assert.IsFalse(block.PropertySelectedFieldMap.ContainsKey(nameof(OnnxGenAIFlowBlock.AiExecutionProvider)));
+        foreach (var provider in new[] { AiExecutionProviders.CUDA, AiExecutionProviders.Default, AiExecutionProviders.DirectML })
         {
-            Name = "ComputeProvider",
-            UserField = true,
-            UserFieldType = UserFieldTypes.Input,
-            DefaultValue = "Default"
-        };
-        project.FlowBloxRegistry.RegisterManagedObject(provider);
-        first.PropertySelectedFieldMap[nameof(first.AiExecutionProvider)] = provider.FullyQualifiedName;
-        var initial = Configure(project, first, LocalAIModel.Qwen3Instruct);
-        Configure(project, first, LocalAIModel.Qwen3Instruct);
-        var repeated = Configure(project, second, LocalAIModel.Qwen3Instruct);
+            FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = provider.ToString();
+            StringAssert.Contains(FlowBloxFieldHelper.ReplaceFieldsInString(file.Command), $"--provider \"{provider}\"");
+            Assert.AreEqual(provider, block is OnnxGenAIFlowBlock genAI ? genAI.AiExecutionProvider : ((OnnxQAFlowBlock)block).AiExecutionProvider);
+        }
+    }
 
-        Assert.HasCount(1, project.FlowBloxRegistry.GetUserFields().ToList());
+    [TestMethod]
+    public void RepeatedSetup_ReusesScriptAcrossBlocksAndKeepsUserPrompts()
+    {
+        var project = new FlowBloxProject();
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        var first = new OnnxGenAIFlowBlock { Prompt = "User prompt", SystemPrompt = "System prompt" };
+        var second = new OnnxGenAIFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(first);
+        project.FlowBloxRegistry.RegisterFlowBlock(second);
+        Configure(project, first, LocalAIModel.Qwen3Instruct);
+        var setup = Configure(project, second, LocalAIModel.Qwen3Instruct);
         Assert.HasCount(1, project.InputFiles);
-        Assert.AreSame(initial.ProviderField, repeated.ProviderField);
-        Assert.AreEqual(
-            first.PropertySelectedFieldMap[nameof(first.AiExecutionProvider)],
-            second.PropertySelectedFieldMap[nameof(second.AiExecutionProvider)]);
-        Assert.AreEqual(3, repeated.ProviderField.ListOfValues.Count);
-        Assert.AreEqual(LoVType.PossibleValues, repeated.ProviderField.LoVType);
-        Assert.IsTrue(repeated.ConfigureInputFile());
+        Assert.IsTrue(setup.ConfigureInputFile());
+        Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
+        Assert.AreEqual("User prompt", first.Prompt);
+        Assert.AreEqual("System prompt", first.SystemPrompt);
     }
 
     [TestMethod]
-    public void DifferentProviderForSharedScript_DoesNotBreakExistingSetup()
+    public void LegacyProviderMapping_IsRemovedWithoutChangingUnrelatedInput()
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var first = AddBlock(project, new OnnxGenAIFlowBlock { Name = "First" });
-        Configure(project, first, LocalAIModel.Qwen3Instruct);
-        var originalCommand = project.InputFiles.Single().Command;
-        var otherProvider = new FieldElement(FieldTypes.Text)
-        {
-            Name = "OtherProvider",
-            UserField = true,
-            UserFieldType = UserFieldTypes.Input,
-            DefaultValue = "CUDA"
-        };
-        project.FlowBloxRegistry.RegisterManagedObject(otherProvider);
-        var second = AddBlock(project, new OnnxGenAIFlowBlock { Name = "Second" });
-        second.PropertySelectedFieldMap[nameof(second.AiExecutionProvider)] = otherProvider.FullyQualifiedName;
-        var conflicting = new LocalAISetup(project, second, LocalAIModel.Qwen3Instruct, _ => "script");
-
-        Assert.ThrowsExactly<InvalidOperationException>(() => conflicting.Prepare());
-
-        Assert.AreEqual(originalCommand, project.InputFiles.Single().Command);
-        Assert.AreEqual(otherProvider.FullyQualifiedName, second.PropertySelectedFieldMap[nameof(second.AiExecutionProvider)]);
-    }
-
-    [TestMethod]
-    public void Setup_ReusesMappedInputAndPreservesUserPrompts()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock
-        {
-            Name = "Answer",
-            Prompt = "$User::Question",
-            SystemPrompt = "Use only supplied context."
-        });
-        var provider = new FieldElement(FieldTypes.Text)
-        {
-            Name = "ComputeProvider",
-            UserField = true,
-            UserFieldType = UserFieldTypes.Input,
-            DefaultValue = "CUDA"
-        };
-        project.FlowBloxRegistry.RegisterManagedObject(provider);
-        block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)] = provider.FullyQualifiedName;
-
-        var setup = Configure(project, block, LocalAIModel.Phi4Mini);
-
-        Assert.AreSame(provider, setup.ProviderField);
-        Assert.AreEqual("CUDA", provider.DefaultValue);
-        StringAssert.Contains(project.InputFiles.Single().Command, $"--provider \"{provider.FullyQualifiedName}\"");
-        StringAssert.Contains(project.InputFiles.Single().Command, $"--model-directory-link \"{block.ModelFolder}\"");
-        Assert.AreEqual("$User::Question", block.Prompt);
-        Assert.AreEqual("Use only supplied context.", block.SystemPrompt);
-        Assert.IsTrue(provider.IsRequiredAtRuntimeStartup);
-    }
-
-    [TestMethod]
-    public void IncompatibleExistingProvider_FailsBeforeChangingProject()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock { ModelFolder = "existing-model" });
-        var memory = new FieldElement(FieldTypes.Text)
+        var block = new OnnxGenAIFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var legacy = new FieldElement(FieldTypes.Text)
         {
             Name = "OnnxProvider",
             UserField = true,
-            UserFieldType = UserFieldTypes.Memory,
-            DefaultValue = "unrelated value"
+            UserFieldType = UserFieldTypes.Input,
+            DefaultValue = "CUDA"
         };
-        project.FlowBloxRegistry.RegisterManagedObject(memory);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "script");
-
-        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-
-        Assert.IsEmpty(project.InputFiles);
-        Assert.AreEqual("existing-model", block.ModelFolder);
-        Assert.AreEqual("unrelated value", memory.DefaultValue);
-        Assert.IsFalse(memory.IsRequiredAtRuntimeStartup);
+        project.FlowBloxRegistry.RegisterManagedObject(legacy);
+        block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)] = legacy.FullyQualifiedName;
+        Configure(project, block, LocalAIModel.Phi4Mini);
+        Assert.AreEqual("CUDA", legacy.DefaultValue);
+        Assert.AreEqual(AiExecutionProviders.Default, block.AiExecutionProvider);
+        Assert.IsFalse(block.PropertySelectedFieldMap.ContainsKey(nameof(block.AiExecutionProvider)));
+        StringAssert.Contains(project.InputFiles.Single().Command, "--provider \"$Options::AI.Onnx.Provider\"");
     }
 
     [TestMethod]
@@ -132,193 +109,85 @@ public sealed class LocalAISetupTests
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxQAFlowBlock());
+        var block = new OnnxQAFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
         var setup = new LocalAISetup(project, block, LocalAIModel.ExtractiveQA, _ => " ");
-
         Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-        Assert.ThrowsExactly<InvalidOperationException>(() => setup.ConfigureProvider());
-        Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
+        Assert.ThrowsExactly<InvalidOperationException>(() => setup.ConfigureInputFile());
         Assert.IsEmpty(project.InputFiles);
+        Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
     }
 
     [TestMethod]
-    public void ProviderChanges_AreResolvedByBothOnnxBlockTypes()
+    public void QASetup_RejectsGenerativePresetBeforeChangingProject()
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var genAI = AddBlock(project, new OnnxGenAIFlowBlock { Name = "Generate" });
-        var qa = AddBlock(project, new OnnxQAFlowBlock { Name = "Extract" });
-        var setup = Configure(project, genAI, LocalAIModel.Qwen3Instruct);
-        Configure(project, qa, LocalAIModel.ExtractiveQA);
-
-        Assert.AreEqual(AiExecutionProviders.Default, genAI.Resolve(block => block.AiExecutionProvider));
-        Assert.AreEqual(AiExecutionProviders.Default, qa.Resolve(block => block.AiExecutionProvider));
-        setup.ProviderField.StringValue = "DirectML";
-        Assert.AreEqual(AiExecutionProviders.DirectML, genAI.Resolve(block => block.AiExecutionProvider));
-        Assert.AreEqual(AiExecutionProviders.DirectML, qa.Resolve(block => block.AiExecutionProvider));
-    }
-
-    [TestMethod]
-    public void QASetup_RejectsGenerativePresetAndBindsPortableExport()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxQAFlowBlock { Name = "Extract" });
-        var incompatible = new LocalAISetup(project, block, LocalAIModel.Phi4Mini, _ => "script");
-        Assert.ThrowsExactly<InvalidOperationException>(() => incompatible.Prepare());
-
-        var setup = Configure(project, block, LocalAIModel.ExtractiveQA);
-
-        var file = project.InputFiles.Single();
-        StringAssert.Contains(file.Command, $"--provider \"{setup.ProviderField.FullyQualifiedName}\"");
-        Assert.AreEqual(setup.ModelFolder, block.ModelFolder);
-        Assert.AreEqual(setup.ProviderField.FullyQualifiedName, block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)]);
-        Assert.IsTrue(file.ExecuteBeforeRuntime);
-        Assert.AreEqual(FlowBloxInputFileSyncMode.AlwaysOverwrite, file.SyncMode);
-        Assert.AreEqual("bundled script", Encoding.UTF8.GetString(file.ContentBytes));
+        var block = new OnnxQAFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var setup = new LocalAISetup(project, block, LocalAIModel.Phi4Mini, _ => "script");
+        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
+        Assert.IsEmpty(project.InputFiles);
     }
 
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public void ConflictingScript_IsChangedOnlyWithExplicitOverwrite(bool overwrite)
+    public void ConflictingScript_RequiresExplicitOverwrite(bool overwrite)
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock { ModelFolder = "Before" });
-        var file = new FlowBloxInputFile
-        {
-            RelativePath = "download_qwen3_instruct_onnx.py",
-            ContentBytes = Encoding.UTF8.GetBytes("custom script"),
-            Command = "custom command"
-        };
+        var block = new OnnxGenAIFlowBlock { ModelFolder = "Before" };
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var file = new FlowBloxInputFile { RelativePath = "download_qwen3_instruct_onnx.py", Command = "custom command", ContentBytes = Encoding.UTF8.GetBytes("custom script") };
         project.InputFiles.Add(file);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions { OverwriteProviderInput = overwrite, OverwriteScript = overwrite });
+        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions { OverwriteScript = overwrite });
         if (!overwrite)
         {
             Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-            Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
             Assert.AreEqual("custom command", file.Command);
-            Assert.AreEqual("custom script", Encoding.UTF8.GetString(file.ContentBytes));
             Assert.AreEqual("Before", block.ModelFolder);
             return;
         }
-
         setup.Prepare();
-        setup.ConfigureProvider();
         setup.ConfigureInputFile();
         setup.ConfigureBlock();
         Assert.AreSame(file, project.InputFiles.Single());
         Assert.AreEqual("bundled script", Encoding.UTF8.GetString(file.ContentBytes));
-        Assert.IsTrue(file.ExecuteBeforeRuntime);
         Assert.AreEqual(FlowBloxInputFileSyncMode.AlwaysOverwrite, file.SyncMode);
+        StringAssert.Contains(file.Command, "--provider \"$Options::AI.Onnx.Provider\"");
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void ConflictingProvider_IsChangedOnlyWithExplicitOverwrite(bool overwrite)
+    public void ExistingModel_RequiresOverwriteBeforeGlobalScriptChanges()
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock());
-        var provider = new FieldElement(FieldTypes.Boolean)
-        {
-            Name = "OnnxProvider",
-            UserField = true,
-            UserFieldType = UserFieldTypes.Memory,
-            IsPassword = true,
-            DefaultValue = "unrelated"
-        };
-        project.FlowBloxRegistry.RegisterManagedObject(provider);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions { OverwriteProviderInput = overwrite, OverwriteScript = overwrite });
-        if (!overwrite)
-        {
-            Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-            Assert.AreEqual(UserFieldTypes.Memory, provider.UserFieldType);
-            Assert.IsTrue(provider.IsPassword);
-            Assert.IsEmpty(project.InputFiles);
-            return;
-        }
-
-        setup.Prepare();
-        setup.ConfigureProvider();
-        setup.ConfigureInputFile();
-        setup.ConfigureBlock();
-        Assert.AreSame(provider, setup.ProviderField);
-        Assert.AreEqual(UserFieldTypes.Input, provider.UserFieldType);
-        Assert.AreEqual(FieldTypes.Text, provider.FieldType.FieldType);
-        Assert.IsFalse(provider.IsPassword);
-        Assert.AreEqual(LoVType.PossibleValues, provider.LoVType);
-        foreach (var value in provider.ListOfValues)
-        {
-            provider.StringValue = value.Value;
-            Assert.AreEqual(Enum.Parse<AiExecutionProviders>(value.Value), block.Resolve(item => item.AiExecutionProvider));
-        }
-    }
-
-    [TestMethod]
-    [DataRow("model")]
-    [DataRow("provider")]
-    [DataRow("mapping")]
-    public void ExistingBlockSelections_RequireTheirOwnOverwriteOptionBeforeGlobalChanges(string existing)
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock
-        {
-            ModelFolder = existing == "model" ? "selected-model" : string.Empty,
-            AiExecutionProvider = existing == "provider" ? AiExecutionProviders.CUDA : null
-        });
-        if (existing == "mapping")
-            block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)] = "$User::SelectedProvider";
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions
-        {
-            OverwriteBlockModel = false,
-            OverwriteBlockProvider = false
-        });
-        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-        Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
-        Assert.IsEmpty(project.InputFiles);
-
-        var replacing = Configure(project, block, LocalAIModel.Qwen3Instruct);
-        Assert.AreEqual(replacing.ModelFolder, block.ModelFolder);
-        Assert.AreEqual(replacing.ProviderField.FullyQualifiedName, block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)]);
-        Assert.AreEqual(AiExecutionProviders.Default, block.Resolve(item => item.AiExecutionProvider));
-    }
-
-    [TestMethod]
-    public void EmptyBlockSelections_CanBeConfiguredWithoutOverwrite()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = AddBlock(project, new OnnxGenAIFlowBlock { ModelFolder = string.Empty, AiExecutionProvider = null });
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions
-        {
-            OverwriteBlockModel = false,
-            OverwriteBlockProvider = false
-        });
-        setup.Prepare();
-        setup.ConfigureProvider();
-        setup.ConfigureInputFile();
-        setup.ConfigureBlock();
-        Assert.AreEqual(setup.ModelFolder, block.ModelFolder);
-        Assert.AreEqual(AiExecutionProviders.Default, block.Resolve(item => item.AiExecutionProvider));
-    }
-
-    private static T AddBlock<T>(FlowBloxProject project, T block) where T : BaseFlowBlock
-    {
+        var block = new OnnxGenAIFlowBlock { ModelFolder = "selected-model" };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
-        return block;
+        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "script", new LocalAISetupOptions { OverwriteBlockModel = false });
+        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
+        Assert.IsEmpty(project.InputFiles);
+        Assert.AreEqual("selected-model", block.ModelFolder);
     }
 
-    private static LocalAISetup Configure(FlowBloxProject project, BaseFlowBlock block, LocalAIModel model)
+    private static LocalAISetup Configure(FlowBloxProject project, BaseFlowBlock block, LocalAIModel model, Func<string, string>? script = null)
     {
-        var setup = new LocalAISetup(project, block, model, _ => "bundled script");
+        var setup = new LocalAISetup(project, block, model, script ?? (_ => "bundled script"));
         setup.Prepare();
-        setup.ConfigureProvider();
         setup.ConfigureInputFile();
         setup.ConfigureBlock();
         return setup;
+    }
+
+    private static string ReadDistributedScript(string name)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var path = Path.Combine(directory.FullName, "FlowBlox.Build", "data", "python", name);
+            if (File.Exists(path))
+                return File.ReadAllText(path);
+        }
+        throw new FileNotFoundException("Distributed Python script not found.", name);
     }
 }

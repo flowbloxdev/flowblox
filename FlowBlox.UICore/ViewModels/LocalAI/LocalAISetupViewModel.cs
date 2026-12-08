@@ -57,14 +57,14 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
         foreach (var metadata in LocalAIScriptCatalog.ForBlock(block))
             AddModel(metadata);
         SelectedModel = Models[0];
-        for (var index = 1; index <= 5; index++)
+        foreach (var index in new[] { 1, 2, 3, 5 })
             Steps.Add(new LocalAISetupStepViewModel
             {
                 Title = Text($"Step{index}Title"),
-                CanOverwrite = index > 1,
-                OverwriteExisting = index >= 4,
+                CanOverwrite = index is 3 or 5,
+                OverwriteExisting = index == 5,
                 Description = Text($"Step{index}Description") +
-                    (index is 2 or 3 ? Environment.NewLine + Text("GlobalChangeNote") : string.Empty)
+                    (index == 3 ? Environment.NewLine + Text("GlobalChangeNote") : string.Empty)
             });
     }
 
@@ -74,10 +74,8 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
             return;
         var setup = new LocalAISetup(_project, _block, SelectedModel!.Model, options: new LocalAISetupOptions
         {
-            OverwriteProviderInput = Steps[1].OverwriteExisting,
             OverwriteScript = Steps[2].OverwriteExisting,
-            OverwriteBlockProvider = Steps[3].OverwriteExisting,
-            OverwriteBlockModel = Steps[4].OverwriteExisting
+            OverwriteBlockModel = Steps[3].OverwriteExisting
         });
         IsBusy = true;
         NotifyState();
@@ -97,17 +95,13 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
                         setup.Prepare();
                         break;
                     case 1:
-                        var reused = setup.ConfigureProvider();
-                        status = string.Format(Text(reused ? "ProviderReused" : "ProviderCreated"), setup.ProviderField.Name);
+                        status = string.Format(Text("GlobalProviderStatus"), OnnxExecutionProviderSettings.Current);
                         break;
                     case 2:
                         var unchanged = setup.ConfigureInputFile();
                         status = string.Format(Text(unchanged ? "ScriptReused" : "ScriptConfigured"), setup.ScriptName);
                         break;
                     case 3:
-                        setup.ConfigureBlockProvider();
-                        break;
-                    case 4:
                         setup.ConfigureBlockModel();
                         break;
                 }
@@ -137,6 +131,7 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
         Model = metadata.Model,
         Title = Text(metadata.Model + "Title"),
         Description = Text(metadata.Model + "Description"),
+        HardwareRecommendation = Text(metadata.RecommendsGpu ? "GpuBadge" : "CpuBadge"),
         Details = Text(metadata.Model + "Details") + Environment.NewLine + metadata.ScriptName
     });
 

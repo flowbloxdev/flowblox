@@ -46,6 +46,9 @@ internal sealed partial class WorkspaceIntegrationChecks
             await Task.Delay(50);
             check(!model.HasChanges && valueChanges == 0,
                 "Revealing a password leaves property change tracking clean");
+            var revealed = (TextBox)editor.FindName("RevealedEditor");
+            check(editor.IsCodingMode && revealed.FontFamily.Source == "JetBrains Mono",
+                "Revealed coding passwords use JetBrains Mono in the FieldElement property view");
             content.Children.Remove(model.Control);
             content.Children.Add(model.Control);
             await Task.Delay(100);

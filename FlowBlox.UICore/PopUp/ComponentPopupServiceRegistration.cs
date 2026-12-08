@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.DependencyInjection;
+using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Implementations;
@@ -76,7 +76,9 @@ namespace FlowBlox.UICore.PopUp
             serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
                 sp.GetRequiredService<FFmpegToolPopUpProvider>());
 
-            serviceCollection.AddSingleton<IComponentPopupService, ComponentPopupService>();
+            serviceCollection.AddSingleton<IComponentPopupProvider, IterationContextQuickStart>();
+            serviceCollection.AddSingleton<IQuickStartService, QuickStartService>();
+            serviceCollection.AddSingleton<IQuickStartViewService, QuickStartViewService>();
         }
     }
 }

@@ -6,5 +6,5 @@ namespace FlowBlox.UICore.PopUp.Provider;
 public interface IExecutionEnvironmentPrerequisiteQuickStartHost
 {
     void Post(Action action);
-    void Show(IComponentPopupProvider provider);
+    void Show(Type targetType);
 }

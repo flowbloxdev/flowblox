@@ -1,6 +1,7 @@
 using FlowBlox.UICore.ViewModels;
 using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.PopUp.Implementations;
+using FlowBlox.Core.DependencyInjection;
+using FlowBlox.UICore.PopUp.Provider;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Controls;
@@ -111,7 +112,8 @@ namespace FlowBlox.UICore.Views
                 try
                 {
                     if (IsLoaded && IsVisible && DataContext is AiAssistantChatViewModel viewModel)
-                        new AiAssistantQuickStart().Show(viewModel, System.Windows.Window.GetWindow(this));
+                        FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+                            ?.ShowFor(viewModel, System.Windows.Window.GetWindow(this));
                 }
                 finally
                 {

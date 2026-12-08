@@ -1,5 +1,6 @@
-﻿using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.PopUp.Provider;
+using FlowBlox.Core.Models.QuickStarts;
+using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.PopUp.Utilities;
 using FlowBlox.UICore.PopUp.Resources;
 using MahApps.Metro.Controls;
 using MahApps.Metro.IconPacks;
@@ -15,10 +16,10 @@ namespace FlowBlox.UICore.PopUp.Views
     {
         private static readonly SolidColorBrush ActiveStepBrush = new(Color.FromRgb(30, 126, 223));
         private static readonly SolidColorBrush InactiveStepBrush = new(Color.FromRgb(207, 216, 226));
-        private readonly IReadOnlyList<ComponentPopupItem> _items;
+        private readonly IReadOnlyList<QuickStartStep> _items;
         private int _currentIndex;
 
-        public ComponentPopupWindow(string title, IReadOnlyList<ComponentPopupItem> items)
+        public ComponentPopupWindow(QuickStartDefinition definition)
         {
             InitializeComponent();
 
@@ -28,8 +29,9 @@ namespace FlowBlox.UICore.PopUp.Views
             DescriptionMarkdown.Engine.HyperlinkCommand = new RelayCommand(parameter =>
                 OpenLink(parameter?.ToString() ?? string.Empty));
 
-            Title = title;
-            _items = items ?? throw new ArgumentNullException(nameof(items));
+            ArgumentNullException.ThrowIfNull(definition);
+            Title = definition.Title;
+            _items = definition.Steps;
             ShowCurrentItem();
         }
 
@@ -62,7 +64,7 @@ namespace FlowBlox.UICore.PopUp.Views
 
             HeadlineTextBlock.Text = item.Headline;
             SetDescription(item.Description);
-            StepImage.Source = item.Image;
+            StepImage.Source = PopUpImageResourceHelper.CreateImageSource(item.Image);
             StepImage.ResetToFit();
             StepImage.Visibility = item.Image != null ? Visibility.Visible : Visibility.Collapsed;
             ImagePlaceholderTextBlock.Visibility = item.Image == null ? Visibility.Visible : Visibility.Collapsed;

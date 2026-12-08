@@ -1,4 +1,4 @@
-﻿using WpfPropertyViewControlFactoryResources = FlowBlox.UICore.Resources.ClassResources.WpfPropertyViewControlFactory;
+using WpfPropertyViewControlFactoryResources = FlowBlox.UICore.Resources.ClassResources.WpfPropertyViewControlFactory;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Events;
@@ -55,7 +55,9 @@ namespace FlowBlox.UICore.Factory.PropertyView
 
         protected override Type ShowTypeSelectionDialog(Window owner, IList<Type> types)
         {
-            var dialog = new MultiValueSelectionDialog("Auswählen", "Bitte wählen Sie ein Objekt aus.",
+            var dialog = new MultiValueSelectionDialog(
+                FlowBloxResourceUtil.GetLocalizedString("SelectionDialog_Title", typeof(WpfPropertyViewControlFactoryResources)),
+                FlowBloxResourceUtil.GetLocalizedString("SelectionDialog_Message", typeof(WpfPropertyViewControlFactoryResources)),
                 new GenericSelectionHandler<Type>(types, t => FlowBloxResourceUtil.GetDisplayName(t.GetCustomAttribute<DisplayAttribute>())));
 
             dialog.Owner = owner;

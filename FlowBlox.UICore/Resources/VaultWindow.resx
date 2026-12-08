@@ -23,4 +23,6 @@
   <data name="NoSelection" xml:space="preserve">
     <value>No entry selected. Select a card to view or edit its details.</value>
   </data>
+  <data name="CopyReference" xml:space="preserve"><value>Copy placeholder</value></data>
+  <data name="CopyError" xml:space="preserve"><value>The placeholder could not be copied. See the application log files for details.</value></data>
 </root>

@@ -14,6 +14,7 @@ namespace FlowBlox.Core.Constants
         public const string AIAssistantHistoryDirectory = "AI.AssistantHistoryDirectory";
         public const string AICommuncationProtocolDir = "AI.CommuncationProtocolDir";
         public const string AIOnnxGenAIModelRootDirectory = "AI.Onnx.GenAI.ModelRootDirectory";
+        public const string AIOnnxProviderInitialized = "AI.Onnx.ProviderInitialized";
         public const string AIOnnxProvider = "AI.Onnx.Provider";
         public const string AIOnnxQAModelRootDirectory = "AI.Onnx.QA.ModelRootDirectory";
 

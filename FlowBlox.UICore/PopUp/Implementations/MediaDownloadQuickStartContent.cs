@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using System.Globalization;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
@@ -11,7 +12,7 @@ namespace FlowBlox.UICore.PopUp.Implementations
         internal static string Text(string key) =>
             FlowBloxResourceUtil.GetLocalizedString(key, typeof(MediaDownloadPopUpTexts));
 
-        internal static ComponentPopupItem Create(
+        internal static QuickStartStep Create(
             string headlineKey,
             string descriptionKey,
             string imageName,
@@ -22,10 +23,10 @@ namespace FlowBlox.UICore.PopUp.Implementations
                 Text(descriptionKey),
                 formatArguments);
 
-            return new ComponentPopupItem(
+            return new QuickStartStep(
                 Text(headlineKey),
                 description,
-                PopUpImageResourceHelper.GetImageSource(MediaDownloadPopUpImages.ResourceManager, imageName));
+                PopUpImageResourceHelper.GetImageData(MediaDownloadPopUpImages.ResourceManager, imageName));
         }
     }
 }

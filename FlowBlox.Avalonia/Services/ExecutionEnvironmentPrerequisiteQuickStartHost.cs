@@ -1,4 +1,5 @@
 using System;
+using FlowBlox.Core.DependencyInjection;
 using System.Linq;
 using Avalonia.Threading;
 using FlowBlox.AvaloniaDesktop.Interop.Wpf;
@@ -21,9 +22,9 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartHost : IExecutionE
 
     public void Post(Action action) => Dispatcher.UIThread.Post(action);
 
-    public void Show(IComponentPopupProvider provider)
+    public void Show(Type targetType)
     {
-        var window = provider.CreateQuickStartWindow();
+        var window = FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()?.CreateWindow(targetType);
         if (window == null)
             return;
 

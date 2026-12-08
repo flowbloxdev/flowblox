@@ -1,8 +1,5 @@
 using System.Text;
-using System.Text.RegularExpressions;
 using FlowBlox.Core.Constants;
-using FlowBlox.Core.Enums;
-using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Project;
@@ -17,6 +14,8 @@ namespace FlowBlox.Core.Util.LocalAI;
 /// </summary>
 public sealed class LocalAISetup
 {
+    public const string GlobalProviderReference = "$Options::" + OptionsConstants.AIOnnxProvider;
+
     private readonly FlowBloxProject _project;
     private readonly BaseFlowBlock _block;
     private readonly LocalAIScriptMetadata _metadata;
@@ -25,8 +24,6 @@ public sealed class LocalAISetup
     private byte[] _script = [];
     private FlowBloxInputFile _inputFile;
     private bool _prepared;
-
-    public FieldElement ProviderField { get; private set; }
 
     public LocalAISetup(
         FlowBloxProject project,
@@ -71,14 +68,8 @@ public sealed class LocalAISetup
         _script = Encoding.UTF8.GetBytes(script.TrimStart('\uFEFF'));
 
         var modelFolder = _block is OnnxGenAIFlowBlock genAI ? genAI.ModelFolder : ((OnnxQAFlowBlock)_block).ModelFolder;
-        var provider = _block is OnnxGenAIFlowBlock genAIProvider ? genAIProvider.AiExecutionProvider : ((OnnxQAFlowBlock)_block).AiExecutionProvider;
         if (!_options.OverwriteBlockModel && !string.IsNullOrWhiteSpace(modelFolder))
             throw new InvalidOperationException(Text("LocalAISetup_BlockModelConflict"));
-        if (!_options.OverwriteBlockProvider && (provider.HasValue ||
-            _block.PropertySelectedFieldMap.TryGetValue(nameof(OnnxGenAIFlowBlock.AiExecutionProvider), out var selectedProvider) &&
-            !string.IsNullOrWhiteSpace(selectedProvider)))
-            throw new InvalidOperationException(Text("LocalAISetup_BlockProviderConflict"));
-
         var files = _project.InputFiles
             .Where(file => string.Equals(file.FileName, ScriptName, StringComparison.OrdinalIgnoreCase))
             .ToList();
@@ -86,82 +77,17 @@ public sealed class LocalAISetup
             throw new InvalidOperationException(Text("LocalAISetup_DuplicateScripts"));
         _inputFile = files.SingleOrDefault();
 
-        var fields = _project.FlowBloxRegistry.GetUserFields().ToList();
-        var scriptMapping = Regex.Match(_inputFile?.Command ?? string.Empty, "--provider\\s+\"(?<field>\\$User::[^\"]+)\"")
-            .Groups["field"].Value;
-        var sharedProvider = fields.FirstOrDefault(field =>
-            string.Equals(field.FullyQualifiedName, scriptMapping, StringComparison.OrdinalIgnoreCase));
-        _block.PropertySelectedFieldMap.TryGetValue(nameof(OnnxGenAIFlowBlock.AiExecutionProvider), out var mapping);
-        ProviderField = fields.FirstOrDefault(field =>
-            string.Equals(field.FullyQualifiedName, mapping, StringComparison.OrdinalIgnoreCase))
-            ?? sharedProvider
-            ?? fields.FirstOrDefault(field => string.Equals(field.Name, "OnnxProvider", StringComparison.OrdinalIgnoreCase));
-        if (sharedProvider != null && ProviderField != sharedProvider && !_options.OverwriteScript)
-            throw new InvalidOperationException(Text("LocalAISetup_SharedProviderConflict"));
-        if (ProviderField != null && !IsCompatibleProvider(ProviderField) && !_options.OverwriteProviderInput)
-            throw new InvalidOperationException(string.Format(Text("LocalAISetup_ProviderConflict"), ProviderField.Name));
-
         if (_inputFile != null && !_options.OverwriteScript &&
-            !InputFileMatches(BuildCommand(ProviderField?.FullyQualifiedName ?? "$User::OnnxProvider")))
+            !InputFileMatches(BuildCommand()))
             throw new InvalidOperationException(Text("LocalAISetup_ScriptConflict"));
 
         _prepared = true;
     }
 
-    public bool ConfigureProvider()
-    {
-        EnsurePrepared();
-        var existed = ProviderField != null;
-        if (ProviderField == null)
-        {
-            ProviderField = new FieldElement(FieldTypes.Text)
-            {
-                Name = "OnnxProvider",
-                UserField = true,
-                UserFieldType = UserFieldTypes.Input,
-                Index = _project.FlowBloxRegistry.GetUserFields().Select(field => field.Index ?? -1).DefaultIfEmpty(-1).Max() + 1
-            };
-            ProviderField.OnAfterCreate();
-            ProviderField.OnAfterLoad();
-            _project.FlowBloxRegistry.RegisterManagedObject(ProviderField);
-        }
-
-        if (_options.OverwriteProviderInput && !IsCompatibleProvider(ProviderField))
-        {
-            ProviderField.UserField = true;
-            ProviderField.UserFieldType = UserFieldTypes.Input;
-            ProviderField.FieldType = new TypeElement { FieldType = FieldTypes.Text };
-            ProviderField.IsPassword = false;
-        }
-        if (string.IsNullOrWhiteSpace(ProviderField.DefaultValue) || !IsProvider(ProviderField.DefaultValue))
-            ProviderField.DefaultValue = nameof(AiExecutionProviders.Default);
-        ProviderField.IsRequiredAtRuntimeStartup = true;
-        ProviderField.LoVType = LoVType.PossibleValues;
-        ProviderField.ListOfValues = [];
-        foreach (var provider in new[] { AiExecutionProviders.Default, AiExecutionProviders.CUDA, AiExecutionProviders.DirectML })
-        {
-            if (!ProviderField.ListOfValues.Any(value =>
-                string.Equals(value.Value, provider.ToString(), StringComparison.OrdinalIgnoreCase)))
-                ProviderField.ListOfValues.Add(new ValueItem
-                {
-                    Value = provider.ToString(),
-                    DisplayName = provider == AiExecutionProviders.Default ? Text("LocalAISetup_CPU") : provider.ToString()
-                });
-        }
-
-        // The field is project-owned, but the active editor also needs to resolve its mapping.
-        var registry = FlowBloxRegistryProvider.GetRegistry();
-        if (!ReferenceEquals(registry, _project.FlowBloxRegistry) && !registry.GetManagedObjects().Contains(ProviderField))
-            registry.RegisterManagedObject(ProviderField);
-        return existed;
-    }
-
     public bool ConfigureInputFile()
     {
         EnsurePrepared();
-        if (ProviderField == null)
-            throw new InvalidOperationException(Text("LocalAISetup_ProviderRequired"));
-        var command = BuildCommand(ProviderField.FullyQualifiedName);
+        var command = BuildCommand();
         var unchanged = InputFileMatches(command);
         if (_inputFile == null)
         {
@@ -175,9 +101,9 @@ public sealed class LocalAISetup
         return unchanged;
     }
 
-    private string BuildCommand(string providerReference)
+    private string BuildCommand()
     {
-        var command = $"python \"$InputFile::Path\" --provider \"{providerReference}\"";
+        var command = $"python \"$InputFile::Path\" --provider \"{GlobalProviderReference}\"";
         command += _metadata.IsGenAI
             ? $" --model-root-directory \"$Options::{OptionsConstants.AIOnnxGenAIModelRootDirectory}\" --model-directory-link \"{ModelFolder}\""
             : $" --model-root-directory \"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}\"";
@@ -190,29 +116,12 @@ public sealed class LocalAISetup
             && _inputFile.SyncMode == FlowBloxInputFileSyncMode.AlwaysOverwrite
             && _inputFile.ContentBytes.SequenceEqual(_script);
 
-    public void ConfigureBlock()
-    {
-        ConfigureBlockProvider();
-        ConfigureBlockModel();
-    }
-
-    public void ConfigureBlockProvider()
-    {
-        EnsurePrepared();
-        if (ProviderField == null)
-            throw new InvalidOperationException(Text("LocalAISetup_ProviderRequired"));
-        _block.PropertySelectedFieldMap[nameof(OnnxGenAIFlowBlock.AiExecutionProvider)] = ProviderField.FullyQualifiedName;
-        if (_block is OnnxGenAIFlowBlock genAI)
-        {
-            genAI.AiExecutionProvider = AiExecutionProviders.Default;
-        }
-        else if (_block is OnnxQAFlowBlock qa)
-            qa.AiExecutionProvider = AiExecutionProviders.Default;
-    }
+    public void ConfigureBlock() => ConfigureBlockModel();
 
     public void ConfigureBlockModel()
     {
         EnsurePrepared();
+        _block.PropertySelectedFieldMap.Remove(nameof(OnnxGenAIFlowBlock.AiExecutionProvider));
         if (_block is OnnxGenAIFlowBlock genAI)
         {
             genAI.ModelFolder = ModelFolder;
@@ -224,15 +133,6 @@ public sealed class LocalAISetup
             qa.ModelFolder = ModelFolder;
         }
     }
-
-    private static bool IsProvider(string value) =>
-        Enum.TryParse<AiExecutionProviders>(value, true, out var provider)
-        && provider is AiExecutionProviders.Default or AiExecutionProviders.CUDA or AiExecutionProviders.DirectML
-        && string.Equals(value, provider.ToString(), StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsCompatibleProvider(FieldElement field) =>
-        field.IsUserInputField() && field.FieldType?.FieldType == FieldTypes.Text && !field.IsPassword &&
-        (string.IsNullOrWhiteSpace(field.DefaultValue) || IsProvider(field.DefaultValue));
 
     private void EnsurePrepared()
     {

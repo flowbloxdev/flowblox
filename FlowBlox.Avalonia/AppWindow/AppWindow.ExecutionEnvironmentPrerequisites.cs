@@ -9,8 +9,8 @@ public partial class AppWindow
 {
     private void Runtime_ExecutionEnvironmentPrerequisiteFailed(BaseRuntime runtime, ExecutionEnvironmentPrerequisiteFailure failure)
     {
-        FlowBloxServiceLocator.Instance.GetService<ExecutionEnvironmentPrerequisiteQuickStartService>()
-            ?.RequestFor(runtime, [failure]);
+        FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+            ?.RequestSetupGuidance(runtime, [failure]);
     }
 
     private void Runtime_DetachExecutionEnvironmentPrerequisiteGuidance(object result)
@@ -24,7 +24,7 @@ public partial class AppWindow
 
     private void Execution_Completed(ProjectExecutionEntry entry)
     {
-        FlowBloxServiceLocator.Instance.GetService<ExecutionEnvironmentPrerequisiteQuickStartService>()
-            ?.RequestFor(entry, entry.Response?.ExecutionEnvironmentPrerequisiteFailures);
+        FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+            ?.RequestSetupGuidance(entry, entry.Response?.ExecutionEnvironmentPrerequisiteFailures);
     }
 }

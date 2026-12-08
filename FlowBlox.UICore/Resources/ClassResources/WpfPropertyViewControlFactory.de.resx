@@ -11,4 +11,6 @@
   <data name="DependencyViolation_Title" xml:space="preserve">
 		<value>Verletzung von Abhängigkeiten</value>
 	</data>
+  <data name="SelectionDialog_Title" xml:space="preserve"><value>Objekt auswählen</value></data>
+  <data name="SelectionDialog_Message" xml:space="preserve"><value>Bitte wählen Sie ein Objekt aus.</value></data>
 </root>

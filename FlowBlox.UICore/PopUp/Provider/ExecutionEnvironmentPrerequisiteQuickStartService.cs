@@ -1,3 +1,5 @@
+using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Models.QuickStarts;
 using System.Runtime.CompilerServices;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Runtime;
@@ -13,19 +15,19 @@ namespace FlowBlox.UICore.PopUp.Provider;
 /// </summary>
 public sealed class ExecutionEnvironmentPrerequisiteQuickStartService
 {
-    private readonly IReadOnlyList<IComponentPopupProvider> _providers;
+    private readonly IQuickStartService _quickStartService;
     private readonly IExecutionEnvironmentPrerequisiteQuickStartHost _host;
     private readonly IFlowBloxMessageBoxService _messages;
     private readonly ConditionalWeakTable<object, HashSet<string>> _requested = new();
-    private readonly Queue<(IComponentPopupProvider Provider, string ComponentName)> _pending = new();
+    private readonly Queue<(QuickStartDefinition Definition, string ComponentName)> _pending = new();
     private bool _showing;
 
     public ExecutionEnvironmentPrerequisiteQuickStartService(
-        IEnumerable<IComponentPopupProvider> providers,
+        IQuickStartService quickStartService,
         IExecutionEnvironmentPrerequisiteQuickStartHost host,
         IFlowBloxMessageBoxService messages)
     {
-        _providers = providers.ToList();
+        _quickStartService = quickStartService;
         _host = host;
         _messages = messages;
     }
@@ -42,26 +44,25 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartService
                 continue;
 
             // Match only registered providers. Runner data never causes assembly loading or target instantiation.
-            var provider = _providers.FirstOrDefault(candidate =>
-                candidate.IsQuickStart &&
-                candidate.TargetType.FullName == failure.QuickStartTargetTypeName &&
-                candidate.TargetType.Assembly.GetName().Name == failure.QuickStartTargetAssemblyName);
-            if (provider == null)
+            var definition = _quickStartService.Get(
+                failure.QuickStartTargetTypeName,
+                failure.QuickStartTargetAssemblyName);
+            if (definition == null)
                 continue;
 
             lock (requested)
             {
-                if (!requested.Add(provider.OptionKey))
+                if (!requested.Add(definition.TargetType.AssemblyQualifiedName))
                     continue;
             }
 
-            _host.Post(() => Enqueue(provider, failure.ComponentName));
+            _host.Post(() => Enqueue(definition, failure.ComponentName));
         }
     }
 
-    private void Enqueue(IComponentPopupProvider provider, string componentName)
+    private void Enqueue(QuickStartDefinition definition, string componentName)
     {
-        _pending.Enqueue((provider, componentName));
+        _pending.Enqueue((definition, componentName));
         if (_showing)
             return;
 
@@ -73,19 +74,19 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartService
                 try
                 {
                     var component = string.IsNullOrWhiteSpace(next.ComponentName)
-                        ? next.Provider.QuickStartTitle
+                        ? next.Definition.DisplayName
                         : next.ComponentName;
                     var message = string.Format(
                         FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.SetupQuestion), typeof(Texts)),
                         component);
                     var title = FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.SetupTitle), typeof(Texts));
                     if (_messages.ShowMessageBox(message, title, FlowBloxMessageBoxTypes.Question) == FlowBloxMessageBoxDialogResult.Yes)
-                        _host.Show(next.Provider);
+                        _host.Show(next.Definition.TargetType);
                 }
                 catch (Exception exception)
                 {
                     FlowBloxLogManager.Instance.GetLogger().Error(
-                        $"Failed to show execution-environment Quick Start for '{next.Provider.TargetType.FullName}'.", exception);
+                        $"Failed to show execution-environment Quick Start for '{next.Definition.TargetType.FullName}'.", exception);
                 }
             }
         }

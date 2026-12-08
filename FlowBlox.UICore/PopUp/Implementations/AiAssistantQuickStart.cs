@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
@@ -15,14 +16,14 @@ namespace FlowBlox.UICore.PopUp.Implementations
 
         protected override string WindowTitle => Text("Window_Title");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(AiAssistantChatViewModel target) => CreateItems();
+        protected override IReadOnlyList<QuickStartStep> CreateItems(AiAssistantChatViewModel target) => CreateItems();
 
-        public static IReadOnlyList<ComponentPopupItem> CreateItems() =>
+        public static IReadOnlyList<QuickStartStep> CreateItems() =>
             Enumerable.Range(1, 4)
-                .Select(step => new ComponentPopupItem(
+                .Select(step => new QuickStartStep(
                     Text($"Step{step}_Headline"),
                     Text($"Step{step}_Description"),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         AiAssistantPopUpImages.ResourceManager,
                         $"AiAssistantQuickStart_{step}")))
                 .ToList();

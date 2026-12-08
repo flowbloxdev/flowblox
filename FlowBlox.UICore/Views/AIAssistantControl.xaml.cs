@@ -1,5 +1,6 @@
 using System.Windows.Controls;
-using FlowBlox.UICore.PopUp.Implementations;
+using FlowBlox.Core.DependencyInjection;
+using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.ViewModels;
 
 namespace FlowBlox.UICore.Views
@@ -17,7 +18,8 @@ namespace FlowBlox.UICore.Views
         private void QuickStartButton_Click(object sender, System.Windows.RoutedEventArgs e)
         {
             if (DataContext is AIAssistantViewModel viewModel)
-                new AiAssistantQuickStart().Show(viewModel.ChatViewModel, System.Windows.Window.GetWindow(this), force: true);
+                FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+                    ?.ShowForForced(viewModel.ChatViewModel, owner: System.Windows.Window.GetWindow(this));
         }
     }
 }

@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Base;
 using FlowBlox.UICore.Enums;
@@ -58,7 +59,7 @@ namespace FlowBlox.UICore.Views
     public partial class PropertyWindow : MetroWindow
     {
         private PropertyWindowArgs _propertyWindowArgs;
-        private bool _componentPopUpRequested;
+        private bool _quickStartRequested;
 
         public PropertyWindowCommitStatus CommitStatus =>
             (DataContext as PropertyWindowViewModel)?.CommitStatus ?? PropertyWindowCommitStatus.None;
@@ -95,20 +96,20 @@ namespace FlowBlox.UICore.Views
 
         private void PropertyWindow_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
-            if (_componentPopUpRequested)
+            if (_quickStartRequested)
                 return;
 
-            _componentPopUpRequested = true;
-            Dispatcher.BeginInvoke(ShowComponentPopUpIfAvailable, DispatcherPriority.ApplicationIdle);
+            _quickStartRequested = true;
+            Dispatcher.BeginInvoke(ShowQuickStartIfAvailable, DispatcherPriority.ApplicationIdle);
         }
 
-        private void ShowComponentPopUpIfAvailable()
+        private void ShowQuickStartIfAvailable()
         {
             if (_propertyWindowArgs?.Target == null)
                 return;
 
-            var componentPopUpService = FlowBloxServiceLocator.Instance.GetService<IComponentPopupService>();
-            componentPopUpService?.ShowFor(_propertyWindowArgs.Target, this);
+            var quickStartViewService = FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>();
+            quickStartViewService?.ShowFor(_propertyWindowArgs.Target, this);
         }
 
         private void PropertyView_Closing(object sender, CancelEventArgs e)
@@ -123,10 +124,10 @@ namespace FlowBlox.UICore.Views
             if (_propertyWindowArgs?.Target == null)
                 return;
 
-            var componentPopUpService = FlowBloxServiceLocator.Instance.GetService<IComponentPopupService>();
-            componentPopUpService?.ShowFor(
+            var quickStartViewService = FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>();
+            quickStartViewService?.ShowFor(
                 _propertyWindowArgs.Target,
-                ComponentPopupEvent.ValidationFailed,
+                QuickStartEvent.ValidationFailed,
                 this);
         }
 

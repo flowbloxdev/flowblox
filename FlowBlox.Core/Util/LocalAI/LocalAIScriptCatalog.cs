@@ -27,6 +27,22 @@ public static class LocalAIScriptCatalog
         },
         new LocalAIScriptMetadata
         {
+            Model = LocalAIModel.Phi4,
+            ScriptName = "download_phi4_onnx.py",
+            ModelFolder = "$Project::InputDirectory/local-ai/phi4-14b",
+            RecommendsGpu = true,
+            ChatTemplate = "<|im_start|>system<|im_sep|>\n{SystemPrompt}<|im_end|>\n<|im_start|>user<|im_sep|>\n{UserPrompt}<|im_end|>\n<|im_start|>assistant<|im_sep|>\n"
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.Qwen3LargeInstruct,
+            ScriptName = "download_qwen3_14b_instruct_onnx.py",
+            ModelFolder = "$Project::InputDirectory/local-ai/qwen3-14b",
+            RecommendsGpu = true,
+            ChatTemplate = "<|im_start|>system\n{SystemPrompt}<|im_end|>\n<|im_start|>user\n{UserPrompt}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        },
+        new LocalAIScriptMetadata
+        {
             Model = LocalAIModel.ExtractiveQA,
             ScriptName = "export_onnx_qa_model.py",
             ModelFolder = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}/{OnnxQAFlowBlock.DefaultModelFolderName}"

@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.Constants;
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Provider.Placeholders;
 using FlowBlox.Core.Enums;
 using TextBoxWithOptionalButtonsCreatorResources = FlowBlox.UICore.Resources.ClassResources.TextBoxWithOptionalButtonsCreator;
@@ -111,7 +111,8 @@ namespace FlowBlox.UICore.Resolver
             {
                 var passwordBox = new PasswordValueEditor
                 {
-                    IsReadOnly = readOnly
+                    IsReadOnly = readOnly,
+                    IsCodingMode = textAttribute?.IsCodingMode == true
                 };
                 PropertyEditorBinding.Bind(passwordBox, PasswordValueEditor.TextProperty, binding, target, property.Name);
                 baseTextBox = passwordBox;

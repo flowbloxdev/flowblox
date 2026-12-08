@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+using FlowBlox.Core.Util.LocalAI;
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Constants;
@@ -27,7 +29,15 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
     public string ModelFolder { get; set; } = "$Project::InputDirectory/embedding-model";
 
     [Display(Name = "OnnxRuntimeGenAIFlowBlock_AiExecutionProvider", Description = "OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip", ResourceType = typeof(FlowBloxTexts))]
-    public AiExecutionProviders? AiExecutionProvider { get; set; }
+    [JsonIgnore]
+    [FlowBloxUI(UISelectionButtons.None, ReadOnly = true)]
+    public AiExecutionProviders AiExecutionProvider => OnnxExecutionProviderSettings.Current;
+
+    public override void OnAfterLoad()
+    {
+        base.OnAfterLoad();
+        PropertySelectedFieldMap.Remove(nameof(AiExecutionProvider));
+    }
 
     public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.vector_polyline, 16, SKColors.Teal);
     public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.vector_polyline, 32, SKColors.Teal);
@@ -93,13 +103,9 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
         try
         {
             OnnxEmbeddingModel.ValidateFiles(modelFolder);
-            var providerName = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider)?.Value?.Trim();
-            var configuredProvider = Enum.TryParse<AiExecutionProviders>(providerName, true, out var configured)
-                ? configured
-                : AiExecutionProviders.Default;
-            var provider = this.Resolve(owner => owner.AiExecutionProvider) ?? configuredProvider;
+            var provider = AiExecutionProvider;
             FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(provider, _runtime);
-            _model = new OnnxEmbeddingModel(modelFolder);
+            _model = new OnnxEmbeddingModel(modelFolder, provider);
             _runtime.Report($"Loaded local ONNX embedding model once for this runtime: {modelFolder}");
             return _model;
         }

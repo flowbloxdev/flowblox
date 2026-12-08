@@ -21,6 +21,47 @@ public sealed class ExcelTableReadTests
     public void Cleanup() => Directory.Delete(_directory, true);
 
     [TestMethod]
+    [DataRow("Url", true)]
+    [DataRow("BaseUrl", true)]
+    [DataRow("PageUrl", true)]
+    [DataRow("URL", true)]
+    [DataRow("Url", false)]
+    public void UrlHyperlinksUseTheirTargetByDefaultAndCanKeepDisplayedText(string columnName, bool readTargets)
+    {
+        var path = Path.Combine(_directory, "hyperlinks.xlsx");
+        using (var package = new ExcelPackage())
+        {
+            var sheet = package.Workbook.Worksheets.Add("Data");
+            sheet.Cells[1, 1].Value = columnName;
+            sheet.Cells[1, 2].Value = "Title";
+            sheet.Cells[1, 3].Value = "Code";
+            sheet.Cells[2, 1].Value = "The Everyday Table - Recipes to keep";
+            sheet.Cells[2, 1].Hyperlink = new Uri("https://example.test/recipes/");
+            sheet.Cells[2, 2].Value = "Recipe collection";
+            sheet.Cells[2, 2].Hyperlink = new Uri("https://example.test/about/");
+            sheet.Cells[2, 3].Value = 123;
+            sheet.Cells[2, 3].Style.Numberformat.Format = "00000";
+            sheet.Cells[3, 1].Value = "https://example.test/plain";
+            package.SaveAs(new FileInfo(path));
+        }
+
+        var table = new ExcelTable
+        {
+            DataSource = new FileObject { FilePath = path },
+            FirstRowHeader = true
+        };
+        if (!readTargets)
+            table.ReadHyperlinkTargets = false;
+
+        var result = table.Read();
+
+        Assert.AreEqual(readTargets ? "https://example.test/recipes/" : "The Everyday Table - Recipes to keep", result.Rows[0][columnName]);
+        Assert.AreEqual("Recipe collection", result.Rows[0]["Title"]);
+        Assert.AreEqual("00123", result.Rows[0]["Code"]);
+        Assert.AreEqual("https://example.test/plain", result.Rows[1][columnName]);
+    }
+
+    [TestMethod]
     public void SparseHeadersPreserveLaterColumnValuesAndPositions()
     {
         var path = Path.Combine(_directory, "sparse.xlsx");

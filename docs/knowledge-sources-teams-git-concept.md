@@ -24,7 +24,7 @@ interfaces, SQL, conditions and cache behavior; no runtime migration or live ind
 | --- | --- | --- |
 | Function inputs | Both hubs have `DatabasePath`, `CacheDirectory`, `SourcesFile` and `SourceLoadingMode`. | Shared source processing is possible without changing the fundamental invocation model. |
 | Discovery | File, directory, website, Confluence and IMAP results enter `hub_sources`. | This collection is the starting point for a shared catalog/queue contract. |
-| Source policy | `SourcePolicy` checks known sources and `RefreshExisting`; the fingerprint includes the title and file content. | Policy and conversion can be shared, but known state must be tracked per index target. |
+| Source policy | `SourcePolicy` checks known sources, `RefreshExisting` mode and per-source `ForceUpdate`; the fingerprint includes the title and file content. | Policy and conversion can be shared, but known state must be tracked per index target. |
 | Vector index | `VectorSourceTable` reports sources for the current embedding/chunking profile. The adapter manages `knowledge_sources` and `knowledge_chunks`. | The vector adapter retains ownership of its index schema and profile calculation. |
 | Full-text index | `fts_documents.Processed` marks processed documents. Successful conversions without text may still be discoverable by filename. | Full-text state must not treat missing vectors as completed work. |
 | Empty documents | The vector variant also records successful empty conversions in `hub_empty_sources`. | Shared conversion state needs an explicit `Empty` status, separate from `Failed`. |
@@ -42,9 +42,14 @@ explicit index targets/profiles, revision-bound jobs and a reliable completion p
 | Mode | Discovery and loading | Indexing work |
 | --- | --- | --- |
 | `IndexOnly` / Fast | No discovery, remote queries or source-file repairs. | Search the existing index only. |
-| `LoadMissing` / Medium | Discover sources; reuse known sources that were processed successfully. | Complete missing processing for the specific target/profile; do not automatically update known sources. |
+| `LoadMissing` / Medium | Discover sources; reuse successfully processed sources unless their `ForceUpdate` flag is set. | Complete missing processing for the target/profile; update known content only when explicitly requested per source. |
 | `RefreshExisting` / Slow | Also check or retrieve existing sources again. | Reprocess only when content or the processing profile has changed. |
 
+- `ForceUpdate` is an optional Boolean workbook column for file, directory, URL and Confluence sources.
+  Missing or empty values mean `false`. A directory flag applies to its discovered files; a URL flag also
+  propagates to website scanning and download caches. It requests a fresh read during loading modes,
+  while unchanged content still reuses its conversion and index. `IndexOnly` takes precedence and never loads sources.
+  IMAP has no per-source flag and retains its date-range coverage policy.
 - Selecting Git or Teams must not silently turn `LoadMissing` into change synchronization.
   Use `RefreshExisting` to incorporate changes to existing files or threads.
 - If only the new vector index is missing, existing raw/text artifacts from the full-text run can be reused.
@@ -99,7 +104,9 @@ that even an initial remote scan never downloads already known content unnecessa
 - `CacheDirectory`: caller-selected storage for raw data, text artifacts and source-specific cache files.
 - `Collection`, `RunId`, `TargetId`, `IndexProfile`: explicit processing and target context.
   `TargetId` identifies the concrete index target, including backend/endpoint and database, without containing secrets.
-- `SourceLoadingMode` and `SourcesFile` or normalized source requests. Credentials are protected runtime inputs/references.
+- `SourceLoadingMode` and `SourcesFile` or normalized source requests. Source credentials are supplied per row in the sources workbook (`ConfluenceSources.UserName`/`Password`,
+  `ImapAutoSources.Password`, `ImapManualSources.Password`), preferably as local `$Vault::...` references.
+  They are no longer inputs of the knowledge solution/base flows; resolve references when opening the connection.
 - Result: `RunId`, candidate/job counts, `DiscoveryCompleted` and error state. An optional small `Sources` output
   supports standalone use; large document contents are not transported as ResponseJson collections.
 

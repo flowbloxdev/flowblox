@@ -26,6 +26,11 @@ public sealed class LocalAISetupTransactionTests
         var options = FlowBloxOptions.GetOptionInstance();
         options.InitDefaults(false);
         var protocolOption = options.GetOption(OptionsConstants.PathsDeepCopierProtocolDir);
+        var providerOption = options.GetOption(OptionsConstants.AIOnnxProvider);
+        var previousProvider = providerOption.PersistentValue;
+        var previousPlaceholderEnabled = providerOption.IsPlaceholderEnabled;
+        providerOption.PersistentValue = "Default";
+        providerOption.IsPlaceholderEnabled = true;
         var previousProtocolDirectory = protocolOption.Value;
         protocolOption.Value = Path.Combine(Path.GetTempPath(), "FlowBloxLocalAITransactionTests");
         var transaction = new PropertyViewTransactionManager();
@@ -43,17 +48,16 @@ public sealed class LocalAISetupTransactionTests
 
             var setup = new LocalAISetup(project, original, LocalAIModel.Qwen3Instruct, _ => "synthetic script");
             setup.Prepare();
-            setup.ConfigureProvider();
             setup.ConfigureInputFile();
             setup.ConfigureBlock();
 
             Assert.AreEqual("Before", original.ModelFolder);
             Assert.AreEqual(setup.ModelFolder, working.ModelFolder);
             Assert.AreEqual(AiExecutionProviders.Default, working.Resolve(block => block.AiExecutionProvider));
-            Assert.AreSame(setup.ProviderField, opened.Registry.GetUserFields().Single());
-            Assert.AreSame(setup.ProviderField, project.FlowBloxRegistry.GetUserFields().Single());
-            setup.ProviderField.StringValue = "DirectML";
-            Assert.AreEqual(AiExecutionProviders.DirectML, working.Resolve(block => block.AiExecutionProvider));
+            Assert.IsEmpty(opened.Registry.GetUserFields().ToList());
+            Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
+            providerOption.PersistentValue = "DirectML";
+            Assert.AreEqual(AiExecutionProviders.DirectML, working.AiExecutionProvider);
 
             if (commit)
                 transaction.Commit(original, working);
@@ -61,16 +65,18 @@ public sealed class LocalAISetupTransactionTests
                 transaction.Cancel();
 
             Assert.AreEqual(commit ? setup.ModelFolder : "Before", original.ModelFolder);
-            Assert.AreEqual(commit, original.PropertySelectedFieldMap.ContainsKey(nameof(original.AiExecutionProvider)));
-            Assert.AreSame(setup.ProviderField, project.FlowBloxRegistry.GetUserFields().Single());
+            Assert.IsFalse(original.PropertySelectedFieldMap.ContainsKey(nameof(original.AiExecutionProvider)));
+            Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
             Assert.AreEqual(1, project.InputFiles.Count);
-            StringAssert.Contains(project.InputFiles.Single().Command, setup.ProviderField.FullyQualifiedName);
+            StringAssert.Contains(project.InputFiles.Single().Command, LocalAISetup.GlobalProviderReference);
         }
         finally
         {
             transaction.Cancel();
             FlowBloxProjectManager.Instance.ActiveProject = previousProject;
             protocolOption.Value = previousProtocolDirectory;
+            providerOption.PersistentValue = previousProvider;
+            providerOption.IsPlaceholderEnabled = previousPlaceholderEnabled;
         }
     }
 }

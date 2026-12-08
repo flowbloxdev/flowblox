@@ -19,9 +19,15 @@
         },
         "UserField": true,
         "UserFieldType": "Memory",
+        "Index": null,
         "StringValue": "SW52b2ljZSBudW1iZXI6IElOVi0xMDAxDQpEYXRlOiBKdWx5IDE1LCAyMDI1DQpDdXN0b21lcjogSm9obiBTbWl0aA0KDQpJdGVtczoNCg0KMnggVVNCLUMgQ2FibGUg4oCTICQ5Ljk5IGVhY2gNCjF4IFdpcmVsZXNzIE1vdXNlIOKAkyAkMjQuNTANCg0KU3VidG90YWw6ICQ0NC40OA0KVGF4OiAkMy41Ng0KVG90YWw6ICQ0OC4wNA==",
-        "StoreValueLocally": false,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": true,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -35,10 +41,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
-        "Version": "1.0.0.0",
-        "LoVType": "Suggestion",
-        "IsRequiredAtRuntimeStartup": true,
-        "ClearOnRuntimeStart": false
+        "Version": "1.0.0.0"
       },
       {
         "$id": "4",
@@ -55,9 +58,15 @@
         },
         "UserField": true,
         "UserFieldType": "Memory",
+        "Index": null,
         "StringValue": "SW52b2ljZSBudW1iZXI6IElOVi0xMDAyDQpEYXRlOiBKdWx5IDE4LCAyMDI1DQpDdXN0b21lcjogRW1pbHkgSm9obnNvbg0KDQpJdGVtcyBQdXJjaGFzZWQ6DQoNCjN4IE5vdGVib29rIChBNSkg4oCTICQ0LjIwIGVhY2gNCg0KNXggQmFsbHBvaW50IFBlbiDigJMgJDEuMTAgZWFjaA0KDQoxeCBEZXNrIE9yZ2FuaXplciDigJMgJDEyLjc1DQoNClN1YnRvdGFsOiAkMzUuNTUNClRheCAoNyUpOiAkMi40OQ0KVG90YWwgQW1vdW50OiAkMzguMDQ=",
-        "StoreValueLocally": false,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": true,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -71,10 +80,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
-        "Version": "1.0.0.0",
-        "LoVType": "Suggestion",
-        "IsRequiredAtRuntimeStartup": true,
-        "ClearOnRuntimeStart": false
+        "Version": "1.0.0.0"
       },
       {
         "$id": "6",
@@ -91,9 +97,15 @@
         },
         "UserField": true,
         "UserFieldType": "Memory",
+        "Index": null,
         "StringValue": "SW52b2ljZSAzOiBJTlYtMTAwMw0KRGF0ZTogSnVseSAyMiwgMjAyNQ0KQ3VzdG9tZXI6IE1pY2hhZWwgTGVlDQoNClByb2R1Y3QgTGlzdDoNCg0KMXggQmx1ZXRvb3RoIFNwZWFrZXIg4oCTICQzOS45MA0KDQoyeCBBQSBSZWNoYXJnZWFibGUgQmF0dGVyeSBQYWNrcyDigJMgJDExLjMwIGVhY2gNCg0KMXggQ2hhcmdpbmcgU3RhdGlvbiDigJMgJDE4LjYwDQoNClN1YnRvdGFsOiAkODEuMTANClRheDogJDYuNDkNClRvdGFsIEFtb3VudDogJDg3LjU5",
-        "StoreValueLocally": false,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": true,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -107,10 +119,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
-        "Version": "1.0.0.0",
-        "LoVType": "Suggestion",
-        "IsRequiredAtRuntimeStartup": true,
-        "ClearOnRuntimeStart": false
+        "Version": "1.0.0.0"
       }
     ]
   },
@@ -132,8 +141,14 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -165,6 +180,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "11",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "8"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -177,7 +205,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "11",
+                "$id": "12",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.SequenceFlow.StartFlowBlock, FlowBlox.Core",
                 "OverriddenNotificationEntries": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
@@ -194,6 +222,7 @@
                 },
                 "AssociatedIterationContext": null,
                 "InputIgnoreDuplicates": false,
+                "AutomaticInputBehaviorAssignment": true,
                 "InputBehaviorAssignments": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
                   "$values": []
@@ -221,14 +250,15 @@
           },
           "AssociatedIterationContext": null,
           "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
           "InputBehaviorAssignments": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "12",
+                "$id": "13",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "11"
+                  "$ref": "12"
                 },
                 "Behavior": "Cross"
               }
@@ -261,7 +291,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": [
             {
-              "$id": "13",
+              "$id": "14",
               "$type": "FlowBlox.Core.Models.Components.Modifier.Base64ToTextModifier, FlowBlox.Core",
               "EncodingName": "Default"
             }
@@ -270,7 +300,7 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "14",
+        "$id": "15",
         "$type": "FlowBlox.Core.Models.Components.IO.MemoryObject, FlowBlox.Core",
         "Field": {
           "$ref": "8"
@@ -288,7 +318,7 @@
         "$ref": "2"
       },
       {
-        "$id": "15",
+        "$id": "16",
         "$type": "FlowBlox.Core.Models.Components.IO.MemoryObject, FlowBlox.Core",
         "Field": {
           "$ref": "2"
@@ -306,7 +336,7 @@
         "$ref": "4"
       },
       {
-        "$id": "16",
+        "$id": "17",
         "$type": "FlowBlox.Core.Models.Components.IO.MemoryObject, FlowBlox.Core",
         "Field": {
           "$ref": "4"
@@ -324,7 +354,7 @@
         "$ref": "6"
       },
       {
-        "$id": "17",
+        "$id": "18",
         "$type": "FlowBlox.Core.Models.Components.IO.MemoryObject, FlowBlox.Core",
         "Field": {
           "$ref": "6"
@@ -339,11 +369,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "18",
+        "$id": "19",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "InvoiceNumber",
         "FieldType": {
-          "$id": "19",
+          "$id": "20",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -353,14 +383,20 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "20",
+          "$id": "21",
           "$type": "FlowBlox.Core.Models.FlowBlocks.AI.OnnxQAFlowBlock, FlowBlox.Core",
           "ModelFolder": "$Options::AI.Onnx.QA.ModelRootDirectory\\mdeberta-v3-base-squad2",
           "Question": "According to the text, what is the exact invoice number?",
@@ -369,10 +405,10 @@
           "DocumentStride": 128,
           "MaxAnswerLength": 30,
           "AllowNoAnswer": false,
-          "NoAnswerThreshold": 0,
+          "NoAnswerThreshold": 0.0,
           "Name": "OnnxQuestionAnswering_InvoiceNumber",
           "ResultField": {
-            "$ref": "18"
+            "$ref": "19"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -380,6 +416,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "22",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "19"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -398,11 +447,12 @@
           },
           "AssociatedIterationContext": null,
           "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
           "InputBehaviorAssignments": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "21",
+                "$id": "23",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "10"
@@ -445,11 +495,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "22",
+        "$id": "24",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "TotalAmount",
         "FieldType": {
-          "$id": "23",
+          "$id": "25",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -459,14 +509,20 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "24",
+          "$id": "26",
           "$type": "FlowBlox.Core.Models.FlowBlocks.AI.OnnxQAFlowBlock, FlowBlox.Core",
           "ModelFolder": "$Options::AI.Onnx.QA.ModelRootDirectory\\mdeberta-v3-base-squad2",
           "Question": "According to the text, what is the exact total amount of the invoice?",
@@ -475,10 +531,10 @@
           "DocumentStride": 128,
           "MaxAnswerLength": 30,
           "AllowNoAnswer": false,
-          "NoAnswerThreshold": 0,
+          "NoAnswerThreshold": 0.0,
           "Name": "OnnxQuestionAnswering_TotalAmount",
           "ResultField": {
-            "$ref": "22"
+            "$ref": "24"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -486,6 +542,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "27",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "24"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -504,11 +573,12 @@
           },
           "AssociatedIterationContext": null,
           "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
           "InputBehaviorAssignments": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "25",
+                "$id": "28",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "10"
@@ -551,11 +621,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "26",
+        "$id": "29",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "Customer",
         "FieldType": {
-          "$id": "27",
+          "$id": "30",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -565,14 +635,20 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "28",
+          "$id": "31",
           "$type": "FlowBlox.Core.Models.FlowBlocks.AI.OnnxQAFlowBlock, FlowBlox.Core",
           "ModelFolder": "$Options::AI.Onnx.QA.ModelRootDirectory\\mdeberta-v3-base-squad2",
           "Question": "What is the customer name?",
@@ -581,10 +657,10 @@
           "DocumentStride": 128,
           "MaxAnswerLength": 30,
           "AllowNoAnswer": false,
-          "NoAnswerThreshold": 0,
+          "NoAnswerThreshold": 0.0,
           "Name": "OnnxQuestionAnswering_Customer",
           "ResultField": {
-            "$ref": "26"
+            "$ref": "29"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -592,6 +668,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "32",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "29"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -610,11 +699,12 @@
           },
           "AssociatedIterationContext": null,
           "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
           "InputBehaviorAssignments": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "29",
+                "$id": "33",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "10"
@@ -657,36 +747,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "30",
-        "$type": "FlowBlox.Core.Models.Components.IO.FileObject, FlowBlox.Core",
-        "FilePath": "$Project::OutputDirectory\\AI_QA_Output.xlsx",
-        "Name": "FileObject_QAOutput",
-        "RequiredFields": {
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
-          "$values": []
-        },
-        "Version": "1.0.0.0"
-      },
-      {
-        "$id": "31",
-        "$type": "FlowBlox.Core.Models.Components.IO.ExcelTable, FlowBlox.Core",
-        "DataSource": {
-          "$ref": "30"
-        },
-        "FirstRowHeader": true,
-        "Name": "ExcelTable_QAOutput",
-        "RequiredFields": {
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
-          "$values": []
-        },
-        "Version": "1.0.0.0"
-      },
-      {
-        "$id": "32",
+        "$id": "34",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "Success",
         "FieldType": {
-          "$id": "33",
+          "$id": "35",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -696,49 +761,77 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "34",
+          "$id": "36",
           "$type": "FlowBlox.Core.Models.FlowBlocks.IO.TableWriterFlowBlock, FlowBlox.Core",
           "ReferencedTable": {
-            "$ref": "31"
+            "$id": "37",
+            "$type": "FlowBlox.Core.Models.Components.IO.ExcelTable, FlowBlox.Core",
+            "WorksheetName": null,
+            "WorksheetIndex": 0,
+            "DataSource": {
+              "$id": "38",
+              "$type": "FlowBlox.Core.Models.Components.IO.FileObject, FlowBlox.Core",
+              "FilePath": "$Project::OutputDirectory\\AI_QA_Output.xlsx",
+              "Name": "FileObject_QAOutput",
+              "RequiredFields": {
+                "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
+                "$values": []
+              },
+              "Version": "1.0.0.0"
+            },
+            "FirstRowHeader": true,
+            "Name": "ExcelTable_QAOutput",
+            "RequiredFields": {
+              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
+              "$values": []
+            },
+            "Version": "1.0.0.0"
           },
           "CreateNewDatasets": true,
           "UpdateExistingDatasets": true,
           "ClearOnRuntimeStart": false,
+          "WriteOnRuntimeFinished": false,
           "TableColumnDefinitions": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.IO.TableColumnDefinition, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "35",
+                "$id": "39",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.IO.TableColumnDefinition, FlowBlox.Core",
                 "Field": {
-                  "$ref": "18"
+                  "$ref": "19"
                 },
                 "IsRequired": true,
                 "IsKeyColumn": true,
                 "ColumnName": "InvoiceNumber"
               },
               {
-                "$id": "36",
+                "$id": "40",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.IO.TableColumnDefinition, FlowBlox.Core",
                 "Field": {
-                  "$ref": "22"
+                  "$ref": "24"
                 },
                 "IsRequired": false,
                 "IsKeyColumn": false,
                 "ColumnName": "TotalAmount"
               },
               {
-                "$id": "37",
+                "$id": "41",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.IO.TableColumnDefinition, FlowBlox.Core",
                 "Field": {
-                  "$ref": "26"
+                  "$ref": "29"
                 },
                 "IsRequired": false,
                 "IsKeyColumn": false,
@@ -748,7 +841,7 @@
           },
           "Name": "TableWriter_0",
           "ResultField": {
-            "$ref": "32"
+            "$ref": "34"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -756,11 +849,24 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "42",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "34"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "1279, 270",
+          "Location": "1279, 266",
           "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -768,42 +874,43 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "20"
+                "$ref": "21"
               },
               {
-                "$ref": "24"
+                "$ref": "26"
               },
               {
-                "$ref": "28"
+                "$ref": "31"
               }
             ]
           },
           "AssociatedIterationContext": null,
           "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
           "InputBehaviorAssignments": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "38",
+                "$id": "43",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "20"
+                  "$ref": "21"
                 },
                 "Behavior": "Cross"
               },
               {
-                "$id": "39",
+                "$id": "44",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "24"
+                  "$ref": "26"
                 },
                 "Behavior": "Cross"
               },
               {
-                "$id": "40",
+                "$id": "45",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "28"
+                  "$ref": "31"
                 },
                 "Behavior": "Cross"
               }
@@ -826,7 +933,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "18"
+                "$ref": "19"
               }
             ]
           },
@@ -841,6 +948,12 @@
           "$values": []
         },
         "Version": "1.0.0.0"
+      },
+      {
+        "$ref": "38"
+      },
+      {
+        "$ref": "37"
       }
     ]
   },
@@ -848,22 +961,22 @@
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.Private.CoreLib",
     "$values": [
       {
-        "$ref": "11"
+        "$ref": "12"
       },
       {
         "$ref": "10"
       },
       {
-        "$ref": "20"
+        "$ref": "21"
       },
       {
-        "$ref": "24"
+        "$ref": "26"
       },
       {
-        "$ref": "28"
+        "$ref": "31"
       },
       {
-        "$ref": "34"
+        "$ref": "36"
       }
     ]
   },
@@ -871,7 +984,13 @@
   "ProjectName": "ONNX QA Multiple Invoices",
   "Author": "",
   "ProjectDescription": "Processes multiple sample invoice texts with a local ONNX question-answering model and extracts the invoice number, customer name, and total amount from each invoice. The results are written to an Excel workbook, and an included Python script helps prepare the required model.",
-  "Notice": "",
+  "UseProjectDescriptionForProjectSpace": true,
+  "AssistantMetadata": {
+    "$id": "46",
+    "$type": "FlowBlox.Core.Models.Project.AssistantMetadata, FlowBlox.Core",
+    "ShortDescription": ""
+  },
+  "Notice": "## ONNX provider\n\nThe ONNX execution provider is read exclusively from `$Options::AI.Onnx.Provider` in the application options. Blocks display this value read-only; there is no project input or block override. Startup scripts receive the same option directly through `--provider`. Invalid settings fall back to CPU. GenAI bootstrap scripts select matching CPU/GPU weights; QA and embedding models use portable ONNX weights. Restart FlowBlox after changing its native provider.\n\nThe QA model uses portable ONNX weights. Its export script receives the selected runtime provider through `--provider`.\n",
   "GridSizeX": 3000,
   "GridSizeY": 1338,
   "AutoIncreaseGridSize": true,
@@ -883,12 +1002,14 @@
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Project.FlowBloxInputFile, FlowBlox.Core]], System.Private.CoreLib",
     "$values": [
       {
-        "$id": "41",
+        "$id": "47",
         "$type": "FlowBlox.Core.Models.Project.FlowBloxInputFile, FlowBlox.Core",
-        "RelativePath": "create_update_onnx_qa.py",
-        "ContentBase64": "IiIiRG93bmxvYWQgYW5kIGV4cG9ydCBhIEh1Z2dpbmcgRmFjZSBleHRyYWN0aXZlLVFBIGNoZWNrcG9pbnQgdG8gT05OWC4iIiINCg0KZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucw0KDQppbXBvcnQgYXJncGFyc2UKaW1wb3J0IHNodXRpbAppbXBvcnQgc3VicHJvY2Vzcw0KaW1wb3J0IHN5cw0KZnJvbSBwYXRobGliIGltcG9ydCBQYXRoDQoNCg0KREVGQVVMVF9NT0RFTF9JRCA9ICJ0aW1wYWwwbC9tZGViZXJ0YS12My1iYXNlLXNxdWFkMiIKREVGQVVMVF9NT0RFTF9ST09UID0gUGF0aC5ob21lKCkgLyAiLmZsb3dibG94IiAvICJvbm54IiAvICJxYSIKU0VOVEVOQ0VQSUVDRV9BU1NFVFMgPSB7CiAgICBERUZBVUxUX01PREVMX0lEOiAoIm1pY3Jvc29mdC9tZGViZXJ0YS12My1iYXNlIiwgInNwbS5tb2RlbCIpLAogICAgImRlZXBzZXQvZGViZXJ0YS12My1iYXNlLXNxdWFkMiI6ICgKICAgICAgICAibWljcm9zb2Z0L2RlYmVydGEtdjMtYmFzZSIsCiAgICAgICAgInNwbS5tb2RlbCIsCiAgICApLAogICAgImRlZXBzZXQveGxtLXJvYmVydGEtYmFzZS1zcXVhZDIiOiAoCiAgICAgICAgIkZhY2Vib29rQUkveGxtLXJvYmVydGEtYmFzZSIsCiAgICAgICAgInNlbnRlbmNlcGllY2UuYnBlLm1vZGVsIiwKICAgICksCn0KVE9LRU5JWkVSX1NPVVJDRVMgPSB7CiAgICBtb2RlbF9pZDogcmVwb3NpdG9yeQogICAgZm9yIG1vZGVsX2lkLCAocmVwb3NpdG9yeSwgXykgaW4gU0VOVEVOQ0VQSUVDRV9BU1NFVFMuaXRlbXMoKQp9ClRPS0VOSVpFUl9TT1VSQ0VTLnVwZGF0ZSh7CiAgICAiZGVlcHNldC9nZWxlY3RyYS1iYXNlLWdlcm1hbnF1YWQiOiAiZGVlcHNldC9nZWxlY3RyYS1iYXNlIiwKfSkKUkVRVUlSRURfTU9ERUxfRklMRVMgPSAoIm1vZGVsLm9ubngiLCAiY29uZmlnLmpzb24iKQpSRVFVSVJFRF9UT0tFTklaRVJfTUVUQURBVEFfRklMRVMgPSAoInRva2VuaXplcl9jb25maWcuanNvbiIsKQoNCg0KZGVmIGRlcGVuZGVuY2llcygpOg0KICAgIHRyeToNCiAgICAgICAgZnJvbSBodWdnaW5nZmFjZV9odWIgaW1wb3J0IGhmX2h1Yl9kb3dubG9hZAogICAgICAgIGZyb20gb3B0aW11bS5leHBvcnRlcnMub25ueCBpbXBvcnQgbWFpbl9leHBvcnQKICAgICAgICBmcm9tIHRyYW5zZm9ybWVycyBpbXBvcnQgQXV0b1Rva2VuaXplcgogICAgZXhjZXB0IEltcG9ydEVycm9yOg0KICAgICAgICBwcmludCgiSW5zdGFsbGluZyBPcHRpbXVtIE9OTlggYW5kIGl0cyBPTk5YIFJ1bnRpbWUgZGVwZW5kZW5jaWVzLi4uIiwgZmx1c2g9VHJ1ZSkNCiAgICAgICAgc3VicHJvY2Vzcy5jaGVja19jYWxsKA0KICAgICAgICAgICAgWw0KICAgICAgICAgICAgICAgIHN5cy5leGVjdXRhYmxlLA0KICAgICAgICAgICAgICAgICItbSIsDQogICAgICAgICAgICAgICAgInBpcCIsDQogICAgICAgICAgICAgICAgImluc3RhbGwiLA0KICAgICAgICAgICAgICAgICItLXVwZ3JhZGUiLA0KICAgICAgICAgICAgICAgICJvcHRpbXVtLW9ubnhbb25ueHJ1bnRpbWVdIiwNCiAgICAgICAgICAgIF0NCiAgICAgICAgKQ0KICAgICAgICBmcm9tIGh1Z2dpbmdmYWNlX2h1YiBpbXBvcnQgaGZfaHViX2Rvd25sb2FkCiAgICAgICAgZnJvbSBvcHRpbXVtLmV4cG9ydGVycy5vbm54IGltcG9ydCBtYWluX2V4cG9ydAogICAgICAgIGZyb20gdHJhbnNmb3JtZXJzIGltcG9ydCBBdXRvVG9rZW5pemVyCgogICAgcmV0dXJuIG1haW5fZXhwb3J0LCBoZl9odWJfZG93bmxvYWQsIEF1dG9Ub2tlbml6ZXIKDQoNCmRlZiBwYXJzZV9hcmdzKCk6DQogICAgcGFyc2VyID0gYXJncGFyc2UuQXJndW1lbnRQYXJzZXIoDQogICAgICAgIGRlc2NyaXB0aW9uPSJFeHBvcnQgYW4gZXh0cmFjdGl2ZSBxdWVzdGlvbi1hbnN3ZXJpbmcgbW9kZWwgZm9yIEZsb3dCbG94LiINCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgNCiAgICAgICAgIi0tbW9kZWwtaWQiLA0KICAgICAgICBkZWZhdWx0PURFRkFVTFRfTU9ERUxfSUQsDQogICAgICAgIGhlbHA9ZiJIdWdnaW5nIEZhY2UgbW9kZWwgSUQgKGRlZmF1bHQ6IHtERUZBVUxUX01PREVMX0lEfSkuIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgKICAgICAgICAiLS1vdXRwdXQtZGlyZWN0b3J5IiwKICAgICAgICAiLS10YXJnZXQiLA0KICAgICAgICBkZXN0PSJvdXRwdXRfZGlyZWN0b3J5IiwNCiAgICAgICAgdHlwZT1QYXRoLA0KICAgICAgICBoZWxwPSJFeGFjdCBkZXN0aW5hdGlvbiBtb2RlbCBkaXJlY3RvcnkuIE92ZXJyaWRlcyAtLW1vZGVsLXJvb3QtZGlyZWN0b3J5LiIsCiAgICApCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KAogICAgICAgICItLW1vZGVsLXJvb3QtZGlyZWN0b3J5IiwKICAgICAgICB0eXBlPVBhdGgsCiAgICAgICAgZGVmYXVsdD1ERUZBVUxUX01PREVMX1JPT1QsCiAgICAgICAgaGVscD0oCiAgICAgICAgICAgICJSb290IGRpcmVjdG9yeSBiZWxvdyB3aGljaCB0aGUgbW9kZWwtbmFtZSBmb2xkZXIgaXMgc3RvcmVkICIKICAgICAgICAgICAgZiIoZGVmYXVsdDoge0RFRkFVTFRfTU9ERUxfUk9PVH0pLiIKICAgICAgICApLAogICAgKQ0KICAgIHBhcnNlci5hZGRfYXJndW1lbnQoDQogICAgICAgICItLXNlbnRlbmNlcGllY2Utc291cmNlIiwNCiAgICAgICAgaGVscD0iT3B0aW9uYWwgcmVwb3NpdG9yeSBmcm9tIHdoaWNoIHNwbS5tb2RlbCBtdXN0IGJlIGNvcGllZCBhZnRlciBleHBvcnQuIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgKICAgICAgICAiLS1zZW50ZW5jZXBpZWNlLWZpbGVuYW1lIiwKICAgICAgICBoZWxwPSJTZW50ZW5jZVBpZWNlIGFzc2V0IG5hbWUuIERlZmF1bHRzIHRvIHRoZSBrbm93biBtb2RlbCBhc3NldCBvciBzcG0ubW9kZWwuIiwKICAgICkKICAgIHJldHVybiBwYXJzZXIucGFyc2VfYXJncygpDQoNCg0KZGVmIGhhc19zdXBwb3J0ZWRfdG9rZW5pemVyKHRhcmdldDogUGF0aCkgLT4gYm9vbDoKICAgIHNpbmdsZV9maWxlX3Rva2VuaXplcnMgPSAoCiAgICAgICAgInZvY2FiLnR4dCIsCiAgICAgICAgInNwbS5tb2RlbCIsCiAgICAgICAgInNlbnRlbmNlcGllY2UuYnBlLm1vZGVsIiwKICAgICAgICAidG9rZW5pemVyLm1vZGVsIiwKICAgICkKICAgIHJldHVybiBhbnkoKHRhcmdldCAvIG5hbWUpLmlzX2ZpbGUoKSBmb3IgbmFtZSBpbiBzaW5nbGVfZmlsZV90b2tlbml6ZXJzKSBvciAoCiAgICAgICAgKHRhcmdldCAvICJ2b2NhYi5qc29uIikuaXNfZmlsZSgpIGFuZCAodGFyZ2V0IC8gIm1lcmdlcy50eHQiKS5pc19maWxlKCkKICAgICkKCgpkZWYgaXNfY29tcGxldGVfbW9kZWwodGFyZ2V0OiBQYXRoKSAtPiBib29sOgogICAgcmV0dXJuICgKICAgICAgICBoYXNfZXhwb3J0ZWRfbW9kZWwodGFyZ2V0KQogICAgICAgIGFuZCBoYXNfdG9rZW5pemVyX21ldGFkYXRhKHRhcmdldCkKICAgICAgICBhbmQgaGFzX3N1cHBvcnRlZF90b2tlbml6ZXIodGFyZ2V0KQogICAgKQoKCmRlZiBoYXNfZXhwb3J0ZWRfbW9kZWwodGFyZ2V0OiBQYXRoKSAtPiBib29sOgogICAgcmV0dXJuIGFsbCgodGFyZ2V0IC8gbmFtZSkuaXNfZmlsZSgpIGZvciBuYW1lIGluIFJFUVVJUkVEX01PREVMX0ZJTEVTKQoKCmRlZiBoYXNfdG9rZW5pemVyX21ldGFkYXRhKHRhcmdldDogUGF0aCkgLT4gYm9vbDoKICAgIHJldHVybiBhbGwoCiAgICAgICAgKHRhcmdldCAvIG5hbWUpLmlzX2ZpbGUoKSBmb3IgbmFtZSBpbiBSRVFVSVJFRF9UT0tFTklaRVJfTUVUQURBVEFfRklMRVMKICAgICkKDQoNCmRlZiBtYWluKCkgLT4gTm9uZToNCiAgICBhcmdzID0gcGFyc2VfYXJncygpDQogICAgbW9kZWxfbmFtZSA9IGFyZ3MubW9kZWxfaWQucnN0cmlwKCIvIikucnNwbGl0KCIvIiwgMSlbLTFdDQogICAgdGFyZ2V0ID0gYXJncy5vdXRwdXRfZGlyZWN0b3J5IG9yIChhcmdzLm1vZGVsX3Jvb3RfZGlyZWN0b3J5IC8gbW9kZWxfbmFtZSkKICAgIHRhcmdldCA9IHRhcmdldC5leHBhbmR1c2VyKCkucmVzb2x2ZSgpCiAgICBpZiBpc19jb21wbGV0ZV9tb2RlbCh0YXJnZXQpOgogICAgICAgIHByaW50KGYiT05OWCBRQSBtb2RlbCBpcyBhbHJlYWR5IGF2YWlsYWJsZSBpbjoge3RhcmdldH0iLCBmbHVzaD1UcnVlKQogICAgICAgIHJldHVybgoKICAgIHRhcmdldC5ta2RpcihwYXJlbnRzPVRydWUsIGV4aXN0X29rPVRydWUpCg0KICAgIGtub3duX3NlbnRlbmNlcGllY2VfYXNzZXQgPSBTRU5URU5DRVBJRUNFX0FTU0VUUy5nZXQoYXJncy5tb2RlbF9pZCkKICAgIHNlbnRlbmNlcGllY2Vfc291cmNlID0gYXJncy5zZW50ZW5jZXBpZWNlX3NvdXJjZSBvciAoCiAgICAgICAga25vd25fc2VudGVuY2VwaWVjZV9hc3NldFswXSBpZiBrbm93bl9zZW50ZW5jZXBpZWNlX2Fzc2V0IGVsc2UgTm9uZQogICAgKQogICAgc2VudGVuY2VwaWVjZV9maWxlbmFtZSA9IGFyZ3Muc2VudGVuY2VwaWVjZV9maWxlbmFtZSBvciAoCiAgICAgICAga25vd25fc2VudGVuY2VwaWVjZV9hc3NldFsxXQogICAgICAgIGlmIGtub3duX3NlbnRlbmNlcGllY2VfYXNzZXQKICAgICAgICBlbHNlICJzcG0ubW9kZWwiCiAgICApCiAgICBtYWluX2V4cG9ydCwgaGZfaHViX2Rvd25sb2FkLCBhdXRvX3Rva2VuaXplciA9IGRlcGVuZGVuY2llcygpCiAgICBpZiBub3QgaGFzX2V4cG9ydGVkX21vZGVsKHRhcmdldCk6CiAgICAgICAgcHJpbnQoZiJFeHBvcnRpbmcge2FyZ3MubW9kZWxfaWR9IHRvIHt0YXJnZXR9Li4uIiwgZmx1c2g9VHJ1ZSkKICAgICAgICBtYWluX2V4cG9ydCgKICAgICAgICAgICAgbW9kZWxfbmFtZV9vcl9wYXRoPWFyZ3MubW9kZWxfaWQsCiAgICAgICAgICAgIG91dHB1dD10YXJnZXQsCiAgICAgICAgICAgIHRhc2s9InF1ZXN0aW9uLWFuc3dlcmluZyIsCiAgICAgICAgKQogICAgZWxzZToKICAgICAgICBwcmludChmIlVzaW5nIGV4aXN0aW5nIE9OTlggbW9kZWwgaW46IHt0YXJnZXR9IiwgZmx1c2g9VHJ1ZSkKCiAgICB0b2tlbml6ZXJfc291cmNlID0gKAogICAgICAgIGFyZ3Muc2VudGVuY2VwaWVjZV9zb3VyY2UKICAgICAgICBvciBUT0tFTklaRVJfU09VUkNFUy5nZXQoYXJncy5tb2RlbF9pZCwgYXJncy5tb2RlbF9pZCkKICAgICkKICAgIGlmIG5vdCBoYXNfdG9rZW5pemVyX21ldGFkYXRhKHRhcmdldCkgb3Igbm90IGhhc19zdXBwb3J0ZWRfdG9rZW5pemVyKHRhcmdldCk6CiAgICAgICAgcHJpbnQoZiJTYXZpbmcgdG9rZW5pemVyIGFzc2V0cyBmcm9tIHt0b2tlbml6ZXJfc291cmNlfS4uLiIsIGZsdXNoPVRydWUpCiAgICAgICAgdG9rZW5pemVyID0gYXV0b190b2tlbml6ZXIuZnJvbV9wcmV0cmFpbmVkKHRva2VuaXplcl9zb3VyY2UpCiAgICAgICAgdG9rZW5pemVyLnNhdmVfcHJldHJhaW5lZCh0YXJnZXQpCgogICAgc2VudGVuY2VwaWVjZV90YXJnZXQgPSB0YXJnZXQgLyBzZW50ZW5jZXBpZWNlX2ZpbGVuYW1lCiAgICBpZiBzZW50ZW5jZXBpZWNlX3NvdXJjZSBhbmQgbm90IHNlbnRlbmNlcGllY2VfdGFyZ2V0LmlzX2ZpbGUoKToKICAgICAgICBzb3VyY2UgPSBoZl9odWJfZG93bmxvYWQoCiAgICAgICAgICAgIHJlcG9faWQ9c2VudGVuY2VwaWVjZV9zb3VyY2UsCiAgICAgICAgICAgIGZpbGVuYW1lPXNlbnRlbmNlcGllY2VfZmlsZW5hbWUsCiAgICAgICAgKQogICAgICAgIHNodXRpbC5jb3B5Mihzb3VyY2UsIHNlbnRlbmNlcGllY2VfdGFyZ2V0KQoKICAgIHJlcXVpcmVkX2ZpbGVzID0gUkVRVUlSRURfTU9ERUxfRklMRVMgKyBSRVFVSVJFRF9UT0tFTklaRVJfTUVUQURBVEFfRklMRVMKICAgIG1pc3NpbmcgPSBbbmFtZSBmb3IgbmFtZSBpbiByZXF1aXJlZF9maWxlcyBpZiBub3QgKHRhcmdldCAvIG5hbWUpLmlzX2ZpbGUoKV0KICAgIGlmIG1pc3Npbmc6DQogICAgICAgIHJhaXNlIFJ1bnRpbWVFcnJvcihmIkV4cG9ydCBpbmNvbXBsZXRlOyBtaXNzaW5nOiB7JywgJy5qb2luKG1pc3NpbmcpfSIpDQogICAgaWYgbm90IGhhc19zdXBwb3J0ZWRfdG9rZW5pemVyKHRhcmdldCk6DQogICAgICAgIHJhaXNlIFJ1bnRpbWVFcnJvcigNCiAgICAgICAgICAgICJFeHBvcnQgaW5jb21wbGV0ZTsgbm8gc3VwcG9ydGVkIFdvcmRQaWVjZSwgYnl0ZS1sZXZlbCBCUEUgb3IgIg0KICAgICAgICAgICAgIlNlbnRlbmNlUGllY2UgdG9rZW5pemVyIGFzc2V0cyBmb3VuZC4iDQogICAgICAgICkNCg0KICAgIHByaW50KGYiT05OWCBRQSBtb2RlbCByZWFkeToge3RhcmdldH0iLCBmbHVzaD1UcnVlKQ0KICAgIHByaW50KCJTZWxlY3QgdGhpcyBkaXJlY3RvcnkgYXMgTW9kZWxGb2xkZXIgaW4gdGhlIE9OTlggUUEgRmxvd0Jsb2NrLiIsIGZsdXNoPVRydWUpDQoNCg0KaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoNCiAgICBtYWluKCkNCg==",
-        "SyncMode": "CreateIfNotExists",
-        "Command": "python \"$InputFile::Path\"",
+        "RelativePath": "export_onnx_qa_model.py",
+        "ContentBase64": "IiIiRG93bmxvYWQgYW5kIGV4cG9ydCBhIEh1Z2dpbmcgRmFjZSBleHRyYWN0aXZlLVFBIGNoZWNrcG9pbnQgdG8gT05OWC4iIiINCg0KZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucw0KDQppbXBvcnQgYXJncGFyc2UNCmltcG9ydCBzaHV0aWwNCmltcG9ydCBzdWJwcm9jZXNzDQppbXBvcnQgc3lzDQpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgNCg0KDQpERUZBVUxUX01PREVMX0lEID0gInRpbXBhbDBsL21kZWJlcnRhLXYzLWJhc2Utc3F1YWQyIg0KREVGQVVMVF9NT0RFTF9ST09UID0gUGF0aC5ob21lKCkgLyAiLmZsb3dibG94IiAvICJvbm54IiAvICJxYSINClNFTlRFTkNFUElFQ0VfQVNTRVRTID0gew0KICAgIERFRkFVTFRfTU9ERUxfSUQ6ICgibWljcm9zb2Z0L21kZWJlcnRhLXYzLWJhc2UiLCAic3BtLm1vZGVsIiksDQogICAgImRlZXBzZXQvZGViZXJ0YS12My1iYXNlLXNxdWFkMiI6ICgNCiAgICAgICAgIm1pY3Jvc29mdC9kZWJlcnRhLXYzLWJhc2UiLA0KICAgICAgICAic3BtLm1vZGVsIiwNCiAgICApLA0KICAgICJkZWVwc2V0L3hsbS1yb2JlcnRhLWJhc2Utc3F1YWQyIjogKA0KICAgICAgICAiRmFjZWJvb2tBSS94bG0tcm9iZXJ0YS1iYXNlIiwNCiAgICAgICAgInNlbnRlbmNlcGllY2UuYnBlLm1vZGVsIiwNCiAgICApLA0KfQ0KVE9LRU5JWkVSX1NPVVJDRVMgPSB7DQogICAgbW9kZWxfaWQ6IHJlcG9zaXRvcnkNCiAgICBmb3IgbW9kZWxfaWQsIChyZXBvc2l0b3J5LCBfKSBpbiBTRU5URU5DRVBJRUNFX0FTU0VUUy5pdGVtcygpDQp9DQpUT0tFTklaRVJfU09VUkNFUy51cGRhdGUoew0KICAgICJkZWVwc2V0L2dlbGVjdHJhLWJhc2UtZ2VybWFucXVhZCI6ICJkZWVwc2V0L2dlbGVjdHJhLWJhc2UiLA0KfSkNClJFUVVJUkVEX01PREVMX0ZJTEVTID0gKCJtb2RlbC5vbm54IiwgImNvbmZpZy5qc29uIikNClJFUVVJUkVEX1RPS0VOSVpFUl9NRVRBREFUQV9GSUxFUyA9ICgidG9rZW5pemVyX2NvbmZpZy5qc29uIiwpDQoNCg0KZGVmIGRlcGVuZGVuY2llcygpOg0KICAgIHRyeToNCiAgICAgICAgZnJvbSBodWdnaW5nZmFjZV9odWIgaW1wb3J0IGhmX2h1Yl9kb3dubG9hZA0KICAgICAgICBmcm9tIG9wdGltdW0uZXhwb3J0ZXJzLm9ubnggaW1wb3J0IG1haW5fZXhwb3J0DQogICAgICAgIGZyb20gdHJhbnNmb3JtZXJzIGltcG9ydCBBdXRvVG9rZW5pemVyDQogICAgZXhjZXB0IEltcG9ydEVycm9yOg0KICAgICAgICBwcmludCgiSW5zdGFsbGluZyBPcHRpbXVtIE9OTlggYW5kIGl0cyBPTk5YIFJ1bnRpbWUgZGVwZW5kZW5jaWVzLi4uIiwgZmx1c2g9VHJ1ZSkNCiAgICAgICAgc3VicHJvY2Vzcy5jaGVja19jYWxsKA0KICAgICAgICAgICAgWw0KICAgICAgICAgICAgICAgIHN5cy5leGVjdXRhYmxlLA0KICAgICAgICAgICAgICAgICItbSIsDQogICAgICAgICAgICAgICAgInBpcCIsDQogICAgICAgICAgICAgICAgImluc3RhbGwiLA0KICAgICAgICAgICAgICAgICItLXVwZ3JhZGUiLA0KICAgICAgICAgICAgICAgICJvcHRpbXVtLW9ubnhbb25ueHJ1bnRpbWVdIiwNCiAgICAgICAgICAgIF0NCiAgICAgICAgKQ0KICAgICAgICBmcm9tIGh1Z2dpbmdmYWNlX2h1YiBpbXBvcnQgaGZfaHViX2Rvd25sb2FkDQogICAgICAgIGZyb20gb3B0aW11bS5leHBvcnRlcnMub25ueCBpbXBvcnQgbWFpbl9leHBvcnQNCiAgICAgICAgZnJvbSB0cmFuc2Zvcm1lcnMgaW1wb3J0IEF1dG9Ub2tlbml6ZXINCg0KICAgIHJldHVybiBtYWluX2V4cG9ydCwgaGZfaHViX2Rvd25sb2FkLCBBdXRvVG9rZW5pemVyDQoNCg0KZGVmIG5vcm1hbGl6ZV9wcm92aWRlcih2YWx1ZTogc3RyKSAtPiBzdHI6DQogICAgdmFsdWUgPSB2YWx1ZS5sb3dlcigpDQogICAgcmV0dXJuICJjcHUiIGlmIHZhbHVlID09ICJkZWZhdWx0IiBlbHNlIHZhbHVlDQoNCg0KZGVmIHBhcnNlX2FyZ3MoKToNCiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigNCiAgICAgICAgZGVzY3JpcHRpb249IkV4cG9ydCBhbiBleHRyYWN0aXZlIHF1ZXN0aW9uLWFuc3dlcmluZyBtb2RlbCBmb3IgRmxvd0Jsb3guIg0KICAgICkNCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KA0KICAgICAgICAiLS1wcm92aWRlciIsDQogICAgICAgIHR5cGU9bm9ybWFsaXplX3Byb3ZpZGVyLA0KICAgICAgICBjaG9pY2VzPSgiY3B1IiwgImN1ZGEiLCAiZGlyZWN0bWwiKSwNCiAgICAgICAgZGVmYXVsdD0iY3B1IiwNCiAgICAgICAgaGVscD0iSW50ZW5kZWQgcnVudGltZSBwcm92aWRlciAoRGVmYXVsdC9DUFUsIENVREEsIERpcmVjdE1MKS4gRXhwb3J0IGlzIHBvcnRhYmxlOyBHUFUgcnVudGltZXMgYXJlIG1hbmFnZWQgYnkgRmxvd0Jsb3guIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgNCiAgICAgICAgIi0tbW9kZWwtaWQiLA0KICAgICAgICBkZWZhdWx0PURFRkFVTFRfTU9ERUxfSUQsDQogICAgICAgIGhlbHA9ZiJIdWdnaW5nIEZhY2UgbW9kZWwgSUQgKGRlZmF1bHQ6IHtERUZBVUxUX01PREVMX0lEfSkuIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgNCiAgICAgICAgIi0tb3V0cHV0LWRpcmVjdG9yeSIsDQogICAgICAgICItLXRhcmdldCIsDQogICAgICAgIGRlc3Q9Im91dHB1dF9kaXJlY3RvcnkiLA0KICAgICAgICB0eXBlPVBhdGgsDQogICAgICAgIGhlbHA9IkV4YWN0IGRlc3RpbmF0aW9uIG1vZGVsIGRpcmVjdG9yeS4gT3ZlcnJpZGVzIC0tbW9kZWwtcm9vdC1kaXJlY3RvcnkuIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgNCiAgICAgICAgIi0tbW9kZWwtcm9vdC1kaXJlY3RvcnkiLA0KICAgICAgICB0eXBlPVBhdGgsDQogICAgICAgIGRlZmF1bHQ9REVGQVVMVF9NT0RFTF9ST09ULA0KICAgICAgICBoZWxwPSgNCiAgICAgICAgICAgICJSb290IGRpcmVjdG9yeSBiZWxvdyB3aGljaCB0aGUgbW9kZWwtbmFtZSBmb2xkZXIgaXMgc3RvcmVkICINCiAgICAgICAgICAgIGYiKGRlZmF1bHQ6IHtERUZBVUxUX01PREVMX1JPT1R9KS4iDQogICAgICAgICksDQogICAgKQ0KICAgIHBhcnNlci5hZGRfYXJndW1lbnQoDQogICAgICAgICItLXNlbnRlbmNlcGllY2Utc291cmNlIiwNCiAgICAgICAgaGVscD0iT3B0aW9uYWwgcmVwb3NpdG9yeSBmcm9tIHdoaWNoIHNwbS5tb2RlbCBtdXN0IGJlIGNvcGllZCBhZnRlciBleHBvcnQuIiwNCiAgICApDQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgNCiAgICAgICAgIi0tc2VudGVuY2VwaWVjZS1maWxlbmFtZSIsDQogICAgICAgIGhlbHA9IlNlbnRlbmNlUGllY2UgYXNzZXQgbmFtZS4gRGVmYXVsdHMgdG8gdGhlIGtub3duIG1vZGVsIGFzc2V0IG9yIHNwbS5tb2RlbC4iLA0KICAgICkNCiAgICByZXR1cm4gcGFyc2VyLnBhcnNlX2FyZ3MoKQ0KDQoNCmRlZiBoYXNfc3VwcG9ydGVkX3Rva2VuaXplcih0YXJnZXQ6IFBhdGgpIC0+IGJvb2w6DQogICAgc2luZ2xlX2ZpbGVfdG9rZW5pemVycyA9ICgNCiAgICAgICAgInZvY2FiLnR4dCIsDQogICAgICAgICJzcG0ubW9kZWwiLA0KICAgICAgICAic2VudGVuY2VwaWVjZS5icGUubW9kZWwiLA0KICAgICAgICAidG9rZW5pemVyLm1vZGVsIiwNCiAgICApDQogICAgcmV0dXJuIGFueSgodGFyZ2V0IC8gbmFtZSkuaXNfZmlsZSgpIGZvciBuYW1lIGluIHNpbmdsZV9maWxlX3Rva2VuaXplcnMpIG9yICgNCiAgICAgICAgKHRhcmdldCAvICJ2b2NhYi5qc29uIikuaXNfZmlsZSgpIGFuZCAodGFyZ2V0IC8gIm1lcmdlcy50eHQiKS5pc19maWxlKCkNCiAgICApDQoNCg0KZGVmIGlzX2NvbXBsZXRlX21vZGVsKHRhcmdldDogUGF0aCkgLT4gYm9vbDoNCiAgICByZXR1cm4gKA0KICAgICAgICBoYXNfZXhwb3J0ZWRfbW9kZWwodGFyZ2V0KQ0KICAgICAgICBhbmQgaGFzX3Rva2VuaXplcl9tZXRhZGF0YSh0YXJnZXQpDQogICAgICAgIGFuZCBoYXNfc3VwcG9ydGVkX3Rva2VuaXplcih0YXJnZXQpDQogICAgKQ0KDQoNCmRlZiBoYXNfZXhwb3J0ZWRfbW9kZWwodGFyZ2V0OiBQYXRoKSAtPiBib29sOg0KICAgIHJldHVybiBhbGwoKHRhcmdldCAvIG5hbWUpLmlzX2ZpbGUoKSBmb3IgbmFtZSBpbiBSRVFVSVJFRF9NT0RFTF9GSUxFUykNCg0KDQpkZWYgaGFzX3Rva2VuaXplcl9tZXRhZGF0YSh0YXJnZXQ6IFBhdGgpIC0+IGJvb2w6DQogICAgcmV0dXJuIGFsbCgNCiAgICAgICAgKHRhcmdldCAvIG5hbWUpLmlzX2ZpbGUoKSBmb3IgbmFtZSBpbiBSRVFVSVJFRF9UT0tFTklaRVJfTUVUQURBVEFfRklMRVMNCiAgICApDQoNCg0KZGVmIG1haW4oKSAtPiBOb25lOg0KICAgIGFyZ3MgPSBwYXJzZV9hcmdzKCkNCiAgICBwcmludChmIlByZXBhcmluZyBwb3J0YWJsZSBPTk5YIFFBIG1vZGVsIGZvciBydW50aW1lIHByb3ZpZGVyOiB7YXJncy5wcm92aWRlcn0iLCBmbHVzaD1UcnVlKQ0KICAgIG1vZGVsX25hbWUgPSBhcmdzLm1vZGVsX2lkLnJzdHJpcCgiLyIpLnJzcGxpdCgiLyIsIDEpWy0xXQ0KICAgIHRhcmdldCA9IGFyZ3Mub3V0cHV0X2RpcmVjdG9yeSBvciAoYXJncy5tb2RlbF9yb290X2RpcmVjdG9yeSAvIG1vZGVsX25hbWUpDQogICAgdGFyZ2V0ID0gdGFyZ2V0LmV4cGFuZHVzZXIoKS5yZXNvbHZlKCkNCiAgICBpZiBpc19jb21wbGV0ZV9tb2RlbCh0YXJnZXQpOg0KICAgICAgICBwcmludChmIk9OTlggUUEgbW9kZWwgaXMgYWxyZWFkeSBhdmFpbGFibGUgaW46IHt0YXJnZXR9IiwgZmx1c2g9VHJ1ZSkNCiAgICAgICAgcmV0dXJuDQoNCiAgICB0YXJnZXQubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQ0KDQogICAga25vd25fc2VudGVuY2VwaWVjZV9hc3NldCA9IFNFTlRFTkNFUElFQ0VfQVNTRVRTLmdldChhcmdzLm1vZGVsX2lkKQ0KICAgIHNlbnRlbmNlcGllY2Vfc291cmNlID0gYXJncy5zZW50ZW5jZXBpZWNlX3NvdXJjZSBvciAoDQogICAgICAgIGtub3duX3NlbnRlbmNlcGllY2VfYXNzZXRbMF0gaWYga25vd25fc2VudGVuY2VwaWVjZV9hc3NldCBlbHNlIE5vbmUNCiAgICApDQogICAgc2VudGVuY2VwaWVjZV9maWxlbmFtZSA9IGFyZ3Muc2VudGVuY2VwaWVjZV9maWxlbmFtZSBvciAoDQogICAgICAgIGtub3duX3NlbnRlbmNlcGllY2VfYXNzZXRbMV0NCiAgICAgICAgaWYga25vd25fc2VudGVuY2VwaWVjZV9hc3NldA0KICAgICAgICBlbHNlICJzcG0ubW9kZWwiDQogICAgKQ0KICAgIG1haW5fZXhwb3J0LCBoZl9odWJfZG93bmxvYWQsIGF1dG9fdG9rZW5pemVyID0gZGVwZW5kZW5jaWVzKCkNCiAgICBpZiBub3QgaGFzX2V4cG9ydGVkX21vZGVsKHRhcmdldCk6DQogICAgICAgIHByaW50KGYiRXhwb3J0aW5nIHthcmdzLm1vZGVsX2lkfSB0byB7dGFyZ2V0fS4uLiIsIGZsdXNoPVRydWUpDQogICAgICAgIG1haW5fZXhwb3J0KA0KICAgICAgICAgICAgbW9kZWxfbmFtZV9vcl9wYXRoPWFyZ3MubW9kZWxfaWQsDQogICAgICAgICAgICBvdXRwdXQ9dGFyZ2V0LA0KICAgICAgICAgICAgdGFzaz0icXVlc3Rpb24tYW5zd2VyaW5nIiwNCiAgICAgICAgKQ0KICAgIGVsc2U6DQogICAgICAgIHByaW50KGYiVXNpbmcgZXhpc3RpbmcgT05OWCBtb2RlbCBpbjoge3RhcmdldH0iLCBmbHVzaD1UcnVlKQ0KDQogICAgdG9rZW5pemVyX3NvdXJjZSA9ICgNCiAgICAgICAgYXJncy5zZW50ZW5jZXBpZWNlX3NvdXJjZQ0KICAgICAgICBvciBUT0tFTklaRVJfU09VUkNFUy5nZXQoYXJncy5tb2RlbF9pZCwgYXJncy5tb2RlbF9pZCkNCiAgICApDQogICAgaWYgbm90IGhhc190b2tlbml6ZXJfbWV0YWRhdGEodGFyZ2V0KSBvciBub3QgaGFzX3N1cHBvcnRlZF90b2tlbml6ZXIodGFyZ2V0KToNCiAgICAgICAgcHJpbnQoZiJTYXZpbmcgdG9rZW5pemVyIGFzc2V0cyBmcm9tIHt0b2tlbml6ZXJfc291cmNlfS4uLiIsIGZsdXNoPVRydWUpDQogICAgICAgIHRva2VuaXplciA9IGF1dG9fdG9rZW5pemVyLmZyb21fcHJldHJhaW5lZCh0b2tlbml6ZXJfc291cmNlKQ0KICAgICAgICB0b2tlbml6ZXIuc2F2ZV9wcmV0cmFpbmVkKHRhcmdldCkNCg0KICAgIHNlbnRlbmNlcGllY2VfdGFyZ2V0ID0gdGFyZ2V0IC8gc2VudGVuY2VwaWVjZV9maWxlbmFtZQ0KICAgIGlmIHNlbnRlbmNlcGllY2Vfc291cmNlIGFuZCBub3Qgc2VudGVuY2VwaWVjZV90YXJnZXQuaXNfZmlsZSgpOg0KICAgICAgICBzb3VyY2UgPSBoZl9odWJfZG93bmxvYWQoDQogICAgICAgICAgICByZXBvX2lkPXNlbnRlbmNlcGllY2Vfc291cmNlLA0KICAgICAgICAgICAgZmlsZW5hbWU9c2VudGVuY2VwaWVjZV9maWxlbmFtZSwNCiAgICAgICAgKQ0KICAgICAgICBzaHV0aWwuY29weTIoc291cmNlLCBzZW50ZW5jZXBpZWNlX3RhcmdldCkNCg0KICAgIHJlcXVpcmVkX2ZpbGVzID0gUkVRVUlSRURfTU9ERUxfRklMRVMgKyBSRVFVSVJFRF9UT0tFTklaRVJfTUVUQURBVEFfRklMRVMNCiAgICBtaXNzaW5nID0gW25hbWUgZm9yIG5hbWUgaW4gcmVxdWlyZWRfZmlsZXMgaWYgbm90ICh0YXJnZXQgLyBuYW1lKS5pc19maWxlKCldDQogICAgaWYgbWlzc2luZzoNCiAgICAgICAgcmFpc2UgUnVudGltZUVycm9yKGYiRXhwb3J0IGluY29tcGxldGU7IG1pc3Npbmc6IHsnLCAnLmpvaW4obWlzc2luZyl9IikNCiAgICBpZiBub3QgaGFzX3N1cHBvcnRlZF90b2tlbml6ZXIodGFyZ2V0KToNCiAgICAgICAgcmFpc2UgUnVudGltZUVycm9yKA0KICAgICAgICAgICAgIkV4cG9ydCBpbmNvbXBsZXRlOyBubyBzdXBwb3J0ZWQgV29yZFBpZWNlLCBieXRlLWxldmVsIEJQRSBvciAiDQogICAgICAgICAgICAiU2VudGVuY2VQaWVjZSB0b2tlbml6ZXIgYXNzZXRzIGZvdW5kLiINCiAgICAgICAgKQ0KDQogICAgcHJpbnQoZiJPTk5YIFFBIG1vZGVsIHJlYWR5OiB7dGFyZ2V0fSIsIGZsdXNoPVRydWUpDQogICAgcHJpbnQoIlNlbGVjdCB0aGlzIGRpcmVjdG9yeSBhcyBNb2RlbEZvbGRlciBpbiB0aGUgT05OWCBRQSBGbG93QmxvY2suIiwgZmx1c2g9VHJ1ZSkNCg0KDQppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOg0KICAgIG1haW4oKQ0K",
+        "InheritFromExecuteProject": null,
+        "InheritFromRelativePath": null,
+        "SyncMode": "AlwaysOverwrite",
+        "Command": "python \"$InputFile::Path\" --provider \"$Options::AI.Onnx.Provider\" --model-root-directory \"$Options::AI.Onnx.QA.ModelRootDirectory\"",
         "ExecuteBeforeRuntime": true
       }
     ]

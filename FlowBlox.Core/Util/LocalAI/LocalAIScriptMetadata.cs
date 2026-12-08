@@ -10,5 +10,6 @@ public sealed class LocalAIScriptMetadata
     public string ScriptName { get; init; }
     public string ModelFolder { get; init; }
     public string ChatTemplate { get; init; }
+    public bool RecommendsGpu { get; init; }
     public bool IsGenAI => ChatTemplate != null;
 }

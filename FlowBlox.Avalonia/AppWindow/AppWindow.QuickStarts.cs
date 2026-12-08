@@ -1,3 +1,5 @@
+using FlowBlox.Core.Interfaces;
+using System;
 using System.Linq;
 using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.AvaloniaDesktop.ViewModels;
@@ -11,7 +13,7 @@ namespace FlowBlox.AppWindow;
 public partial class AppWindow
 {
     private readonly MenuEntry _quickStartsMenu = new();
-    private IComponentPopupProvider[] _quickStartProviders = [];
+    private Type[] _quickStartTypes = [];
 
     private void InitializeQuickStartsMenu()
     {
@@ -22,34 +24,32 @@ public partial class AppWindow
 
     private void UpdateQuickStartsMenu()
     {
-        var menu = _quickStartsMenu;
-        var providers = FlowBloxServiceLocator.Instance.GetServices<IComponentPopupProvider>()
-            .Where(provider => provider.IsQuickStart)
-            .GroupBy(provider => provider.OptionKey)
-            .Select(group => group.First())
-            .OrderBy(provider => provider.QuickStartTitle)
-            .ToArray();
-        if (_quickStartProviders.SequenceEqual(providers))
+        var quickStartService = FlowBloxServiceLocator.Instance.GetService<IQuickStartService>();
+        var types = quickStartService?.GetTargetTypes().ToArray() ?? [];
+        if (_quickStartTypes.SequenceEqual(types))
             return;
 
-        _quickStartProviders = providers;
-        menu.DropDownItems.Clear();
-        foreach (var provider in providers)
+        _quickStartTypes = types;
+        _quickStartsMenu.DropDownItems.Clear();
+        var definitions = types
+            .Select(type => quickStartService.Get(type))
+            .Where(definition => definition != null)
+            .OrderBy(definition => definition.DisplayName);
+        foreach (var definition in definitions)
         {
             var entry = new MenuEntry
             {
-                Text = provider.QuickStartTitle,
-                Tag = provider.TargetType
+                Text = definition.DisplayName,
+                Tag = definition.TargetType
             };
-            entry.Click += (_, _) => ShowQuickStart(provider);
-            menu.DropDownItems.Add(entry);
+            entry.Click += (_, _) => ShowQuickStart(definition.TargetType);
+            _quickStartsMenu.DropDownItems.Add(entry);
         }
-
     }
 
-    private void ShowQuickStart(IComponentPopupProvider provider)
+    private void ShowQuickStart(Type targetType)
     {
-        var window = provider.CreateQuickStartWindow();
+        var window = FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()?.CreateWindow(targetType);
         if (window != null)
             WpfDialogHost.ShowDialog(window, this);
     }

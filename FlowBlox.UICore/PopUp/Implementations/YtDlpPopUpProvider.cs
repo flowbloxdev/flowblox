@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using System.Globalization;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
@@ -17,11 +18,11 @@ namespace FlowBlox.UICore.PopUp.Implementations
         public override string OptionKey => OptionsConstants.PopUpYtDlpQuickStartCompleted;
         protected override string WindowTitle => Text("Window_Title");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(YtDlpMediaDownloadProvider target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(YtDlpMediaDownloadProvider target)
         {
             return
             [
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step1_Headline"),
                     string.Format(
                         CultureInfo.CurrentCulture,
@@ -30,19 +31,19 @@ namespace FlowBlox.UICore.PopUp.Implementations
                         GlobalUrls.DenoWindowsExecutableZip,
                         GlobalUrls.YtDlpReleases,
                         GlobalUrls.DenoReleases),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         MediaDownloadPopUpImages.ResourceManager,
                         nameof(MediaDownloadPopUpImages.YtDlpProviderQuickStart_1))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step2_Headline"),
                     Text("Step2_Description"),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         MediaDownloadPopUpImages.ResourceManager,
                         nameof(MediaDownloadPopUpImages.YtDlpProviderQuickStart_2))),
-                new ComponentPopupItem(
+                new QuickStartStep(
                     Text("Step3_Headline"),
                     Text("Step3_Description"),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         MediaDownloadPopUpImages.ResourceManager,
                         nameof(MediaDownloadPopUpImages.YtDlpProviderQuickStart_3)))
             ];

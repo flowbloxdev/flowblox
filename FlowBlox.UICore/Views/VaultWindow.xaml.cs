@@ -106,6 +106,23 @@ public partial class VaultWindow : MetroWindow, INotifyPropertyChanged
         IsDirty = true;
     }
 
+    private void CopyReference_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string reference || string.IsNullOrWhiteSpace(reference))
+            return;
+
+        try
+        {
+            Clipboard.SetText(reference);
+            e.Handled = true;
+        }
+        catch (Exception exception)
+        {
+            FlowBloxLogManager.Instance.GetLogger().Error("Failed to copy a Vault reference to the clipboard.", exception);
+            ShowMessage("CopyError", FlowBloxMessageBoxTypes.Error);
+        }
+    }
+
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         try

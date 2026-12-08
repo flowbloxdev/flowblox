@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -16,22 +17,22 @@ namespace FlowBlox.UICore.PopUp.Implementations
 
         protected override string WindowTitle => SequenceDetectionPopUpTexts.Window_Title;
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(SequenceDetectionFlowBlock target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(SequenceDetectionFlowBlock target)
         {
             return
             [
-                new ComponentPopupItem(
+                new QuickStartStep(
                     SequenceDetectionPopUpTexts.Step1_Headline,
                     SequenceDetectionPopUpTexts.Step1_Description,
-                    PopUpImageResourceHelper.GetImageSource(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_1))),
-                new ComponentPopupItem(
+                    PopUpImageResourceHelper.GetImageData(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_1))),
+                new QuickStartStep(
                     SequenceDetectionPopUpTexts.Step2_Headline,
                     SequenceDetectionPopUpTexts.Step2_Description,
-                    PopUpImageResourceHelper.GetImageSource(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_2))),
-                new ComponentPopupItem(
+                    PopUpImageResourceHelper.GetImageData(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_2))),
+                new QuickStartStep(
                     SequenceDetectionPopUpTexts.Step3_Headline,
                     SequenceDetectionPopUpTexts.Step3_Description,
-                    PopUpImageResourceHelper.GetImageSource(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_3)))
+                    PopUpImageResourceHelper.GetImageData(SequenceDetectionPopUpImages.ResourceManager, nameof(SequenceDetectionPopUpImages.SequenceDetectionQuickStart_3)))
             ];
         }
 

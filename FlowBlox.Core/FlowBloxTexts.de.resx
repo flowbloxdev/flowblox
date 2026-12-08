@@ -4728,7 +4728,7 @@ Hinweis: Sobald ein Anbieter geladen ist, kann der Anbieter innerhalb desselben 
 
 	<data name="OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve">
 
-		<value>Wählt den lokalen Ausführungsanbieter, optional über ein Eingabefeld. Ohne Zuweisung gilt die globale Option AI.Onnx.Provider. Default bedeutet CPU. GPU-Anbieter benötigen passende Runtime-/Modelldateien und Treiber. Ein Wechsel des nativen Anbieters innerhalb desselben Anwendungsprozesses erfordert einen Neustart.</value>
+		<value>Schreibgeschützter Ausführungsprovider aus AI.Onnx.Provider in den Anwendungsoptionen. Default bedeutet CPU. Nach einer Provider-Änderung die Anwendung neu starten.</value>
 
 	</data>
 
@@ -8689,7 +8689,7 @@ Wenn ein Join-Collector Links über alle Seiten-Iterationen sammeln soll:
 
   <data name="OnnxQAFlowBlock_AiExecutionProvider" xml:space="preserve"><value>AI-Ausführungsanbieter</value></data>
 
-  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Ausführungsanbieter für diesen Block. Standard ist CPU. Unterstützt Feldreferenzen; leer lassen, um die globale ONNX-Einstellung zu verwenden.</value></data>
+  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Schreibgeschützter Ausführungsprovider aus AI.Onnx.Provider in den Anwendungsoptionen. Default bedeutet CPU. Nach einer Provider-Änderung die Anwendung neu starten.</value></data>
 
   <data name="OnnxQAFlowBlock_MaxSequenceLength" xml:space="preserve"><value>Maximale Sequenzlänge</value></data>
 
@@ -10253,7 +10253,7 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
 
   <data name="LocalAISetup_Action" xml:space="preserve"><value>Local AI einrichten…</value></data>
 
-  <data name="LocalAISetup_Action_Tooltip" xml:space="preserve"><value>Modellskript, Provider-Eingabe und ONNX-Block einrichten. Provider-Eingabe und Skript werden projektweit außerhalb der Eigenschaftstransaktion eingerichtet.</value></data>
+  <data name="LocalAISetup_Action_Tooltip" xml:space="preserve"><value>Modellskript und ONNX-Modell konfigurieren. Alle Komponenten verwenden den globalen ONNX-Provider; das Skript wird projektweit außerhalb der Eigenschaftentransaktion eingerichtet.</value></data>
 
   <data name="LocalAISetup_IncompatibleBlock" xml:space="preserve"><value>Wählen Sie einen ONNX-Block im aktuellen Projekt und ein kompatibles Modell.</value></data>
 
@@ -10760,6 +10760,9 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="AssistantConfiguration_TransportRetryCount_Tooltip" xml:space="preserve">
     <value>Zusätzliche Versuche bei vorübergehenden AI-Transportfehlern, etwa Verbindungsabbrüchen oder fehlgeschlagener DNS-Auflösung. Standard: 3 Wiederholungen nach dem ersten Versuch; 0 deaktiviert zusätzliche Wiederholungen. Die Wartezeit steigt innerhalb des Provider-Zeitlimits. Authentifizierungsfehler und ungültige Requests werden nicht wiederholt.</value>
   </data>
+  <data name="LocalAISetup_GlobalProvider" xml:space="preserve"><value>Globaler ONNX-Provider (lokale Optionen)</value></data>
+  <data name="ExcelTable_ReadHyperlinkTargets" xml:space="preserve"><value>Hyperlink-Ziele lesen</value></data>
+  <data name="ExcelTable_ReadHyperlinkTargets_Tooltip" xml:space="preserve"><value>Liest in URL-Spalten das Hyperlink-Ziel statt des angezeigten Textes. Standardmäßig aktiviert. URL-Spaltennamen enden ohne Beachtung der Groß-/Kleinschreibung auf Url, zum Beispiel Url, BaseUrl oder PageUrl. Andere Spalten und Zellen ohne Hyperlink behalten ihren formatierten Text. Deaktivieren, um überall den angezeigten Text zu lesen.</value></data>
 </root>
 
 

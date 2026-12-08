@@ -7,5 +7,7 @@ public enum LocalAIModel
 {
     Qwen3Instruct,
     Phi4Mini,
-    ExtractiveQA
+    ExtractiveQA,
+    Phi4,
+    Qwen3LargeInstruct
 }

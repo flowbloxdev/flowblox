@@ -1,26 +1,19 @@
-using System.Windows;
+using FlowBlox.Core.Models.QuickStarts;
 
-namespace FlowBlox.UICore.PopUp.Provider
+namespace FlowBlox.UICore.PopUp.Provider;
+
+/// <summary>
+/// DI extension point for content. Callers use IQuickStartService or IQuickStartViewService.
+/// </summary>
+public interface IComponentPopupProvider
 {
-    public interface IComponentPopupProvider
-    {
-        Type TargetType { get; }
-
-        ComponentPopupEvent PopupEvent { get; }
-
-        string OptionKey { get; }
-
-        bool CanShowFor(object target, ComponentPopupEvent popupEvent);
-
-        /// <summary>
-        /// Includes target-independent guidance in the Help menu.
-        /// </summary>
-        bool IsQuickStart => false;
-
-        string QuickStartTitle => TargetType.Name;
-
-        Window CreateQuickStartWindow() => null;
-
-        bool Show(object target, Window owner = null, bool force = false);
-    }
+    Type TargetType { get; }
+    QuickStartEvent PopupEvent { get; }
+    string OptionKey { get; }
+    bool CanShowFor(object target, QuickStartEvent popupEvent);
+    bool IsQuickStart => false;
+    string QuickStartTitle => TargetType.Name;
+    QuickStartDisplayMode DisplayMode => QuickStartDisplayMode.OnFirstUse;
+    QuickStartDefinition CreateQuickStart() => null;
+    QuickStartDefinition CreateDefinition(object target) => CreateQuickStart();
 }

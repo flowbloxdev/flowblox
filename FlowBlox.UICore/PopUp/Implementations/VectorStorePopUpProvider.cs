@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.Components.Knowledge;
@@ -14,14 +15,14 @@ public sealed class VectorStorePopUpProvider : ComponentPopupProviderBase<Vector
     public override string OptionKey => "PopUp.VectorStore.QuickStartCompleted";
     protected override string WindowTitle => Text("Title");
 
-    protected override IReadOnlyList<ComponentPopupItem> CreateItems(VectorStore target) =>
+    protected override IReadOnlyList<QuickStartStep> CreateItems(VectorStore target) =>
     [
-        new ComponentPopupItem(Text("LocalTitle"), Text("LocalDescription"),
-            PopUpImageResourceHelper.GetImageSource(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_1")),
-        new ComponentPopupItem(Text("RemoteTitle"), Text("RemoteDescription"),
-            PopUpImageResourceHelper.GetImageSource(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_2")),
-        new ComponentPopupItem(Text("EmbeddingTitle"), Text("EmbeddingDescription"),
-            PopUpImageResourceHelper.GetImageSource(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_3"))
+        new QuickStartStep(Text("LocalTitle"), Text("LocalDescription"),
+            PopUpImageResourceHelper.GetImageData(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_1")),
+        new QuickStartStep(Text("RemoteTitle"), Text("RemoteDescription"),
+            PopUpImageResourceHelper.GetImageData(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_2")),
+        new QuickStartStep(Text("EmbeddingTitle"), Text("EmbeddingDescription"),
+            PopUpImageResourceHelper.GetImageData(VectorStorePopUpImages.ResourceManager, "VectorStoreQuickStart_3"))
     ];
 
     public void OptionsInit(List<OptionElement> defaults, List<OptionElement> currentOptions)

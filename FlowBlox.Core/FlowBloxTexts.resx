@@ -4864,7 +4864,7 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 	<data name="OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve">
 
-		<value>Selects the local execution provider, optionally from an input field. If unassigned, uses AI.Onnx.Provider from the global options. Default means CPU. GPU providers require compatible runtime/model files and drivers. Switching the native provider within the same application process requires a restart.</value>
+		<value>Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider.</value>
 
 	</data>
 
@@ -8793,7 +8793,7 @@ If a Join collector should aggregate links across all page iterations:
 
   <data name="OnnxQAFlowBlock_AiExecutionProvider" xml:space="preserve"><value>AI execution provider</value></data>
 
-  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Execution provider for this block. Defaults to CPU. Supports field references; leave empty to use the global ONNX setting.</value></data>
+  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider.</value></data>
 
   <data name="OnnxQAFlowBlock_MaxSequenceLength" xml:space="preserve"><value>Maximum sequence length</value></data>
 
@@ -10249,7 +10249,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="LocalAISetup_Action" xml:space="preserve"><value>Set up local AI…</value></data>
 
-  <data name="LocalAISetup_Action_Tooltip" xml:space="preserve"><value>Configure the model script, provider input and ONNX block. Provider input and script are project-wide changes outside the property transaction.</value></data>
+  <data name="LocalAISetup_Action_Tooltip" xml:space="preserve"><value>Configure the model script and ONNX model. All components use the global ONNX provider; the script is a project-wide change outside the property transaction.</value></data>
 
   <data name="LocalAISetup_IncompatibleBlock" xml:space="preserve"><value>Select an ONNX block in the current project and a compatible model.</value></data>
 
@@ -10756,6 +10756,9 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="AssistantConfiguration_TransportRetryCount_Tooltip" xml:space="preserve">
     <value>Additional attempts after transient AI transport failures, including connection loss and DNS lookup failures. Default: 3 retries after the initial attempt; 0 disables additional retries. Retries use increasing delays within the provider request timeout. Authentication and request validation errors are not retried.</value>
   </data>
+  <data name="LocalAISetup_GlobalProvider" xml:space="preserve"><value>Global ONNX provider (local options)</value></data>
+  <data name="ExcelTable_ReadHyperlinkTargets" xml:space="preserve"><value>Read hyperlink targets</value></data>
+  <data name="ExcelTable_ReadHyperlinkTargets_Tooltip" xml:space="preserve"><value>Read hyperlink destinations in URL columns instead of their displayed text. Enabled by default. URL column names end with Url, ignoring case, for example Url, BaseUrl or PageUrl. Other columns and cells without hyperlinks retain their formatted text. Disable to read displayed text everywhere.</value></data>
 </root>
 
 

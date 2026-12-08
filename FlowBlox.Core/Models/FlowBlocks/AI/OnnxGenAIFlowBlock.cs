@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Attributes;
@@ -55,18 +56,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_AiExecutionProvider", Description = "OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 0)]
-        public AiExecutionProviders? AiExecutionProvider { get; set; }
+        [JsonIgnore]
+        [FlowBloxUI(UISelectionButtons.None, ReadOnly = true)]
+        public AiExecutionProviders AiExecutionProvider => OnnxExecutionProviderSettings.Current;
 
-        internal AiExecutionProviders GetResolvedExecutionProvider()
+        internal AiExecutionProviders GetResolvedExecutionProvider() => AiExecutionProvider;
+
+        public override void OnAfterLoad()
         {
-            var selectedProvider = this.Resolve(block => block.AiExecutionProvider);
-            if (selectedProvider.HasValue)
-                return selectedProvider.Value;
-
-            var providerName = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider)?.Value?.Trim();
-            return Enum.TryParse<AiExecutionProviders>(providerName, ignoreCase: true, out var provider)
-                ? provider
-                : AiExecutionProviders.Default;
+            base.OnAfterLoad();
+            PropertySelectedFieldMap.Remove(nameof(AiExecutionProvider));
         }
 
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_TokenSelectionStrategy", Description = "OnnxRuntimeGenAIFlowBlock_TokenSelectionStrategy_Tooltip",

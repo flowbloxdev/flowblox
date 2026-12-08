@@ -81,6 +81,7 @@ namespace FlowBlox.AppWindow
 
             // Include services from assemblies loaded by the preloaders.
             FlowBloxServiceLocator.Instance.RegisterServicesFromCurrentAppDomain();
+            FlowBloxOptions.GetOptionInstance();
         }
 
         private ProjectPanel _dockContentProjectPanel;

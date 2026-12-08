@@ -8,6 +8,7 @@
              xmlns:aiModels="clr-namespace:FlowBlox.AIAssistant.Models;assembly=FlowBlox.AIAssistant"
              xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
              xmlns:views="clr-namespace:FlowBlox.UICore.Views"
+             xmlns:utilities="clr-namespace:FlowBlox.UICore.Utilities"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="450">
@@ -289,7 +290,7 @@
                                                                 VerticalAlignment="Top"
                                                                 Style="{StaticResource AIAssistantTranscriptIconStyle}" />
                                     <TextBlock Grid.Column="1"
-                                               Text="{Binding Text}"
+                                               utilities:TextBlockLinkHelper.FormattedText="{Binding Text}"
                                                TextWrapping="Wrap"
                                                VerticalAlignment="Top"
                                                Foreground="#FF1F2937" />

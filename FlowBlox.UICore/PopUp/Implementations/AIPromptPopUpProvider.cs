@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
@@ -15,13 +16,13 @@ namespace FlowBlox.UICore.PopUp.Implementations
 
         protected override string WindowTitle => Text("Window_Title");
 
-        protected override IReadOnlyList<ComponentPopupItem> CreateItems(AIPromptFlowBlock target)
+        protected override IReadOnlyList<QuickStartStep> CreateItems(AIPromptFlowBlock target)
         {
             return Enumerable.Range(1, 2)
-                .Select(step => new ComponentPopupItem(
+                .Select(step => new QuickStartStep(
                     Text($"Step{step}_Headline"),
                     GetDescription(step),
-                    PopUpImageResourceHelper.GetImageSource(
+                    PopUpImageResourceHelper.GetImageData(
                         AIPromptPopUpImages.ResourceManager,
                         $"AIPromptQuickStart_{step}")))
                 .ToList();
