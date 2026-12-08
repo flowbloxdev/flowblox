@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlowBlox ONNX embedding model download</title>
+  <style>html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; } body { overflow: hidden; }</style>
+</head>
+<body>
+  <iframe id="page" src="export-script-base.html" title="FlowBlox embedding model script"></iframe>
+  <script>
+    const page = {
+      documentTitle: 'FlowBlox ONNX embedding model download',
+      title: 'Prepare local ONNX embeddings',
+      notice: '<strong>Before you start:</strong> Python and an internet connection are required for initial setup. The CPU export is about 118 MB; the GPU FP32 export is about 470 MB, plus tokenizer files.',
+      description: 'Downloads the multilingual MiniLM-L12 embedding model from a pinned revision. The global ONNX provider selects the CPU INT8 or portable GPU FP32 export. CUDA and DirectML share FP32 weights. Both variants remain cached in the same model folder, without overwriting each other.',
+      specialHint: '<strong>FlowBlox command:</strong> <span class="path">python &quot;$InputFile::Path&quot; --provider &quot;$Options::AI.Onnx.Provider&quot; --output-directory &quot;$User::EmbeddingModelFolder&quot;</span><br><br>Enable <strong>Execute before runtime start</strong>. The provider parameter is required; do not hardcode a project-specific provider. Cached files are verified against the pinned revision. Native runtime libraries must match the provider, and FlowBlox must restart after a native-provider change. Switching model variants requires indexing with the matching embedding profile before searching.',
+      filename: 'download_embedding_model.py',
+      scriptUrl: '../python/download_embedding_model.py'
+    };
+    const frame = document.getElementById('page');
+    const send = () => frame.contentWindow.postMessage({ type: 'flowblox-export-script', page }, '*');
+    frame.addEventListener('load', send);
+    window.addEventListener('message', event => {
+      if (event.source === frame.contentWindow && event.data?.type === 'flowblox-export-script-ready') send();
+    });
+  </script>
+</body>
+</html>

@@ -102,8 +102,8 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
 
         try
         {
-            OnnxEmbeddingModel.ValidateFiles(modelFolder);
             var provider = AiExecutionProvider;
+            OnnxEmbeddingModel.ValidateFiles(modelFolder, provider);
             FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(provider, _runtime);
             _model = new OnnxEmbeddingModel(modelFolder, provider);
             _runtime.Report($"Loaded local ONNX embedding model once for this runtime: {modelFolder}");

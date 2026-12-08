@@ -16,7 +16,7 @@ internal sealed class OnnxEmbeddingModel : IDisposable
     internal OnnxEmbeddingModel(string folder, AiExecutionProviders provider)
     {
         _tokenizer = new OnnxEmbeddingTokenizer(folder);
-        var modelPath = ResolveModelPath(folder);
+        var modelPath = ResolveModelPath(folder, provider);
         Profile = GetProfile(folder, modelPath);
         using var options = OnnxSessionOptionsFactory.Create(provider);
         options.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL;
@@ -33,9 +33,9 @@ internal sealed class OnnxEmbeddingModel : IDisposable
 
     internal string Profile { get; }
 
-    internal static void ValidateFiles(string folder)
+    internal static void ValidateFiles(string folder, AiExecutionProviders provider)
     {
-        _ = ResolveModelPath(folder);
+        _ = ResolveModelPath(folder, provider);
         foreach (var file in TokenizerFiles)
         {
             if (!File.Exists(Path.Combine(folder, file)))
@@ -93,15 +93,24 @@ internal sealed class OnnxEmbeddingModel : IDisposable
         return vector;
     }
 
-    private static string ResolveModelPath(string folder)
+    internal static string ResolveModelPath(string folder, AiExecutionProviders provider)
     {
-        foreach (var relativePath in new[] { "model.onnx", "onnx/model_quint8_avx2.onnx" })
+        // FP32 exports are portable between CUDA, DirectML and CPU. The bundled AVX2 INT8 export is CPU-only.
+        var candidates = provider == AiExecutionProviders.Default
+            ? new[] { "onnx/model_quint8_avx2.onnx", "onnx/model.onnx", "model.onnx" }
+            : new[] { "onnx/model.onnx", "model.onnx" };
+        foreach (var relativePath in candidates)
         {
-            var path = Path.Combine(folder, relativePath);
-            if (File.Exists(path))
+            var path = Path.Combine(folder, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(path) && new FileInfo(path).Length > 0)
                 return path;
         }
-        throw new FileNotFoundException("ONNX embedding model missing. Configure ModelFolder with model.onnx or onnx/model_quint8_avx2.onnx and matching tokenizer files.");
+
+        var expectedPath = Path.Combine(folder, candidates[0].Replace('/', Path.DirectorySeparatorChar));
+        throw new FileNotFoundException(
+            $"ONNX embedding model for {provider} is missing. Run download_embedding_model.py --provider {provider} " +
+            $"--output-directory \"{folder}\" to provision the matching variant. GPU providers never use the AVX2 CPU export.",
+            expectedPath);
     }
 
     private static string GetProfile(string folder, string modelPath)

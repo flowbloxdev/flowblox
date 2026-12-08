@@ -29,7 +29,14 @@ directly; GenAI model bootstraps cache separate CPU/GPU packages under the confi
 Each project uses a stable directory link to its selected central package; the link contains no copied weights.
 Projects reuse the same download, and changing the global provider repoints the link to the matching cached variant.
 Other cached variants remain available for reuse.
-QA and embedding weights are portable; their native sessions still use the same global provider.
+QA uses portable ONNX weights. Embedding provisioning passes the same global option through
+`download_embedding_model.py --provider "$Options::AI.Onnx.Provider" --output-directory "<model folder>"`.
+The stable embedding folder retains `onnx/model_quint8_avx2.onnx` for CPU and `onnx/model.onnx` (FP32)
+for CUDA, DirectML and OpenVINO. GPU sessions never fall back to the bundled AVX2 export; a missing compatible
+export is a setup failure. Custom portable `model.onnx` packages remain supported. The distributed bootstrap
+verifies files from its pinned revision before reusing them and replaces a file only after a successful,
+checksum-verified download. Switching variants retains the other file and changes the embedding profile,
+so stored vectors from the previous variant are not used to answer new queries.
 The optional legacy `download_large_cuda_genai_model.py` is CUDA-only and accepts no `--provider`;
 use it only with an explicitly chosen global CUDA configuration. Assistant setup instructions must never
 set `AiExecutionProvider` or introduce a project provider input.
