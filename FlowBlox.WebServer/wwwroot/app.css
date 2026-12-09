@@ -133,3 +133,5 @@
 .field-list-row .icon-button { color: #a7adb8; }
 .field-list-row .icon-button:hover { color: #ef9d9d; }
 .field-list-add { justify-self: start; color: var(--accent); }
+
+.speech-parameter,.speech-command{display:grid;gap:.65rem;padding:1rem 0;border-bottom:1px solid var(--border,#45606b)}.speech-parameter input:not([type=checkbox]),.speech-command input:not([type=checkbox]),.speech-command select{width:100%;box-sizing:border-box}

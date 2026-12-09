@@ -34,6 +34,20 @@ namespace FlowBlox.UICore.Views;
 
 public partial class ProjectExecutionWindow : MetroWindow
 {
+    private void SpeechConfiguration_Click(object sender, RoutedEventArgs e)
+    {
+        if (_project == null) return;
+        try { WebServerNavigation.Open("/speech/" + _project.ProjectGuid); }
+        catch (Exception exception)
+        {
+            FlowBloxLogManager.Instance.GetLogger().Warn("Could not open project speech configuration.", exception);
+            FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>().ShowMessageBox(
+                FlowBloxResourceUtil.GetLocalizedString("SpeechWebServerRequired", typeof(Texts)),
+                FlowBloxResourceUtil.GetLocalizedString("SpeechConfiguration", typeof(Texts)),
+                FlowBloxMessageBoxTypes.Information);
+        }
+    }
+
     private readonly ProjectShortcut _shortcut;
     private readonly ProjectExecutions _executions;
     private readonly ProjectInputConfigurations _inputConfigurations = ProjectInputConfigurations.Instance;

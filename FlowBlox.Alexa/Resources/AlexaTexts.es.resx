@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Welcome">
+    <value>Bienvenido a flowblox. ¿Qué comando quieres ejecutar?</value>
+  </data>
+  <data name="PairInstructions">
+    <value>Abre la conexión con un asistente de voz en flowblox y di: conecta con el código, seguido de tu código.</value>
+  </data>
+  <data name="WhichCommand">
+    <value>¿Qué comando quieres ejecutar?</value>
+  </data>
+  <data name="Unsupported">
+    <value>Esta solicitud no es compatible.</value>
+  </data>
+  <data name="Cancelled">
+    <value>Cancelado.</value>
+  </data>
+  <data name="Help">
+    <value>Di, por ejemplo: ejecuta alarma activada. Para conectar, di: conecta con el código, seguido de tu código de ocho dígitos.</value>
+  </data>
+  <data name="CompareCode">
+    <value>Compara el código {0} con el de flowblox y confirma allí la conexión.</value>
+  </data>
+  <data name="Paired">
+    <value>flowblox está conectado.</value>
+  </data>
+  <data name="PairNotConfirmed">
+    <value>La conexión todavía no se ha confirmado.</value>
+  </data>
+  <data name="StartCommandFirst">
+    <value>No hay ninguna pregunta pendiente. Primero inicia un comando.</value>
+  </data>
+  <data name="NoConfirmation">
+    <value>No hay ninguna confirmación pendiente.</value>
+  </data>
+  <data name="PairFirst">
+    <value>Primero conecta flowblox con esta skill.</value>
+  </data>
+  <data name="InvalidCode">
+    <value>El código no es válido o ha caducado. Solicita uno nuevo en flowblox.</value>
+  </data>
+  <data name="RateLimited">
+    <value>Espera un momento y vuelve a intentarlo.</value>
+  </data>
+  <data name="ResponseTimeout">
+    <value>flowblox no ha respondido a tiempo. Comprueba el estado de la ejecución antes de repetir el comando.</value>
+  </data>
+  <data name="ConnectionUnavailable">
+    <value>La conexión con flowblox no está disponible en este momento.</value>
+  </data>
+  <data name="ConnectionInterrupted">
+    <value>La conexión se ha interrumpido. Comprueba el estado de la ejecución en flowblox.</value>
+  </data>
+  <data name="Processed">
+    <value>La solicitud se ha procesado.</value>
+  </data>
+  <data name="NumberRequired">
+    <value>Indica un número válido.</value>
+  </data>
+  <data name="BooleanRequired">
+    <value>Responde sí o no.</value>
+  </data>
+  <data name="ConfigureRequired">
+    <value>Primero debes configurar un valor obligatorio en flowblox.</value>
+  </data>
+  <data name="ChooseValue">
+    <value>Elige entre: {0}.</value>
+  </data>
+  <data name="FieldQuestion">
+    <value>¿Cuál es el valor del parámetro de entrada {0}?</value>
+  </data>
+  <data name="InvalidOptional">
+    <value>Un valor opcional no es válido. Revisa el comando.</value>
+  </data>
+  <data name="ExpiredRequest">
+    <value>La solicitud ha caducado. Vuelve a iniciarla.</value>
+  </data>
+  <data name="ExpiredDialog">
+    <value>La conversación ha caducado. Vuelve a iniciar el comando.</value>
+  </data>
+  <data name="UnknownCommand">
+    <value>No conozco ese comando.</value>
+  </data>
+  <data name="AmbiguousCommand">
+    <value>El comando es ambiguo. Modifica la configuración de voz.</value>
+  </data>
+  <data name="ChangedProfile">
+    <value>El proyecto o el perfil ha cambiado. Vuelve a iniciar el comando.</value>
+  </data>
+  <data name="NotConfirmed">
+    <value>No se ha confirmado la ejecución.</value>
+  </data>
+  <data name="NoQuestion">
+    <value>No hay ninguna pregunta pendiente.</value>
+  </data>
+  <data name="ConfirmCommand">
+    <value>¿Quieres ejecutar {0}?</value>
+  </data>
+  <data name="Started">
+    <value>Iniciado. Los detalles están en la aplicación web.</value>
+  </data>
+  <data name="ExecutionFailed">
+    <value>No se ha podido ejecutar el comando. Revisa flowblox.</value>
+  </data>
+  <data name="RequestExpired">
+    <value>La solicitud no se ha aceptado a tiempo y se ha descartado. Vuelve a intentarlo.</value>
+  </data>
+  <data name="LaunchFailed">
+    <value>La tarea ha fallado al iniciarse. Los detalles están en la aplicación web.</value>
+  </data>
+  <data name="LaunchUnconfirmed">
+    <value>No se ha podido confirmar el inicio. Revisa la aplicación web.</value>
+  </data>
+</root>

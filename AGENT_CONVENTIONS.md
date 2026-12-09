@@ -11,6 +11,10 @@ This file summarizes core project conventions for AI/coding agents working in th
 - FlowBlock execution logic belongs to `FlowBlox.Core` (runtime, testing, generation, execution pipeline).
 - Before changing UI styling, read [FlowBlox UI Style Manifest](docs/ui-style-manifest.md): DarkStyle covers the outer workspace; LightBlue Style covers content/configuration views. Preserve their use-case boundaries across Avalonia, WPF and native hosts.
 
+## Documentation language
+
+- Write all Markdown documentation in English.
+
 ## Code Formatting
 - Declare each class in its own file, especially models and DTOs. Use explicit classes rather than records for models and DTOs.
 - Avoid local functions (functions declared inside methods). Use separate methods unless a local function provides a substantial, concrete benefit that outweighs the readability and maintenance cost.

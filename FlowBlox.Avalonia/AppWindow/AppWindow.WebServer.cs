@@ -24,6 +24,7 @@ namespace FlowBlox.AppWindow;
 public partial class AppWindow
 {
     private readonly MenuEntry _webStart = new(), _webStop = new(), _webRestart = new(), _webOpen = new(), _webAutostart = new();
+    private readonly MenuEntry _speechConnect = new();
     private readonly DispatcherTimer _webStatusTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private bool _webOperation;
     private bool _webExitPending;
@@ -114,6 +115,14 @@ public partial class AppWindow
         configuration.Click += (_, _) => ConfigureWebServer();
         foreach (var entry in new[] { _webOpen, _webStart, _webStop, _webRestart, configuration, _webAutostart }) menu.DropDownItems.Add(entry);
         mnItmMisc.DropDownItems.Insert(mnItmMisc.DropDownItems.Count - 1, menu);
+        _speechConnect.Text = WebText("SpeechConnect");
+        _speechConnect.Icon = CreateMenuSvgIcon(FlowBloxIcons.account_cog, new SKColor(0x71, 0xC9, 0xEE));
+        _speechConnect.Click += (_, _) =>
+        {
+            try { WebServerNavigation.Open("/integrations"); }
+            catch (Exception exception) { ShowWebServerError(exception); }
+        };
+        mnItmMisc.DropDownItems.Insert(mnItmMisc.DropDownItems.Count - 1, _speechConnect);
         _webStatusTimer.Tick += (_, _) => RefreshWebServerStatus();
         Closed += (_, _) => _webStatusTimer.Stop();
         _webStatusTimer.Start();
@@ -124,6 +133,7 @@ public partial class AppWindow
     {
         using var process = WebServerProcess.GetActiveProcess();
         var running = process != null;
+        _speechConnect.Enabled = !_webOperation && running;
         _webStart.Enabled = !_webOperation && !running;
         _webStop.Enabled = _webRestart.Enabled = _webOpen.Enabled = !_webOperation && running;
         _webAutostart.IsChecked = WebServerAutostart.Enabled;

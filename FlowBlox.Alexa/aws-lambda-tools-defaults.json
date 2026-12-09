@@ -1,0 +1,11 @@
+{
+  "profile": "default",
+  "region": "eu-west-1",
+  "configuration": "Release",
+  "framework": "net10.0",
+  "function-runtime": "dotnet10",
+  "function-memory-size": 512,
+  "function-timeout": 8,
+  "function-handler": "FlowBlox.Alexa::FlowBlox.Alexa.Function::FunctionHandler",
+  "function-name": "flowblox-alexa"
+}

@@ -125,4 +125,5 @@
   <ItemGroup>
     <ProjectReference Include="..\FlowBlox.SequenceDetection\FlowBlox.SequenceDetection.csproj" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\FlowBlox.Integrations\FlowBlox.Integrations.csproj" /></ItemGroup>
 </Project>

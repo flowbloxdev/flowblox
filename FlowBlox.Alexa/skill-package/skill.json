@@ -1,0 +1,149 @@
+{
+    "manifest":  {
+                     "manifestVersion":  "1.0",
+                     "publishingInformation":  {
+                                                   "locales":  {
+                                                                   "de-DE":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "Freigegebene flowblox-Projekte per Sprache starten.",
+                                                                                 "description":  "Verbinde deine lokale flowblox-Installation und führe ausdrücklich freigegebene Profile aus. Bei fehlenden Pflichtangaben fragt der Skill nach. Ein laufender flowblox-WebServer und eine bestätigte Kopplung sind erforderlich.",
+                                                                                 "examplePhrases":  [
+                                                                                                        "Alexa, öffne flow blox",
+                                                                                                        "Alexa, sage flow blox, starte Beispiel",
+                                                                                                        "Alexa, frage flow blox, prüfe die Verbindung"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox",
+                                                                                                  "Automatisierung",
+                                                                                                  "Workflows"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             },
+                                                                   "en-US":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "Run approved flowblox projects by voice.",
+                                                                                 "description":  "Connect your local flowblox installation and run enabled profiles. Missing required inputs are collected in a voice dialog. A running flowblox web server and a locally confirmed connection are required.",
+                                                                                 "examplePhrases":  [
+                                                                                                        "Alexa, open flow blox",
+                                                                                                        "Alexa, tell flow blox to run example",
+                                                                                                        "Alexa, ask flow blox to check the connection"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             },
+                                                                   "en-GB":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "Run approved flowblox projects by voice.",
+                                                                                 "description":  "Connect your local flowblox installation and run enabled profiles. Missing required inputs are collected in a voice dialog. A running flowblox web server and a locally confirmed connection are required.",
+                                                                                 "examplePhrases":  [
+                                                                                                        "Alexa, open flow blox",
+                                                                                                        "Alexa, tell flow blox to run example",
+                                                                                                        "Alexa, ask flow blox to check the connection"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             },
+                                                                   "fr-FR":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "Lancez les projets flowblox autorisés à la voix.",
+                                                                                 "description":  "Connectez votre installation locale et lancez les profils autorisés. Le skill demande les valeurs obligatoires manquantes. Le serveur web flowblox doit fonctionner et la connexion doit être confirmée localement.",
+                                                                                 "examplePhrases":  [
+                                                                                                        "Alexa, ouvre flow blox",
+                                                                                                        "Alexa, demande à flow blox de lancer exemple",
+                                                                                                        "Alexa, demande à flow blox de vérifier la connexion"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             },
+                                                                   "ja-JP":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "許可されたフローブロックスのプロジェクトを音声で実行します。",
+                                                                                 "description":  "ローカルのフローブロックスを接続して、許可されたプロファイルを実行します。必須の入力値が不足している場合は質問します。ウェブサーバーが起動し、アプリで接続が確認されている必要があります。",
+                                                                                 "examplePhrases":  [
+                                                                                                        "アレクサ、フローブロックスを開いて",
+                                                                                                        "アレクサ、フローブロックスで実行して サンプル",
+                                                                                                        "アレクサ、フローブロックスで接続を確認して"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             },
+                                                                   "es-ES":  {
+                                                                                 "name":  "flowblox",
+                                                                                 "summary":  "Ejecuta proyectos autorizados de flowblox por voz.",
+                                                                                 "description":  "Conecta tu instalación local y ejecuta perfiles autorizados. La skill pregunta por los valores obligatorios que faltan. Se necesita el servidor web flowblox en ejecución y una conexión confirmada localmente.",
+                                                                                 "examplePhrases":  [
+                                                                                                        "Alexa, abre flow blox",
+                                                                                                        "Alexa, dile a flow blox que ejecute ejemplo",
+                                                                                                        "Alexa, pregunta a flow blox si está conectado"
+                                                                                                    ],
+                                                                                 "keywords":  [
+                                                                                                  "flowblox"
+                                                                                              ],
+                                                                                 "smallIconUri":  "file://assets/images/flowblox-small.png",
+                                                                                 "largeIconUri":  "file://assets/images/flowblox-large.png"
+                                                                             }
+                                                               },
+                                                   "isAvailableWorldwide":  false,
+                                                   "distributionCountries":  [
+                                                                                 "DE",
+                                                                                 "AT",
+                                                                                 "US",
+                                                                                 "GB",
+                                                                                 "FR",
+                                                                                 "JP",
+                                                                                 "ES"
+                                                                             ],
+                                                   "category":  "UTILITIES"
+                                               },
+                     "apis":  {
+                                  "custom":  {
+                                                 "endpoint":  {
+                                                                  "uri":  "REPLACE_WITH_LAMBDA_ARN"
+                                                              },
+                                                 "interfaces":  [
+
+                                                                ]
+                                             }
+                              },
+                     "privacyAndCompliance":  {
+                                                  "allowsPurchases":  false,
+                                                  "usesPersonalInfo":  true,
+                                                  "isChildDirected":  false,
+                                                  "isExportCompliant":  true,
+                                                  "containsAds":  false,
+                                                  "locales":  {
+                                                                  "de-DE":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            },
+                                                                  "en-US":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            },
+                                                                  "en-GB":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            },
+                                                                  "fr-FR":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            },
+                                                                  "ja-JP":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            },
+                                                                  "es-ES":  {
+                                                                                "privacyPolicyUrl":  "REPLACE_WITH_PUBLIC_PRIVACY_POLICY_URL"
+                                                                            }
+                                                              }
+                                              }
+                 }
+}

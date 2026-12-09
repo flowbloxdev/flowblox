@@ -287,9 +287,9 @@
 
 Mögliche Ursachen und nächste Schritte:
 - Das Projekt ist möglicherweise nicht mit dieser FlowBlox-Version kompatibel.
-- Wählen Sie Hilfe > Nach aktualisierter Version suchen... und installieren Sie verfügbare Updates.
+- Wählen Sie Hilfe &gt; Nach aktualisierter Version suchen... und installieren Sie verfügbare Updates.
 - Das Projekt befindet sich möglicherweise in einem fehlerhaften Zustand. Bitte melden Sie dies dem Ersteller des Projekts.
-- Bei sonstigen Problemen können Sie über Hilfe > Problem melden ein Problem auf GitHub melden.
+- Bei sonstigen Problemen können Sie über Hilfe &gt; Problem melden ein Problem auf GitHub melden.
 
 Technische Details wurden im Log protokolliert.</value>
 	</data>
@@ -924,4 +924,5 @@ Wenn Sie den Server beenden, ist die Web App nicht mehr erreichbar.</value>
   <data name="WebServer_ExitStop" xml:space="preserve">
     <value>Nein, Webserver beenden</value>
   </data>
+<data name="WebServer_SpeechConnect" xml:space="preserve"><value>Mit Sprachassistent verbinden</value></data>
 </root>

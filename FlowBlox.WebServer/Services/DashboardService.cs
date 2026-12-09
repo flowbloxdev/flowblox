@@ -161,7 +161,7 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
         .Where(option => !option.SystemOption && option.Type != OptionElement.OptionType.Password && option.IsPlaceholderEnabled)
         .OrderBy(option => option.Name).ToList();
 
-    public async Task<ProjectExecutionEntry> StartAsync(string id, ProjectForm form)
+    public async Task<ProjectExecutionEntry> StartAsync(string id, ProjectForm form, DateTimeOffset? expiresUtc = null)
     {
         await _gate.WaitAsync();
         try
@@ -192,6 +192,8 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
                 };
                 var input = ResolveDirectory(project, form.Overrides, OptionsConstants.PathsInputDir, project.ProjectInputDirectory);
                 var output = ResolveDirectory(project, form.Overrides, OptionsConstants.PathsOutputDir, project.ProjectOutputDirectory);
+                if (expiresUtc.HasValue && expiresUtc.Value <= DateTimeOffset.UtcNow)
+                    throw new TimeoutException("The integration request expired before runner startup.");
                 return Executions.Start(shortcut, project, request, input, output);
             }
             finally { FlowBloxProjectManager.Instance.CloseScopedProject(project); }

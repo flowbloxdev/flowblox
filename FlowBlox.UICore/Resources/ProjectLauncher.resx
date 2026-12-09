@@ -167,4 +167,6 @@ Project output values are retained.</value></data>
   <data name="ResetList" xml:space="preserve"><value>Clear list</value></data>
   <data name="HideBox" xml:space="preserve"><value>Hide</value></data>
   <data name="ManageDashboard" xml:space="preserve"><value>Manage dashboard</value></data>
+<data name="SpeechConfiguration" xml:space="preserve"><value>Voice configuration</value></data>
+<data name="SpeechWebServerRequired" xml:space="preserve"><value>Start the WebServer before opening voice configuration.</value></data>
 </root>

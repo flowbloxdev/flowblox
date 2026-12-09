@@ -9,6 +9,7 @@
     <AuthorizeView>
         <Authorized>
             <nav class="app-navigation" aria-label="@T["Navigation"]"><NavLink href="/" class="@(new Uri(Navigation.Uri).AbsolutePath.StartsWith("/projects", StringComparison.OrdinalIgnoreCase) ? "active" : null)" Match="Microsoft.AspNetCore.Components.Routing.NavLinkMatch.All"><img src="project.svg" alt="" />@T["Projects"]</NavLink><NavLink href="/executions"><img src="executions.svg" alt="" />@T["Executions"]</NavLink></nav>
+            <a class="button quiet" href="/integrations">@T["SpeechConnect"]</a>
             @if (Sessions.PasswordRequired) { <form method="post" action="/session/logout"><AntiforgeryToken /><button class="quiet" type="submit">@T["SignOut"]</button></form> }
         </Authorized>
     </AuthorizeView>

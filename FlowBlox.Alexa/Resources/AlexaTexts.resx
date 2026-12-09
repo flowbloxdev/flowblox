@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Welcome">
+    <value>Welcome to flowblox. Which command would you like to run?</value>
+  </data>
+  <data name="PairInstructions">
+    <value>Open voice assistant connection in flowblox and say: Connect with code, followed by your code.</value>
+  </data>
+  <data name="WhichCommand">
+    <value>Which command would you like to run?</value>
+  </data>
+  <data name="Unsupported">
+    <value>This request is not supported.</value>
+  </data>
+  <data name="Cancelled">
+    <value>Cancelled.</value>
+  </data>
+  <data name="Help">
+    <value>Say, for example: Run alarm on. To connect, say: Connect with code and your eight-digit code.</value>
+  </data>
+  <data name="CompareCode">
+    <value>Compare code {0} with flowblox and confirm the connection there.</value>
+  </data>
+  <data name="Paired">
+    <value>flowblox is connected.</value>
+  </data>
+  <data name="PairNotConfirmed">
+    <value>The connection has not been confirmed yet.</value>
+  </data>
+  <data name="StartCommandFirst">
+    <value>There is no question pending. Please start a command first.</value>
+  </data>
+  <data name="NoConfirmation">
+    <value>There is no confirmation pending.</value>
+  </data>
+  <data name="PairFirst">
+    <value>Please connect flowblox to this skill first.</value>
+  </data>
+  <data name="InvalidCode">
+    <value>The code is invalid or expired. Please request a new code in flowblox.</value>
+  </data>
+  <data name="RateLimited">
+    <value>Please wait a moment and try again.</value>
+  </data>
+  <data name="ResponseTimeout">
+    <value>flowblox did not respond in time. Check the execution status before repeating the command.</value>
+  </data>
+  <data name="ConnectionUnavailable">
+    <value>The connection to flowblox is currently unavailable.</value>
+  </data>
+  <data name="ConnectionInterrupted">
+    <value>The connection was interrupted. Please check execution status in flowblox.</value>
+  </data>
+  <data name="Processed">
+    <value>The request was processed.</value>
+  </data>
+  <data name="NumberRequired">
+    <value>Please give a valid number.</value>
+  </data>
+  <data name="BooleanRequired">
+    <value>Please answer yes or no.</value>
+  </data>
+  <data name="ConfigureRequired">
+    <value>A required value must first be configured in flowblox.</value>
+  </data>
+  <data name="ChooseValue">
+    <value>Please choose: {0}.</value>
+  </data>
+  <data name="FieldQuestion">
+    <value>What is the value for input parameter {0}?</value>
+  </data>
+  <data name="InvalidOptional">
+    <value>An optional input is invalid. Please check the command.</value>
+  </data>
+  <data name="ExpiredRequest">
+    <value>The request expired. Please start it again.</value>
+  </data>
+  <data name="ExpiredDialog">
+    <value>The dialog expired. Please start the command again.</value>
+  </data>
+  <data name="UnknownCommand">
+    <value>I do not know that command.</value>
+  </data>
+  <data name="AmbiguousCommand">
+    <value>The command is ambiguous. Please change the voice configuration.</value>
+  </data>
+  <data name="ChangedProfile">
+    <value>The project or profile changed. Please start the command again.</value>
+  </data>
+  <data name="NotConfirmed">
+    <value>Execution was not confirmed.</value>
+  </data>
+  <data name="NoQuestion">
+    <value>There is no input question pending.</value>
+  </data>
+  <data name="ConfirmCommand">
+    <value>Should I run {0}?</value>
+  </data>
+  <data name="Started">
+    <value>Started. Details are in the web app.</value>
+  </data>
+  <data name="ExecutionFailed">
+    <value>The command could not be executed. Please check flowblox.</value>
+  </data>
+  <data name="RequestExpired">
+    <value>The request was not accepted in time and was discarded. Please try again.</value>
+  </data>
+  <data name="LaunchFailed">
+    <value>The task failed during startup. Details are in the web app.</value>
+  </data>
+  <data name="LaunchUnconfirmed">
+    <value>The start could not be confirmed. Please check the web app.</value>
+  </data>
+</root>

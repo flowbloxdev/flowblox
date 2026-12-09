@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Welcome">
+    <value>フローブロックスへようこそ。どのコマンドを実行しますか。</value>
+  </data>
+  <data name="PairInstructions">
+    <value>フローブロックスで音声アシスタントの接続を開き、「接続コードは」に続けてコードを言ってください。</value>
+  </data>
+  <data name="WhichCommand">
+    <value>どのコマンドを実行しますか。</value>
+  </data>
+  <data name="Unsupported">
+    <value>このリクエストには対応していません。</value>
+  </data>
+  <data name="Cancelled">
+    <value>キャンセルしました。</value>
+  </data>
+  <data name="Help">
+    <value>たとえば「実行して、アラームオン」と言ってください。接続するには「接続コードは」に続けて8桁のコードを言ってください。</value>
+  </data>
+  <data name="CompareCode">
+    <value>コード{0}をフローブロックスに表示されたコードと照合し、アプリで接続を確認してください。</value>
+  </data>
+  <data name="Paired">
+    <value>フローブロックスに接続しました。</value>
+  </data>
+  <data name="PairNotConfirmed">
+    <value>接続はまだ確認されていません。</value>
+  </data>
+  <data name="StartCommandFirst">
+    <value>回答待ちの質問はありません。先にコマンドを実行してください。</value>
+  </data>
+  <data name="NoConfirmation">
+    <value>確認待ちの操作はありません。</value>
+  </data>
+  <data name="PairFirst">
+    <value>先にフローブロックスをこのスキルに接続してください。</value>
+  </data>
+  <data name="InvalidCode">
+    <value>コードが無効か、有効期限が切れています。フローブロックスで新しいコードを取得してください。</value>
+  </data>
+  <data name="RateLimited">
+    <value>少し待ってから、もう一度試してください。</value>
+  </data>
+  <data name="ResponseTimeout">
+    <value>フローブロックスが時間内に応答しませんでした。再実行する前に実行状況を確認してください。</value>
+  </data>
+  <data name="ConnectionUnavailable">
+    <value>現在フローブロックスに接続できません。</value>
+  </data>
+  <data name="ConnectionInterrupted">
+    <value>接続が中断されました。フローブロックスで実行状況を確認してください。</value>
+  </data>
+  <data name="Processed">
+    <value>リクエストを処理しました。</value>
+  </data>
+  <data name="NumberRequired">
+    <value>有効な数値を答えてください。</value>
+  </data>
+  <data name="BooleanRequired">
+    <value>はい、または、いいえで答えてください。</value>
+  </data>
+  <data name="ConfigureRequired">
+    <value>必須の値を先にフローブロックスで設定してください。</value>
+  </data>
+  <data name="ChooseValue">
+    <value>次から選んでください。{0}。</value>
+  </data>
+  <data name="FieldQuestion">
+    <value>入力パラメーター{0}の値を教えてください。</value>
+  </data>
+  <data name="InvalidOptional">
+    <value>任意の入力値が無効です。コマンドを確認してください。</value>
+  </data>
+  <data name="ExpiredRequest">
+    <value>リクエストの有効期限が切れました。もう一度実行してください。</value>
+  </data>
+  <data name="ExpiredDialog">
+    <value>対話の有効期限が切れました。コマンドをもう一度実行してください。</value>
+  </data>
+  <data name="UnknownCommand">
+    <value>そのコマンドは見つかりません。</value>
+  </data>
+  <data name="AmbiguousCommand">
+    <value>コマンドを特定できません。音声設定を変更してください。</value>
+  </data>
+  <data name="ChangedProfile">
+    <value>プロジェクトまたはプロファイルが変更されました。コマンドをもう一度実行してください。</value>
+  </data>
+  <data name="NotConfirmed">
+    <value>実行が確認されませんでした。</value>
+  </data>
+  <data name="NoQuestion">
+    <value>回答待ちの質問はありません。</value>
+  </data>
+  <data name="ConfirmCommand">
+    <value>{0}を実行しますか。</value>
+  </data>
+  <data name="Started">
+    <value>開始しました。詳細はウェブアプリで確認できます。</value>
+  </data>
+  <data name="ExecutionFailed">
+    <value>コマンドを実行できませんでした。フローブロックスを確認してください。</value>
+  </data>
+  <data name="RequestExpired">
+    <value>リクエストが時間内に受け付けられなかったため、破棄しました。もう一度試してください。</value>
+  </data>
+  <data name="LaunchFailed">
+    <value>開始中にエラーが発生しました。詳細はウェブアプリで確認してください。</value>
+  </data>
+  <data name="LaunchUnconfirmed">
+    <value>開始を確認できませんでした。ウェブアプリを確認してください。</value>
+  </data>
+</root>

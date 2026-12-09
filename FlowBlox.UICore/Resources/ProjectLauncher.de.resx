@@ -167,4 +167,6 @@ Die Projektausgabewerte bleiben erhalten.</value></data>
   <data name="ResetList" xml:space="preserve"><value>Liste zurücksetzen</value></data>
   <data name="HideBox" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="ManageDashboard" xml:space="preserve"><value>Dashboard verwalten</value></data>
+<data name="SpeechConfiguration" xml:space="preserve"><value>Sprachkonfiguration</value></data>
+<data name="SpeechWebServerRequired" xml:space="preserve"><value>Starte den WebServer, bevor du die Sprachkonfiguration öffnest.</value></data>
 </root>

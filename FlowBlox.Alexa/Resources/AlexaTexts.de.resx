@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Welcome">
+    <value>Willkommen bei flowblox. Welchen Befehl möchtest du ausführen?</value>
+  </data>
+  <data name="PairInstructions">
+    <value>Öffne in flowblox die Verbindung mit einem Sprachassistenten und sage: Verbinde mit Code, gefolgt von deinem Code.</value>
+  </data>
+  <data name="WhichCommand">
+    <value>Welchen Befehl möchtest du ausführen?</value>
+  </data>
+  <data name="Unsupported">
+    <value>Diese Anfrage wird nicht unterstützt.</value>
+  </data>
+  <data name="Cancelled">
+    <value>Abgebrochen.</value>
+  </data>
+  <data name="Help">
+    <value>Sage zum Beispiel: Führe Alarmanlage einschalten aus. Zum Verbinden sage: Verbinde mit Code und deinen achtstelligen Code.</value>
+  </data>
+  <data name="CompareCode">
+    <value>Vergleiche den Code {0} mit flowblox und bestätige die Verbindung dort.</value>
+  </data>
+  <data name="Paired">
+    <value>flowblox ist verbunden.</value>
+  </data>
+  <data name="PairNotConfirmed">
+    <value>Die Verbindung wurde noch nicht bestätigt.</value>
+  </data>
+  <data name="StartCommandFirst">
+    <value>Es ist keine Frage offen. Bitte starte zuerst einen Befehl.</value>
+  </data>
+  <data name="NoConfirmation">
+    <value>Es ist keine Bestätigung offen.</value>
+  </data>
+  <data name="PairFirst">
+    <value>Bitte verbinde zuerst flowblox mit diesem Skill.</value>
+  </data>
+  <data name="InvalidCode">
+    <value>Der Code ist ungültig oder abgelaufen. Bitte fordere in flowblox einen neuen an.</value>
+  </data>
+  <data name="RateLimited">
+    <value>Bitte warte einen Moment und versuche es erneut.</value>
+  </data>
+  <data name="ResponseTimeout">
+    <value>flowblox hat nicht rechtzeitig geantwortet. Bitte prüfe den Ausführungsstatus in flowblox, bevor du den Befehl wiederholst.</value>
+  </data>
+  <data name="ConnectionUnavailable">
+    <value>Die Verbindung zu flowblox ist momentan nicht verfügbar.</value>
+  </data>
+  <data name="ConnectionInterrupted">
+    <value>Die Verbindung wurde unterbrochen. Bitte prüfe den Ausführungsstatus in flowblox.</value>
+  </data>
+  <data name="Processed">
+    <value>Die Anfrage wurde verarbeitet.</value>
+  </data>
+  <data name="NumberRequired">
+    <value>Bitte nenne eine gültige Zahl.</value>
+  </data>
+  <data name="BooleanRequired">
+    <value>Bitte antworte mit Ja oder Nein.</value>
+  </data>
+  <data name="ConfigureRequired">
+    <value>Ein Pflichtwert muss zuerst in flowblox hinterlegt werden.</value>
+  </data>
+  <data name="ChooseValue">
+    <value>Bitte wähle: {0}.</value>
+  </data>
+  <data name="FieldQuestion">
+    <value>Wie lautet der Wert für Eingabeparameter {0}?</value>
+  </data>
+  <data name="InvalidOptional">
+    <value>Ein optionaler Eingabewert ist ungültig. Bitte prüfe den Befehl.</value>
+  </data>
+  <data name="ExpiredRequest">
+    <value>Die Anfrage ist abgelaufen. Bitte starte sie erneut.</value>
+  </data>
+  <data name="ExpiredDialog">
+    <value>Der Dialog ist abgelaufen. Bitte starte den Befehl erneut.</value>
+  </data>
+  <data name="UnknownCommand">
+    <value>Diesen Befehl kenne ich nicht.</value>
+  </data>
+  <data name="AmbiguousCommand">
+    <value>Der Befehl ist mehrdeutig. Bitte ändere die Sprachkonfiguration.</value>
+  </data>
+  <data name="ChangedProfile">
+    <value>Projekt oder Profil wurde geändert. Bitte starte den Befehl erneut.</value>
+  </data>
+  <data name="NotConfirmed">
+    <value>Die Ausführung wurde nicht bestätigt.</value>
+  </data>
+  <data name="NoQuestion">
+    <value>Es ist keine Eingabefrage offen.</value>
+  </data>
+  <data name="ConfirmCommand">
+    <value>Soll ich {0} ausführen?</value>
+  </data>
+  <data name="Started">
+    <value>Gestartet. Details findest du in der Web-App.</value>
+  </data>
+  <data name="ExecutionFailed">
+    <value>Der Befehl konnte nicht ausgeführt werden. Bitte prüfe flowblox.</value>
+  </data>
+  <data name="RequestExpired">
+    <value>Die Anfrage wurde nicht rechtzeitig angenommen und verworfen. Bitte versuche es erneut.</value>
+  </data>
+  <data name="LaunchFailed">
+    <value>Der Start ist fehlgeschlagen. Details findest du in der Web-App.</value>
+  </data>
+  <data name="LaunchUnconfirmed">
+    <value>Der Start konnte nicht bestätigt werden. Bitte prüfe die Web-App.</value>
+  </data>
+</root>

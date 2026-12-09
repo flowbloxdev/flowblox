@@ -14,7 +14,7 @@
 else
 {
     <a class="back" href="/">← @T["Projects"]</a>
-    <div class="heading"><h1>@_project!.Shortcut.Name</h1></div>
+    <div class="heading"><h1>@_project!.Shortcut.Name</h1><a class="button" href="@($"/projects/{Id}/speech")"><MdiIcon Name="cog-outline" /> @T["SpeechConfiguration"]</a></div>
     <p class="description">@_form.Description</p>
     @if (!string.IsNullOrWhiteSpace(_form.Notice)) { <details class="notes"><summary>☀ @T["ProjectNotes"]</summary><ProjectNoticeMarkdown Text="@_form.Notice" /></details> }
     <nav class="execution-tabs" aria-label="@T["Project"]">

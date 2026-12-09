@@ -18,3 +18,5 @@ FlowBloxResources/data/onnxruntimes/
 FlowBloxResources/data/onnxruntimesgenai/
 FlowBloxResources/temp/
 TestResults/
+
+/artifacts/voice/

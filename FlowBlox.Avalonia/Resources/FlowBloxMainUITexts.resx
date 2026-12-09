@@ -290,9 +290,9 @@
 
 Possible causes and next steps:
 - The project may be incompatible with this FlowBlox version.
-- Choose Help > Check for updates... and install any available update.
+- Choose Help &gt; Check for updates... and install any available update.
 - The project may be in an invalid state. Please contact its creator.
-- For other problems, choose Help > Report a problem to report an issue on GitHub.
+- For other problems, choose Help &gt; Report a problem to report an issue on GitHub.
 
 Technical details have been recorded in the log.</value>
 	</data>
@@ -924,4 +924,5 @@ Stopping the server will make the Web App unavailable.</value>
   <data name="WebServer_ExitStop" xml:space="preserve">
     <value>No, stop web server</value>
   </data>
+<data name="WebServer_SpeechConnect" xml:space="preserve"><value>Connect a voice assistant</value></data>
 </root>

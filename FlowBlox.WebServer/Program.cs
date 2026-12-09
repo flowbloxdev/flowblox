@@ -28,6 +28,12 @@ try
     builder.WebHost.UseStaticWebAssets();
     builder.WebHost.ConfigureKestrel(options =>
     {
+
+        options.Listen(IPAddress.Parse(configuration.BindAddress), configuration.IntegrationPort, endpoint =>
+        {
+            if (!string.IsNullOrWhiteSpace(configuration.CertificateFile))
+                endpoint.UseHttps(configuration.CertificateFile, configuration.CertificatePassword);
+        });
         options.AddServerHeader = false;
         options.Limits.MaxRequestBodySize = 1024 * 1024;
         options.Listen(IPAddress.Parse(configuration.BindAddress), configuration.Port, endpoint =>
@@ -39,6 +45,9 @@ try
     builder.Services.AddSingleton(configuration);
     builder.Services.AddSingleton<DashboardService>();
     builder.Services.AddSingleton<WebSessions>();
+    builder.Services.AddSingleton<SpeechConnectionService>();
+    builder.Services.AddSingleton<SpeechCommandService>();
+    builder.Services.AddHostedService<SpeechQueueWorker>();
     builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, WebAuthenticationStateProvider>();
     builder.Services.AddHostedService<DashboardRefreshService>();
     builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
@@ -88,6 +97,47 @@ try
         if (string.IsNullOrEmpty(configuration.AppPassword))
             context.User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
                 [new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "FlowBlox")], "FlowBlox.Local"));
+        await next();
+    });
+    app.Use(async (context, next) =>
+    {
+        if (context.Connection.LocalPort == configuration.IntegrationPort)
+        {
+            if (context.Request.Path != "/api/v1/commands/invoke")
+            {
+                context.Response.StatusCode = 404;
+                return;
+            }
+            var connection = context.RequestServices.GetRequiredService<SpeechConnectionService>();
+            var authorization = context.Request.Headers.Authorization.ToString();
+            if (!authorization.StartsWith("Bearer ", StringComparison.Ordinal)
+                || !connection.ValidateLocalToken(authorization[7..]))
+            {
+                context.Response.StatusCode = 401;
+                return;
+            }
+            if (!HttpMethods.IsPost(context.Request.Method))
+            {
+                context.Response.StatusCode = 405;
+                return;
+            }
+            var input = await context.Request.ReadFromJsonAsync<FlowBlox.Integrations.Models.CommandInvocation>();
+            if (input == null)
+            {
+                context.Response.StatusCode = 400;
+                return;
+            }
+            var commands = context.RequestServices.GetRequiredService<SpeechCommandService>();
+            var result = await commands.ProcessAsync(new FlowBlox.Integrations.Models.SkillJob
+            {
+                Id = Guid.NewGuid().ToString(),
+                Owner = "local-api",
+                ExpiresUtc = DateTimeOffset.UtcNow.AddSeconds(30),
+                Payload = input
+            }, context.RequestAborted);
+            await context.Response.WriteAsJsonAsync(result, context.RequestAborted);
+            return;
+        }
         await next();
     });
     app.UseAuthentication();

@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FlowBlox Alexa adapter; PHP relay is deployed separately.
+Parameters:
+  SkillId:
+    Type: String
+    AllowedPattern: 'amzn1.ask.skill.[A-Za-z0-9-]+'
+  SkillApiUrl:
+    Type: String
+    AllowedPattern: 'https://.+'
+  ServiceSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+Resources:
+  AlexaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: dotnet10
+      Handler: FlowBlox.Alexa::FlowBlox.Alexa.Function::FunctionHandler
+      CodeUri: ../artifacts/voice/flowblox-alexa-lambda.zip
+      MemorySize: 512
+      Timeout: 8
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Environment:
+        Variables:
+          FLOWBLOX_ALEXA_SKILL_ID: !Ref SkillId
+          FLOWBLOX_SKILL_API_URL: !Ref SkillApiUrl
+          FLOWBLOX_SKILL_SERVICE_SECRET: !Ref ServiceSecret
+  AlexaInvocationPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AlexaFunction
+      Principal: alexa-appkit.amazon.com
+      EventSourceToken: !Ref SkillId
+Outputs:
+  FunctionArn:
+    Value: !GetAtt AlexaFunction.Arn

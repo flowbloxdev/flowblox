@@ -107,4 +107,39 @@
   <data name="InputChooseDirectory" xml:space="preserve"><value>Choose directory</value></data>
   <data name="InputMoreOutputDirectories" xml:space="preserve"><value>… more directories. See the project output directories to browse the remaining folders.</value></data>
   <data name="Favorites" xml:space="preserve"><value>Favorites</value></data>
+<data name="SpeechCompareCode" xml:space="preserve"><value>Compare with the code spoken by Alexa:</value></data>
+<data name="SpeechRelayDisconnected" xml:space="preserve"><value>Relay disconnected</value></data>
+<data name="SpeechAliases" xml:space="preserve"><value>Alternative commands (separate with semicolons)</value></data>
+<data name="SpeechCommandName" xml:space="preserve"><value>Spoken command</value></data>
+<data name="SpeechSecretField" xml:space="preserve"><value>Secret input: configure its value in the profile, never by voice.</value></data>
+<data name="SpeechRequireConfirmation" xml:space="preserve"><value>Confirm before running</value></data>
+<data name="SpeechAllowInput" xml:space="preserve"><value>Allow input through an assistant</value></data>
+<data name="SpeechPaired" xml:space="preserve"><value>Voice assistant connected</value></data>
+<data name="SpeechApiEndpoint" xml:space="preserve"><value>Skill API endpoint</value></data>
+<data name="SpeechPairingInstructions" xml:space="preserve"><value>Open flowblox in Alexa and say: Connect with code, followed by this eight-digit code. Valid for five minutes.</value></data>
+<data name="SpeechRemovedFields" xml:space="preserve"><value>Fields no longer present (ignored; metadata retained for recovery):</value></data>
+<data name="SpeechConnectionDescription" xml:space="preserve"><value>Pair this installation with a voice assistant. Only explicitly enabled commands can run.</value></data>
+<data name="SpeechDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+<data name="SpeechNumber" xml:space="preserve"><value>Number</value></data>
+<data name="SpeechPairingCode" xml:space="preserve"><value>Pairing code:</value></data>
+<data name="SpeechAnswerType" xml:space="preserve"><value>Answer type</value></data>
+<data name="SpeechLocalApiDescription" xml:space="preserve"><value>Personal bearer token for port 9002. Keep it private.</value></data>
+<data name="SpeechMissingProfile" xml:space="preserve"><value>Profile no longer available</value></data>
+<data name="SpeechCreateProfileFirst" xml:space="preserve"><value>Save an input profile in the project first.</value></data>
+<data name="SpeechQuestion" xml:space="preserve"><value>Question for a missing required value</value></data>
+<data name="SpeechConnect" xml:space="preserve"><value>Connect a voice assistant</value></data>
+<data name="SpeechEnabled" xml:space="preserve"><value>Enabled</value></data>
+<data name="SpeechShowToken" xml:space="preserve"><value>Show token</value></data>
+<data name="SpeechConfigurationDescription" xml:space="preserve"><value>Assign spoken commands to saved profiles. Questions are asked only for missing required inputs (*). Field names are the keys.</value></data>
+<data name="SpeechRelayConnected" xml:space="preserve"><value>Relay connected</value></data>
+<data name="SpeechSaved" xml:space="preserve"><value>Saved</value></data>
+<data name="SpeechText" xml:space="preserve"><value>Text</value></data>
+<data name="SpeechConfirmPairing" xml:space="preserve"><value>The codes match - confirm connection</value></data>
+<data name="SpeechLocalApiAccess" xml:space="preserve"><value>Local API access</value></data>
+<data name="SpeechStartPairing" xml:space="preserve"><value>Create pairing code</value></data>
+<data name="SpeechParameters" xml:space="preserve"><value>Input questions</value></data>
+<data name="SpeechBoolean" xml:space="preserve"><value>Yes / No</value></data>
+<data name="SpeechConfiguration" xml:space="preserve"><value>Voice configuration</value></data>
+<data name="SpeechCommands" xml:space="preserve"><value>Spoken commands</value></data>
+  <data name="SpeechDefaultQuestionHint" xml:space="preserve"><value>Leave empty for the default question in the assistant's language.</value></data>
 </root>

@@ -23951,5 +23951,38 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("ZipCompressionStrength_VeryHigh", resourceCulture);
             }
         }
+        /// <summary>
+        /// Localized voice integration text.
+        /// </summary>
+        public static string WebServerConfiguration_IntegrationPort
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// Localized voice integration text.
+        /// </summary>
+        public static string WebServerConfiguration_IntegrationPort_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// Dashboard and integration API ports must differ.
+        /// </summary>
+        public static string WebServerConfiguration_DifferentPorts
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_DifferentPorts", resourceCulture);
+            }
+        }
+
     }
 }

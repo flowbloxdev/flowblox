@@ -7123,11 +7123,11 @@ Benefit:
 
 <value>Best practice for links across multiple pages:
 
-- Step 1: Web-Event (search/submit) -> Web-Selector (collect target links)
+- Step 1: Web-Event (search/submit) -&gt; Web-Selector (collect target links)
 
-- Step 2: From the paging path, use a Web-Selector to check for the next-page element -> Web-Event (click next page)
+- Step 2: From the paging path, use a Web-Selector to check for the next-page element -&gt; Web-Event (click next page)
 
-- Step 3: Web-Event (click next page) -> Injection back to the search/submit result flow block; map the current DOM content to its result field. Injection then resumes at the target's successors.$$CONTINUE$$
+- Step 3: Web-Event (click next page) -&gt; Injection back to the search/submit result flow block; map the current DOM content to its result field. Injection then resumes at the target's successors.$$CONTINUE$$
 
 
 
@@ -10759,6 +10759,9 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="LocalAISetup_GlobalProvider" xml:space="preserve"><value>Global ONNX provider (local options)</value></data>
   <data name="ExcelTable_ReadHyperlinkTargets" xml:space="preserve"><value>Read hyperlink targets</value></data>
   <data name="ExcelTable_ReadHyperlinkTargets_Tooltip" xml:space="preserve"><value>Read hyperlink destinations in URL columns instead of their displayed text. Enabled by default. URL column names end with Url, ignoring case, for example Url, BaseUrl or PageUrl. Other columns and cells without hyperlinks retain their formatted text. Disable to read displayed text everywhere.</value></data>
+<data name="WebServerConfiguration_IntegrationPort_Tooltip" xml:space="preserve"><value>Separate port for token-authenticated assistant and automation requests. Must differ from the dashboard port.</value></data>
+<data name="WebServerConfiguration_IntegrationPort" xml:space="preserve"><value>Integration API port</value></data>
+  <data name="WebServerConfiguration_DifferentPorts" xml:space="preserve"><value>Dashboard and integration API ports must differ.</value></data>
 </root>
 
 

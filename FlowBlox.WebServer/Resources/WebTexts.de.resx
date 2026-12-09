@@ -107,4 +107,39 @@
   <data name="InputChooseDirectory" xml:space="preserve"><value>Verzeichnis wählen</value></data>
   <data name="InputMoreOutputDirectories" xml:space="preserve"><value>… weitere Verzeichnisse. Die übrigen Ordner finden Sie in den Projektausgabeverzeichnissen.</value></data>
   <data name="Favorites" xml:space="preserve"><value>Favoriten</value></data>
+<data name="SpeechCompareCode" xml:space="preserve"><value>Mit dem von Alexa genannten Code vergleichen:</value></data>
+<data name="SpeechRelayDisconnected" xml:space="preserve"><value>Vermittlung nicht verbunden</value></data>
+<data name="SpeechAliases" xml:space="preserve"><value>Alternative Befehle (mit Semikolon trennen)</value></data>
+<data name="SpeechCommandName" xml:space="preserve"><value>Sprechbefehl</value></data>
+<data name="SpeechSecretField" xml:space="preserve"><value>Vertraulicher Parameter: Wert im Profil hinterlegen, keine Spracheingabe.</value></data>
+<data name="SpeechRequireConfirmation" xml:space="preserve"><value>Ausführung bestätigen lassen</value></data>
+<data name="SpeechAllowInput" xml:space="preserve"><value>Eingabe über einen Assistenten erlauben</value></data>
+<data name="SpeechPaired" xml:space="preserve"><value>Sprachassistent verbunden</value></data>
+<data name="SpeechApiEndpoint" xml:space="preserve"><value>Skill-API-Endpunkt</value></data>
+<data name="SpeechPairingInstructions" xml:space="preserve"><value>Öffne flowblox in Alexa und sage: Verbinde mit Code, gefolgt von diesem achtstelligen Code. Fünf Minuten gültig.</value></data>
+<data name="SpeechRemovedFields" xml:space="preserve"><value>Nicht mehr vorhandene Felder (werden ignoriert; Metadaten bleiben zur Wiederherstellung erhalten):</value></data>
+<data name="SpeechConnectionDescription" xml:space="preserve"><value>Kopple diese Installation mit einem Sprachassistenten. Nur ausdrücklich freigegebene Befehle können ausgeführt werden.</value></data>
+<data name="SpeechDisconnect" xml:space="preserve"><value>Verbindung trennen</value></data>
+<data name="SpeechNumber" xml:space="preserve"><value>Zahl</value></data>
+<data name="SpeechPairingCode" xml:space="preserve"><value>Kopplungscode:</value></data>
+<data name="SpeechAnswerType" xml:space="preserve"><value>Antworttyp</value></data>
+<data name="SpeechLocalApiDescription" xml:space="preserve"><value>Persönliches Bearer-Token für Port 9002. Vertraulich aufbewahren.</value></data>
+<data name="SpeechMissingProfile" xml:space="preserve"><value>Profil nicht mehr vorhanden</value></data>
+<data name="SpeechCreateProfileFirst" xml:space="preserve"><value>Speichere zuerst ein Eingabeprofil im Projekt.</value></data>
+<data name="SpeechQuestion" xml:space="preserve"><value>Frage bei fehlendem Pflichtwert</value></data>
+<data name="SpeechConnect" xml:space="preserve"><value>Mit Sprachassistent verbinden</value></data>
+<data name="SpeechEnabled" xml:space="preserve"><value>Freigegeben</value></data>
+<data name="SpeechShowToken" xml:space="preserve"><value>Token anzeigen</value></data>
+<data name="SpeechConfigurationDescription" xml:space="preserve"><value>Ordne Sprechbefehle gespeicherten Profilen zu. Fragen werden nur für offene Pflichtwerte (*) gestellt. Feldnamen sind die Schlüssel.</value></data>
+<data name="SpeechRelayConnected" xml:space="preserve"><value>Vermittlung verbunden</value></data>
+<data name="SpeechSaved" xml:space="preserve"><value>Gespeichert</value></data>
+<data name="SpeechText" xml:space="preserve"><value>Text</value></data>
+<data name="SpeechConfirmPairing" xml:space="preserve"><value>Die Codes stimmen überein - Verbindung bestätigen</value></data>
+<data name="SpeechLocalApiAccess" xml:space="preserve"><value>Lokaler API-Zugang</value></data>
+<data name="SpeechStartPairing" xml:space="preserve"><value>Kopplungscode erstellen</value></data>
+<data name="SpeechParameters" xml:space="preserve"><value>Parameterfragen</value></data>
+<data name="SpeechBoolean" xml:space="preserve"><value>Ja / Nein</value></data>
+<data name="SpeechConfiguration" xml:space="preserve"><value>Sprachkonfiguration</value></data>
+<data name="SpeechCommands" xml:space="preserve"><value>Sprechbefehle</value></data>
+  <data name="SpeechDefaultQuestionHint" xml:space="preserve"><value>Leer lassen für die Standardfrage in der Sprache des Assistenten.</value></data>
 </root>

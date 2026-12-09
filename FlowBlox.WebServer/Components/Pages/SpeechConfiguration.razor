@@ -1,0 +1,134 @@
+@page "/speech/{ProjectGuid:guid}"
+@page "/projects/{Id}/speech"
+@attribute [Authorize]
+@inherits DashboardPageBase
+@using FlowBlox.Integrations
+@using FlowBlox.Integrations.Models
+@inject DashboardService Dashboard
+@inject SpeechCommandService Commands
+@inject SpeechConnectionService Connection
+@inject ILogger<SpeechConfiguration> Logger
+
+<PageTitle>@T["SpeechConfiguration"]</PageTitle>
+<div class="heading"><h1>@T["SpeechConfiguration"]</h1></div>
+@if (_error) { <p class="notice error" role="alert">@T["OperationFailed"]</p> }
+@if (_configuration != null && _form != null)
+{
+    <p>@_project!.Shortcut.Name</p>
+    <p>@T["SpeechConfigurationDescription"]</p>
+    @if (_removed.Count > 0) { <p class="notice">@T["SpeechRemovedFields"] @string.Join(", ", _removed)</p> }
+    <section class="panel">
+        <h2>@T["SpeechParameters"]</h2>
+        @foreach (var field in _form.Fields)
+        {
+            var parameter = _configuration.Parameters.Single(item => string.Equals(item.FieldName, field.Name, StringComparison.OrdinalIgnoreCase));
+            <div class="speech-parameter">
+                <strong>@field.Name @(field.IsRequiredAtRuntimeStartup ? "*" : "")</strong>
+                @if (field.IsPassword) { <p>@T["SpeechSecretField"]</p> }
+                else
+                {
+                    <label><input type="checkbox" @bind="parameter.AllowInput" /> @T["SpeechAllowInput"]</label>
+                    <label>@T["SpeechQuestion"]<input @bind="parameter.Question" maxlength="300" placeholder="@T["SpeechDefaultQuestionHint"]" /></label>
+                    <label>@T["SpeechAnswerType"]
+                        <select @bind="parameter.AnswerType">
+                            <option value="text">@T["SpeechText"]</option>
+                            <option value="number">@T["SpeechNumber"]</option>
+                            <option value="boolean">@T["SpeechBoolean"]</option>
+                        </select>
+                    </label>
+                }
+            </div>
+        }
+    </section>
+    <section class="panel">
+        <h2>@T["SpeechCommands"]</h2>
+        @if (_profiles.Count == 0) { <p>@T["SpeechCreateProfileFirst"]</p> }
+        @foreach (var command in _configuration.Commands.ToList())
+        {
+            <div class="speech-command" @key="command.Id">
+                <label><input type="checkbox" @bind="command.Enabled" /> @T["SpeechEnabled"]</label>
+                <label>@T["SpeechCommandName"]<input @bind="command.Name" maxlength="120" /></label>
+                <label>@T["SpeechAliases"]<input @bind="command.Aliases" maxlength="500" /></label>
+                <label>@T["SelectConfiguration"]
+                    <select @bind="command.ProfileId">
+                        <option value="@Guid.Empty">@T["SelectConfiguration"]</option>
+                        @if (command.ProfileId != Guid.Empty && !_profiles.Any(profile => profile.Id == command.ProfileId))
+                        { <option value="@command.ProfileId">@T["SpeechMissingProfile"]</option> }
+                        @foreach (var profile in _profiles) { <option value="@profile.Id">@profile.Name</option> }
+                    </select>
+                </label>
+                <label><input type="checkbox" @bind="command.RequireConfirmation" /> @T["SpeechRequireConfirmation"]</label>
+                <button class="quiet" @onclick="() => _configuration.Commands.Remove(command)">@T["Remove"]</button>
+            </div>
+        }
+        <button disabled="@(_profiles.Count == 0)" @onclick="AddCommand">@T["Add"]</button>
+    </section>
+    <footer class="actions">
+        <a class="button" href="@($"/projects/{_project.Id}")">@T["Back"]</a>
+        <button class="primary" @onclick="SaveAsync">@T["Save"]</button>
+        @if (_saved) { <span role="status">@T["SpeechSaved"]</span> }
+    </footer>
+}
+@code {
+    [Parameter] public Guid ProjectGuid { get; set; }
+    [Parameter] public string? Id { get; set; }
+    private SpeechProjectConfiguration? _configuration;
+    private WebProject? _project;
+    private ProjectForm? _form;
+    private List<ProjectInputConfiguration> _profiles = [];
+    private IReadOnlyList<string> _removed = [];
+    private string _original = string.Empty;
+    private bool _error, _saved;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            Connection.RequireSafeConfiguration();
+            if (!string.IsNullOrEmpty(Id))
+            {
+                if (Dashboard.Projects.Count == 0) await Dashboard.RefreshProjectsAsync();
+                _project = Dashboard.GetProject(Id);
+                _form = await Dashboard.LoadFormAsync(Id);
+            }
+            else
+                (_project, _form) = await Commands.FindProjectAsync(ProjectGuid);
+            _configuration = ProjectSpeechConfigurations.Instance.Get(_form.ProjectGuid);
+            _original = Newtonsoft.Json.JsonConvert.SerializeObject(_configuration);
+            _configuration.CatalogProjectId = _project.Id;
+            _removed = SpeechConfigurationSync.Synchronize(_configuration, _form.Fields.Select(field => field.Name));
+            _profiles = Dashboard.InputConfigurations.GetForProject(_project.Shortcut).Where(profile => !profile.IsReadOnly).ToList();
+            _error = false;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning("Speech project configuration failed ({ExceptionType}).", exception.GetType().Name);
+            _error = true;
+        }
+    }
+
+    private void AddCommand() => _configuration!.Commands.Add(new SpeechCommand { ProfileId = _profiles.First().Id });
+
+    private async Task SaveAsync()
+    {
+        if (!await HasSessionAsync()) return;
+        try
+        {
+            Connection.RequireSafeConfiguration();
+            if (_configuration!.Commands.Any(command => command.Enabled && !_profiles.Any(profile => profile.Id == command.ProfileId)))
+                throw new InvalidOperationException("Command profile is unavailable.");
+            foreach (var field in _form!.Fields.Where(field => field.IsPassword))
+                _configuration.Parameters.Single(item => string.Equals(item.FieldName, field.Name, StringComparison.OrdinalIgnoreCase)).AllowInput = false;
+            ProjectSpeechConfigurations.Instance.Save(_configuration, _original);
+            _original = Newtonsoft.Json.JsonConvert.SerializeObject(_configuration);
+            _configuration.CatalogProjectId = _project.Id;
+            _saved = true;
+            _error = false;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning("Saving speech configuration failed ({ExceptionType}).", exception.GetType().Name);
+            _error = true;
+        }
+    }
+}

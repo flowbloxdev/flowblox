@@ -6711,11 +6711,11 @@ Vorteil:
 
     <value>Best Practice für Links auf mehreren Seiten:
 
-- Schritt 1: Web-Event (Search/Submit) -> Web-Selector (Target Links erfassen)
+- Schritt 1: Web-Event (Search/Submit) -&gt; Web-Selector (Target Links erfassen)
 
-- Schritt 2: Vom Paging-Pfad aus das Next-Page-Element per Web-Selector prüfen -> Web-Event (Next Page klicken)
+- Schritt 2: Vom Paging-Pfad aus das Next-Page-Element per Web-Selector prüfen -&gt; Web-Event (Next Page klicken)
 
-- Schritt 3: Web-Event (Next Page klicken) -> Injection zurück auf den Search/Submit-Ergebnis-Flow-Block; den aktuellen DOM-Content dessen Ergebnisfeld zuordnen. Die Injection setzt anschließend bei den Nachfolgern des Ziels fort.$$CONTINUE$$
+- Schritt 3: Web-Event (Next Page klicken) -&gt; Injection zurück auf den Search/Submit-Ergebnis-Flow-Block; den aktuellen DOM-Content dessen Ergebnisfeld zuordnen. Die Injection setzt anschließend bei den Nachfolgern des Ziels fort.$$CONTINUE$$
 
 
 
@@ -10763,6 +10763,9 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="LocalAISetup_GlobalProvider" xml:space="preserve"><value>Globaler ONNX-Provider (lokale Optionen)</value></data>
   <data name="ExcelTable_ReadHyperlinkTargets" xml:space="preserve"><value>Hyperlink-Ziele lesen</value></data>
   <data name="ExcelTable_ReadHyperlinkTargets_Tooltip" xml:space="preserve"><value>Liest in URL-Spalten das Hyperlink-Ziel statt des angezeigten Textes. Standardmäßig aktiviert. URL-Spaltennamen enden ohne Beachtung der Groß-/Kleinschreibung auf Url, zum Beispiel Url, BaseUrl oder PageUrl. Andere Spalten und Zellen ohne Hyperlink behalten ihren formatierten Text. Deaktivieren, um überall den angezeigten Text zu lesen.</value></data>
+<data name="WebServerConfiguration_IntegrationPort_Tooltip" xml:space="preserve"><value>Separater Port für tokenbasierte Assistenten- und Automatisierungszugriffe. Muss vom Dashboard-Port abweichen.</value></data>
+<data name="WebServerConfiguration_IntegrationPort" xml:space="preserve"><value>Port der Integrations-API</value></data>
+  <data name="WebServerConfiguration_DifferentPorts" xml:space="preserve"><value>Dashboard und Integrations-API müssen unterschiedliche Ports verwenden.</value></data>
 </root>
 
 

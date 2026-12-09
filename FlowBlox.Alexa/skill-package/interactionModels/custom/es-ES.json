@@ -1,0 +1,183 @@
+{
+    "interactionModel":  {
+                             "languageModel":  {
+                                                   "invocationName":  "flow blox",
+                                                   "intents":  [
+                                                                   {
+                                                                       "name":  "CommandIntent",
+                                                                       "slots":  [
+                                                                                     {
+                                                                                         "name":  "Command",
+                                                                                         "type":  "AMAZON.SearchQuery"
+                                                                                     }
+                                                                                 ],
+                                                                       "samples":  [
+                                                                                       "ejecuta {Command}",
+                                                                                       "inicia {Command}",
+                                                                                       "activa {Command}"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "PairIntent",
+                                                                       "slots":  [
+                                                                                     {
+                                                                                         "name":  "Code",
+                                                                                         "type":  "AMAZON.NUMBER"
+                                                                                     }
+                                                                                 ],
+                                                                       "samples":  [
+                                                                                       "conecta con el código {Code}",
+                                                                                       "vincula con el código {Code}"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "PairStatusIntent",
+                                                                       "samples":  [
+                                                                                       "comprueba la conexión",
+                                                                                       "está flow blox conectado"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AnswerIntent",
+                                                                       "slots":  [
+                                                                                     {
+                                                                                         "name":  "TextAnswer",
+                                                                                         "type":  "AMAZON.SearchQuery"
+                                                                                     }
+                                                                                 ],
+                                                                       "samples":  [
+                                                                                       "el valor es {TextAnswer}",
+                                                                                       "mi respuesta es {TextAnswer}"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "NumberAnswerIntent",
+                                                                       "slots":  [
+                                                                                     {
+                                                                                         "name":  "NumberAnswer",
+                                                                                         "type":  "AMAZON.NUMBER"
+                                                                                     }
+                                                                                 ],
+                                                                       "samples":  [
+                                                                                       "el número es {NumberAnswer}",
+                                                                                       "{NumberAnswer}"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "BooleanAnswerIntent",
+                                                                       "slots":  [
+                                                                                     {
+                                                                                         "name":  "BooleanAnswer",
+                                                                                         "type":  "FLOWBLOX_BOOLEAN"
+                                                                                     }
+                                                                                 ],
+                                                                       "samples":  [
+                                                                                       "el estado es {BooleanAnswer}"
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.YesIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.NoIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.HelpIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.StopIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.CancelIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   },
+                                                                   {
+                                                                       "name":  "AMAZON.FallbackIntent",
+                                                                       "samples":  [
+
+                                                                                   ]
+                                                                   }
+                                                               ],
+                                                   "types":  [
+                                                                 {
+                                                                     "name":  "FLOWBLOX_BOOLEAN",
+                                                                     "values":  [
+                                                                                    {
+                                                                                        "name":  {
+                                                                                                     "value":  "true",
+                                                                                                     "synonyms":  [
+                                                                                                                      "sí",
+                                                                                                                      "verdadero"
+                                                                                                                  ]
+                                                                                                 }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  {
+                                                                                                     "value":  "false",
+                                                                                                     "synonyms":  [
+                                                                                                                      "no",
+                                                                                                                      "falso"
+                                                                                                                  ]
+                                                                                                 }
+                                                                                    }
+                                                                                ]
+                                                                 }
+                                                             ]
+                                               },
+                             "dialog":  {
+                                            "delegationStrategy":  "SKILL_RESPONSE",
+                                            "intents":  [
+                                                            {
+                                                                "name":  "AnswerIntent",
+                                                                "confirmationRequired":  false,
+                                                                "slots":  [
+                                                                              {
+                                                                                  "name":  "TextAnswer",
+                                                                                  "type":  "AMAZON.SearchQuery",
+                                                                                  "elicitationRequired":  false,
+                                                                                  "confirmationRequired":  false
+                                                                              }
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "NumberAnswerIntent",
+                                                                "confirmationRequired":  false,
+                                                                "slots":  [
+                                                                              {
+                                                                                  "name":  "NumberAnswer",
+                                                                                  "type":  "AMAZON.NUMBER",
+                                                                                  "elicitationRequired":  false,
+                                                                                  "confirmationRequired":  false
+                                                                              }
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "BooleanAnswerIntent",
+                                                                "confirmationRequired":  false,
+                                                                "slots":  [
+                                                                              {
+                                                                                  "name":  "BooleanAnswer",
+                                                                                  "type":  "FLOWBLOX_BOOLEAN",
+                                                                                  "elicitationRequired":  false,
+                                                                                  "confirmationRequired":  false
+                                                                              }
+                                                                          ]
+                                                            }
+                                                        ]
+                                        }
+                         }
+}

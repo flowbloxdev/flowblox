@@ -1,0 +1,97 @@
+@page "/integrations"
+@attribute [Authorize]
+@inherits DashboardPageBase
+@inject SpeechConnectionService Connection
+@inject ILogger<Integrations> Logger
+
+<PageTitle>@T["SpeechConnect"]</PageTitle>
+<div class="heading"><h1>@T["SpeechConnect"]</h1></div>
+<section class="panel">
+    <p>@T["SpeechConnectionDescription"]</p>
+    @if (_error) { <p class="notice error" role="alert">@T["OperationFailed"]</p> }
+    <label>@T["SpeechApiEndpoint"]<input @bind="_endpoint" disabled="@Connection.Configured" placeholder="https://www.flowblox.net/skill-api/" /></label>
+    <p role="status">@(Connection.Connected ? T["SpeechRelayConnected"] : T["SpeechRelayDisconnected"])</p>
+    @if (!string.IsNullOrEmpty(_code))
+    {
+        <p>@T["SpeechPairingCode"] <strong>@_code</strong></p>
+        <p>@T["SpeechPairingInstructions"]</p>
+    }
+    @if (_status.Claimed && !_status.Confirmed)
+    {
+        <p>@T["SpeechCompareCode"] <strong>@_status.ComparisonCode</strong></p>
+        <button disabled="@_busy" class="primary" @onclick="ConfirmAsync">@T["SpeechConfirmPairing"]</button>
+    }
+    @if (_status.Confirmed) { <p class="success">@T["SpeechPaired"]</p> }
+    <div class="configuration-actions">
+        <button disabled="@(_busy || _status.Confirmed)" @onclick="StartAsync">@T["SpeechStartPairing"]</button>
+        <button disabled="@(_busy || !Connection.Configured)" @onclick="DisconnectAsync">@T["SpeechDisconnect"]</button>
+        <button disabled="@_busy" @onclick="RefreshAsync">@T["Refresh"]</button>
+    </div>
+    <details>
+        <summary>@T["SpeechLocalApiAccess"]</summary>
+        <p>@T["SpeechLocalApiDescription"]</p>
+        <button @onclick="ShowApiToken">@T["SpeechShowToken"]</button>
+        @if (_localToken != null) { <input readonly value="@_localToken" aria-label="@T["SpeechLocalApiAccess"]" /> }
+    </details>
+</section>
+@code {
+    private string _endpoint = "https://www.flowblox.net/skill-api/";
+    private string? _code, _localToken;
+    private FlowBlox.Integrations.Models.PairingStatus _status = new();
+    private bool _busy, _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Connection.Configured) _endpoint = Connection.Endpoint;
+        await RefreshAsync();
+        BeginRefreshing(RefreshAsync);
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (!await HasSessionAsync()) return;
+        _busy = true;
+        _error = false;
+        try { Connection.RequireSafeConfiguration(); await action(); }
+        catch (Exception exception)
+        {
+            Logger.LogWarning("Speech configuration failed ({ExceptionType}).", exception.GetType().Name);
+            _error = true;
+        }
+        finally { _busy = false; }
+    }
+
+    private Task StartAsync() => RunAsync(async () =>
+    {
+        var started = await Connection.StartPairingAsync(_endpoint, CancellationToken.None);
+        _code = started.Code;
+        _status = await Connection.GetPairingAsync(CancellationToken.None);
+    });
+
+    private Task ConfirmAsync() => RunAsync(async () =>
+    {
+        _status = await Connection.ConfirmAsync(_status, CancellationToken.None);
+        _code = null;
+    });
+
+    private Task DisconnectAsync() => RunAsync(async () =>
+    {
+        await Connection.DisconnectAsync(CancellationToken.None);
+        _status = new();
+        _code = null;
+        _localToken = null;
+    });
+
+    private Task RefreshAsync() => RunAsync(async () =>
+    {
+        _status = await Connection.GetPairingAsync(CancellationToken.None);
+        if (_status.Confirmed) _code = null;
+    });
+
+    private async Task ShowApiToken()
+    {
+        Connection.RequireSafeConfiguration();
+        if (!await HasSessionAsync()) return;
+        _localToken = Connection.GetLocalApiToken();
+    }
+}

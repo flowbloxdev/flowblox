@@ -345,6 +345,13 @@
               <TextBlock Text="{x:Static resources:ProjectLauncher.SaveConfiguration}" />
             </StackPanel>
           </Button>
+          <Button x:Name="SpeechConfigurationButton" Click="SpeechConfiguration_Click" Style="{StaticResource FlowBlox.ToolbarButton}"
+                  ToolTip="{x:Static resources:ProjectLauncher.SpeechConfiguration}">
+            <StackPanel Orientation="Horizontal">
+              <icons:PackIconMaterial Kind="AccountCog" Width="16" Height="16" Foreground="#526D82" Margin="0,0,6,0" />
+              <TextBlock Text="{x:Static resources:ProjectLauncher.SpeechConfiguration}" />
+            </StackPanel>
+          </Button>
           <Button x:Name="ClearInputsButton" Click="ClearInputs_Click" Style="{StaticResource FlowBlox.ToolbarButton}" Visibility="Collapsed"
                   ToolTip="{x:Static resources:ProjectLauncher.ClearInputsTooltip}">
             <StackPanel Orientation="Horizontal">
