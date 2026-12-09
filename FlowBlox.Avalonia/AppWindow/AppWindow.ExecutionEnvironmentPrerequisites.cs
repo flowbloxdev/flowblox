@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Project.Launcher;
 using FlowBlox.Core.Models.Runtime;
@@ -7,10 +8,17 @@ namespace FlowBlox.AppWindow;
 
 public partial class AppWindow
 {
-    private void Runtime_ExecutionEnvironmentPrerequisiteFailed(BaseRuntime runtime, ExecutionEnvironmentPrerequisiteFailure failure)
+    internal void RequestSetupGuidance(
+        object execution,
+        IEnumerable<ExecutionEnvironmentPrerequisiteFailure> failures)
     {
         FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
-            ?.RequestSetupGuidance(runtime, [failure]);
+            ?.RequestSetupGuidance(execution, failures);
+    }
+
+    private void Runtime_ExecutionEnvironmentPrerequisiteFailed(BaseRuntime runtime, ExecutionEnvironmentPrerequisiteFailure failure)
+    {
+        RequestSetupGuidance(runtime, [failure]);
     }
 
     private void Runtime_DetachExecutionEnvironmentPrerequisiteGuidance(object result)
@@ -24,7 +32,6 @@ public partial class AppWindow
 
     private void Execution_Completed(ProjectExecutionEntry entry)
     {
-        FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
-            ?.RequestSetupGuidance(entry, entry.Response?.ExecutionEnvironmentPrerequisiteFailures);
+        RequestSetupGuidance(entry, entry.Response?.ExecutionEnvironmentPrerequisiteFailures);
     }
 }

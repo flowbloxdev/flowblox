@@ -227,6 +227,10 @@ namespace FlowBlox.AppWindow.Contents
             }
             catch (Exception ex)
             {
+                AppWindow.Instance.RequestSetupGuidance(
+                    (object)_runtime ?? ex,
+                    ExecutionEnvironmentPrerequisiteFailure.FromException(ex));
+
                 DesktopDialogs.Messages.Show(string.Format(
                         FlowBloxResourceUtil.GetLocalizedString("ProjectPanel_RuntimeStartFailed_Message", typeof(FlowBloxMainUITexts)),
                         ex.Message),

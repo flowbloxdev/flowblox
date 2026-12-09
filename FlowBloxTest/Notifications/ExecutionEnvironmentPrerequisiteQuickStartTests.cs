@@ -118,6 +118,36 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
         messages.Received(2).ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question);
     }
 
+    [TestMethod]
+    public void RequestFor_StartupFailureThenRuntimeReport_OffersMatchingGuidanceOnlyOnce()
+    {
+        var project = new FlowBloxProject();
+        project.FlowBloxRegistry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        using var runtime = new TransientRuntime(project);
+        var provider = CreateProvider(typeof(OnnxGenAIFlowBlock));
+        var host = Substitute.For<IExecutionEnvironmentPrerequisiteQuickStartHost>();
+        var posted = new Queue<Action>();
+        host.When(value => value.Post(Arg.Any<Action>()))
+            .Do(call => posted.Enqueue(call.Arg<Action>()));
+        var messages = CreateAcceptingMessages();
+        var service = new ExecutionEnvironmentPrerequisiteQuickStartService(new QuickStartService([provider]), host, messages);
+        runtime.ExecutionEnvironmentPrerequisiteFailed += (execution, failure) => service.RequestFor(execution, [failure]);
+        var failure = new ExecutionEnvironmentPrerequisiteException("ONNX GenAI", typeof(OnnxGenAIFlowBlock), "missing-model");
+        var startupException = new InvalidOperationException("Debug runtime startup failed", failure);
+
+        service.RequestFor(runtime, ExecutionEnvironmentPrerequisiteFailure.FromException(startupException));
+        runtime.Report("Setup required", e: failure);
+
+        Assert.HasCount(1, posted);
+        posted.Dequeue()();
+        host.Received(1).Show(typeof(OnnxGenAIFlowBlock));
+        messages.Received(1).ShowMessageBox(
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            FlowBloxMessageBoxTypes.Question);
+    }
+
     private static IFlowBloxMessageBoxService CreateAcceptingMessages()
     {
         var messages = Substitute.For<IFlowBloxMessageBoxService>();
