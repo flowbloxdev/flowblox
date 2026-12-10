@@ -169,4 +169,11 @@ Die Projektausgabewerte bleiben erhalten.</value></data>
   <data name="ManageDashboard" xml:space="preserve"><value>Dashboard verwalten</value></data>
 <data name="SpeechConfiguration" xml:space="preserve"><value>Sprachkonfiguration</value></data>
 <data name="SpeechWebServerRequired" xml:space="preserve"><value>Starte den WebServer, bevor du die Sprachkonfiguration öffnest.</value></data>
+  <data name="LocalVariantAvailable_Title" xml:space="preserve"><value>Lokale Projektfassungen vorhanden</value></data>
+  <data name="LocalVariantAvailable_Message" xml:space="preserve"><value>Zum Projekt &apos;{0}&apos; liegt eine lokale Fassung vor.
+GUID: {1}</value></data>
+  <data name="LocalVariantAvailable_MultipleMessage" xml:space="preserve"><value>Zum Projekt &apos;{0}&apos; liegen mehrere lokale Fassungen vor.
+GUID: {1}</value></data>
+  <data name="LocalVariantAvailable_OpenWorking" xml:space="preserve"><value>Aktuelles Working öffnen</value></data>
+  <data name="LocalVariantAvailable_OpenProjectSpace" xml:space="preserve"><value>Aus Project Space öffnen</value></data>
 </root>

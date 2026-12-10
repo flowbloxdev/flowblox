@@ -92,6 +92,39 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selects original evidence for a smaller context. Preserves protected technical information; does not generate summaries or answers. ähnelt.
+        /// </summary>
+        public static string ContextCompressionDescription
+        {
+            get
+            {
+                return ResourceManager.GetString("ContextCompressionDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Weights: about 178 MB CPU INT8 or 710 MB portable FP32 for GPU providers. Pinned revision and SHA-256 verification. Python standard library only; downloads run at the next execution. ähnelt.
+        /// </summary>
+        public static string ContextCompressionDetails
+        {
+            get
+            {
+                return ResourceManager.GetString("ContextCompressionDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die LLMLingua-2 context compression ähnelt.
+        /// </summary>
+        public static string ContextCompressionTitle
+        {
+            get
+            {
+                return ResourceManager.GetString("ContextCompressionTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die CPU ähnelt.
         /// </summary>
         public static string CpuBadge

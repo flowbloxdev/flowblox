@@ -1,3 +1,6 @@
+using FlowBlox.Core.Constants;
+using FlowBlox.Core.Models.FlowBlocks.AI;
+
 namespace FlowBlox.Core.Util.LocalAI;
 
 /// <summary>
@@ -10,6 +13,9 @@ public sealed class LocalAIScriptMetadata
     public string ScriptName { get; init; }
     public string ModelFolder { get; init; }
     public string ChatTemplate { get; init; }
+    public Type FlowBlockType { get; init; } = typeof(OnnxGenAIFlowBlock);
+    public string ModelRootDirectory { get; init; } = $"$Options::{OptionsConstants.AIOnnxGenAIModelRootDirectory}";
+    public bool UsesModelDirectoryLink { get; init; } = true;
     public bool RecommendsGpu { get; init; }
     public bool IsGenAI => ChatTemplate != null;
 }

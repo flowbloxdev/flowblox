@@ -44,6 +44,8 @@ internal static class Program
             && args[2] != "--list-view-edit-only"
             && args[2] != "--single-line-editors-only"
             && args[2] != "--dashboard-only"
+            && args[2] != "--dashboard-local-variant-only"
+            && args[2] != "--project-space-save-only"
             && args[2] != "--gradient-background-only"
             && args[2] != "--workspace-surfaces-only"
             && args[2] != "--updates-only"
@@ -57,7 +59,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--dashboard-local-variant-only|--project-space-save-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -100,6 +102,8 @@ internal static class Program
                     fieldSelectionOnly: args.Length == 3 && args[2] == "--field-selection-only",
                     singleLineEditorsOnly: args.Length == 3 && args[2] == "--single-line-editors-only",
                     dashboardOnly: args.Length == 3 && args[2] == "--dashboard-only",
+                    dashboardLocalVariantOnly: args.Length == 3 && args[2] == "--dashboard-local-variant-only",
+                    projectSpaceSaveOnly: args.Length == 3 && args[2] == "--project-space-save-only",
                     gradientBackgroundOnly: args.Length == 3 && args[2] == "--gradient-background-only",
                     workspaceSurfacesOnly: args.Length == 3 && args[2] == "--workspace-surfaces-only",
                     updatesOnly: args.Length == 3 && args[2] == "--updates-only",

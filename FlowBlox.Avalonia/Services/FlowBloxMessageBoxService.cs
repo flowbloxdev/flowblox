@@ -14,6 +14,20 @@ public sealed class FlowBloxMessageBoxService(IOwnerService owners) : IMessageBo
 {
     private readonly List<MessageBoxWindow> _dialogs = new();
 
+    public async Task<string> ShowChoiceAsync(
+        string message,
+        string title,
+        IReadOnlyList<MessageBoxChoice> choices,
+        IReadOnlyList<MessageBoxItem> items = null,
+        MessageBoxIcon icon = MessageBoxIcon.Question)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+            return await Dispatcher.UIThread.InvokeAsync(() => ShowChoiceAsync(message, title, choices, items, icon));
+
+        var dialog = new MessageBoxWindow(message, title, MessageBoxButtons.Ok, icon, choices: choices, items: items);
+        return await ShowOwnedDialogAsync<string>(dialog);
+    }
+
     public MessageBoxResult Show(string message, string title, MessageBoxButtons buttons = MessageBoxButtons.Ok,
         MessageBoxIcon icon = MessageBoxIcon.Information) => ModalTask.Run(() => ShowAsync(message, title, buttons, icon));
 
@@ -33,16 +47,23 @@ public sealed class FlowBloxMessageBoxService(IOwnerService owners) : IMessageBo
         if (!Dispatcher.UIThread.CheckAccess())
             return await Dispatcher.UIThread.InvokeAsync(() => ShowCoreAsync(
                 message, title, buttons, icon, yesButtonText, noButtonText, defaultResult));
+        var dialog = new MessageBoxWindow(message, title, buttons, icon, yesButtonText, noButtonText, defaultResult);
+        var result = await ShowOwnedDialogAsync<MessageBoxResult>(dialog);
+        return result == MessageBoxResult.None
+            ? buttons == MessageBoxButtons.YesNo ? defaultResult : MessageBoxResult.Ok
+            : result;
+    }
+
+    private async Task<T> ShowOwnedDialogAsync<T>(MessageBoxWindow dialog)
+    {
         var owner = _dialogs.LastOrDefault() ?? owners.GetCurrentOwner();
-        var dialog = new MessageBoxWindow(message, title, buttons, icon, yesButtonText, noButtonText, defaultResult) { Icon = owner.Icon };
+        dialog.Icon = owner.Icon;
+        dialog.Topmost = true;
         using var scope = new WpfModalScope(owner);
         _dialogs.Add(dialog);
         try
         {
-            var result = await dialog.ShowDialog<MessageBoxResult>(owner);
-            return result == MessageBoxResult.None
-                ? buttons == MessageBoxButtons.YesNo ? defaultResult : MessageBoxResult.Ok
-                : result;
+            return await dialog.ShowDialog<T>(owner);
         }
         finally { _dialogs.Remove(dialog); }
     }

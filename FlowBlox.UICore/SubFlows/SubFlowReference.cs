@@ -12,7 +12,7 @@ public sealed class SubFlowReference
 
     public bool IsRemote => !string.IsNullOrEmpty(ProjectGuid);
     public string Key => IsRemote
-        ? $"ps:{Endpoint.TrimEnd('/').ToLowerInvariant()}:{ProjectGuid.Replace("-", "").ToLowerInvariant()}:{Version?.ToString() ?? "latest"}"
+        ? $"ps:{Endpoint.TrimEnd('/').ToLowerInvariant()}:{ProjectGuid.Replace("-", "").ToLowerInvariant()}:{Version?.ToString() ?? "working"}"
         : !string.IsNullOrEmpty(FilePath) ? "file:" + FilePath.ToUpperInvariant() : "dynamic:" + DynamicName;
 
     public static SubFlowReference ForProject(FlowBloxProject project) => new()

@@ -764,7 +764,7 @@ namespace FlowBlox.Core.Models.Project
             FlowBloxWebApiService webApi,
             bool cacheOnly = false)
         {
-            var versionText = projectSpaceVersion.HasValue ? projectSpaceVersion.Value.ToString() : "latest";
+            var versionText = projectSpaceVersion.HasValue ? projectSpaceVersion.Value.ToString() : "working";
             _logger.Info($"Loading project from Project Space. Guid={projectSpaceGuid}, Version={versionText}");
 
             if (string.IsNullOrWhiteSpace(projectSpaceGuid))
@@ -882,7 +882,11 @@ namespace FlowBlox.Core.Models.Project
                     ProjectSpaceGuid = projectGuid;
                     ProjectSpaceEndpointUri = webApi.BaseUrl;
                     if (generateNewProjectGuid)
+                    {
+                        ProjectSpaceVersion = null;
+                        SetProjectFilePath(null);
                         OnProjectGuidChanged(previousProjectGuid, ProjectGuid);
+                    }
 
                     // Keep an existing local project and its sidecars linked to the uploaded identity.
                     if (!string.IsNullOrWhiteSpace(ProjectFilePath) && File.Exists(ProjectFilePath))
@@ -913,10 +917,18 @@ namespace FlowBlox.Core.Models.Project
         {
             _logger.Info($"Saving project to file: {fileName}");
             var previousProjectGuid = ProjectGuid;
+            var previousProjectSpaceGuid = ProjectSpaceGuid;
+            var previousProjectSpaceVersion = ProjectSpaceVersion;
+            var previousProjectSpaceEndpointUri = ProjectSpaceEndpointUri;
             try
             {
                 if (generateNewProjectGuid)
+                {
                     ProjectGuid = Guid.NewGuid();
+                    ProjectSpaceGuid = null;
+                    ProjectSpaceVersion = null;
+                    ProjectSpaceEndpointUri = null;
+                }
 
                 // Collect current registry state and order by dependency for clean top-level JSON references.
                 RefreshOrderedTopLevelCollectionsForSerialization();
@@ -942,7 +954,12 @@ namespace FlowBlox.Core.Models.Project
             catch (Exception ex)
             {
                 if (generateNewProjectGuid)
+                {
                     ProjectGuid = previousProjectGuid;
+                    ProjectSpaceGuid = previousProjectSpaceGuid;
+                    ProjectSpaceVersion = previousProjectSpaceVersion;
+                    ProjectSpaceEndpointUri = previousProjectSpaceEndpointUri;
+                }
 
                 _logger.Error($"Failed to save project to file: {fileName}", ex);
                 throw;

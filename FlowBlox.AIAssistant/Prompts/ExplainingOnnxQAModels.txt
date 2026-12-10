@@ -3,7 +3,7 @@ ONNX extractive QA model setup
 Use only for `OnnxQAFlowBlock` setup or troubleshooting.
 
 Global provider contract:
-- GenAI, QA and local embeddings all use application option `AI.Onnx.Provider`. `AiExecutionProvider` is read-only; never set it with `UpdateFlowBlock` or
+- GenAI, QA, local embeddings and context compression use application option `AI.Onnx.Provider`. `AiExecutionProvider` is read-only; never set it with `UpdateFlowBlock` or
   create a provider input/field mapping.
 - Keep the existing global choice. Initial desktop setup detects it once; invalid values resolve to `Default` (CPU). Change the option with `SetOptionValue`
   only when explicitly requested, explain its application-wide effect, and restart FlowBlox after a native-provider change.
@@ -21,8 +21,9 @@ Distributed script:
 - If `python` is not recognized/found, direct the user to {{PythonDownloads}} and `PATH`; this is not an ONNX failure.
 
 Default behavior when the user did not specify a model:
-- Do not ask for a model/folder. Run the command above without `--model-id`; it reuses or creates
+- Do not ask for a model/folder. Configure the startup command above without `--model-id`; it reuses or creates
   `$Options::AI.Onnx.QA.ModelRootDirectory\mdeberta-v3-base-squad2`, matching the FlowBlock default. Observe `explaining_input_files` confirmation rules.
+- Setup alone does not start downloads or exports. Provision at the next authorized runtime start; execute the input-file command immediately only when model installation is requested.
 - Only use `--model-id` when another model is explicitly requested; then set `ModelFolder` to that model's resulting directory.
 
 Contract and configuration:

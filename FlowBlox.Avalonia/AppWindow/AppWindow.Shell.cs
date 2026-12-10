@@ -133,12 +133,10 @@ public partial class AppWindow
 
     private async System.Threading.Tasks.Task OpenSubFlowAsync(FlowBlox.UICore.SubFlows.SubFlowProject project)
     {
-        await OpenProjectWithConfirmationAsync(async () =>
+        await ConfirmProjectSwitchAndOpenAsync(async () =>
         {
-            CloseProject();
-            UnloadProject();
             if (project.Reference.IsRemote)
-                await OpenProjectFromProjectSpaceAsync(project.Reference.ProjectGuid, project.Reference.Version, project.Reference.Endpoint);
+                await OpenProjectFromProjectSpaceAsync(project.Reference.ProjectGuid, project.Reference.Version, project.Reference.Endpoint, project.Name);
             else
             {
                 _recentProjectPath = project.Reference.FilePath;

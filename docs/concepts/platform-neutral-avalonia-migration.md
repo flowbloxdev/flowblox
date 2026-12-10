@@ -21,7 +21,7 @@ Port views **from small to large**, one reviewable iteration at a time. The fina
 is **PropertyControlResolver, PropertyView, PropertyWindow, their factories and the
 AvalonEdit/AvaloniaEdit integration**. A view is complete only after behavioral parity has
 been demonstrated with appropriate UI tests. Record verified lessons in
-[`migration-learnings`](migration-learnings/README.md) before the next iteration.
+[`migration-learnings`](../migration-learnings/README.md) before the next iteration.
 
 New runtime UI dependencies and migration tools should be open source and introduce no
 mandatory license fees. Existing Aspose.Words and EPPlus remain intentional exceptions
@@ -47,12 +47,12 @@ Do not rebuild them as a second desktop host.
 
 Concrete baseline references:
 
-- [Current desktop architecture](../FlowBlox.Avalonia/README.md).
-- [UICore dependencies](../FlowBlox.UICore/FlowBlox.UICore.csproj).
-- [Current WPF embedding](../FlowBlox.Avalonia/Interop/WpfPanel.cs).
-- [Property resolver](../FlowBlox.UICore/Resolver/PropertyControlResolver.cs) and
-  [schema resolver](../FlowBlox.UICore/Resolver/PropertyViewSchemaResolver.cs).
-- [AI Assistant processing contracts](../FlowBlox.AIAssistant/Services/README.md).
+- [Current desktop architecture](../../FlowBlox.Avalonia/README.md).
+- [UICore dependencies](../../FlowBlox.UICore/FlowBlox.UICore.csproj).
+- [Current WPF embedding](../../FlowBlox.Avalonia/Interop/WpfPanel.cs).
+- [Property resolver](../../FlowBlox.UICore/Resolver/PropertyControlResolver.cs) and
+  [schema resolver](../../FlowBlox.UICore/Resolver/PropertyViewSchemaResolver.cs).
+- [AI Assistant processing contracts](../../FlowBlox.AIAssistant/Services/README.md).
 
 The existing host already mixes WPF and Avalonia **on Windows** using `NativeControlHost`
 and `HwndSource`. This supports migration at host content boundaries. It does not make
@@ -121,8 +121,8 @@ as references. Renaming files alone does not migrate behavior.
 
 Prefer existing Avalonia controls plus a small FlowBlox theme. Do not introduce a full
 replacement UI toolkit merely to obtain a few MahApps controls. Preserve semantic theme
-keys from [FlowBloxTheme](../FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml),
-existing shared styles and [UI feedback conventions](ui-feedback.md).
+keys from [FlowBloxTheme](../../FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml),
+existing shared styles and [UI feedback conventions](../ui-feedback.md).
 
 | Existing dependency or control | Preferred direction | Required proof |
 | --- | --- | --- |
@@ -182,7 +182,7 @@ renderers correctly. Do not install external agent plugins as part of merely rea
 ## Iterative delivery contract
 
 Every implementation run must read this concept, repository conventions and the
-[migration learning index](migration-learnings/README.md). Select one not-yet-migrated
+[migration learning index](../migration-learnings/README.md). Select one not-yet-migrated
 view, ordered by dependency closure and increasing complexity. Do not assume that the
 shortest XAML file has the fewest behavioral dependencies.
 
@@ -270,7 +270,7 @@ Exercise node dragging, multi-selection, rubber-band selection, pan/zoom, auto-s
 edge creation/reconnection, branching/iteration rules, keyboard shortcuts, context menus,
 Escape, pointer-capture loss, docking and floating windows. Measure interaction and redraw
 cost against synthetic small and large graphs. Check save/reload and undo/redo behavior.
-Preserve [graph connection semantics](graph-connections.md).
+Preserve [graph connection semantics](../graph-connections.md).
 
 #### Final group: generated property rendering
 
@@ -279,7 +279,7 @@ rules. Reuse the framework-free parts of `PropertyViewControlFactoryBase` and ex
 association/transaction behavior. Replace concrete control factories and WPF owner types;
 do not replace FlowBlox's annotation architecture with an unrelated property-grid product.
 
-[PropertyEditorBinding](../FlowBlox.UICore/Utilities/PropertyEditorBinding.cs) currently
+[PropertyEditorBinding](../../FlowBlox.UICore/Utilities/PropertyEditorBinding.cs) currently
 uses WPF source-update events to distinguish successful user writeback from model refresh.
 This is an important behavior contract. Implement an explicit native editor adapter/commit
 path with validation, equality checks and reentrancy handling. An initial binding refresh
@@ -300,8 +300,8 @@ must not mark a project modified. Reuse the existing
 
 Use AvaloniaEdit as the first candidate because it is a direct port, rather than replacing
 the editor with a different syntax engine. Port the integration only in this final group.
-The [existing factory](../FlowBlox.UICore/Factory/PropertyView/AvalonEditTextBoxFactory.cs)
-and [soft-wrap renderer](../FlowBlox.UICore/Rendering/SoftWrapContinuationRenderer.cs)
+The [existing factory](../../FlowBlox.UICore/Factory/PropertyView/AvalonEditTextBoxFactory.cs)
+and [soft-wrap renderer](../../FlowBlox.UICore/Rendering/SoftWrapContinuationRenderer.cs)
 define FlowBlox-specific requirements beyond the editor package itself.
 
 Verify built-in highlighting, embedded SQL/JQL XSHD definitions, runtime language changes,
@@ -401,7 +401,7 @@ callers do not all need to change at once. Respect the existing explicit data-di
 override for desktop/service/runner coordination. Do not create a second independently
 configured singleton with different paths.
 
-The current [GlobalPaths](../FlowBlox.Core/Constants/GlobalPaths.cs) directly combines
+The current [GlobalPaths](../../FlowBlox.Core/Constants/GlobalPaths.cs) directly combines
 `LOCALAPPDATA` during static initialization. Fix that bootstrap hazard first: a later setter
 cannot reliably rescue a failed static initialization on Linux.
 
@@ -427,10 +427,10 @@ arbitrary command text, connection strings or project placeholders by replacing 
 
 ### Input Files and Shell Execute: shared OS selection
 
-The current [Input File model](../FlowBlox.Core/Models/Project/FlowBloxInputFile.cs) has
-one `Command`; [ShellExecuteFlowBlock](../FlowBlox.Core/Models/FlowBlocks/ShellExecution/ShellExecuteFlowBlock.cs)
+The current [Input File model](../../FlowBlox.Core/Models/Project/FlowBloxInputFile.cs) has
+one `Command`; [ShellExecuteFlowBlock](../../FlowBlox.Core/Models/FlowBlocks/ShellExecution/ShellExecuteFlowBlock.cs)
 also has one command. Both already use
-[FlowBloxShellExecutor](../FlowBlox.Core/Util/ShellExecution/FlowBloxShellExecutor.cs),
+[FlowBloxShellExecutor](../../FlowBlox.Core/Util/ShellExecution/FlowBloxShellExecutor.cs),
 which selects `cmd.exe` on Windows and `/bin/bash` on other systems. Selecting a shell
 does not make the configured command or script portable.
 
@@ -524,7 +524,7 @@ Windows-only; not every OS primitive needs an artificial Linux imitation.
 
 ### Task management and services
 
-Reuse [ITaskManagementService](../FlowBlox.Core/TaskManagement/ITaskManagementService.cs)
+Reuse [ITaskManagementService](../../FlowBlox.Core/TaskManagement/ITaskManagementService.cs)
 and the existing scheduled task/session models. Retain `WindowsTaskManagementService` and
 add `LinuxTaskManagementService`; register one implementation at startup.
 

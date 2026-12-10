@@ -29,7 +29,7 @@ namespace FlowBlox.Core.Models.Components
     /// <remarks>
     /// TODO: Split into RuntimeFieldElement, MemoryFieldElement and InputFieldElement.
     /// Preserve legacy JSON references, $User:: lookup across input/memory fields and automatic runtime-field creation.
-    /// See <see href="../../../docs/field-element-subtypes.md">the subtype and migration concept</see>.
+    /// See <see href="../../../docs/concepts/field-element-subtypes.md">the subtype and migration concept</see>.
     /// </remarks>
     [Display(Name = "FieldElement_DisplayName", ResourceType = typeof(FlowBloxTexts))]
     [FlowBloxUIGroup("Global_Groups_Default", 0, ControlAlignment.Top)]

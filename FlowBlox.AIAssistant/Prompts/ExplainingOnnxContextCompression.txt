@@ -1,0 +1,14 @@
+ONNX context compression setup
+
+- Use OnnxContextCompressionFlowBlock for extractive context reduction; it selects original text, not a written summary or answer.
+- Retrieve download_knowledge_compression_model.py through GetDistributedData (dataType="python"). Create a managed input file with
+  copyFromDistributedData={dataType:"python",fileName:"download_knowledge_compression_model.py"} and executeBeforeRuntime=true.
+- Command: python "$InputFile::Path" --provider "$Options::AI.Onnx.Provider" --model-root-directory "$Options::Paths.GlobalDataDir/onnx/compression" --model-directory-link "$Project::InputDirectory/compression-model"
+- Set ModelFolder="$Project::InputDirectory/compression-model" and map Question and Context. Preserve the global provider; AiExecutionProvider is read-only.
+  CPU uses INT8; GPU providers use portable FP32. Pinned revision and SHA-256 checks protect downloads and cache reuse. Only Python's standard library is required.
+- Weights stay in the shared model-root-directory/LLMLingua2-small-onnx cache, not the project. The project folder is only a symlink/junction.
+  Reuse verified files across projects; CPU and FP32 exports coexist. Switching CUDA/DirectML/OpenVINO reuses the same FP32 file.
+  Missing or invalid files are provisioned individually; valid files and other provider variants remain intact. Keep ModelFolder aligned with model-directory-link.
+- TargetCharacters is a soft character budget, default 2000. Protected evidence may exceed it. Disable SelectTechnicalSections for overall document/message summaries.
+- The block's local AI setup action uses the shared setup window. Setup only configures the project; provisioning occurs at runtime start.
+  For manual script execution, follow explaining_input_files and use ExecuteInputFileCommand. Do not start model downloads merely to inspect or configure a flow.

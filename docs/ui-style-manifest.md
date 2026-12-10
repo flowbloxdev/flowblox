@@ -32,6 +32,11 @@ MessageBox and Splash belong explicitly to DarkStyle. A MessageBox uses one cont
 is transparent over that surface, without a separate footer fill. Splash uses the dark workspace palette and a
 transparent wordmark. These application-level surfaces are distinct from LightBlue instructional popup bodies.
 
+Localized MessageBox text supports closed `:::box info`, `:::box info bulb` and `:::box info alert` containers.
+Use `:::box warning` (closed with `:::` on its own line) for caution: it maps to the existing MDI `alert-outline`
+triangle in saturated amber (`#FFB547`) and warm readable text (`#FFE0A6`) on the dark surface.
+Keep the marker in the localized resource and show the message through `IMessageBoxService`.
+
 When a name such as "project view" is ambiguous, identify the actual surface before changing it: the flow canvas and
 its chrome belong to DarkStyle; the project's configuration forms belong to LightBlue Style.
 

@@ -133,4 +133,45 @@ public sealed class VectorStoreTests
         await _store.UpsertAsync("source", "Title", string.Empty, _embeddings, default);
         Assert.AreEqual(0, _store.Search([1, 0], _embeddings, 1).Rows.Count);
     }
+
+    [TestMethod]
+    public async Task ExpandedRetrievalReusesIndexAndRespectsSourceFilterAndCurrentProfile()
+    {
+        var content = "TBS RegisterPERSON parameters: " + new string('x', 80) + " COUNTRY and BIRTHDATE required.";
+        await _store.UpsertAsync("allowed", "Transfer", content, _embeddings, default);
+        await _store.UpsertAsync("excluded", "Private", "TBS excluded source", _embeddings, default);
+        var embeddingCalls = _embeddings.Calls.Count;
+
+        var results = _store.Search(
+            [1, 0], _embeddings, 8, new HashSet<string> { "allowed" }, default,
+            "RegisterPERSON", KnowledgeContextMode.Balanced);
+
+        Assert.AreEqual(1, results.Rows.Count);
+        Assert.AreEqual(content, results.Rows[0]["Text"]);
+        Assert.AreEqual(embeddingCalls, _embeddings.Calls.Count);
+        _embeddings.Model = "other-profile";
+        Assert.AreEqual(0, _store.Search(
+            [1, 0], _embeddings, 8, null, default,
+            "RegisterPERSON", KnowledgeContextMode.Detailed).Rows.Count);
+    }
+
+    [TestMethod]
+    public async Task MinimumSimilarityCanReturnFewerMatchesWithoutDroppingLowScoringNeighbors()
+    {
+        var content = "TBS RegisterPERSON parameters: " + new string('x', 80) + " COUNTRY and BIRTHDATE required.";
+        await _store.UpsertAsync("allowed", "Transfer", content, _embeddings, default);
+        await _store.UpsertAsync("unrelated", "Weather", "Weather forecast", _embeddings, default);
+
+        var matches = _store.Search([1, 0], _embeddings, 8, minimumSimilarity: 0.9);
+        Assert.AreEqual(1, matches.Rows.Count);
+        Assert.AreEqual("allowed", matches.Rows[0]["SourceId"]);
+
+        var expanded = _store.Search(
+            [1, 0], _embeddings, 8, question: "RegisterPERSON",
+            contextMode: KnowledgeContextMode.Balanced, minimumSimilarity: 0.9);
+        Assert.AreEqual(content, expanded.Rows[0]["Text"]);
+        Assert.AreEqual(0, expanded.Rows[0]["FirstChunkIndex"]);
+        Assert.AreEqual(2, expanded.Rows[0]["LastChunkIndex"]);
+        Assert.AreEqual(0, _store.Search([0.5f, 0.5f], _embeddings, 8, minimumSimilarity: 0.9).Rows.Count);
+    }
 }

@@ -27,7 +27,7 @@ internal sealed partial class WorkspaceIntegrationChecks
 
     private static void CheckMessageContainerFallback(Action<bool, string> check)
     {
-        const string literal = "Before\n:::box warning\nKeep this text\n:::\n:::box info bulb\nUnclosed";
+        const string literal = "Before\n:::box unknown\nKeep this text\n:::\n:::box info bulb\nUnclosed";
         var box = new MessageBoxWindow(literal, "Container fallback", MessageBoxButtons.Ok, MessageBoxIcon.Information);
         var blocks = box.FindControl<StackPanel>("MessageBlocks");
         var message = (SelectableTextBlock)blocks.Children.Single();

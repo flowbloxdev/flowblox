@@ -32,8 +32,10 @@ namespace FlowBlox.UICore.ViewModels
 
         private bool _suppressTabEffects;
         private bool _isBusy;
+        private bool _isInitializing;
         private int _initializationVersion;
         private bool _existingProjectMissing;
+        private bool _updateRestricted;
         private string _missingProjectHint;
 
         public string MissingProjectHint
@@ -88,14 +90,13 @@ namespace FlowBlox.UICore.ViewModels
         public bool HasInitialProjectGuid => !string.IsNullOrWhiteSpace(_initialProjectGuid);
 
         /// <summary>
-        /// If a project already has a Project Space GUID, we show the Update tab.
-        /// If not, we are in Create-only mode and hide the Update tab completely.
+        /// Updating is offered only for the current user's working project in this API environment.
         /// </summary>
-        public bool ShowUpdateTab => HasInitialProjectGuid;
+        public bool ShowUpdateTab => HasInitialProjectGuid && !_updateRestricted;
 
         public bool HasProjectGuid => !string.IsNullOrWhiteSpace(ProjectGuid);
 
-        public bool CanSelectUpdateTab => HasProjectGuid || HasInitialProjectGuid;
+        public bool CanSelectUpdateTab => ShowUpdateTab;
 
         private string _projectGuid;
         public string ProjectGuid
@@ -219,7 +220,20 @@ namespace FlowBlox.UICore.ViewModels
                                && !string.IsNullOrWhiteSpace(ProjectName)
                                && !string.IsNullOrWhiteSpace(ProjectDescription)
                                && !_existingProjectMissing
+                               && !IsInitializing
                                && !IsBusy;
+
+        public bool IsInitializing
+        {
+            get => _isInitializing;
+            private set
+            {
+                _isInitializing = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanSave));
+                SaveCommand.Invalidate();
+            }
+        }
 
         public bool IsBusy
         {
@@ -232,6 +246,7 @@ namespace FlowBlox.UICore.ViewModels
                 _isBusy = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CanSave));
+                OnPropertyChanged(nameof(CanSelectUpdateTab));
                 SaveCommand.Invalidate();
             }
         }
@@ -289,21 +304,28 @@ namespace FlowBlox.UICore.ViewModels
             _hasPersistedProjectOrigin =
                 !string.IsNullOrWhiteSpace(project.ProjectFilePath) ||
                 !string.IsNullOrWhiteSpace(project.ProjectSpaceGuid);
+            _updateRestricted = project.ProjectSpaceVersion.HasValue;
 
             // Only if the stored endpoint matches the current API environment, the existing ProjectSpaceGuid is considered valid for update.
             if (string.Equals(_project.ProjectSpaceEndpointUri, ApiUrl, StringComparison.OrdinalIgnoreCase))
             {
                 _initialProjectGuid = project.ProjectSpaceGuid;
-                ProjectGuid = _initialProjectGuid;
+                ProjectGuid = _updateRestricted ? null : _initialProjectGuid;
             }
 
             // Auto-select tab: Update when GUID exists, otherwise Create.
             _suppressTabEffects = true;
-            SelectedTabIndex = HasInitialProjectGuid ? 1 : 0;
+            SelectedTabIndex = ShowUpdateTab ? 1 : 0;
             _suppressTabEffects = false;
 
             OnPropertyChanged(nameof(ShowUpdateTab));
 
+            _ownerWindow.Loaded += InitializeOnLoaded;
+        }
+
+        private void InitializeOnLoaded(object sender, RoutedEventArgs e)
+        {
+            _ownerWindow.Loaded -= InitializeOnLoaded;
             InitializeFromLocalOrRemoteAsync();
             _ = EvaluateLoggedInAsync();
         }
@@ -356,6 +378,15 @@ namespace FlowBlox.UICore.ViewModels
 
         private void ApplyUpdateExistingMode()
         {
+            if (!ShowUpdateTab)
+            {
+                _suppressTabEffects = true;
+                SelectedTabIndex = 0;
+                _suppressTabEffects = false;
+                ApplyCreateNewMode();
+                return;
+            }
+
             ErrorText = string.Empty;
 
             if (_newProjectIdentityCreated)
@@ -386,12 +417,16 @@ namespace FlowBlox.UICore.ViewModels
 
         private async void InitializeFromLocalOrRemoteAsync()
         {
+            if (!_ownerWindow.IsLoaded)
+                return;
+
             var initializationVersion = ++_initializationVersion;
             var requestedGuid = ProjectGuid;
             ErrorText = string.Empty;
 
             if (!string.IsNullOrWhiteSpace(ProjectGuid) && !string.IsNullOrWhiteSpace(UserToken))
             {
+                IsInitializing = true;
                 var remoteResp = await _flowBloxWebApiService.Value.GetProjectAsync(
                     new FbProjectRequest { Guid = ProjectGuid },
                     UserToken);
@@ -401,6 +436,28 @@ namespace FlowBlox.UICore.ViewModels
                 if (remoteResp.Success && remoteResp.ResultObject != null)
                 {
                     var remote = remoteResp.ResultObject;
+                    var ownProjects = await _flowBloxWebApiService.Value.GetProjectsAsync(
+                        UserToken,
+                        mine: true,
+                        searchForName: remote.Name);
+                    if (initializationVersion != _initializationVersion || ProjectGuid != requestedGuid)
+                        return;
+
+                    IsInitializing = false;
+                    var isOwnWorkingProject = ownProjects.Success
+                        && ownProjects.ResultObject?.Any(candidate =>
+                            string.Equals(candidate.Guid, requestedGuid, StringComparison.OrdinalIgnoreCase)) == true;
+                    if (!isOwnWorkingProject)
+                    {
+                        _updateRestricted = true;
+                        _suppressTabEffects = true;
+                        SelectedTabIndex = 0;
+                        OnPropertyChanged(nameof(ShowUpdateTab));
+                        OnPropertyChanged(nameof(CanSelectUpdateTab));
+                        _suppressTabEffects = false;
+                        ApplyCreateNewMode();
+                        return;
+                    }
 
                     ProjectName = remote.Name;
                     ProjectDescription = remote.Description;
@@ -412,15 +469,18 @@ namespace FlowBlox.UICore.ViewModels
                 }
                 else if (IsProjectNotFound(remoteResp))
                 {
+                    IsInitializing = false;
                     ShowMissingProjectHint();
                 }
                 else if (!remoteResp.Success)
                 {
+                    IsInitializing = false;
                     await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(remoteResp.ErrorMessage));
                 }
             }
 
             // Fallback: local project defaults
+            IsInitializing = false;
             ProjectName = _project.ProjectName;
             ProjectDescription = _project.ProjectDescription;
             CreatedAtText = string.Empty;
@@ -479,7 +539,6 @@ namespace FlowBlox.UICore.ViewModels
                     }
 
                     ProjectGuid = create.ProjectGuid;
-                    _project.ProjectSpaceGuid = ProjectGuid;
                 }
                 else
                 {

@@ -44,11 +44,17 @@ public sealed class LocalAISetupTests
     [DataRow(LocalAIModel.Phi4)]
     [DataRow(LocalAIModel.Qwen3LargeInstruct)]
     [DataRow(LocalAIModel.ExtractiveQA)]
+    [DataRow(LocalAIModel.ContextCompression)]
     public void PortableProject_FollowsGlobalProviderWithoutCreatingInputs(LocalAIModel model)
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        BaseFlowBlock block = model == LocalAIModel.ExtractiveQA ? new OnnxQAFlowBlock() : new OnnxGenAIFlowBlock();
+        BaseFlowBlock block = model switch
+        {
+            LocalAIModel.ExtractiveQA => new OnnxQAFlowBlock(),
+            LocalAIModel.ContextCompression => new OnnxContextCompressionFlowBlock(),
+            _ => new OnnxGenAIFlowBlock()
+        };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
         var setup = Configure(project, block, model, ReadDistributedScript);
         var file = project.InputFiles.Single();
@@ -59,8 +65,58 @@ public sealed class LocalAISetupTests
         {
             FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = provider.ToString();
             StringAssert.Contains(FlowBloxFieldHelper.ReplaceFieldsInString(file.Command), $"--provider \"{provider}\"");
-            Assert.AreEqual(provider, block is OnnxGenAIFlowBlock genAI ? genAI.AiExecutionProvider : ((OnnxQAFlowBlock)block).AiExecutionProvider);
+            var actualProvider = block switch
+            {
+                OnnxGenAIFlowBlock genAI => genAI.AiExecutionProvider,
+                OnnxQAFlowBlock qa => qa.AiExecutionProvider,
+                OnnxContextCompressionFlowBlock compression => compression.AiExecutionProvider,
+                _ => throw new AssertFailedException("Unexpected block type.")
+            };
+            Assert.AreEqual(provider, actualProvider);
         }
+    }
+
+    [TestMethod]
+    public void CompressionSetup_ReusesBootstrapAndKeepsEvidenceSettingsAcrossBlocks()
+    {
+        var project = new FlowBloxProject();
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        var first = new OnnxContextCompressionFlowBlock
+        {
+            Question = "Summarize the supplied messages",
+            Context = "Source text",
+            TargetCharacters = 6000,
+            SelectTechnicalSections = false
+        };
+        var second = new OnnxContextCompressionFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(first);
+        project.FlowBloxRegistry.RegisterFlowBlock(second);
+
+        Configure(project, first, LocalAIModel.ContextCompression, ReadDistributedScript);
+        var setup = Configure(project, second, LocalAIModel.ContextCompression, ReadDistributedScript);
+
+        Assert.HasCount(1, project.InputFiles);
+        Assert.IsTrue(setup.ConfigureInputFile());
+        StringAssert.Contains(project.InputFiles.Single().Command, "--model-root-directory \"$Options::Paths.GlobalDataDir/onnx/compression\"");
+        StringAssert.Contains(project.InputFiles.Single().Command, $"--model-directory-link \"{first.ModelFolder}\"");
+        Assert.AreEqual("Summarize the supplied messages", first.Question);
+        Assert.AreEqual("Source text", first.Context);
+        Assert.AreEqual(6000, first.TargetCharacters);
+        Assert.IsFalse(first.SelectTechnicalSections);
+    }
+
+    [TestMethod]
+    public void CompressionSetup_RejectsQAPresetBeforeChangingProject()
+    {
+        var project = new FlowBloxProject();
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        var block = new OnnxContextCompressionFlowBlock { ModelFolder = "selected-compressor" };
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var setup = new LocalAISetup(project, block, LocalAIModel.ExtractiveQA, _ => "script");
+
+        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
+        Assert.IsEmpty(project.InputFiles);
+        Assert.AreEqual("selected-compressor", block.ModelFolder);
     }
 
     [TestMethod]

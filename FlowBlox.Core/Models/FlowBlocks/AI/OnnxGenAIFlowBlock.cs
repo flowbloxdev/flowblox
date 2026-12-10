@@ -17,6 +17,7 @@ using Microsoft.ML.OnnxRuntimeGenAI;
 using Newtonsoft.Json;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Text;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AI
@@ -174,17 +175,28 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                     ? ApplyChatTemplate(systemPrompt, userPrompt)
                     : userPrompt;
 
-                string result;
-                try
+                string result = null;
+                var failed = false;
+                using (ModelCache.Enter(runtime))
                 {
-                    result = RunGenAI(runtime, modelFolder, finalPrompt, this.Resolve(x => x.MaxNewTokens));
+                    try
+                    {
+                        // Another ONNX component may have replaced the runtime's retained model.
+                        EnsureModelInitialized(runtime);
+                        result = RunGenAI(runtime, modelFolder, finalPrompt, this.Resolve(x => x.MaxNewTokens));
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException && ex is not ExecutionEnvironmentPrerequisiteException)
+                    {
+                        var notification = ex is OnnxRuntimeGenAIException
+                            ? GetNativeFailureNotification(ex.Message)
+                            : OnnxRuntimeGenAiNotifications.ExecutionFailed;
+                        CreateNotification(runtime, notification, ex);
+                        failed = true;
+                    }
                 }
-                catch (Exception ex)
+
+                if (failed)
                 {
-                    var notification = ex is OnnxRuntimeGenAIException
-                        ? GetNativeFailureNotification(ex.Message)
-                        : OnnxRuntimeGenAiNotifications.ExecutionFailed;
-                    CreateNotification(runtime, notification, ex);
                     GenerateResult(runtime);
                     return;
                 }
@@ -327,6 +339,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         public override void RuntimeFinished(BaseRuntime runtime)
         {
+            ReleaseModel(runtime);
+            base.RuntimeFinished(runtime);
+        }
+
+        private void ReleaseModel(BaseRuntime runtime)
+        {
             if (!string.IsNullOrWhiteSpace(_resolvedModelFolder))
             {
                 var closed = ModelCache.Close(runtime, _resolvedModelFolder);
@@ -339,7 +357,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             _model = null;
             _resolvedModelFolder = null;
 
-            base.RuntimeFinished(runtime);
         }
 
         private sealed class GenAIModelSession : IDisposable
@@ -393,6 +410,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 promptLen = 0;
             }
 
+            var cancellationToken = runtime.GetCancellationToken();
+            runtime.Report($"ONNX GenAI prompt: {promptLen} tokens; output limit: {maxNewTokens} tokens.");
             using var genParams = new GeneratorParams(_model);
 
             // max_length = prompt + newTokens
@@ -407,15 +426,22 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
             using var generator = new Generator(_model, genParams);
 
-            // attach prompt sequences to generator
+            var executionTimer = Stopwatch.StartNew();
+            runtime.Report($"ONNX GenAI prefill started: {promptLen} tokens.");
+            cancellationToken.ThrowIfCancellationRequested();
             generator.AppendTokenSequences(inputSeq);
+            cancellationToken.ThrowIfCancellationRequested();
+            var prefillTime = executionTimer.Elapsed;
+            runtime.Report($"ONNX GenAI prefill completed in {prefillTime.TotalSeconds:F2} s.");
 
             var sb = new StringBuilder(capacity: Math.Max(256, maxNewTokens * 4));
 
             // We decode only newly generated tokens (skip prompt tokens)
             int lastEmittedLen = 0;
+            var generatedTokens = 0;
             while (!generator.IsDone())
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 generator.GenerateNextToken();
 
                 var seq = generator.GetSequence(0);
@@ -439,6 +465,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 }
 
                 lastEmittedLen = seq.Length;
+                generatedTokens = Math.Max(0, seq.Length - promptLen);
+                if (generatedTokens > 0 && generatedTokens % 64 == 0)
+                    runtime.Report($"ONNX GenAI generation progress: {generatedTokens} tokens in {(executionTimer.Elapsed - prefillTime).TotalSeconds:F2} s.");
 
                 // hard stop: if user sets MaxNewTokens and generator doesn't early-stop
                 if (maxNewTokens > 0 && promptLen > 0)
@@ -449,6 +478,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 }
             }
 
+            runtime.Report($"ONNX GenAI generation completed: {generatedTokens} tokens; total {executionTimer.Elapsed.TotalSeconds:F2} s; "
+                + $"prefill {prefillTime.TotalSeconds:F2} s; output limit reached: {maxNewTokens > 0 && generatedTokens >= maxNewTokens}.");
             return sb.ToString();
         }
 

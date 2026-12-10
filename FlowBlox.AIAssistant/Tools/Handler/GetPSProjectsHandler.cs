@@ -13,7 +13,8 @@ internal sealed class GetPSProjectsHandler : ToolHandlerBase
 
     public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
         Name,
-        "Searches Project Space names and descriptions without downloading projects. Returns descriptions, GUIDs and stable versions. Private/all requires current login or remembered credentials. Inspect a match with GetSkillProject(projectSpaceGuid=...).",
+        "Searches Project Space names and descriptions without downloading projects. Returns descriptions, GUIDs, available stable versions and the latest stable number. " +
+        "Private/all requires current login or remembered credentials. Inspect a match with GetSkillProject(projectSpaceGuid=...).",
         new JObject
         {
             ["searchForNames"] = "string? (comma/space-separated terms; case-insensitive contains OR; empty lists all)",

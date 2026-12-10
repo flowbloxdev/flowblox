@@ -16,6 +16,7 @@ internal sealed class ProjectSpaceCacheHttpHandler : HttpMessageHandler
     internal HttpStatusCode MetadataStatus { get; set; } = HttpStatusCode.OK;
     internal int MetadataCalls { get; private set; }
     internal int ContentCalls { get; private set; }
+    internal string? LastContentPath { get; private set; }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -37,6 +38,7 @@ internal sealed class ProjectSpaceCacheHttpHandler : HttpMessageHandler
         else
         {
             ContentCalls++;
+            LastContentPath = request.RequestUri.AbsolutePath;
             using var memory = new MemoryStream();
             using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
             using (var writer = new StreamWriter(archive.CreateEntry("project_file.json").Open()))

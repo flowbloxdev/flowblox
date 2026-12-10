@@ -54,4 +54,7 @@
   <data name="Qwen3LargeInstructDescription" xml:space="preserve"><value>Higher model capacity than Qwen3 4B for complex multilingual instructions and text analysis. Requires considerably more memory and compute. Community ONNX conversions.</value></data>
   <data name="Qwen3LargeInstructDetails" xml:space="preserve"><value>GPU download: about 9.5 GB; CPU: about 12 GB - Plan for 16 GB VRAM or more, depending on context. CPU execution is slow. CPU, CUDA or DirectML.</value></data>
   <data name="GlobalProviderStatus" xml:space="preserve"><value>Global provider: {0}</value></data>
+  <data name="ContextCompressionTitle" xml:space="preserve"><value>LLMLingua-2 context compression</value></data>
+  <data name="ContextCompressionDescription" xml:space="preserve"><value>Selects original evidence for a smaller context. Preserves protected technical information; does not generate summaries or answers.</value></data>
+  <data name="ContextCompressionDetails" xml:space="preserve"><value>Weights: about 178 MB CPU INT8 or 710 MB portable FP32 for GPU providers. Pinned revision and SHA-256 verification. Python standard library only; downloads run at the next execution.</value></data>
 </root>

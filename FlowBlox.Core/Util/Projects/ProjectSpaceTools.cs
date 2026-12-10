@@ -47,10 +47,14 @@ public sealed class ProjectSpaceTools
         if (!string.Equals(project.ProjectSpaceEndpointUri?.TrimEnd('/'), _api.BaseUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The project is bound to a different Project Space endpoint.");
         var metadata = await GetMetadataAsync(project.ProjectSpaceGuid);
-        return await DownloadToFileAsync(metadata, file, overwrite);
+        return await DownloadToFileAsync(metadata, file, overwrite, project.ProjectSpaceVersion);
     }
 
-    private async Task<ProjectSpaceTransferResult> DownloadToFileAsync(FbProjectResult metadata, string file, bool overwrite)
+    private async Task<ProjectSpaceTransferResult> DownloadToFileAsync(
+        FbProjectResult metadata,
+        string file,
+        bool overwrite,
+        int? version = null)
     {
         foreach (var candidate in new[] { file, Path.ChangeExtension(file, ".fbdeps"), Path.ChangeExtension(file, ".fblocaldata") })
         {
@@ -58,7 +62,7 @@ public sealed class ProjectSpaceTools
                 throw new IOException($"File already exists: {candidate}. Use --overwrite to replace the local copy.");
         }
 
-        var project = await FlowBloxProject.FromProjectSpaceGuidAsync(metadata.Guid, _token, _api);
+        var project = await FlowBloxProject.FromProjectSpaceGuidAsync(metadata.Guid, version, _token, _api);
         RegisterForSerialization(project);
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
@@ -75,6 +79,8 @@ public sealed class ProjectSpaceTools
     {
         file = Path.GetFullPath(file);
         var project = FlowBloxProject.FromFile(file);
+        if (project.ProjectSpaceVersion.HasValue && !createNew)
+            throw new InvalidOperationException("A stable Project Space version cannot be updated. Use --new to save it as a new project.");
         var guid = project.ProjectSpaceGuid;
         if (!createNew && !string.IsNullOrWhiteSpace(guid)
             && !string.Equals(project.ProjectSpaceEndpointUri?.TrimEnd('/'), _api.BaseUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))

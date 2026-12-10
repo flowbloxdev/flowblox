@@ -50,11 +50,12 @@ internal sealed class ProjectSpaceToolClient
         var version = args.Value<int?>("projectSpaceVersion");
         if (version <= 0)
             throw new InvalidOperationException("projectSpaceVersion must be a positive stable version number.");
+        if (args.Property("versionSelection") != null)
+            throw new InvalidOperationException("Use projectSpaceVersion to select a stable version; omit it for working content.");
         var client = await CreateAsync(args.Value<bool?>("private") ?? false).ConfigureAwait(false);
         var response = await client.Api.GetProjectAsync(new FbProjectRequest { Guid = guid.ToString("N") }, client.Token).ConfigureAwait(false);
         RequireSuccess(response);
         var metadata = response.ResultObject ?? throw new InvalidOperationException("Project Space returned no project metadata.");
-        version ??= StableVersions(metadata).Cast<int?>().FirstOrDefault();
         if (version.HasValue && !StableVersions(metadata).Contains(version.Value))
             throw new InvalidOperationException($"Stable project version {version} was not found.");
         using var extensionLoading = new DisableExtensionLoading();

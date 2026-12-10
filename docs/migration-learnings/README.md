@@ -1,7 +1,7 @@
 # Avalonia migration learnings
 
 Read this index, relevant entries and the
-[migration concept](../platform-neutral-avalonia-migration.md) before each migration run.
+[migration concept](../concepts/platform-neutral-avalonia-migration.md) before each migration run.
 Follow repository conventions. These files are persistent implementation knowledge for
 subsequent Codex/developer iterations; do not rely on conversation memory.
 

@@ -46,6 +46,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool projectSpaceOnly = false,
         bool listViewEditOnly = false,
         bool dashboardOnly = false,
+        bool dashboardLocalVariantOnly = false,
+        bool projectSpaceSaveOnly = false,
         bool gradientBackgroundOnly = false,
         bool workspaceSurfacesOnly = false,
         bool singleLineEditorsOnly = false,
@@ -96,6 +98,19 @@ internal sealed partial class WorkspaceIntegrationChecks
             if (singleLineEditorsOnly)
             {
                 await CheckSingleLineEditorSizingAsync(directory, Check);
+                return true;
+            }
+            if (dashboardLocalVariantOnly)
+            {
+                await CheckDashboardLocalVariantAsync(Check, directory);
+                await CheckDesktopDialogsAsync(Check, directory);
+                return true;
+            }
+            if (projectSpaceSaveOnly)
+            {
+                await CheckProjectSpaceSaveModesAsync(Check);
+                await CheckMissingProjectSpaceGuidAsync(Check);
+                await CheckProjectSpaceSaveAsDetachesLocalFileAsync(Check, directory);
                 return true;
             }
             if (dashboardOnly)

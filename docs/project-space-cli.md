@@ -2,7 +2,11 @@
 
 `FlowBlox.CLI.exe project-space` provides Project Space commands without loading Avalonia or WPF UI.
 The desktop application keeps its normal project-opening arguments; CLI execution uses the `run` command.
-Only the latest Project Space content is used; version selection is not part of these commands.
+Downloads use working Project Space content. Reload preserves an existing stable-version binding; other CLI commands do not select versions.
+Upload of a local stable version requires `--new` to create a new project instead of updating working content.
+
+See [FlowBlox projects - saving and opening](flowblox-projects.md) for the combined local, PS-only and hybrid behavior,
+including the distinction between desktop PS Save As and CLI upload to an explicit local file.
 
 ## Commands
 
@@ -79,7 +83,7 @@ To inspect content, open the downloaded `.fbprj` as JSON or open it normally in 
 
 Process one project completely before starting the next:
 
-1. Download the latest Project Space version with the Avalonia CLI into the configured FlowBlox project directory.
+1. Download the working Project Space project with the Avalonia CLI into the configured FlowBlox project directory.
    Use a separate working subdirectory when local files already contain edits; do not overwrite them implicitly.
 2. Keep `.fbprj`, `.fbdeps` and `.fblocaldata` together. Edit only `Notice` for a documentation-only change.
    Use `##` section headings, descriptive `[link labels](https://example.com/)`, lists and inline code for input names,
@@ -129,11 +133,11 @@ When wiring shared PS flows, keep `AbortOnWarning=false` on Execute Project. Err
 
 `GetPSProjects` searches names and descriptions without downloading project content. It accepts
 `searchForNames` (contains-OR terms) and `visibility` (`public`, `private`, `all`) and returns descriptions,
-GUIDs and available stable version numbers. Private access uses the current account or remembered credentials.
+GUIDs, available `stableVersions` and the latest stable version number. Private access uses the current account or remembered credentials.
 `GetSkillProject` inspects inputs and outputs with `projectSpaceGuid`, optional `projectSpaceVersion`
 and `private=true` for private projects. `ExecuteExternalProject` accepts the same reference instead of `projectFile`;
-the existing execution confirmation remains in place. Omitted versions prefer the latest immutable stable snapshot,
-falling back to current content when no stable version exists. Pin the returned version in Execute Project dependencies.
+the existing execution confirmation remains in place. All PS references use working when the version is omitted;
+a positive version number selects that immutable stable snapshot. Pin the chosen stable number in Execute Project dependencies.
 
 For example, search for mail/IMAP settings, inspect the shared flow's email/protocol inputs and server outputs,
 then offer the user a choice between a shared subflow and a local implementation. Details are loaded through

@@ -201,3 +201,20 @@ setup notifications. Each entry retains the component, type, assembly, location 
 Quick Start title/steps obtained from the same service. Image bytes stay out of tool responses. The assistant uses these
 instructions and links to explain setup directly in chat and waits for setup before repeating a debug run. Unknown or broken
 extension guides retain the underlying failure diagnostics. Transcript HTTP/HTTPS links are clickable using the shared renderer.
+
+## ONNX model residency
+
+`AI.Onnx.AllowMultipleLoadedModels` defaults to `false`. Within each runtime, the shared model cache
+reuses the current model and disposes it before loading a different model. GenAI, question answering,
+text embeddings and local evidence compression participate in this policy. Active inference holds an
+access scope, so another model waits until that inference finishes before replacing it. Blocks refresh
+their cached reference when invoked again after eviction. Separate runtimes retain independent caches.
+
+Enable the option on machines with enough memory to retain multiple models and allow their inference
+to overlap. The option is captured when the runtime first accesses its model cache; changes apply to
+new runtimes. Native providers can retain allocator memory temporarily after model disposal, so this
+policy limits loaded model instances rather than enforcing a fixed process-memory limit.
+
+GenAI traces report prompt tokens, prefill duration, generation progress and output-limit completion.
+No artificial token delay is applied. These measurements distinguish prompt-processing cost from
+generation cost without imposing a provider-specific utilization target.

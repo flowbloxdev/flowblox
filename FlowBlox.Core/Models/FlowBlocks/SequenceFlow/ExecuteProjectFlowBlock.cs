@@ -529,7 +529,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
             if (!string.IsNullOrWhiteSpace(projectSpaceGuid))
             {
                 var endpoint = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl).Value;
-                return $"SPACE|{endpoint}|{projectSpaceGuid}|{versionPart ?? "latest"}";
+                return $"SPACE|{endpoint}|{projectSpaceGuid}|{versionPart ?? "working"}";
             }
 
             if (!string.IsNullOrWhiteSpace(projectFile))

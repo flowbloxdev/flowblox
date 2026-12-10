@@ -10766,6 +10766,25 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
 <data name="WebServerConfiguration_IntegrationPort_Tooltip" xml:space="preserve"><value>Separater Port für tokenbasierte Assistenten- und Automatisierungszugriffe. Muss vom Dashboard-Port abweichen.</value></data>
 <data name="WebServerConfiguration_IntegrationPort" xml:space="preserve"><value>Port der Integrations-API</value></data>
   <data name="WebServerConfiguration_DifferentPorts" xml:space="preserve"><value>Dashboard und Integrations-API müssen unterschiedliche Ports verwenden.</value></data>
+  <data name="VectorTable_ContextMode" xml:space="preserve"><value>Kontextmodus</value></data>
+  <data name="VectorTable_ContextMode_Tooltip" xml:space="preserve"><value>Einzelne Treffer verwendet Vektorähnlichkeit und liefert einzelne Chunks. Die anderen Modi kombinieren Vektor- und Begriffsrelevanz, ergänzen Nachbartext derselben Quelle und unterdrücken überlappende Ausschnitte. Kompakt strebt 2.000, Ausgewogen 4.000 und Detailliert 6.000 Zeichen je Treffer an. TopK begrenzt die Anzahl der Ausschnitte. Vorhandene Embeddings werden wiederverwendet; ein Moduswechsel baut den Index nicht neu auf.</value></data>
+  <data name="KnowledgeContextMode_MatchOnly" xml:space="preserve"><value>Einzelne Treffer (nur Vektor)</value></data>
+  <data name="KnowledgeContextMode_Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="KnowledgeContextMode_Balanced" xml:space="preserve"><value>Ausgewogen</value></data>
+  <data name="KnowledgeContextMode_Detailed" xml:space="preserve"><value>Detailliert</value></data>
+  <data name="VectorTable_MinimumSimilarity" xml:space="preserve"><value>Mindestähnlichkeit</value></data>
+  <data name="VectorTable_MinimumSimilarity_Tooltip" xml:space="preserve"><value>Optionaler Grenzwert für die Kosinusähnlichkeit der Suchtreffer (-1 bis 1). Leer wendet keinen Grenzwert an. Beispiele zur Abstimmung: 0,40 breit, 0,50 mittel, 0,60 strenger. Das sind Startpunkte, keine allgemeingültigen Relevanzgrenzen. TopK ist eine Obergrenze; es können weniger oder keine Treffer zurückkommen. Nachbartext darf niedrigere Werte haben. Hohe Grenzwerte können notwendige Details entfernen.</value></data>
+  <data name="VectorTable_MaxContextCharacters" xml:space="preserve"><value>Maximale Kontextzeichen</value></data>
+  <data name="VectorTable_MaxContextCharacters_Tooltip" xml:space="preserve"><value>Gesamtbudget für den Text erweiterter Ausschnitte, ohne Quellenkopfzeilen. Die Suche stoppt, bevor der nächste Ausschnitt dieses Budget überschreitet; Tabellen oder Schemata werden nicht mittendrin abgeschnitten. TopK bleibt eine Obergrenze. Standard: 16.000 Zeichen.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext komprimieren (ONNX)</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Wählt Originalbelege mit LLMLingua-2-small aus und erhält relevante Methoden- und Schema-Verträge ohne neue Fakten zu erzeugen.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_ModelFolder" xml:space="preserve"><value>Ordner des Kompressionsmodells</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Question" xml:space="preserve"><value>Frage</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Context" xml:space="preserve"><value>Quellenausschnitt</value></data>
+  <data name="OnnxContextCompressionFlowBlock_TargetCharacters" xml:space="preserve"><value>Zielzeichen</value></data>
+  <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Textbudget je Ausschnitt. Relevante Methodenabschnitte, Schemafelder und umgebrochene technische Zeilen dürfen es überschreiten, um ihre Verträge zu erhalten. Das Modell bewertet Originaltext; es schreibt keine Zusammenfassungen oder Beispiele. CPU verwendet INT8, wenn verfügbar; GPU-Provider benötigen portable FP32-Gewichte.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections" xml:space="preserve"><value>Passende technische Abschnitte auswählen</value></data>
+  <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip" xml:space="preserve"><value>Wählt vor der Modellkompression passende Methoden- und Schemaabschnitte aus. Für Zusammenfassungen eines ganzen Dokuments oder einer Nachrichtensammlung deaktivieren, damit auch andere Abschnitte für die Auswahl berücksichtigt werden.</value></data>
 </root>
 
 

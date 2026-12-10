@@ -14,6 +14,7 @@ This file summarizes core project conventions for AI/coding agents working in th
 ## Documentation language
 
 - Write all Markdown documentation in English.
+- Store proposals, architecture concepts and unimplemented plans under `docs/concepts`; keep current behavior, reference documentation and operational guides under `docs`. Mark concept implementation status explicitly.
 
 ## Code Formatting
 - Declare each class in its own file, especially models and DTOs. Use explicit classes rather than records for models and DTOs.

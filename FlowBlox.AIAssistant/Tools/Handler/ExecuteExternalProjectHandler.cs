@@ -21,7 +21,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             {
                 ["projectFile"] = "string? (saved .fbprj path; alternative to projectSpaceGuid)",
                 ["projectSpaceGuid"] = "string? (instead of projectFile)",
-                ["projectSpaceVersion"] = "int? (stable version; default latest stable, or current if none)",
+                ["projectSpaceVersion"] = "integer? (positive stable version number; omitted uses working)",
                 ["private"] = "bool? (private PS access; isolated execution requires Remember credentials; default false)",
                 ["reason"] = "string (why this execution is required)",
                 ["inputParameters"] = "object? (Input field name to scalar/text value; supports FlowBlox placeholders; omitted or empty inputs use the field's defaultValue)",

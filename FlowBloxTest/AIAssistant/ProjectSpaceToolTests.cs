@@ -64,7 +64,14 @@ public sealed class ProjectSpaceToolTests
         {
             Body = JsonConvert.SerializeObject(new object[]
             {
-                new { Guid = ProjectGuid, Name = "Reusable alpha", Description = "Delta test function", Visibility = "Public", Versions = new[] { new { VersionNumber = 2, HasContent = true } } },
+                new { Guid = ProjectGuid, Name = "Reusable alpha", Description = "Delta test function", Visibility = "Public", Versions = new[]
+                {
+                    new { VersionNumber = 1, HasContent = true },
+                    new { VersionNumber = 2, HasContent = true },
+                    new { VersionNumber = 2, HasContent = true },
+                    new { VersionNumber = 3, HasContent = false },
+                    new { VersionNumber = 0, HasContent = true }
+                } },
                 new { Guid = Guid.NewGuid().ToString("N"), Name = "Reusable beta", Description = "Another test function", Visibility = "Public", Versions = Array.Empty<object>() },
                 new { Guid = Guid.NewGuid().ToString("N"), Name = "Private delta", Description = "Private project", Visibility = "Private", Versions = Array.Empty<object>() }
             })
@@ -77,6 +84,8 @@ public sealed class ProjectSpaceToolTests
         var projects = (JArray)response.Result["projects"]!;
         Assert.HasCount(2, projects);
         Assert.AreEqual(2, projects.Single(project => project.Value<string>("projectSpaceGuid") == ProjectGuid).Value<int>("projectSpaceVersion"));
+        CollectionAssert.AreEqual(new[] { 2, 1 }, projects.Single(project => project.Value<string>("projectSpaceGuid") == ProjectGuid)["stableVersions"]!.Values<int>().ToArray());
+        Assert.IsEmpty(projects.Single(project => project.Value<string>("projectSpaceGuid") != ProjectGuid)["stableVersions"]!);
         Assert.HasCount(1, server.Requests);
         StringAssert.StartsWith(server.Requests[0].Path, "/projects.php?");
         Assert.IsFalse(server.Requests[0].Headers.ContainsKey("Authorization"));
@@ -106,7 +115,7 @@ public sealed class ProjectSpaceToolTests
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public async Task Inspect_PrefersStableContentAndFallsBackToCurrent(bool stable)
+    public async Task Inspect_WithoutVersionUsesWorkingEvenWhenStableExists(bool stable)
     {
         using var server = CreateProjectServer(stable);
         SetEndpoint(server);
@@ -114,12 +123,80 @@ public sealed class ProjectSpaceToolTests
         var response = await ExecuteAsync("GetSkillProject", new JObject { ["projectSpaceGuid"] = ProjectGuid });
 
         Assert.IsTrue(response.Ok, response.Error);
-        Assert.AreEqual(stable ? 3 : null, response.Result.Value<int?>("projectSpaceVersion"));
+        Assert.IsNull(response.Result.Value<int?>("projectSpaceVersion"));
         Assert.AreEqual("$Project::InputDirectory/data", response.Result["inputFieldMetadata"]!["Path"]!.Value<string>("defaultValue"));
         var contentRequest = server.Requests.Single(request => request.Path.Contains("content.php"));
-        StringAssert.StartsWith(contentRequest.Path, stable ? "/project_version_content.php?" : "/project_content.php?");
-        if (stable)
-            StringAssert.Contains(contentRequest.Path, "version=3");
+        StringAssert.StartsWith(contentRequest.Path, "/project_content.php?");
+    }
+
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public async Task Inspect_UsesExactPinnedStableVersion(int version)
+    {
+        using var server = CreateProjectServer(stable: true);
+        SetEndpoint(server);
+
+        var response = await ExecuteAsync("GetSkillProject", new JObject
+        {
+            ["projectSpaceGuid"] = ProjectGuid,
+            ["projectSpaceVersion"] = version
+        });
+
+        Assert.IsTrue(response.Ok, response.Error);
+        Assert.AreEqual(version, response.Result.Value<int>("projectSpaceVersion"));
+        var contentRequest = server.Requests.Single(request => request.Path.Contains("content.php"));
+        StringAssert.StartsWith(contentRequest.Path, "/project_version_content.php?");
+        StringAssert.Contains(contentRequest.Path, $"version={version}");
+    }
+
+    [TestMethod]
+    public async Task Inspect_MissingPinnedVersionFailsWithoutWorkingFallback()
+    {
+        using var server = CreateProjectServer(stable: false);
+        SetEndpoint(server);
+
+        var response = await ExecuteAsync("GetSkillProject", new JObject
+        {
+            ["projectSpaceGuid"] = ProjectGuid,
+            ["projectSpaceVersion"] = 3
+        });
+
+        Assert.IsFalse(response.Ok);
+        StringAssert.Contains(response.Error, "version 3 was not found");
+        Assert.IsFalse(server.Requests.Any(request => request.Path.Contains("content.php")));
+    }
+
+    [TestMethod]
+    public async Task RemoteExecution_WithoutVersionRemainsWorkingInApprovalEvenWhenStableExists()
+    {
+        using var server = CreateProjectServer(stable: true);
+        SetEndpoint(server);
+        ToolRequest? confirmation = null;
+        var api = new DefaultToolApi
+        {
+            ToolExecutionConfirmationCallback = request =>
+            {
+                confirmation = request;
+                return false;
+            }
+        };
+
+        var response = await api.ExecuteAsync(new ToolRequest
+        {
+            ToolName = "ExecuteExternalProject",
+            Arguments = new JObject
+            {
+                ["projectSpaceGuid"] = ProjectGuid,
+                ["reason"] = "Review current working changes"
+            }
+        }, CancellationToken.None);
+
+        Assert.IsNotNull(confirmation);
+        Assert.IsNull(confirmation.Arguments.Value<int?>("projectSpaceVersion"));
+        Assert.IsTrue(response.Result.Value<bool>("cancelledByUser"));
+        Assert.IsFalse(server.Requests.Any(request => request.Path.StartsWith("/project_version_content.php")));
     }
 
     [TestMethod]
@@ -140,7 +217,7 @@ public sealed class ProjectSpaceToolTests
         var response = await api.ExecuteAsync(new ToolRequest
         {
             ToolName = "ExecuteExternalProject",
-            Arguments = new JObject { ["projectSpaceGuid"] = ProjectGuid, ["reason"] = "Inspect the reusable test function" }
+            Arguments = new JObject { ["projectSpaceGuid"] = ProjectGuid, ["projectSpaceVersion"] = 3, ["reason"] = "Inspect the reusable test function" }
         }, CancellationToken.None);
 
         Assert.IsNotNull(confirmation);

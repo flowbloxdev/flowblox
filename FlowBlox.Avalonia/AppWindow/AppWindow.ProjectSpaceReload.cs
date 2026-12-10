@@ -55,7 +55,6 @@ public partial class AppWindow
             await tools.ReloadAsync(file, overwrite: true);
             if (!ReferenceEquals(manager.ActiveProject, project))
                 return;
-            CloseProject();
             _recentProjectPath = file;
             await OpenProjectFromRecentProjectPathAsync();
         }

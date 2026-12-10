@@ -12,6 +12,25 @@ run through `dotnet test`.
 
 ## Running
 
+Use `--dashboard-local-variant-only` with the direct runner command to check the local hybrid confirmation
+for the shared interactive PS opening boundary. Synthetic files in the configured project directory exercise discovery in subdirectories,
+display of local working names and relative paths, full-path tooltips, the Project Space GUID, and opening/close actions.
+It loads local edits from the working file, checks cancellation and excludes stable files and projects outside the configured directory.
+Screenshots are saved as `local-variants-<count>-<action>.png`. Stable-only local files do not trigger a dialog.
+The Project Space action preserves the original shortcut for existing cached retrieval; `ProjectSpaceContentCacheTests` covers cache reuse.
+No remote API is called.
+The same mode checks that both PS menu commands ask for project-switch confirmation first. Declining preserves the
+active project; accepting continues selection without unloading it. Canceling a later chooser also preserves it.
+The opening service raises BeforeOpen exactly once for a committed local/remote/stable request and never for cancellation;
+its host consumer finishes closing before the loader starts. A committed load failure leaves the dashboard.
+Recent PS entries reuse the chooser, and the central opener loads selected local edits once.
+Explicit stable selections bypass local working discovery.
+
+Use `--project-space-save-only` for save-dialog checks with a synthetic loopback API. Owned working projects offer Update;
+foreign projects and stable versions offer only Create new project. The existing missing-GUID recovery is also checked.
+PS Save As additionally verifies that the active project and desktop host clear their local paths, retain the new PS GUID,
+and preserve the original project and sidecar files. All API requests use a synthetic loopback server.
+
 Use `--workspace-surfaces-only` to inspect the card-free loading overlay and the six LightBlue docked views.
 It activates Component Library, Managed Objects, Field view, AI Assistant, Problems and Tests in their native hosts,
 checks that their outer margins paint opaque white, and saves each content view plus `loading-without-card.png`.

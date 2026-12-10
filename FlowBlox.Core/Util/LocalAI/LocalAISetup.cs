@@ -67,7 +67,13 @@ public sealed class LocalAISetup
             throw new InvalidOperationException(Text("LocalAISetup_MissingScript"));
         _script = Encoding.UTF8.GetBytes(script.TrimStart('\uFEFF'));
 
-        var modelFolder = _block is OnnxGenAIFlowBlock genAI ? genAI.ModelFolder : ((OnnxQAFlowBlock)_block).ModelFolder;
+        var modelFolder = _block switch
+        {
+            OnnxGenAIFlowBlock genAI => genAI.ModelFolder,
+            OnnxQAFlowBlock qa => qa.ModelFolder,
+            OnnxContextCompressionFlowBlock compression => compression.ModelFolder,
+            _ => throw new InvalidOperationException(Text("LocalAISetup_IncompatibleBlock"))
+        };
         if (!_options.OverwriteBlockModel && !string.IsNullOrWhiteSpace(modelFolder))
             throw new InvalidOperationException(Text("LocalAISetup_BlockModelConflict"));
         var files = _project.InputFiles
@@ -104,9 +110,9 @@ public sealed class LocalAISetup
     private string BuildCommand()
     {
         var command = $"python \"$InputFile::Path\" --provider \"{GlobalProviderReference}\"";
-        command += _metadata.IsGenAI
-            ? $" --model-root-directory \"$Options::{OptionsConstants.AIOnnxGenAIModelRootDirectory}\" --model-directory-link \"{ModelFolder}\""
-            : $" --model-root-directory \"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}\"";
+        command += $" --model-root-directory \"{_metadata.ModelRootDirectory}\"";
+        if (_metadata.UsesModelDirectoryLink)
+            command += $" --model-directory-link \"{ModelFolder}\"";
         return command;
     }
 
@@ -131,6 +137,10 @@ public sealed class LocalAISetup
         else if (_block is OnnxQAFlowBlock qa)
         {
             qa.ModelFolder = ModelFolder;
+        }
+        else if (_block is OnnxContextCompressionFlowBlock compression)
+        {
+            compression.ModelFolder = ModelFolder;
         }
     }
 

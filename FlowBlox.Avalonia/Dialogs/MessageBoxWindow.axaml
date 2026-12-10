@@ -24,12 +24,12 @@
         </StackPanel>
       </Grid>
       <Border Grid.Row="1" Background="Transparent" Padding="24" CornerRadius="0,0,7,7">
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="7">
+        <WrapPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" ItemsAlignment="End">
           <Button x:Name="Affirmative" MinWidth="76" HorizontalContentAlignment="Center"
                   Background="Transparent" BorderBrush="{DynamicResource WorkspaceBorderBrush}" BorderThickness="1" />
           <Button x:Name="Negative" MinWidth="76" HorizontalContentAlignment="Center"
                   Background="Transparent" BorderBrush="{DynamicResource WorkspaceBorderBrush}" BorderThickness="1" />
-        </StackPanel>
+        </WrapPanel>
       </Border>
     </Grid>
   </Border>

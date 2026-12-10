@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlowBlox ONNX context compression model setup</title>
+  <style>html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; } body { overflow: hidden; }</style>
+</head>
+<body>
+  <iframe id="page" src="export-script-base.html" title="FlowBlox model script"></iframe>
+  <script>
+    const page = {
+      documentTitle: 'FlowBlox ONNX context compression model setup',
+      title: 'Download LLMLingua-2 for ONNX context compression',
+      notice: 'Initial setup requires Python, internet access and disk space: about 178 MB CPU INT8 or 710 MB portable FP32 weights, plus tokenizer files.',
+      description: 'Selects original evidence for a smaller context; does not generate summaries or answers. The pinned revision and SHA-256 checks protect downloads and cache reuse. CPU uses INT8; CUDA, DirectML and OpenVINO use portable FP32. Only the Python standard library is needed.',
+      specialHint: '<strong>FlowBlox setup:</strong> Use the compression block\'s local AI setup action, or add this script as an input file with execution before runtime start.<br><code>python &quot;$InputFile::Path&quot; --provider &quot;$Options::AI.Onnx.Provider&quot; --model-root-directory &quot;$Options::Paths.GlobalDataDir/onnx/compression&quot; --model-directory-link &quot;$Project::InputDirectory/compression-model&quot;</code><br>Set the block model folder to <code>$Project::InputDirectory/compression-model</code>. Preserve the global provider setting. Existing ordinary directories are protected; model links reuse verified shared weights.',
+      filename: 'download_knowledge_compression_model.py',
+      scriptUrl: '../python/download_knowledge_compression_model.py'
+    };
+    const frame = document.getElementById('page');
+    const send = () => frame.contentWindow.postMessage({ type: 'flowblox-export-script', page }, '*');
+    frame.addEventListener('load', send);
+    window.addEventListener('message', event => {
+      if (event.source === frame.contentWindow && event.data?.type === 'flowblox-export-script-ready') send();
+    });
+  </script>
+</body>
+</html>

@@ -10834,7 +10834,7 @@ namespace FlowBlox.Core
         ///
         ///- `$.addresses[?(@.Country == &apos;Germany&apos;)]` selects address objects whose Country is Germany.
         ///
-        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)].Street` selec [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)] [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string JPathSelectorFlowBlock_SpecialExplanation_PathExamples
         {
@@ -11328,6 +11328,50 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Balanced ähnelt.
+        /// </summary>
+        public static string KnowledgeContextMode_Balanced
+        {
+            get
+            {
+                return ResourceManager.GetString("KnowledgeContextMode_Balanced", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compact ähnelt.
+        /// </summary>
+        public static string KnowledgeContextMode_Compact
+        {
+            get
+            {
+                return ResourceManager.GetString("KnowledgeContextMode_Compact", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Detailed ähnelt.
+        /// </summary>
+        public static string KnowledgeContextMode_Detailed
+        {
+            get
+            {
+                return ResourceManager.GetString("KnowledgeContextMode_Detailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Individual matches (vector only) ähnelt.
+        /// </summary>
+        public static string KnowledgeContextMode_MatchOnly
+        {
+            get
+            {
+                return ResourceManager.GetString("KnowledgeContextMode_MatchOnly", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Extract lines (Auto adjustment) ähnelt.
         /// </summary>
@@ -13380,6 +13424,105 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Source excerpt ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_Context
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_Context", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selects original evidence with LLMLingua-2-small and preserves relevant method/schema contracts without generating new facts. ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compress context (ONNX) ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compression model folder ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_ModelFolder
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_ModelFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Question ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_Question
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_Question", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select matching technical sections ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_SelectTechnicalSections
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_SelectTechnicalSections", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select matching method/schema sections before model compression. Disable for summaries of a complete document or message collection so unrelated sections remain eligible for selection. ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Target characters ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_TargetCharacters
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_TargetCharacters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Soft text budget per excerpt. Relevant method sections, schema fields and wrapped technical rows may exceed it to retain their contracts. The model ranks existing text; it does not write summaries or examples. CPU uses INT8 when available; GPU providers require portable FP32 weights. ähnelt.
+        /// </summary>
+        public static string OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI tokenizer ähnelt.
         /// </summary>
@@ -15932,9 +16075,7 @@ namespace FlowBlox.Core
         ///
         ///- If no result is available: execute Index and check whether Index &lt; RetryLimit. Only then execute Delay -&gt; Recursive call with the database query as its target.
         ///
-        ///- As soon as a result is available, continue along the regular success branch.
-        ///
-        /// [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///- As soon as a result is available, continue along the regular success [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string RecursiveCallFlowBlock_SpecialExplanation_TargetInvocation
         {
@@ -20301,6 +20442,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Context mode ähnelt.
+        /// </summary>
+        public static string VectorTable_ContextMode
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_ContextMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Match only uses vector similarity and returns individual chunks. Other modes combine vector and term relevance, expand neighboring text from the same source, and suppress overlapping passages. Compact targets 2,000, Balanced 4,000 and Detailed 6,000 characters per result. TopK limits the number of passages. Existing embeddings are reused; changing this mode does not rebuild the index. ähnelt.
+        /// </summary>
+        public static string VectorTable_ContextMode_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_ContextMode_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Semantic search as a standard DataTable: SourceId, Title, ChunkIndex, Text and Score. Can be read with the standard table blocks. ähnelt.
         /// </summary>
         public static string VectorTable_Description
@@ -20322,6 +20485,50 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum context characters ähnelt.
+        /// </summary>
+        public static string VectorTable_MaxContextCharacters
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MaxContextCharacters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Total text budget for expanded passages, excluding citation headers. Retrieval stops before the next passage exceeds this budget; passages are never cut midway through a table or schema. TopK remains an upper limit. Default: 16,000 characters. ähnelt.
+        /// </summary>
+        public static string VectorTable_MaxContextCharacters_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MaxContextCharacters_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum similarity ähnelt.
+        /// </summary>
+        public static string VectorTable_MinimumSimilarity
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MinimumSimilarity", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional cosine similarity threshold for matched chunks (-1 to 1). Empty applies no threshold. Examples to calibrate: 0.40 broad, 0.50 moderate, 0.60 stricter. These are starting points, not universal relevance thresholds. TopK is an upper limit; fewer or no results may be returned. Neighbors may score lower. High thresholds can remove necessary details. ähnelt.
+        /// </summary>
+        public static string VectorTable_MinimumSimilarity_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MinimumSimilarity_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Question ähnelt.
         /// </summary>
@@ -21386,10 +21593,7 @@ namespace FlowBlox.Core
         ///
         ///
         ///Repeat until no next-page element is available.
-        ///
-        ///
-        ///
-        ///Do/Don&apos;t [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        /// [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_BestPractice_MultiPageLinkExtraction
         {
@@ -21452,7 +21656,7 @@ namespace FlowBlox.Core
         ///- Browser-owned dialogs, such as a password leak warning after login, can block input even when Selenium reports click success.
         ///- FlowBlox disables Chrome password manager prompts and leak checks by default. Enabling them can restore this interference.
         ///- For asynchronous page updates, configure WaitingTimeAfterExecution and verify the expected content.
-        ///- The AI Assistant can  [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///- The AI Assistant [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom
         {
@@ -22475,6 +22679,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dashboard and integration API ports must differ. ähnelt.
+        /// </summary>
+        public static string WebServerConfiguration_DifferentPorts
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_DifferentPorts", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Web server configuration ähnelt.
         /// </summary>
         public static string WebServerConfiguration_DisplayName
@@ -22485,6 +22700,28 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Integration API port ähnelt.
+        /// </summary>
+        public static string WebServerConfiguration_IntegrationPort
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Separate port for token-authenticated assistant and automation requests. Must differ from the dashboard port. ähnelt.
+        /// </summary>
+        public static string WebServerConfiguration_IntegrationPort_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Enter a valid IPv4 or IPv6 listen address. ähnelt.
         /// </summary>
@@ -23951,38 +24188,5 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("ZipCompressionStrength_VeryHigh", resourceCulture);
             }
         }
-        /// <summary>
-        /// Localized voice integration text.
-        /// </summary>
-        public static string WebServerConfiguration_IntegrationPort
-        {
-            get
-            {
-                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Localized voice integration text.
-        /// </summary>
-        public static string WebServerConfiguration_IntegrationPort_Tooltip
-        {
-            get
-            {
-                return ResourceManager.GetString("WebServerConfiguration_IntegrationPort_Tooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Dashboard and integration API ports must differ.
-        /// </summary>
-        public static string WebServerConfiguration_DifferentPorts
-        {
-            get
-            {
-                return ResourceManager.GetString("WebServerConfiguration_DifferentPorts", resourceCulture);
-            }
-        }
-
     }
 }

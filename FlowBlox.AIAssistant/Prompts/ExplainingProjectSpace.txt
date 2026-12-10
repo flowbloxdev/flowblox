@@ -9,16 +9,15 @@ Explaining Project Space:
 - Prefer GetPSProjects(classification=Function) for reusable components; Solution denotes complete task workflows.
   Classification is independent of usage; usedByCount reports reuse by visible projects. Omit classification to include both.
 - GetPSProjects(searchForNames=..., visibility=public|private|all, classification=Solution|Function) searches names and descriptions with case-insensitive contains-OR
-  matching. Empty terms list all matches. Results include descriptions, projectSpaceGuid, stableVersions and projectSpaceVersion.
+  matching. Empty terms list all matches. Results include descriptions, projectSpaceGuid, stableVersions and latest stable as projectSpaceVersion.
   Discovery reads metadata only; it does not download project content.
 
 2) Inspect and reuse
 - GetSkillProject(projectSpaceGuid=..., projectSpaceVersion=..., private=...) loads a selected definition without executing startup
   commands. It returns input types, defaults, required/password flags, allowed values and outputs. Input defaultValue applies when
   the input is omitted or empty. Keep field references as placeholders; let runtime components resolve them.
-- Prefer the latest stable version: its content is immutable. Discovery returns its number as projectSpaceVersion.
-  Inspection and execution select the latest stable version when omitted; if none exists, they use current project content.
-  Pass the selected version explicitly when executing or wiring a dependency so later releases do not silently change it.
+- All PS references use working when projectSpaceVersion is omitted; a positive number selects that immutable stable version.
+  Use stableVersions from discovery and pin ExecuteProjectFlowBlock.ProjectSpaceVersion to prevent silent upgrades.
 - ExecuteExternalProject accepts projectSpaceGuid and optional projectSpaceVersion instead of projectFile, plus reason,
   inputParameters and optional outputFields. The normal execution confirmation applies; PS approvals are per invocation.
 - To reuse the project in a flow, configure ExecuteProjectFlowBlock.ProjectSpaceGuid and optional ProjectSpaceVersion,

@@ -44,8 +44,19 @@ public static class LocalAIScriptCatalog
         new LocalAIScriptMetadata
         {
             Model = LocalAIModel.ExtractiveQA,
+            FlowBlockType = typeof(OnnxQAFlowBlock),
             ScriptName = "export_onnx_qa_model.py",
-            ModelFolder = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}/{OnnxQAFlowBlock.DefaultModelFolderName}"
+            ModelFolder = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}/{OnnxQAFlowBlock.DefaultModelFolderName}",
+            ModelRootDirectory = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}",
+            UsesModelDirectoryLink = false
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.ContextCompression,
+            FlowBlockType = typeof(OnnxContextCompressionFlowBlock),
+            ScriptName = "download_knowledge_compression_model.py",
+            ModelFolder = "$Project::InputDirectory/compression-model",
+            ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/compression"
         }
     });
 
@@ -53,5 +64,5 @@ public static class LocalAIScriptCatalog
         Scripts.Where(script => Supports(script, block));
 
     public static bool Supports(LocalAIScriptMetadata script, BaseFlowBlock block) =>
-        script.IsGenAI ? block is OnnxGenAIFlowBlock : block is OnnxQAFlowBlock;
+        script.FlowBlockType.IsInstanceOfType(block);
 }

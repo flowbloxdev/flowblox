@@ -5,6 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.DependencyInjection;
+using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.PropertyView;
@@ -21,19 +25,29 @@ internal sealed partial class WorkspaceIntegrationChecks
     private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory)
     {
         foreach (var culture in new[] { "en-US", "de-DE" })
+        {
             CheckLocalAISetupInPropertyWindow(check, directory, culture);
+            CheckLocalAISetupInPropertyWindow(check, directory, culture, compression: true);
+        }
     }
 
-    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture)
+    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture, bool compression = false)
     {
         var previousCulture = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
         var project = new FlowBloxProject();
         FlowBloxProjectManager.Instance.ActiveProject = project;
-        var block = new OnnxGenAIFlowBlock { Name = "SyntheticLocalAI" };
+        BaseFlowBlock block = compression
+            ? new OnnxContextCompressionFlowBlock { Name = "SyntheticCompression" }
+            : new OnnxGenAIFlowBlock { Name = "SyntheticLocalAI" };
         project.FlowBloxRegistry.PostProcessFlowBlockCreated(block);
         project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var quickStarts = FlowBloxServiceLocator.Instance.GetService<IQuickStartService>();
+        var quickStart = quickStarts.GetTargetTypes().Contains(block.GetType()) ? quickStarts.Get(block.GetType()) : null;
+        var previousMetadata = quickStart?.Metadata;
+        if (quickStart != null)
+            quickStarts.UpdateMetadata(block.GetType(), new QuickStartMetadata { Visible = false });
         var editor = new PropertyWindow(new PropertyWindowArgs(block));
         var openSetup = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
         {
@@ -57,20 +71,29 @@ internal sealed partial class WorkspaceIntegrationChecks
                     check(model.Steps.Count == 4 && !model.Steps[1].CanOverwrite && !model.Steps[2].OverwriteExisting &&
                         model.Steps[3].OverwriteExisting,
                         "Setup displays the global provider without an override and keeps script/model overwrite choices");
-                    check(model.Models.Count == 4 && model.Models.Take(2).All(card => card.HardwareRecommendation == "CPU") &&
-                        model.Models.Skip(2).All(card => !string.IsNullOrWhiteSpace(card.HardwareRecommendation) && card.HardwareRecommendation != "CPU"),
-                        "Local AI setup shows two compact CPU presets and two powerful GPU presets with localized badges");
-                    check(model.Models[2].Model == LocalAIModel.Phi4 && model.Models[3].Model == LocalAIModel.Qwen3LargeInstruct,
-                        "Large model presets follow compact models in the setup cards");
+                    if (compression)
+                    {
+                        check(model.Models.Count == 1 && model.SelectedModel?.Model == LocalAIModel.ContextCompression,
+                            "Compression reuses the setup window with only its compatible model preset");
+                    }
+                    else
+                    {
+                        check(model.Models.Count == 4 && model.Models.Take(2).All(card => card.HardwareRecommendation == "CPU") &&
+                            model.Models.Skip(2).All(card => !string.IsNullOrWhiteSpace(card.HardwareRecommendation) && card.HardwareRecommendation != "CPU"),
+                            "Local AI setup shows two compact CPU presets and two powerful GPU presets with localized badges");
+                        check(model.Models[2].Model == LocalAIModel.Phi4 && model.Models[3].Model == LocalAIModel.Qwen3LargeInstruct,
+                            "Large model presets follow compact models in the setup cards");
+                    }
                     setup.UpdateLayout();
                     ((Panel)setup.Content).Background = System.Windows.Media.Brushes.White;
-                    SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-model-cards-{culture}.png");
+                    var suffix = compression ? "-compression" : string.Empty;
+                    SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-model-cards{suffix}-{culture}.png");
                     var steps = MenuVisuals<ListView>(setup).Single();
                     steps.ScrollIntoView(model.Steps.Last());
                     setup.UpdateLayout();
                     // Capture the pane on the window background without the window's opening transition.
                     ((Panel)setup.Content).Background = System.Windows.Media.Brushes.White;
-                    SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-setup-in-property-window-{culture}.png");
+                    SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-setup-in-property-window{suffix}-{culture}.png");
                 }
                 finally
                 {
@@ -99,6 +122,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         {
             openSetup.Abort();
             editor.Close();
+            if (previousMetadata != null)
+                quickStarts.UpdateMetadata(block.GetType(), previousMetadata);
             FlowBloxProjectManager.Instance.ActiveProject = previousProject;
             CultureInfo.CurrentUICulture = previousCulture;
         }

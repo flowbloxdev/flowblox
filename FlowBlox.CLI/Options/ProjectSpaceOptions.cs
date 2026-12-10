@@ -9,7 +9,7 @@ internal sealed class ProjectSpaceOptions
     [Option("list-ps-projects", HelpText = "List public Project Space projects as JSON.")]
     public bool List { get; set; }
 
-    [Option("download-ps-project", HelpText = "Download the latest project by Project Space GUID.")]
+    [Option("download-ps-project", HelpText = "Download the working project by Project Space GUID.")]
     public string Download { get; set; }
 
     [Option("reload-ps-project", HelpText = "Replace a local PS-bound project with current online content; requires --overwrite.")]

@@ -28,6 +28,7 @@ namespace FlowBlox.AIAssistant.Services
         public const string SpecialModifiersAndFieldValidatorsKey = "explaining_modifiers_and_field_validators";
         public const string SpecialOnnxGenAIModelsKey = "explaining_onnx_genai_models";
         public const string SpecialOnnxQAModelsKey = "explaining_onnx_qa_models";
+        public const string SpecialOnnxContextCompressionKey = "explaining_onnx_context_compression";
         public const string SpecialFlowRecursionKey = "explaining_flow_recursion";
         public const string SpecialExtensionsKey = "explaining_extensions";
         public const string SpecialProjectSpaceKey = "explaining_project_space";
@@ -158,6 +159,12 @@ namespace FlowBlox.AIAssistant.Services
                     "Explaining ONNX Runtime GenAI Models",
                     "FlowBlox.AIAssistant.Prompts.ExplainingOnnxGenAIModels.txt",
                     "Obtaining or configuring ONNX Runtime GenAI models",
+                    false),
+                [SpecialOnnxContextCompressionKey] = new PromptEntryDefinition(
+                    SpecialOnnxContextCompressionKey,
+                    "Explaining ONNX Context Compression",
+                    "FlowBlox.AIAssistant.Prompts.ExplainingOnnxContextCompression.txt",
+                    "Configuring local context compression with LLMLingua-2",
                     false),
                 [SpecialOnnxQAModelsKey] = new PromptEntryDefinition(
                     SpecialOnnxQAModelsKey,

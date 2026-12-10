@@ -37,13 +37,31 @@ public class VectorTable : ManagedObject, IReadableTable
     [Display(Name = "VectorTable_TopK", Description = "VectorTable_TopK_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
     public int TopK { get; set; } = 8;
 
-    [Display(Name = "VectorTable_SourceFilter", Description = "VectorTable_SourceFilter_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
+    [Display(Name = "VectorTable_ContextMode", Description = "VectorTable_ContextMode_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
+    public KnowledgeContextMode ContextMode { get; set; }
+
+    [Range(-1d, 1d)]
+    [FlowBloxComboBox(DropDownMode = DropDownMode.Suggestion)]
+    [FlowBloxItemsSource(Method = nameof(GetMinimumSimilaritySuggestions))]
+    [Display(Name = "VectorTable_MinimumSimilarity", Description = "VectorTable_MinimumSimilarity_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 5)]
+    public double? MinimumSimilarity { get; set; }
+
+    public IEnumerable<double> GetMinimumSimilaritySuggestions() => [0.4, 0.5, 0.6];
+
+    [Range(1000, 200000)]
+    [ActivationCondition(ActivationMethod = nameof(UsesExpandedContext))]
+    [Display(Name = "VectorTable_MaxContextCharacters", Description = "VectorTable_MaxContextCharacters_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 6)]
+    public int MaxContextCharacters { get; set; } = 16000;
+
+    private bool UsesExpandedContext() => this.Resolve(table => table.ContextMode) != KnowledgeContextMode.MatchOnly;
+
+    [Display(Name = "VectorTable_SourceFilter", Description = "VectorTable_SourceFilter_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 7)]
     [FlowBloxAssociation]
     [FlowBloxItemsSource(Method = nameof(GetSourceFilters), DisplayMember = nameof(Name))]
     public IReadableTable SourceFilter { get; set; }
 
     [Required]
-    [Display(Name = "VectorTable_SourceIdColumn", Description = "VectorTable_SourceIdColumn_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 5)]
+    [Display(Name = "VectorTable_SourceIdColumn", Description = "VectorTable_SourceIdColumn_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 8)]
     public string SourceIdColumn { get; set; } = "SourceId";
 
     private CancellationToken _cancellationToken;
@@ -69,7 +87,16 @@ public class VectorTable : ManagedObject, IReadableTable
         activeSources ??= ReadSourceFilter();
         var question = this.Resolve(table => table.Question, required: true);
         var vectors = Embeddings.EmbedAsync([question], _cancellationToken).GetAwaiter().GetResult();
-        return Store.Search(vectors.Single(), Embeddings, this.Resolve(table => table.TopK), activeSources, _cancellationToken);
+        return Store.Search(
+            vectors.Single(),
+            Embeddings,
+            this.Resolve(table => table.TopK),
+            activeSources,
+            _cancellationToken,
+            question,
+            this.Resolve(table => table.ContextMode),
+            this.Resolve(table => table.MinimumSimilarity),
+            this.Resolve(table => table.MaxContextCharacters));
     }
 
     private ISet<string> ReadSourceFilter()

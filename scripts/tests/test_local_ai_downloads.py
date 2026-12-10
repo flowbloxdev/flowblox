@@ -95,7 +95,7 @@ class LocalAIDownloadTests(unittest.TestCase):
         raise StopIteration(parsed)
 
     def test_all_setup_scripts_accept_the_same_provider_parameters(self):
-        scripts = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_instruct_onnx.py", "export_onnx_qa_model.py")
+        scripts = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_instruct_onnx.py", "export_onnx_qa_model.py", "download_knowledge_compression_model.py")
         for filename in scripts:
             module = self.load_script(filename)
             for provider, expected in (("Default", "cpu"), ("CUDA", "cuda"), ("DirectML", "directml")):

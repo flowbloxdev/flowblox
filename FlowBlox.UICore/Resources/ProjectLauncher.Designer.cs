@@ -402,6 +402,63 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die A local version of the project &apos;{0}&apos; is available.
+        ///GUID: {1} ähnelt.
+        /// </summary>
+        public static string LocalVariantAvailable_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVariantAvailable_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Several local versions of the project &apos;{0}&apos; are available.
+        ///GUID: {1} ähnelt.
+        /// </summary>
+        public static string LocalVariantAvailable_MultipleMessage
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVariantAvailable_MultipleMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open from Project Space ähnelt.
+        /// </summary>
+        public static string LocalVariantAvailable_OpenProjectSpace
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVariantAvailable_OpenProjectSpace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open current working copy ähnelt.
+        /// </summary>
+        public static string LocalVariantAvailable_OpenWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVariantAvailable_OpenWorking", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local project versions available ähnelt.
+        /// </summary>
+        public static string LocalVariantAvailable_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVariantAvailable_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die No log file is available for this execution. ähnelt.
         /// </summary>
         public static string LogUnavailable
@@ -765,6 +822,28 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Voice configuration ähnelt.
+        /// </summary>
+        public static string SpeechConfiguration
+        {
+            get
+            {
+                return ResourceManager.GetString("SpeechConfiguration", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Start the WebServer before opening voice configuration. ähnelt.
+        /// </summary>
+        public static string SpeechWebServerRequired
+        {
+            get
+            {
+                return ResourceManager.GetString("SpeechWebServerRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Completed successfully ähnelt.
         /// </summary>
         public static string Succeeded
@@ -851,27 +930,5 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Warnings", resourceCulture);
             }
         }
-        /// <summary>
-        /// Localized voice integration text.
-        /// </summary>
-        public static string SpeechConfiguration
-        {
-            get
-            {
-                return ResourceManager.GetString("SpeechConfiguration", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Localized voice integration text.
-        /// </summary>
-        public static string SpeechWebServerRequired
-        {
-            get
-            {
-                return ResourceManager.GetString("SpeechWebServerRequired", resourceCulture);
-            }
-        }
-
     }
 }

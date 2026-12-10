@@ -12,13 +12,14 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             Name,
             "Returns a Skill and its metadata by exact name. Use a name from the session bootstrap for a supplied Skill, " +
             "then execute or debug its returned projectFile directly without making a copy. " +
-            "Alternatively inspect Project Space inputs/outputs by projectSpaceGuid; omitted version selects the latest stable version, otherwise current content. Input metadata defaultValue applies when its input parameter is omitted or empty.",
+            "Alternatively inspect Project Space inputs/outputs by projectSpaceGuid and optional projectSpaceVersion. " +
+            "Input metadata defaultValue applies when its input parameter is omitted or empty.",
             new JObject
             {
                 ["skillProjectName"] = "string? (exact local Skill name; alternative to projectSpaceGuid)",
                 ["mode"] = "string? (distributedData|session; default: distributedData)",
                 ["projectSpaceGuid"] = "string? (instead of skillProjectName)",
-                ["projectSpaceVersion"] = "int? (stable version; default latest stable, or current if none)",
+                ["projectSpaceVersion"] = "int? (positive stable version number; omitted uses working)",
                 ["private"] = "bool? (private PS access using current login or remembered credentials; default false)"
             });
 

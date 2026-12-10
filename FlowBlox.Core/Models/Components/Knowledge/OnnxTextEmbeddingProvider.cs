@@ -20,7 +20,8 @@ namespace FlowBlox.Core.Models.Components.Knowledge;
 public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
 {
     private readonly object _sync = new();
-    private OnnxEmbeddingModel _model;
+    private static readonly FlowBloxRuntimeModelCache<OnnxEmbeddingModel> ModelCache = new();
+    private string? _resolvedModelFolder;
     private BaseRuntime _runtime;
 
     [Required]
@@ -53,8 +54,9 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
     {
         lock (_sync)
         {
-            _model?.Dispose();
-            _model = null;
+            if (_resolvedModelFolder != null)
+                ModelCache.Close(runtime, _resolvedModelFolder);
+            _resolvedModelFolder = null;
             _runtime = null;
         }
         base.RuntimeFinished(runtime);
@@ -63,13 +65,19 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
     public override string GetProfile()
     {
         lock (_sync)
+        {
+            using var access = ModelCache.Enter(GetRuntime());
             return GetModel().Profile;
+        }
     }
 
     public override IReadOnlyList<string> SplitText(string content, int size, int overlap)
     {
         lock (_sync)
+        {
+            using var access = ModelCache.Enter(GetRuntime());
             return GetModel().SplitText(content, size, overlap);
+        }
     }
 
     public override Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken)
@@ -80,6 +88,7 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
             if (texts.Count == 0)
                 return Task.FromResult<IReadOnlyList<float[]>>([]);
 
+            using var access = ModelCache.Enter(GetRuntime());
             var model = GetModel();
             var vectors = new List<float[]>(texts.Count);
             foreach (var text in texts)
@@ -93,9 +102,6 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
 
     private OnnxEmbeddingModel GetModel()
     {
-        if (_model != null)
-            return _model;
-
         var modelFolder = this.Resolve(provider => provider.ModelFolder, required: true);
         if (_runtime == null)
             throw new InvalidOperationException("Start the runtime before using local ONNX embeddings.");
@@ -105,9 +111,11 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
             var provider = AiExecutionProvider;
             OnnxEmbeddingModel.ValidateFiles(modelFolder, provider);
             FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(provider, _runtime);
-            _model = new OnnxEmbeddingModel(modelFolder, provider);
-            _runtime.Report($"Loaded local ONNX embedding model once for this runtime: {modelFolder}");
-            return _model;
+            var model = ModelCache.Open(_runtime, modelFolder, () => new OnnxEmbeddingModel(modelFolder, provider), out var alreadyOpen);
+            _resolvedModelFolder = modelFolder;
+            if (!alreadyOpen)
+                _runtime.Report($"Loaded local ONNX embedding model for this runtime: {modelFolder}");
+            return model;
         }
         catch (Exception exception)
         {
@@ -115,4 +123,6 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
                 "ONNX text embeddings", typeof(VectorStore), modelFolder, exception);
         }
     }
+
+    private BaseRuntime GetRuntime() => _runtime ?? throw new InvalidOperationException("Start the runtime before using local ONNX embeddings.");
 }

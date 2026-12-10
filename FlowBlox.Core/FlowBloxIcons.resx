@@ -517,4 +517,8 @@
     <value>Resources\crop.svg;System.Byte[], mscorlib</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/crop/ (Apache-2.0).</comment>
   </data>
+  <data name="text_box_minus_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\text-box-minus-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/text-box-minus-outline/ (Apache-2.0).</comment>
+  </data>
 </root>

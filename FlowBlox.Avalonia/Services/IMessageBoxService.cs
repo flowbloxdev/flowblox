@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace FlowBlox.AvaloniaDesktop.Services;
 
@@ -8,6 +9,13 @@ public enum MessageBoxResult { None, Ok, Yes, No }
 
 public interface IMessageBoxService
 {
+    Task<string> ShowChoiceAsync(
+        string message,
+        string title,
+        IReadOnlyList<MessageBoxChoice> choices,
+        IReadOnlyList<MessageBoxItem> items = null,
+        MessageBoxIcon icon = MessageBoxIcon.Question);
+
     Task<MessageBoxResult> ShowAsync(string message, string title,
         MessageBoxButtons buttons = MessageBoxButtons.Ok, MessageBoxIcon icon = MessageBoxIcon.Information);
 

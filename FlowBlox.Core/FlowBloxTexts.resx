@@ -10762,6 +10762,25 @@ Make sure the directory is available and writable, there is enough free disk spa
 <data name="WebServerConfiguration_IntegrationPort_Tooltip" xml:space="preserve"><value>Separate port for token-authenticated assistant and automation requests. Must differ from the dashboard port.</value></data>
 <data name="WebServerConfiguration_IntegrationPort" xml:space="preserve"><value>Integration API port</value></data>
   <data name="WebServerConfiguration_DifferentPorts" xml:space="preserve"><value>Dashboard and integration API ports must differ.</value></data>
+  <data name="VectorTable_ContextMode" xml:space="preserve"><value>Context mode</value></data>
+  <data name="VectorTable_ContextMode_Tooltip" xml:space="preserve"><value>Match only uses vector similarity and returns individual chunks. Other modes combine vector and term relevance, expand neighboring text from the same source, and suppress overlapping passages. Compact targets 2,000, Balanced 4,000 and Detailed 6,000 characters per result. TopK limits the number of passages. Existing embeddings are reused; changing this mode does not rebuild the index.</value></data>
+  <data name="KnowledgeContextMode_MatchOnly" xml:space="preserve"><value>Individual matches (vector only)</value></data>
+  <data name="KnowledgeContextMode_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="KnowledgeContextMode_Balanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="KnowledgeContextMode_Detailed" xml:space="preserve"><value>Detailed</value></data>
+  <data name="VectorTable_MinimumSimilarity" xml:space="preserve"><value>Minimum similarity</value></data>
+  <data name="VectorTable_MinimumSimilarity_Tooltip" xml:space="preserve"><value>Optional cosine similarity threshold for matched chunks (-1 to 1). Empty applies no threshold. Examples to calibrate: 0.40 broad, 0.50 moderate, 0.60 stricter. These are starting points, not universal relevance thresholds. TopK is an upper limit; fewer or no results may be returned. Neighbors may score lower. High thresholds can remove necessary details.</value></data>
+  <data name="VectorTable_MaxContextCharacters" xml:space="preserve"><value>Maximum context characters</value></data>
+  <data name="VectorTable_MaxContextCharacters_Tooltip" xml:space="preserve"><value>Total text budget for expanded passages, excluding citation headers. Retrieval stops before the next passage exceeds this budget; passages are never cut midway through a table or schema. TopK remains an upper limit. Default: 16,000 characters.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_DisplayName" xml:space="preserve"><value>Compress context (ONNX)</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Selects original evidence with LLMLingua-2-small and preserves relevant method/schema contracts without generating new facts.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_ModelFolder" xml:space="preserve"><value>Compression model folder</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Question" xml:space="preserve"><value>Question</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Context" xml:space="preserve"><value>Source excerpt</value></data>
+  <data name="OnnxContextCompressionFlowBlock_TargetCharacters" xml:space="preserve"><value>Target characters</value></data>
+  <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Soft text budget per excerpt. Relevant method sections, schema fields and wrapped technical rows may exceed it to retain their contracts. The model ranks existing text; it does not write summaries or examples. CPU uses INT8 when available; GPU providers require portable FP32 weights.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections" xml:space="preserve"><value>Select matching technical sections</value></data>
+  <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip" xml:space="preserve"><value>Select matching method/schema sections before model compression. Disable for summaries of a complete document or message collection so unrelated sections remain eligible for selection.</value></data>
 </root>
 
 

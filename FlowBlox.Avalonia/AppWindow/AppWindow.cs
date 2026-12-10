@@ -154,6 +154,8 @@ namespace FlowBlox.AppWindow
         protected override void OnClosed(EventArgs e)
         {
             _shutdownListener.Dispose();
+            if (_projectOpenService != null)
+                _projectOpenService.BeforeOpen -= ProjectOpening_BeforeOpen;
             DisposeShortcuts();
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             UnsubscribeCurrentChangelist();
@@ -254,6 +256,16 @@ namespace FlowBlox.AppWindow
 
         private void Project_ProjectGuidChanged(object sender, ProjectGuidChangedEventArgs e)
         {
+            var project = FlowBloxProjectManager.Instance.ActiveProject;
+            if (ReferenceEquals(sender, project))
+            {
+                _recentProjectPath = project.ProjectFilePath;
+                _recentProjectSpaceGuid = project.ProjectSpaceGuid;
+                FlowBloxProjectManager.Instance.ActiveProjectPath = string.IsNullOrWhiteSpace(project.ProjectFilePath)
+                    ? null
+                    : project.ProjectFilePath;
+            }
+
             var message = string.Format(
                 FlowBloxResourceUtil.GetLocalizedString(
                     "AppWindow_Notification_ProjectGuidChanged_Message",
@@ -324,8 +336,7 @@ namespace FlowBlox.AppWindow
             var isDistributedDataProject = IsActiveProjectFromDistributedData();
             itmSaveProject.Enabled = isProjectActive && !isRuntimeActive && !isDistributedDataProject;
             itmSaveAs.Enabled = isProjectActive
-                && !isRuntimeActive
-                && !string.IsNullOrWhiteSpace(_recentProjectPath);
+                && !isRuntimeActive;
 
             itmDockablePanels.Enabled = isProjectActive;
             itmResetDockablePanels.Enabled = isProjectActive;
@@ -545,43 +556,13 @@ namespace FlowBlox.AppWindow
             if (FlowBloxProjectManager.Instance.ActiveProject != null)
             {
                 UnloadProject();
-    
+
                 this._dockContentProjectPanel?.OnAfterProjectClosed();
                 UpdateUI();
                 UpdateUI_ProjectName();
             }
-        }
-
-        private async Task OpenProjectWithConfirmationAsync(Func<Task> openProjectAction)
-        {
-            if (openProjectAction == null)
-                throw new ArgumentNullException(nameof(openProjectAction));
-
-            bool proceed = true;
-
-            if (FlowBloxProjectManager.Instance.ActiveProject != null)
-            {
-                MessageBoxResult result = await DesktopDialogs.Messages.ShowAsync(string.Format(FlowBloxResourceUtil.GetLocalizedString("AppWindow_OpenProjectConfirm_Message", typeof(FlowBloxMainUITexts)), FlowBloxProjectManager.Instance.ActiveProject.ProjectName) + "\r\n" +
-                    "\r\n" +
-                    ":::box info alert\r\n" +
-                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_SaveReminder_Message", typeof(FlowBloxMainUITexts)) + "\r\n:::",
-                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_OpenProjectConfirm_Title", typeof(FlowBloxMainUITexts)),
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
-                );
-
-                if (result == MessageBoxResult.No)
-                    proceed = false;
-            }
-
-            if (proceed)
-            {
-                await openProjectAction();
-            }
-            else
-            {
-                UpdateUI();
-            }
+            _recentProjectPath = string.Empty;
+            _recentProjectSpaceGuid = string.Empty;
         }
 
         private void ShowProjectLoadingOverlay(string loadingText = LoadingProjectOverlayText) { LoadingText.Text = loadingText; LoadingOverlay.IsVisible = true; Workspace.IsVisible = false; }
@@ -615,16 +596,12 @@ namespace FlowBlox.AppWindow
 
         private async void rbOpenProject_Click(object sender, EventArgs e)
         {
-            await OpenProjectWithConfirmationAsync(async () =>
+            await ConfirmProjectSwitchAndOpenAsync(async () =>
             {
                 var selectedPath = await DesktopDialogs.Files.OpenProjectAsync(GetProjectDirectoryForDialogs());
                 if (selectedPath != null)
                 {
-                    CloseProject();
-
                     _recentProjectPath = selectedPath;
-
-                    UnloadProject();
                     await OpenProjectFromRecentProjectPathAsync();
                 }
                 else
@@ -674,7 +651,7 @@ namespace FlowBlox.AppWindow
 
         private async void rbSaveProjectAs_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(_recentProjectPath))
+            if (FlowBloxProjectManager.Instance.ActiveProject == null)
                 return;
 
             try
@@ -821,13 +798,10 @@ namespace FlowBlox.AppWindow
 
         private async Task OpenProjectFromRecentProjectPathAsync()
         {
-            _recentProjectSpaceGuid = string.Empty;
-            await TryOpenProjectAsync(() =>
+            await ProjectOpening.OpenAsync(new FlowBlox.Core.Models.Project.Launcher.ProjectShortcut
             {
-                var project = FlowBloxProject.FromFile(_recentProjectPath);
-                FlowBloxProjectManager.Instance.ActiveProjectPath = _recentProjectPath;
-                return project;
-            }, projectFilePath: _recentProjectPath);
+                ProjectFile = _recentProjectPath
+            }, LoadSelectedProjectAsync);
         }
 
         internal async Task<bool> TryOpenProjectAsync(
@@ -1628,93 +1602,40 @@ private void itmUndo_Click(object sender, EventArgs e)
             UpdateUI_ProjectName();
         }
 
-        private async void itmOpenFromProjectSpace_Click(object sender, EventArgs e)
-        {
-            await OpenProjectWithConfirmationAsync(async () =>
-            {
-                var dialog = new PSProjectsWindow();
-                WpfDialogHost.ShowDialog(dialog, this);
-
-                if (dialog.DialogResult != true)
-                    return;
-
-                var selection = dialog.Tag as PSProjectSelection;
-                if (selection?.Project == null || string.IsNullOrWhiteSpace(selection.Project.Guid))
-                    return;
-
-                var projectGuid = selection.Project.Guid;
-                int? version = selection.Version?.VersionNumber;
-
-                CloseProject();
-                UnloadProject();
-                await OpenProjectFromProjectSpaceAsync(projectGuid, version);
-            });
-        }
+        private async void itmOpenFromProjectSpace_Click(object sender, EventArgs e) =>
+            await OpenProjectSpacePickerAsync();
 
         private async void itmOpenExampleProject_Click(object sender, EventArgs e)
         {
-            await OpenProjectWithConfirmationAsync(async () =>
+            await ConfirmProjectSwitchAndOpenAsync(async () =>
             {
                 var dialog = new ExampleProjectsWindow();
                 WpfDialogHost.ShowDialog(dialog, this);
                 if (dialog.DialogResult != true || dialog.Tag is not string projectFile)
                     return;
 
-                CloseProject();
                 _recentProjectPath = projectFile;
                 await OpenProjectFromRecentProjectPathAsync();
             });
         }
 
-        private async Task OpenProjectFromProjectSpaceAsync(string projectGuid, int? projectSpaceVersion = null, string apiEndpoint = null)
+        private async Task OpenProjectFromProjectSpaceAsync(
+            string projectGuid,
+            int? projectSpaceVersion = null,
+            string apiEndpoint = null,
+            string projectName = null)
         {
-            _recentProjectPath = string.Empty;
-            _recentProjectSpaceGuid = projectGuid;
-
-            var baseUrl = string.IsNullOrWhiteSpace(apiEndpoint)
-                ? FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.ApiProjectServiceBaseUrl].Value
-                : apiEndpoint;
-            var webApi = new FlowBloxWebApiService(baseUrl);
-            var token = FlowBloxAccountManager.Instance.GetUserToken(baseUrl);
-
-            FlowBloxProject loadedProject = null;
-            await TryOpenProjectAsync(() =>
+            await ProjectOpening.OpenAsync(new FlowBlox.Core.Models.Project.Launcher.ProjectShortcut
             {
-                loadedProject = Task.Run(async () =>
-                        await FlowBloxProject.FromProjectSpaceGuidAsync(projectGuid, projectSpaceVersion, token, webApi))
-                    .GetAwaiter()
-                    .GetResult();
-
-                FlowBloxProjectManager.Instance.ActiveProjectPath = null;
-
-                return loadedProject;
-            },
-            projectSpaceGuid: projectGuid,
-            projectSpaceVersion: projectSpaceVersion,
-            projectSpaceEndpoint: baseUrl);
+                Name = projectName ?? projectGuid,
+                ProjectSpaceGuid = projectGuid,
+                ProjectSpaceVersion = projectSpaceVersion,
+                ApiEndpoint = apiEndpoint
+            }, LoadSelectedProjectAsync);
         }
 
-        private async void itmFbProjects_Click(object sender, EventArgs e)
-        {
-            var dialog = new PSProjectsWindow();
-            WpfDialogHost.ShowDialog(dialog, this);
-            if (dialog.DialogResult != true)
-                return;
-
-            var selection = dialog.Tag as PSProjectSelection;
-            if (selection?.Project == null || string.IsNullOrWhiteSpace(selection.Project.Guid))
-                return;
-
-            var projectGuid = selection.Project.Guid;
-            int? version = selection.Version?.VersionNumber;
-
-            await OpenProjectWithConfirmationAsync(async () =>
-            {
-                CloseProject();
-                UnloadProject();
-                await OpenProjectFromProjectSpaceAsync(projectGuid, version);
-            });
-        }
+        private async void itmFbProjects_Click(object sender, EventArgs e) =>
+            await OpenProjectSpacePickerAsync();
 
         private void itmFbExtensions_Click(object sender, EventArgs e)
         {
@@ -1905,7 +1826,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         private async Task OpenRecentProjectAsync(RecentProjectEntry recentProject)
         {
-            await OpenProjectWithConfirmationAsync(async () =>
+            await ConfirmProjectSwitchAndOpenAsync(async () =>
             {
                 if (!string.IsNullOrWhiteSpace(recentProject.ProjectFilePath))
                 {
@@ -1917,21 +1838,18 @@ private void itmUndo_Click(object sender, EventArgs e)
                         return;
                     }
 
-                    CloseProject();
                     _recentProjectPath = recentProject.ProjectFilePath;
                     _recentProjectSpaceGuid = string.Empty;
-                    UnloadProject();
                     await OpenProjectFromRecentProjectPathAsync();
                     return;
                 }
 
                 if (!string.IsNullOrWhiteSpace(recentProject.ProjectSpaceGuid))
                 {
-                    CloseProject();
-                    _recentProjectPath = string.Empty;
-                    _recentProjectSpaceGuid = recentProject.ProjectSpaceGuid;
-                    UnloadProject();
-                    await OpenProjectFromProjectSpaceAsync(recentProject.ProjectSpaceGuid, apiEndpoint: recentProject.ApiEndpoint);
+                    await OpenProjectFromProjectSpaceAsync(
+                        recentProject.ProjectSpaceGuid,
+                        apiEndpoint: recentProject.ApiEndpoint,
+                        projectName: recentProject.ProjectName);
                 }
             });
         }

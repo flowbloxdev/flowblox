@@ -155,7 +155,8 @@ namespace FlowBlox.Core.Util
                 new OptionElement("Modifier.DefaultSeparator", ",", "If a modifier returns multiple result values, these values are separated by this delimiter.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
 
                 new OptionElement("AI.Onnx.ProviderInitialized", "False", "Whether initial ONNX provider detection has completed. Subsequent application starts preserve the selected provider.", OptionElement.OptionType.Boolean),
-                new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text, isPlaceholderEnabled: true)
+                new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("AI.Onnx.AllowMultipleLoadedModels", "false", "Keep multiple ONNX models loaded per runtime. When disabled, reuse the current model and unload it before loading another model, across GenAI, QA, embeddings and context compression. Active inference finishes before switching models. Changes apply to new runtimes.", OptionElement.OptionType.Boolean, "ONNX: Keep multiple models loaded")
             };
 
             var optionsRegistrations = FlowBloxServiceLocator.Instance.GetServices<IOptionsRegistration>().ToList();

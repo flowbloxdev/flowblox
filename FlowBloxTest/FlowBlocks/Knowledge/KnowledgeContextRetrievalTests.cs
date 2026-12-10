@@ -1,0 +1,123 @@
+using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Util.Knowledge;
+
+namespace FlowBloxTest.FlowBlocks.Knowledge;
+
+[TestClass]
+[TestCategory(FlowBloxTestCategories.UnitTest)]
+public sealed class KnowledgeContextRetrievalTests
+{
+    [TestMethod]
+    public void ExpandsBothSidesOfMatchAndRemovesOnlyConfiguredOverlap()
+    {
+        var chunks = new[]
+        {
+            Chunk("manual", 0, "Function RegisterPERSON: key ABCD", 0.1, false),
+            Chunk("manual", 1, "ABCD; BIRTHDATE required EFGH", 0.9),
+            Chunk("manual", 2, "EFGH; COUNTRY required; end.", 0.1, false),
+            Chunk("other", 2, "SECRET FROM OTHER DOCUMENT", 0.1, false)
+        };
+
+        var passage = KnowledgeContextRetrieval.Search(chunks, "RegisterPERSON", 1, KnowledgeContextMode.Balanced, 4, default).Single();
+
+        Assert.AreEqual("Function RegisterPERSON: key ABCD; BIRTHDATE required EFGH; COUNTRY required; end.", passage.Text);
+        Assert.AreEqual(0, passage.FirstIndex);
+        Assert.AreEqual(2, passage.LastIndex);
+        Assert.AreEqual(1, passage.Match.Index);
+    }
+
+    [TestMethod]
+    public void RepeatedTextBeyondOverlapRemainsPresent()
+    {
+        var chunks = new[]
+        {
+            Chunk("manual", 0, new string('x', 64), 0.1, false),
+            Chunk("manual", 1, new string('x', 64), 0.9)
+        };
+
+        var passage = KnowledgeContextRetrieval.Search(chunks, "unknown", 1, KnowledgeContextMode.Balanced, 8, default).Single();
+
+        Assert.AreEqual(new string('x', 120), passage.Text);
+    }
+
+    [TestMethod]
+    public void ContextStopsAtIndexGapsAndDeduplicatesOverlappingCandidates()
+    {
+        var chunks = new[]
+        {
+            Chunk("manual", 0, "RegisterPERSON definition.", 0.9),
+            Chunk("manual", 1, "Country and birthdate are required.", 0.8),
+            Chunk("manual", 4, "Independent chapter.", 0.7)
+        };
+
+        var passages = KnowledgeContextRetrieval.Search(chunks, "RegisterPERSON", 8, KnowledgeContextMode.Balanced, 0, default);
+
+        Assert.AreEqual(2, passages.Count);
+        Assert.AreEqual(1, passages[0].LastIndex);
+        Assert.AreEqual("Independent chapter.", passages[1].Text);
+    }
+
+    [TestMethod]
+    public void DomainTermsPromoteRelevantSourceOverGenericXmlSimilarity()
+    {
+        var chunks = new[]
+        {
+            Chunk("ui-manual", 0, "Example XML properties and buttons in the designer.", 0.95),
+            Chunk("transfer-manual", 0, "MemberInfo transfers a person to the register.", 0.65),
+            Chunk("transfer-manual", 1, "RegisterPERSON XML uses COUNTRY and BIRTHDATE.", 0.60)
+        };
+
+        var passages = KnowledgeContextRetrieval.Search(chunks, "Create XML for Member-Info PERSON", 1, KnowledgeContextMode.Balanced, 0, default);
+
+        Assert.AreEqual("transfer-manual", passages.Single().Match.SourceId);
+        StringAssert.Contains(passages[0].Text, "COUNTRY and BIRTHDATE");
+    }
+
+    [TestMethod]
+    public void CompactModeLimitsNeighborsWithoutTruncatingMatchedChunk()
+    {
+        var chunks = new[]
+        {
+            Chunk("manual", 0, new string('a', 1500), 0.1, false),
+            Chunk("manual", 1, new string('b', 1500), 0.9),
+            Chunk("manual", 2, new string('c', 1500), 0.1, false)
+        };
+
+        var compact = KnowledgeContextRetrieval.Search(chunks, "unknown", 1, KnowledgeContextMode.Compact, 0, default).Single();
+        var detailed = KnowledgeContextRetrieval.Search(chunks, "unknown", 1, KnowledgeContextMode.Detailed, 0, default).Single();
+
+        Assert.AreEqual(new string('b', 1500), compact.Text);
+        Assert.AreEqual(4500, detailed.Text.Length);
+    }
+
+    [TestMethod]
+    public void TotalBudgetPreservesWholePassagesAndDoesNotFillTopK()
+    {
+        var chunks = new[]
+        {
+            Chunk("first", 0, new string('a', 1500), 0.9),
+            Chunk("second", 0, new string('b', 1500), 0.8),
+            Chunk("third", 0, new string('c', 1500), 0.7)
+        };
+
+        var passages = KnowledgeContextRetrieval.Search(chunks, "unknown", 8, KnowledgeContextMode.Balanced, 0, default, 3000);
+
+        Assert.AreEqual(2, passages.Count);
+        Assert.AreEqual(3000, passages.Sum(passage => passage.Text.Length));
+        Assert.AreEqual("first", passages[0].Match.SourceId);
+        Assert.AreEqual("second", passages[1].Match.SourceId);
+    }
+
+    private static KnowledgeSearchChunk Chunk(string source, int index, string text, double similarity, bool candidate = true)
+    {
+        return new KnowledgeSearchChunk
+        {
+            SourceId = source,
+            Title = source,
+            Index = index,
+            Text = text,
+            Similarity = similarity,
+            IsCandidate = candidate
+        };
+    }
+}

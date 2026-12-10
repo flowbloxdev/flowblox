@@ -11,6 +11,113 @@ namespace FlowBloxTest.Models.Project
     public sealed class FlowBloxProjectSaveTests
     {
         [TestMethod]
+        [DataRow(false, false, null, false)]
+        [DataRow(false, false, null, true)]
+        [DataRow(false, true, null, false)]
+        [DataRow(false, true, null, true)]
+        [DataRow(true, false, null, false)]
+        [DataRow(true, false, null, true)]
+        [DataRow(true, true, null, false)]
+        [DataRow(true, true, null, true)]
+        [DataRow(true, false, 3, false)]
+        [DataRow(true, false, 3, true)]
+        [DataRow(true, true, 3, false)]
+        [DataRow(true, true, 3, true)]
+        public void LocalSave_AllOrigins_FollowIdentityAndBindingRules(bool hasPs, bool hasFile, int? version, bool saveAs)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var project = new FlowBloxProject
+                {
+                    ProjectName = "Save matrix",
+                    ProjectSpaceGuid = hasPs ? "source-ps-guid" : null,
+                    ProjectSpaceVersion = version,
+                    ProjectSpaceEndpointUri = hasPs ? "https://source.flowblox.test/" : null
+                };
+                var sourceFile = Path.Combine(directory, "source.fbprj");
+                if (hasFile)
+                    project.Save(sourceFile);
+                var originalFiles = Directory.GetFiles(directory).ToDictionary(path => path, File.ReadAllBytes);
+                var originalGuid = project.ProjectGuid;
+                var destination = hasFile && !saveAs ? sourceFile : Path.Combine(directory, "destination.fbprj");
+
+                project.Save(destination, generateNewProjectGuid: saveAs);
+
+                var saved = FlowBloxProject.FromFile(destination);
+                Assert.AreEqual(saveAs, saved.ProjectGuid != originalGuid);
+                Assert.AreEqual(project.ProjectGuid, saved.ProjectGuid);
+                Assert.AreEqual(hasPs && !saveAs ? "source-ps-guid" : null, saved.ProjectSpaceGuid);
+                Assert.AreEqual(saveAs ? null : version, saved.ProjectSpaceVersion);
+                Assert.AreEqual(hasPs && !saveAs ? "https://source.flowblox.test/" : null, saved.ProjectSpaceEndpointUri);
+                Assert.AreEqual(destination, project.ProjectFilePath);
+                if (saveAs)
+                {
+                    foreach (var original in originalFiles)
+                        CollectionAssert.AreEqual(original.Value, File.ReadAllBytes(original.Key));
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(false, false, null, true)]
+        [DataRow(false, true, null, true)]
+        [DataRow(true, false, null, true)]
+        [DataRow(true, true, null, true)]
+        [DataRow(true, false, 3, true)]
+        [DataRow(true, true, 3, true)]
+        [DataRow(false, false, null, false)]
+        [DataRow(false, true, null, false)]
+        [DataRow(true, false, null, false)]
+        [DataRow(true, true, null, false)]
+        [DataRow(true, false, 3, false)]
+        [DataRow(true, true, 3, false)]
+        public async Task PsSaveAs_AllOrigins_PreserveSourceFilesAndDetachOnlyOnSuccess(
+            bool hasPs, bool hasFile, int? version, bool success)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                var project = new FlowBloxProject
+                {
+                    ProjectName = "PS Save As matrix",
+                    ProjectSpaceGuid = hasPs ? "source-ps-guid" : null,
+                    ProjectSpaceVersion = version,
+                    ProjectSpaceEndpointUri = hasPs ? "https://source.flowblox.test/" : null
+                };
+                var file = Path.Combine(directory, "source.fbprj");
+                if (hasFile)
+                    project.Save(file);
+                var originalFiles = Directory.GetFiles(directory).ToDictionary(path => path, File.ReadAllBytes);
+                var originalGuid = project.ProjectGuid;
+                var originalPath = project.ProjectFilePath;
+                var api = new StubWebApiService(success ? HttpStatusCode.OK : HttpStatusCode.BadRequest);
+                var response = await project.SaveToProjectSpaceAsync("destination-ps-guid", "token", api,
+                    generateNewProjectGuid: true);
+
+                Assert.AreEqual(success, response.Success);
+                Assert.AreEqual(success, project.ProjectGuid != originalGuid);
+                Assert.AreEqual(success ? string.Empty : originalPath, project.ProjectFilePath);
+                Assert.AreEqual(success ? "destination-ps-guid" : hasPs ? "source-ps-guid" : null, project.ProjectSpaceGuid);
+                Assert.AreEqual(success ? null : version, project.ProjectSpaceVersion);
+                Assert.AreEqual(success ? api.BaseUrl : hasPs ? "https://source.flowblox.test/" : null, project.ProjectSpaceEndpointUri);
+                Assert.AreEqual(originalFiles.Count, Directory.GetFiles(directory).Length);
+                foreach (var original in originalFiles)
+                    CollectionAssert.AreEqual(original.Value, File.ReadAllBytes(original.Key));
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        [TestMethod]
         public void Save_PreservesAssistantMetadataInNestedStructure()
         {
             var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
@@ -96,7 +203,9 @@ namespace FlowBloxTest.Models.Project
         }
 
         [TestMethod]
-        public void Save_ProjectSpaceProjectLocally_PreservesBothProjectIdentities()
+        [DataRow(null)]
+        [DataRow(3)]
+        public void Save_ProjectSpaceProjectLocally_PreservesBothProjectIdentities(int? version)
         {
             var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
             var file = Path.Combine(directory, "materialized.fbprj");
@@ -106,7 +215,9 @@ namespace FlowBloxTest.Models.Project
                 var project = new FlowBloxProject
                 {
                     ProjectName = "Project Space project",
-                    ProjectSpaceGuid = "project-space-guid"
+                    ProjectSpaceGuid = "project-space-guid",
+                    ProjectSpaceVersion = version,
+                    ProjectSpaceEndpointUri = "https://flowblox.test/"
                 };
                 var originalGuid = project.ProjectGuid;
 
@@ -114,6 +225,11 @@ namespace FlowBloxTest.Models.Project
 
                 Assert.AreEqual(originalGuid, project.ProjectGuid);
                 Assert.AreEqual("project-space-guid", project.ProjectSpaceGuid);
+                var reloaded = FlowBloxProject.FromFile(file);
+                Assert.AreEqual(originalGuid, reloaded.ProjectGuid);
+                Assert.AreEqual("project-space-guid", reloaded.ProjectSpaceGuid);
+                Assert.AreEqual(version, reloaded.ProjectSpaceVersion);
+                Assert.AreEqual("https://flowblox.test/", reloaded.ProjectSpaceEndpointUri);
             }
             finally
             {
@@ -123,7 +239,9 @@ namespace FlowBloxTest.Models.Project
         }
 
         [TestMethod]
-        public void SaveAs_MaterializedProjectSpaceProject_ChangesOnlyInternalProjectGuid()
+        [DataRow(null)]
+        [DataRow(3)]
+        public void SaveAs_ProjectSpaceProject_DetachesCopyAndPreservesOriginal(int? version)
         {
             var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
             var originalFile = Path.Combine(directory, "materialized.fbprj");
@@ -134,15 +252,31 @@ namespace FlowBloxTest.Models.Project
                 var project = new FlowBloxProject
                 {
                     ProjectName = "Project Space project",
-                    ProjectSpaceGuid = "project-space-guid"
+                    ProjectSpaceGuid = "project-space-guid",
+                    ProjectSpaceVersion = version,
+                    ProjectSpaceEndpointUri = "https://flowblox.test/"
                 };
                 project.Save(originalFile);
                 var originalGuid = project.ProjectGuid;
+                var originalSidecar = File.ReadAllBytes(Path.ChangeExtension(originalFile, ".fblocaldata"));
 
                 project.Save(copyFile, generateNewProjectGuid: true);
 
                 Assert.AreNotEqual(originalGuid, project.ProjectGuid);
-                Assert.AreEqual("project-space-guid", project.ProjectSpaceGuid);
+                Assert.IsNull(project.ProjectSpaceGuid);
+                Assert.IsNull(project.ProjectSpaceVersion);
+                Assert.IsNull(project.ProjectSpaceEndpointUri);
+                var copy = FlowBloxProject.FromFile(copyFile);
+                Assert.AreEqual(project.ProjectGuid, copy.ProjectGuid);
+                Assert.IsNull(copy.ProjectSpaceGuid);
+                Assert.IsNull(copy.ProjectSpaceVersion);
+                Assert.IsNull(copy.ProjectSpaceEndpointUri);
+                CollectionAssert.AreEqual(originalSidecar, File.ReadAllBytes(Path.ChangeExtension(originalFile, ".fblocaldata")));
+                var original = FlowBloxProject.FromFile(originalFile);
+                Assert.AreEqual(originalGuid, original.ProjectGuid);
+                Assert.AreEqual("project-space-guid", original.ProjectSpaceGuid);
+                Assert.AreEqual(version, original.ProjectSpaceVersion);
+                Assert.AreEqual("https://flowblox.test/", original.ProjectSpaceEndpointUri);
             }
             finally
             {
@@ -158,7 +292,13 @@ namespace FlowBloxTest.Models.Project
             Directory.CreateDirectory(directory);
             try
             {
-                var project = new FlowBloxProject { ProjectName = "Failed copy" };
+                var project = new FlowBloxProject
+                {
+                    ProjectName = "Failed copy",
+                    ProjectSpaceGuid = "original-project-space-guid",
+                    ProjectSpaceVersion = 3,
+                    ProjectSpaceEndpointUri = "https://flowblox.test/"
+                };
                 var originalGuid = project.ProjectGuid;
                 var eventCount = 0;
                 project.ProjectGuidChanged += (_, _) => eventCount++;
@@ -167,6 +307,9 @@ namespace FlowBloxTest.Models.Project
                     project.Save(directory, generateNewProjectGuid: true));
 
                 Assert.AreEqual(originalGuid, project.ProjectGuid);
+                Assert.AreEqual("original-project-space-guid", project.ProjectSpaceGuid);
+                Assert.AreEqual(3, project.ProjectSpaceVersion);
+                Assert.AreEqual("https://flowblox.test/", project.ProjectSpaceEndpointUri);
                 Assert.AreEqual(0, eventCount);
             }
             finally
@@ -179,7 +322,13 @@ namespace FlowBloxTest.Models.Project
         [TestMethod]
         public async Task SaveToProjectSpace_WithNewProjectGuid_UpdatesProjectAndSerializedGuid()
         {
-            var project = new FlowBloxProject { ProjectName = "Copy" };
+            var project = new FlowBloxProject
+            {
+                ProjectName = "Copy",
+                ProjectSpaceGuid = "original-project-space-guid",
+                ProjectSpaceVersion = 3,
+                ProjectSpaceEndpointUri = "https://original.flowblox.test/"
+            };
             var originalGuid = project.ProjectGuid;
             var webApi = new StubWebApiService(HttpStatusCode.OK);
             ProjectGuidChangedEventArgs eventArgs = null;
@@ -193,6 +342,9 @@ namespace FlowBloxTest.Models.Project
 
             Assert.IsTrue(response.Success);
             Assert.AreNotEqual(originalGuid, project.ProjectGuid);
+            Assert.AreEqual("project-space-guid", project.ProjectSpaceGuid);
+            Assert.IsNull(project.ProjectSpaceVersion);
+            Assert.AreEqual(webApi.BaseUrl, project.ProjectSpaceEndpointUri);
             Assert.AreEqual(project.ProjectGuid, GetSerializedProjectGuid(webApi.LastRequestContent));
             Assert.IsNotNull(eventArgs);
             Assert.AreEqual(originalGuid, eventArgs.OldProjectGuid);
@@ -218,7 +370,13 @@ namespace FlowBloxTest.Models.Project
         [TestMethod]
         public async Task SaveToProjectSpace_WithNewProjectGuid_RestoresOriginalGuidWhenUploadFails()
         {
-            var project = new FlowBloxProject { ProjectName = "Failed copy" };
+            var project = new FlowBloxProject
+            {
+                ProjectName = "Failed copy",
+                ProjectSpaceGuid = "original-project-space-guid",
+                ProjectSpaceVersion = 3,
+                ProjectSpaceEndpointUri = "https://original.flowblox.test/"
+            };
             var originalGuid = project.ProjectGuid;
             var webApi = new StubWebApiService(HttpStatusCode.BadRequest);
             var eventCount = 0;
@@ -232,22 +390,31 @@ namespace FlowBloxTest.Models.Project
 
             Assert.IsFalse(response.Success);
             Assert.AreEqual(originalGuid, project.ProjectGuid);
+            Assert.AreEqual("original-project-space-guid", project.ProjectSpaceGuid);
+            Assert.AreEqual(3, project.ProjectSpaceVersion);
+            Assert.AreEqual("https://original.flowblox.test/", project.ProjectSpaceEndpointUri);
             Assert.AreEqual(0, eventCount);
         }
 
         [TestMethod]
         [DataRow(false)]
         [DataRow(true)]
-        public async Task SaveToProjectSpace_LocalProject_PersistsUploadedIdentity(bool saveAs)
+        public async Task SaveToProjectSpace_LocalProject_SaveAsDetachesWhileUpdatePersists(bool saveAs)
         {
             var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             try
             {
                 var file = Path.Combine(directory, "project.fbprj");
-                var project = new FlowBloxProject { ProjectName = "Local project" };
+                var project = new FlowBloxProject
+                {
+                    ProjectName = "Local project",
+                    ProjectSpaceGuid = "original-project-space-guid",
+                    ProjectSpaceEndpointUri = "https://original.flowblox.test/"
+                };
                 project.Save(file);
                 var originalGuid = project.ProjectGuid;
+                var originalFiles = Directory.GetFiles(directory).ToDictionary(path => path, File.ReadAllBytes);
                 project.ProjectDescription = "Updated before upload";
                 var webApi = new StubWebApiService(HttpStatusCode.OK);
 
@@ -256,11 +423,27 @@ namespace FlowBloxTest.Models.Project
 
                 Assert.IsTrue(response.Success);
                 var reloaded = FlowBloxProject.FromFile(file);
-                Assert.AreEqual("new-project-space-guid", reloaded.ProjectSpaceGuid);
-                Assert.AreEqual(webApi.BaseUrl, reloaded.ProjectSpaceEndpointUri);
-                Assert.AreEqual("Updated before upload", reloaded.ProjectDescription);
-                Assert.AreEqual(GetSerializedProjectGuid(webApi.LastRequestContent), reloaded.ProjectGuid);
-                Assert.AreEqual(saveAs, originalGuid != reloaded.ProjectGuid);
+                Assert.AreEqual("new-project-space-guid", project.ProjectSpaceGuid);
+                Assert.AreEqual(webApi.BaseUrl, project.ProjectSpaceEndpointUri);
+                Assert.AreEqual(GetSerializedProjectGuid(webApi.LastRequestContent), project.ProjectGuid);
+                Assert.AreEqual(saveAs, originalGuid != project.ProjectGuid);
+                if (saveAs)
+                {
+                    Assert.AreEqual(string.Empty, project.ProjectFilePath);
+                    Assert.AreEqual(originalFiles.Count, Directory.GetFiles(directory).Length);
+                    foreach (var original in originalFiles)
+                        CollectionAssert.AreEqual(original.Value, File.ReadAllBytes(original.Key));
+                    Assert.AreEqual(originalGuid, reloaded.ProjectGuid);
+                    Assert.AreEqual("original-project-space-guid", reloaded.ProjectSpaceGuid);
+                }
+                else
+                {
+                    Assert.AreEqual(file, project.ProjectFilePath);
+                    Assert.AreEqual("new-project-space-guid", reloaded.ProjectSpaceGuid);
+                    Assert.AreEqual(webApi.BaseUrl, reloaded.ProjectSpaceEndpointUri);
+                    Assert.AreEqual("Updated before upload", reloaded.ProjectDescription);
+                    Assert.AreEqual(project.ProjectGuid, reloaded.ProjectGuid);
+                }
             }
             finally
             {
@@ -269,7 +452,9 @@ namespace FlowBloxTest.Models.Project
         }
 
         [TestMethod]
-        public async Task SaveToProjectSpace_FailedUpload_DoesNotWriteLocalProjectOrSidecars()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task SaveToProjectSpace_FailedUpload_DoesNotWriteLocalProjectOrSidecars(bool saveAs)
         {
             var directory = Path.Combine(Path.GetTempPath(), "FlowBloxTest", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -288,9 +473,10 @@ namespace FlowBloxTest.Models.Project
 
                 var response = await project.SaveToProjectSpaceAsync(
                     "new-project-space-guid", "token", new StubWebApiService(HttpStatusCode.BadRequest),
-                    generateNewProjectGuid: true);
+                    generateNewProjectGuid: saveAs);
 
                 Assert.IsFalse(response.Success);
+                Assert.AreEqual(file, project.ProjectFilePath);
                 foreach (var original in originalFiles)
                     CollectionAssert.AreEqual(original.Value, File.ReadAllBytes(original.Key));
             }

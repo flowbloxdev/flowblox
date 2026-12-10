@@ -20,6 +20,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             ArgumentNullException.ThrowIfNull(sessionFactory);
 
             var key = new CacheKey(runtime, NormalizeModelFolder(modelFolder));
+            using var access = FlowBloxRuntimeModelCoordinator.EnterCache(runtime);
+            FlowBloxRuntimeModelCoordinator.Prepare(runtime, this, key.ModelFolder);
             if (_sessions.TryGetValue(key, out var existing))
             {
                 alreadyOpen = true;
@@ -32,12 +34,22 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             alreadyOpen = !ReferenceEquals(created, cached);
             if (alreadyOpen)
                 created.Dispose();
+            FlowBloxRuntimeModelCoordinator.Register(runtime, this, key.ModelFolder, () => Evict(key));
             return cached;
         }
+
+        public IDisposable Enter(BaseRuntime runtime) => FlowBloxRuntimeModelCoordinator.Enter(runtime);
 
         public bool Close(BaseRuntime runtime, string modelFolder)
         {
             var key = new CacheKey(runtime, NormalizeModelFolder(modelFolder));
+            using var access = FlowBloxRuntimeModelCoordinator.EnterCache(runtime);
+            FlowBloxRuntimeModelCoordinator.Unregister(runtime, this, key.ModelFolder);
+            return Evict(key);
+        }
+
+        private bool Evict(CacheKey key)
+        {
             if (!_sessions.TryRemove(key, out var session))
                 return false;
 

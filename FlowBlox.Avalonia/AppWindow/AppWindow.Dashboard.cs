@@ -12,6 +12,7 @@ using FlowBlox.AvaloniaDesktop.Persistence.RecentProjects;
 using FlowBlox.AvaloniaDesktop.ViewModels;
 using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.Core.Constants;
+using FlowBlox.Core;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project.Launcher;
 using FlowBlox.Core.Provider.Project;
@@ -131,16 +132,7 @@ public partial class AppWindow
     private List<ProjectShortcutSection> BuildShortcutSections()
     {
         var sections = new List<ProjectShortcutSection>();
-        var projectDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsProjectDir)?.Value;
-        var localFiles = Directory.Exists(projectDirectory)
-            ? Directory.EnumerateFiles(projectDirectory, "*.fbprj", new EnumerationOptions
-            {
-                RecurseSubdirectories = true,
-                IgnoreInaccessible = true,
-                AttributesToSkip = FileAttributes.ReparsePoint
-            })
-            : Enumerable.Empty<string>();
-        AddShortcutSection(sections, nameof(Texts.LocalProjects), Texts.LocalProjects, ReadShortcutFiles(localFiles));
+        AddShortcutSection(sections, nameof(Texts.LocalProjects), Texts.LocalProjects, ReadLocalProjectShortcuts());
 
         var recent = RecentProjectsManager.Instance.GetRecentProjects().Select(x => new ProjectShortcut
         {
@@ -154,7 +146,7 @@ public partial class AppWindow
         var examples = DistributedDataCatalog.GetDataTypes()
             .FirstOrDefault(x => string.Equals(x.Name, DistributedDataCatalog.ExampleProjectType, StringComparison.OrdinalIgnoreCase));
         if (examples != null)
-            AddShortcutSection(sections, nameof(Texts.Examples), Texts.Examples, ReadShortcutFiles(examples.FileNames
+            AddShortcutSection(sections, nameof(Texts.Examples), Texts.Examples, ProjectOpenSelectionService.ReadShortcutFiles(examples.FileNames
                 .Select(x => DistributedDataCatalog.ResolvePath(examples.Name, x))));
 
         try
@@ -177,24 +169,9 @@ public partial class AppWindow
         return sections;
     }
 
-    private static IReadOnlyList<ProjectShortcut> ReadShortcutFiles(IEnumerable<string> files)
-    {
-        var shortcuts = new List<ProjectShortcut>();
-        foreach (var file in files)
-        {
-            if (!File.Exists(file))
-                continue;
-            try
-            {
-                shortcuts.Add(ProjectShortcut.FromFile(file));
-            }
-            catch (Exception exception)
-            {
-                FlowBloxLogManager.Instance.GetLogger().Warn($"Failed to read launcher project metadata from '{file}'.", exception);
-            }
-        }
-        return shortcuts.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-    }
+    private static IReadOnlyList<ProjectShortcut> ReadLocalProjectShortcuts() =>
+        ProjectOpenSelectionService.ReadLocalProjects(
+            FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsProjectDir)?.Value);
 
     private void AddShortcutSection(List<ProjectShortcutSection> sections, string technicalName, string title, IEnumerable<ProjectShortcut> projects) =>
         AddShortcutSection(sections, technicalName, title, projects.Select(x => CreateShortcutItem(x)).ToList());
@@ -291,12 +268,13 @@ public partial class AppWindow
             }
             else
             {
+                var project = item.Project;
                 await OpenRecentProjectAsync(new RecentProjectEntry
                 {
-                    ProjectName = item.Project.Name,
-                    ProjectFilePath = item.Project.ProjectFile,
-                    ProjectSpaceGuid = item.Project.ProjectSpaceGuid,
-                    ApiEndpoint = item.Project.ApiEndpoint
+                    ProjectName = project.Name,
+                    ProjectFilePath = project.ProjectFile,
+                    ProjectSpaceGuid = project.ProjectSpaceGuid,
+                    ApiEndpoint = project.ApiEndpoint
                 });
             }
         }

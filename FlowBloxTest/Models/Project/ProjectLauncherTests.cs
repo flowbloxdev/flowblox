@@ -62,6 +62,107 @@ public class ProjectLauncherTests
     }
 
     [TestMethod]
+    public void LocalVariant_MatchesSidecarIdentityAcrossGuidFormatsAndEndpointSlashes()
+    {
+        var path = Path.Combine(_directory, "hybrid.fbprj");
+        var guid = Guid.NewGuid();
+        File.WriteAllText(path, "{\"ProjectName\":\"Locally edited project\"}");
+        File.WriteAllText(Path.ChangeExtension(path, ".fblocaldata"), JsonConvert.SerializeObject(new
+        {
+            ProjectSpaceGuid = guid.ToString("B").ToUpperInvariant(),
+            ProjectSpaceEndpointUri = "https://projects.example/api/"
+        }));
+        var remote = new ProjectShortcut
+        {
+            ProjectSpaceGuid = guid.ToString(),
+            ApiEndpoint = "https://projects.example/api"
+        };
+
+        var local = remote.FindLocalVariants(new[] { ProjectShortcut.FromFile(path) }).SingleOrDefault();
+
+        Assert.IsNotNull(local);
+        Assert.AreEqual(Path.GetFullPath(path), local.ProjectFile);
+        Assert.AreEqual("Locally edited project", local.Name);
+        Assert.AreEqual(string.Empty, remote.ProjectFile);
+    }
+
+    [TestMethod]
+    [DataRow("endpoint")]
+    [DataRow("guid")]
+    [DataRow("deleted")]
+    public void LocalVariant_RejectsUnrelatedOrMissingFiles(string mismatch)
+    {
+        var path = Path.Combine(_directory, "local.fbprj");
+        if (mismatch != "deleted")
+            File.WriteAllText(path, "{}");
+
+        var remote = new ProjectShortcut
+        {
+            ProjectSpaceGuid = Guid.NewGuid().ToString(),
+            ApiEndpoint = "https://projects.example/api"
+        };
+        var candidate = new ProjectShortcut
+        {
+            ProjectFile = path,
+            ProjectSpaceGuid = mismatch == "guid" ? Guid.NewGuid().ToString() : remote.ProjectSpaceGuid,
+            ApiEndpoint = mismatch == "endpoint" ? "https://other.example/api" : remote.ApiEndpoint
+        };
+
+        Assert.AreEqual(0, remote.FindLocalVariants(new[] { candidate }).Count);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void LocalVariant_PrefersWorkingCopyOtherwiseNewestStableVersion(bool includeWorkingCopy)
+    {
+        var guid = Guid.NewGuid().ToString();
+        var candidates = new List<ProjectShortcut>();
+        foreach (var version in new int?[] { 2, null, 7 })
+        {
+            if (!includeWorkingCopy && !version.HasValue)
+                continue;
+
+            var path = Path.Combine(_directory, $"variant-{version?.ToString() ?? "working"}.fbprj");
+            File.WriteAllText(path, "{}");
+            File.WriteAllText(Path.ChangeExtension(path, ".fblocaldata"), JsonConvert.SerializeObject(new
+            {
+                ProjectSpaceGuid = guid,
+                ProjectSpaceVersion = version,
+                ProjectSpaceEndpointUri = "https://projects.example/api"
+            }));
+            candidates.Add(ProjectShortcut.FromFile(path));
+        }
+        var remote = new ProjectShortcut
+        {
+            ProjectSpaceGuid = guid,
+            ApiEndpoint = "https://projects.example/api"
+        };
+
+        var matches = remote.FindLocalVariants(candidates);
+        var selected = matches.FirstOrDefault();
+
+        Assert.IsNotNull(selected);
+        Assert.AreEqual(candidates.Count, matches.Count);
+        Assert.AreEqual(includeWorkingCopy ? (int?)null : 7, selected.ProjectSpaceVersion);
+    }
+
+    [TestMethod]
+    public void LocalVariant_DoesNotRedirectAnExplicitLocalProject()
+    {
+        var path = Path.Combine(_directory, "local.fbprj");
+        File.WriteAllText(path, "{}");
+        var local = new ProjectShortcut
+        {
+            ProjectFile = path,
+            ProjectSpaceGuid = Guid.NewGuid().ToString(),
+            ApiEndpoint = "https://projects.example/api"
+        };
+
+        Assert.AreEqual(0, local.FindLocalVariants(new[] { local }).Count);
+    }
+
+    [TestMethod]
     public void Refresh_LeavesPartialResponseRunningAndDetectsCompletionAfterRestart()
     {
         var path = Path.Combine(_directory, "executions.json");

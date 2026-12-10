@@ -207,7 +207,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
                 try
                 {
-                    var result = PredictAnswer(question, context);
+                    string result;
+                    using (ModelCache.Enter(runtime))
+                    {
+                        EnsureModelInitialized(runtime);
+                        result = PredictAnswer(question, context);
+                    }
                     runtime.Report($"ONNX QA result: {result}");
                     GenerateResult(runtime, result);
                 }

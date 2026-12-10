@@ -48,6 +48,34 @@ public sealed class ProjectSpaceContentCacheTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task LegacyWorkingEntry_IsReusedOfflineAndPromotedWithoutContentDownload(bool corruptWorkingEntry)
+    {
+        using var handler = new ProjectSpaceCacheHttpHandler();
+        using var api = new ProjectSpaceCacheWebApi(handler);
+        var cache = new ProjectSpaceContentCache(_directory);
+        var initial = await cache.LoadAsync(handler.ProjectSpaceGuid, null, "", api);
+        var workingFile = Directory.GetFiles(_directory, "project.json", SearchOption.AllDirectories).Single();
+        var projectDirectory = Directory.GetParent(Path.GetDirectoryName(workingFile)!)!.FullName;
+        var legacyDirectory = Path.Combine(projectDirectory, "latest");
+        Directory.CreateDirectory(legacyDirectory);
+        File.Move(workingFile, Path.Combine(legacyDirectory, "project.json"));
+        if (corruptWorkingEntry)
+            await File.WriteAllTextAsync(workingFile, "{broken}");
+
+        var offline = await cache.LoadAsync(handler.ProjectSpaceGuid, null, "", api, cacheOnly: true);
+        var validated = await cache.LoadAsync(handler.ProjectSpaceGuid, null, "", api);
+
+        CollectionAssert.AreEqual(initial, offline);
+        CollectionAssert.AreEqual(initial, validated);
+        Assert.IsTrue(File.Exists(workingFile));
+        Assert.AreNotEqual("{broken}", await File.ReadAllTextAsync(workingFile));
+        Assert.AreEqual(2, handler.MetadataCalls);
+        Assert.AreEqual(1, handler.ContentCalls);
+    }
+
+    [TestMethod]
     public async Task ChangedTimestamp_DownloadsReplacement()
     {
         using var handler = new ProjectSpaceCacheHttpHandler();
@@ -62,20 +90,78 @@ public sealed class ProjectSpaceContentCacheTests
     }
 
     [TestMethod]
-    public async Task StableVersion_IsSeparateFromLatest_AndIgnoresMetadataChanges()
+    public async Task StableVersion_IsSeparateFromWorking_AndIgnoresMetadataChanges()
     {
         using var handler = new ProjectSpaceCacheHttpHandler();
         using var api = new ProjectSpaceCacheWebApi(handler);
         var cache = new ProjectSpaceContentCache(_directory);
         var stable = await cache.LoadAsync(handler.ProjectSpaceGuid, 1, "", api);
         handler.UpdatedAt = handler.CreatedAt!.Value.AddDays(5);
-        handler.ProjectName = "Changed latest";
+        handler.ProjectName = "Changed working";
         var stableAgain = await cache.LoadAsync(handler.ProjectSpaceGuid, 1, "", api);
-        var latest = await cache.LoadAsync(handler.ProjectSpaceGuid, null, "", api);
+        var working = await cache.LoadAsync(handler.ProjectSpaceGuid, null, "", api);
         CollectionAssert.AreEqual(stable, stableAgain);
-        CollectionAssert.AreNotEqual(stable, latest);
+        CollectionAssert.AreNotEqual(stable, working);
+        Assert.AreEqual("/project_content.php", handler.LastContentPath);
         Assert.AreEqual(2, handler.ContentCalls);
         Assert.AreEqual(2, Directory.GetFiles(_directory, "project.json", SearchOption.AllDirectories).Length);
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public async Task Reload_PreservesTheLocalStableVersionBinding()
+    {
+        Directory.CreateDirectory(_directory);
+        using var handler = new ProjectSpaceCacheHttpHandler();
+        using var api = new ProjectSpaceCacheWebApi(handler);
+        var file = Path.Combine(_directory, "stable.fbprj");
+        var project = new FlowBloxProject
+        {
+            ProjectName = "Stable local project",
+            ProjectSpaceGuid = handler.ProjectSpaceGuid,
+            ProjectSpaceEndpointUri = api.BaseUrl,
+            ProjectSpaceVersion = 1
+        };
+        project.Save(file);
+
+        var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsLocalAppDataDir);
+        var previousDirectory = option.PersistentValue;
+        try
+        {
+            option.PersistentValue = _directory;
+            await new ProjectSpaceTools(api).ReloadAsync(file, overwrite: true);
+
+            Assert.AreEqual(1, FlowBloxProject.FromFile(file).ProjectSpaceVersion);
+            Assert.AreEqual("/project_version_content.php", handler.LastContentPath);
+        }
+        finally
+        {
+            option.PersistentValue = previousDirectory;
+        }
+    }
+
+    [TestMethod]
+    public async Task Upload_StableSourceRequiresSaveAsBeforeAnyApiRequest()
+    {
+        Directory.CreateDirectory(_directory);
+        using var handler = new ProjectSpaceCacheHttpHandler();
+        using var api = new ProjectSpaceCacheWebApi(handler);
+        var file = Path.Combine(_directory, "stable.fbprj");
+        var project = new FlowBloxProject
+        {
+            ProjectName = "Stable local project",
+            ProjectDescription = "Stable description",
+            ProjectSpaceGuid = handler.ProjectSpaceGuid,
+            ProjectSpaceEndpointUri = api.BaseUrl,
+            ProjectSpaceVersion = 1
+        };
+        project.Save(file);
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => new ProjectSpaceTools(api)
+            .UploadAsync(file, createNew: false, description: null, visibility: null));
+
+        Assert.AreEqual(0, handler.MetadataCalls + handler.ContentCalls);
+        Assert.AreEqual(1, FlowBloxProject.FromFile(file).ProjectSpaceVersion);
     }
 
     [TestMethod]

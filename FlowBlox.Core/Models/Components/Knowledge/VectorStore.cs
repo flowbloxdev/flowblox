@@ -137,16 +137,27 @@ public class VectorStore : ManagedObject, IValidatableObject
         return true;
     }
 
-    public DataTable Search(float[] query, TextEmbeddingProviderBase embeddings, int topK, ISet<string>? activeSources = null, CancellationToken cancellationToken = default)
+    public DataTable Search(
+        float[] query,
+        TextEmbeddingProviderBase embeddings,
+        int topK,
+        ISet<string>? activeSources = null,
+        CancellationToken cancellationToken = default,
+        string? question = null,
+        KnowledgeContextMode contextMode = KnowledgeContextMode.MatchOnly,
+        double? minimumSimilarity = null,
+        int maxContextCharacters = 16000)
     {
         VectorMath.Validate(query);
+        ArgumentOutOfRangeException.ThrowIfLessThan(topK, 1);
         var collection = this.Resolve(store => store.Collection, required: true);
         var profile = GetProfile(embeddings, this.Resolve(store => store.ChunkSize), this.Resolve(store => store.ChunkOverlap));
         IReadOnlyList<VectorSearchMatch>? remoteMatches = null;
         if (IsRemote())
         {
             using var remote = CreateRemoteIndex();
-            remoteMatches = remote.SearchAsync(query, profile, topK, activeSources, cancellationToken).GetAwaiter().GetResult();
+            var candidates = contextMode == KnowledgeContextMode.MatchOnly ? topK : Math.Min(1000, topK * 16);
+            remoteMatches = remote.SearchAsync(query, profile, candidates, activeSources, cancellationToken).GetAwaiter().GetResult();
         }
 
         using var connection = Open();
@@ -162,6 +173,8 @@ public class VectorStore : ManagedObject, IValidatableObject
         using var reader = command.ExecuteReader();
         var result = CreateResultTable();
         var best = new PriorityQueue<object[], double>();
+        var contextChunks = new List<KnowledgeSearchChunk>();
+        var expandContext = contextMode != KnowledgeContextMode.MatchOnly && !string.IsNullOrWhiteSpace(question);
         while (reader.Read())
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -170,15 +183,55 @@ public class VectorStore : ManagedObject, IValidatableObject
                 continue;
 
             var vector = JsonSerializer.Deserialize<float[]>(reader.GetString(4))!;
-            if (remoteMatches != null && !remoteMatches.Any(match => match.SourceId == sourceId
-                    && match.ChunkIndex == reader.GetInt32(2) && match.Revision == reader.GetString(5)))
-                continue;
+            var isCandidate = remoteMatches == null || remoteMatches.Any(match => match.SourceId == sourceId
+                && match.ChunkIndex == reader.GetInt32(2) && match.Revision == reader.GetString(5));
 
             // Recompute the score from the current local revision; stale remote points never supply answer content.
             var score = VectorMath.Cosine(query, vector);
+            isCandidate = isCandidate && (!minimumSimilarity.HasValue || score >= minimumSimilarity.Value);
+            if (expandContext)
+            {
+                contextChunks.Add(new KnowledgeSearchChunk
+                {
+                    SourceId = sourceId,
+                    Title = reader.GetString(1),
+                    Index = reader.GetInt32(2),
+                    Text = reader.GetString(3),
+                    Similarity = score,
+                    IsCandidate = isCandidate
+                });
+                continue;
+            }
+
+            if (!isCandidate)
+                continue;
+
             best.Enqueue([sourceId, reader.GetString(1), reader.GetInt32(2), reader.GetString(3), score], score);
             if (best.Count > topK)
                 best.Dequeue();
+        }
+
+        if (expandContext)
+        {
+            var overlap = this.Resolve(store => store.ChunkOverlap);
+            result.Columns.Add("RetrievalScore", typeof(double));
+            result.Columns.Add("FirstChunkIndex", typeof(int));
+            result.Columns.Add("LastChunkIndex", typeof(int));
+            foreach (var passage in KnowledgeContextRetrieval.Search(
+                contextChunks, question!, topK, contextMode, overlap, cancellationToken, maxContextCharacters))
+            {
+                result.Rows.Add(
+                    passage.Match.SourceId,
+                    passage.Match.Title,
+                    passage.Match.Index,
+                    passage.Text,
+                    passage.Match.Similarity,
+                    passage.RankScore,
+                    passage.FirstIndex,
+                    passage.LastIndex);
+            }
+
+            return result;
         }
 
         foreach (var row in best.UnorderedItems.OrderByDescending(item => item.Priority).ThenBy(item => (string)item.Element[0], StringComparer.Ordinal))
