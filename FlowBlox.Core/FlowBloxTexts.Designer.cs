@@ -3068,6 +3068,50 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die CSS selector does not match ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsFalse
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsFalse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die True when the HTML field value contains no element matching the CSS selector. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false. ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsFalse_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsFalse_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die CSS selector matches ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsTrue
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsTrue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die True when the HTML field value contains an element matching the CSS selector, for example input[type=password]. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false. ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsTrue_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsTrue_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Directory exists ähnelt.
         /// </summary>
         public static string ComparisonOperator_DirectoryExists

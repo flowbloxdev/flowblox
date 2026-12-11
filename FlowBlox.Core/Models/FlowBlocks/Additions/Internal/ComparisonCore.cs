@@ -1,5 +1,7 @@
 ﻿using FlowBlox.Core.Enums;
 using FlowBlox.Core.Util.Fields;
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
 using FlowBlox.Core.Util.Parsing;
 using System.Text.RegularExpressions;
 using System.Globalization;
@@ -180,8 +182,32 @@ namespace FlowBlox.Core.Models.FlowBlocks.Additions
                 case ComparisonOperator.XPathIsTrue:
                 case ComparisonOperator.XPathIsFalse:
                     return CheckXPath(op, left, right);
+                case ComparisonOperator.CssSelectorIsTrue:
+                case ComparisonOperator.CssSelectorIsFalse:
+                    return CheckCssSelector(op, left, right);
                 default:
                     throw new NotSupportedException("This operator is not supported.");
+            }
+        }
+
+        private static bool CheckCssSelector(ComparisonOperator op, string content, string selector)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(content))
+                    return false;
+
+                if (string.IsNullOrWhiteSpace(selector))
+                    throw new ArgumentException("The CSS selector is empty.");
+
+                using var document = new HtmlParser().ParseDocument(content);
+                var hasResults = document.QuerySelector(selector) != null;
+                return op == ComparisonOperator.CssSelectorIsTrue ? hasResults : !hasResults;
+            }
+            catch (Exception exception) when (exception is DomException or ArgumentException)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Warn($"Could not evaluate {op}; the condition returns false.", exception);
+                return false;
             }
         }
 

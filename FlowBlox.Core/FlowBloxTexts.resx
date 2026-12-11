@@ -10808,6 +10808,18 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime" xml:space="preserve">
     <value>The browser waits for document.readyState to be complete and for the document body to exist. Pages may still load content asynchronously afterward. Set a positive DOM retrieval waiting time to delay reading the DOM. Default: 0 ms. This fixed delay does not check whether asynchronous loading has finished.</value>
   </data>
+  <data name="ComparisonOperator_CssSelectorIsTrue" xml:space="preserve">
+    <value>CSS selector matches</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsFalse" xml:space="preserve">
+    <value>CSS selector does not match</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsTrue_Tooltip" xml:space="preserve">
+    <value>True when the HTML field value contains an element matching the CSS selector, for example input[type=password]. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false.</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsFalse_Tooltip" xml:space="preserve">
+    <value>True when the HTML field value contains no element matching the CSS selector. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false.</value>
+  </data>
 </root>
 
 

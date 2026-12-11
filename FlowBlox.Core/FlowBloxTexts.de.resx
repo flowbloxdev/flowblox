@@ -10812,6 +10812,18 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime" xml:space="preserve">
     <value>Der Browser wartet auf document.readyState complete und einen vorhandenen Dokument-Body. Seiten können anschließend weiterhin Inhalte asynchron nachladen. Stellen Sie eine positive Wartezeit vor dem DOM-Abruf ein, um das Auslesen zu verzögern. Standard: 0 ms. Die feste Wartezeit prüft nicht, ob das asynchrone Laden abgeschlossen ist.</value>
   </data>
+  <data name="ComparisonOperator_CssSelectorIsTrue" xml:space="preserve">
+    <value>CSS-Selektor trifft zu</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsFalse" xml:space="preserve">
+    <value>CSS-Selektor trifft nicht zu</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsTrue_Tooltip" xml:space="preserve">
+    <value>Wahr, wenn der HTML-Feldwert ein zum CSS-Selektor passendes Element enthält, zum Beispiel input[type=password]. Wertet nur das übergebene HTML ohne Browser aus. Fehlendes HTML oder ein ungültiger Selektor liefert falsch.</value>
+  </data>
+  <data name="ComparisonOperator_CssSelectorIsFalse_Tooltip" xml:space="preserve">
+    <value>Wahr, wenn der HTML-Feldwert kein zum CSS-Selektor passendes Element enthält. Wertet nur das übergebene HTML ohne Browser aus. Fehlendes HTML oder ein ungültiger Selektor liefert falsch.</value>
+  </data>
 </root>
 
 
