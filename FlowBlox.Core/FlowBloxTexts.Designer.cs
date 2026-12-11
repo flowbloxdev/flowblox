@@ -16394,6 +16394,72 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Web browser ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_AssociatedWebBrowser
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_AssociatedWebBrowser", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Existing browser session to read. If unassigned, uses the preceding WebBrowser block on the flow path. Does not open or reload a page and does not wait for DOM changes. Pass the result field to subsequent HTML processing blocks. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_AssociatedWebBrowser_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_AssociatedWebBrowser_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Reads the current full HTML document from an existing browser session without navigation or interaction. Use after a delay or manual user interaction; each execution produces a fresh snapshot in the result field. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Retrieve DOM ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Waiting time (ms) ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_WaitingTimeMilliseconds
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_WaitingTimeMilliseconds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Time to wait before reading the current DOM, for example 8000 ms for dynamic pages or manual interaction. Set to 0 for an immediate snapshot. This is a fixed delay, not a check for page readiness. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_WaitingTimeMilliseconds_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_WaitingTimeMilliseconds_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Tokenizes text for question-answering models using Byte Pair Encoding (BPE) based on vocab.json and merges.txt, following the sentence format typical for RoBERTa models. ähnelt.
         /// </summary>
         public static string RobertaQATokenizer_Description
@@ -20904,6 +20970,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die DOM retrieval waiting time (ms) ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Additional wait after page readiness and before reading the DOM, in milliseconds. Default: 0 (no additional wait). For example, 2000 waits two seconds for asynchronous content. ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Advanced settings ähnelt.
         /// </summary>
         public static string WebBrowserFlowBlock_Groups_Advanced
@@ -21026,6 +21114,17 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The browser waits for document.readyState to be complete and for the document body to exist. Pages may still load content asynchronously afterward. Set a positive DOM retrieval waiting time to delay reading the DOM. Default: 0 ms. This fixed delay does not check whether asynchronous loading has finished. ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die This flow block manages an internal web browser instance. The managed instance can be used by other flow blocks. ähnelt.
         /// </summary>

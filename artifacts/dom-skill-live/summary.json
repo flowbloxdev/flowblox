@@ -1,0 +1,18 @@
+﻿[
+    {
+        "ExtendedDOMRetrieval":  false,
+        "ConfiguredWaitingTimeMilliseconds":  2000,
+        "Success":  true,
+        "DOMLength":  5479,
+        "UsernamePresent":  false,
+        "PasswordPresent":  false
+    },
+    {
+        "ExtendedDOMRetrieval":  true,
+        "ConfiguredWaitingTimeMilliseconds":  2000,
+        "Success":  true,
+        "DOMLength":  19821,
+        "UsernamePresent":  true,
+        "PasswordPresent":  true
+    }
+]

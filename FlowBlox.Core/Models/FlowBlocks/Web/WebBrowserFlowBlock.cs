@@ -24,9 +24,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
     [FlowBloxSpecialExplanation("WebBrowserFlowBlock_SpecialExplanation_ResultBehavior", Icon = SpecialExplanationIcon.Information)]
     [FlowBloxSpecialExplanation("WebBrowserFlowBlock_SpecialExplanation_CookieOverlay", Icon = SpecialExplanationIcon.Important)]
     [FlowBloxSpecialExplanation("WebBrowserFlowBlock_SpecialExplanation_BrowserConfiguration", Icon = SpecialExplanationIcon.Hint)]
+    [FlowBloxSpecialExplanation("WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime", Icon = SpecialExplanationIcon.Hint)]
     public class WebBrowserFlowBlock : BaseSingleResultFlowBlock
     {
         WebBrowserBase _internalWebBrowser;
+
         public WebBrowserBase InternalWebBrowser
         {
             get
@@ -141,6 +143,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
             GroupName = "WebBrowserFlowBlock_Groups_Advanced", Order = 3)]
         public int RetryTimeunit { get; set; }
 
+        [Range(0, int.MaxValue)]
+        [Display(Name = "WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds", 
+            Description = "WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip", ResourceType = typeof(FlowBloxTexts),
+            GroupName = "WebBrowserFlowBlock_Groups_Advanced", Order = 4)]
+        public int DOMRetrievalWaitingTimeMilliseconds { get; set; }
+
         public List<WebBrowserFlowBlock> GetPossibleWebBrowsers()
         {
             return FlowBloxRegistryProvider.GetRegistry()
@@ -217,6 +225,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
                     InternalWebBrowser.SetCookies(associatedWebBrowser.GetAllCookies());
                     InternalWebBrowser.Open(url);
                 }
+
+                var domRetrievalWaitingTimeMilliseconds = this.Resolve(x => x.DOMRetrievalWaitingTimeMilliseconds);
+                if (domRetrievalWaitingTimeMilliseconds > 0)
+                    Thread.Sleep(domRetrievalWaitingTimeMilliseconds);
 
                 string content = InternalWebBrowser.DOMContent;
 

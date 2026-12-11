@@ -10785,6 +10785,33 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Textbudget je Ausschnitt. Relevante Methodenabschnitte, Schemafelder und umgebrochene technische Zeilen dürfen es überschreiten, um ihre Verträge zu erhalten. Das Modell bewertet Originaltext; es schreibt keine Zusammenfassungen oder Beispiele. CPU verwendet INT8, wenn verfügbar; GPU-Provider benötigen portable FP32-Gewichte.</value></data>
   <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections" xml:space="preserve"><value>Passende technische Abschnitte auswählen</value></data>
   <data name="OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip" xml:space="preserve"><value>Wählt vor der Modellkompression passende Methoden- und Schemaabschnitte aus. Für Zusammenfassungen eines ganzen Dokuments oder einer Nachrichtensammlung deaktivieren, damit auch andere Abschnitte für die Auswahl berücksichtigt werden.</value></data>
+  <data name="RetrieveDOMFlowBlock_AssociatedWebBrowser" xml:space="preserve">
+    <value>Webbrowser</value>
+  </data>
+  <data name="RetrieveDOMFlowBlock_AssociatedWebBrowser_Tooltip" xml:space="preserve">
+    <value>Bestehende Browsersitzung zum Auslesen. Ohne Zuordnung wird der vorherige WebBrowser-Block im Flow-Pfad verwendet. Öffnet oder lädt keine Seite neu und wartet nicht auf DOM-Änderungen. Das Ergebnisfeld an nachfolgende HTML-Verarbeitungsblöcke übergeben.</value>
+  </data>
+  <data name="RetrieveDOMFlowBlock_Description" xml:space="preserve">
+    <value>Liest das aktuelle vollständige HTML-Dokument aus einer bestehenden Browsersitzung ohne Navigation oder Interaktion. Nach einer Wartezeit oder manuellen Benutzerinteraktion verwenden; jede Ausführung liefert eine neue Momentaufnahme im Ergebnisfeld.</value>
+  </data>
+  <data name="RetrieveDOMFlowBlock_DisplayName" xml:space="preserve">
+    <value>DOM abrufen</value>
+  </data>
+  <data name="RetrieveDOMFlowBlock_WaitingTimeMilliseconds" xml:space="preserve">
+    <value>Wartezeit (ms)</value>
+  </data>
+  <data name="RetrieveDOMFlowBlock_WaitingTimeMilliseconds_Tooltip" xml:space="preserve">
+    <value>Wartezeit vor dem Abrufen des aktuellen DOM, zum Beispiel 8000 ms für dynamische Seiten oder manuelle Interaktion. Für einen sofortigen Abruf auf 0 setzen. Dies ist eine feste Wartezeit, keine Prüfung der Seitenbereitschaft.</value>
+  </data>
+  <data name="WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds" xml:space="preserve">
+    <value>Wartezeit vor DOM-Abruf (ms)</value>
+  </data>
+  <data name="WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip" xml:space="preserve">
+    <value>Zusätzliche Wartezeit nach der Seitenbereitschaft und vor dem DOM-Abruf in Millisekunden. Standard: 0 (keine zusätzliche Wartezeit). Zum Beispiel wartet 2000 zwei Sekunden auf asynchrone Inhalte.</value>
+  </data>
+  <data name="WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime" xml:space="preserve">
+    <value>Der Browser wartet auf document.readyState complete und einen vorhandenen Dokument-Body. Seiten können anschließend weiterhin Inhalte asynchron nachladen. Stellen Sie eine positive Wartezeit vor dem DOM-Abruf ein, um das Auslesen zu verzögern. Standard: 0 ms. Die feste Wartezeit prüft nicht, ob das asynchrone Laden abgeschlossen ist.</value>
+  </data>
 </root>
 
 

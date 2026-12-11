@@ -19,9 +19,48 @@
         },
         "UserField": true,
         "UserFieldType": "Input",
-        "StoreValueLocally": true,
+        "Index": null,
+        "DefaultValue": null,
         "ClearOnRuntimeStart": false,
         "IsRequiredAtRuntimeStartup": true,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
+        "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
+        "ListOfValues": null,
+        "Source": null,
+        "Conditions": {
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.ComparisonCondition, FlowBlox.Core]], System.ObjectModel",
+          "$values": []
+        },
+        "Modifiers": {
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
+          "$values": []
+        },
+        "Version": "1.0.0.0"
+      },
+      {
+        "$id": "4",
+        "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
+        "Name": "Input_DOMRetrievalWaitingTimeMilliseconds",
+        "FieldType": {
+          "$id": "5",
+          "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
+          "FieldType": "Integer",
+          "DateFormat": "dd.MM.yyyy HH:mm:ss",
+          "DecimalSeparator": ",",
+          "GroupSeparator": ".",
+          "IsNullable": true
+        },
+        "UserField": true,
+        "UserFieldType": "Input",
+        "Index": null,
+        "DefaultValue": "0",
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
         "SyntaxHighlighting": "Text",
         "LoVType": "Suggestion",
@@ -43,11 +82,11 @@
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Interfaces.IManagedObject, FlowBlox.Core]], System.Private.CoreLib",
     "$values": [
       {
-        "$id": "4",
+        "$id": "6",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "DOM",
         "FieldType": {
-          "$id": "5",
+          "$id": "7",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -57,24 +96,27 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
         "ClearOnRuntimeStart": false,
         "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
         "SyntaxHighlighting": "Text",
         "LoVType": "Suggestion",
         "ListOfValues": null,
         "Source": {
-          "$id": "6",
+          "$id": "8",
           "$type": "FlowBlox.Core.Models.FlowBlocks.Web.WebBrowserFlowBlock, FlowBlox.Core",
           "AssociatedWebBrowser": null,
           "Timeout": 30,
           "RetryLimit": 3,
           "RetryTimeunit": 100,
+          "DOMRetrievalWaitingTimeMilliseconds": 0,
           "Url": "$User::Input_Url",
           "Name": "WebBrowser_FetchUrlDom",
           "ResultField": {
-            "$ref": "4"
+            "$ref": "6"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -82,6 +124,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "9",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "6"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -94,7 +149,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "7",
+                "$id": "10",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.SequenceFlow.StartFlowBlock, FlowBlox.Core",
                 "OverriddenNotificationEntries": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
@@ -144,10 +199,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "8",
+                "$id": "11",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "7"
+                  "$ref": "10"
                 },
                 "Behavior": "First"
               }
@@ -174,7 +229,12 @@
               }
             ]
           },
-          "Version": "1.0.0.0"
+          "Version": "1.0.0.0",
+          "PropertySelectedFieldMap": {
+            "$id": "12",
+            "$type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib],[System.String, System.Private.CoreLib]], System.Private.CoreLib",
+            "DOMRetrievalWaitingTimeMilliseconds": "$User::Input_DOMRetrievalWaitingTimeMilliseconds"
+          }
         },
         "Conditions": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.ComparisonCondition, FlowBlox.Core]], System.ObjectModel",
@@ -190,11 +250,11 @@
         "$ref": "2"
       },
       {
-        "$id": "9",
+        "$id": "13",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "Success",
         "FieldType": {
-          "$id": "10",
+          "$id": "14",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Boolean",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -204,24 +264,26 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
         "ClearOnRuntimeStart": false,
         "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
         "SyntaxHighlighting": "Text",
         "LoVType": "Suggestion",
         "ListOfValues": null,
         "Source": {
-          "$id": "11",
+          "$id": "15",
           "$type": "FlowBlox.Core.Models.FlowBlocks.SequenceFlow.ProjectOutputFlowBlock, FlowBlox.Core",
           "MappingEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.SequenceFlow.ProjectOutputMappingEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "12",
+                "$id": "16",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.SequenceFlow.ProjectOutputMappingEntry, FlowBlox.Core",
                 "Field": {
-                  "$ref": "4"
+                  "$ref": "6"
                 },
                 "IsRequired": true,
                 "OutputPropertyName": "DOM"
@@ -230,7 +292,7 @@
           },
           "Name": "ProjectOutput_DOM",
           "ResultField": {
-            "$ref": "9"
+            "$ref": "13"
           },
           "ResultFieldFieldType": "Boolean",
           "OutputIgnoreDuplicates": false,
@@ -238,6 +300,19 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "17",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "13"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -250,7 +325,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "6"
+                "$ref": "8"
               }
             ]
           },
@@ -261,10 +336,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "13",
+                "$id": "18",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "6"
+                  "$ref": "8"
                 },
                 "Behavior": "First"
               }
@@ -287,7 +362,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "4"
+                "$ref": "6"
               }
             ]
           },
@@ -302,6 +377,9 @@
           "$values": []
         },
         "Version": "1.0.0.0"
+      },
+      {
+        "$ref": "4"
       }
     ]
   },
@@ -309,26 +387,27 @@
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.Private.CoreLib",
     "$values": [
       {
-        "$ref": "7"
+        "$ref": "10"
       },
       {
-        "$ref": "6"
+        "$ref": "8"
       },
       {
-        "$ref": "11"
+        "$ref": "15"
       }
     ]
   },
   "ProjectGuid": "b06c2b4a-f8e6-4052-8759-da8e1dd576fe",
   "ProjectName": "FetchUrlDom",
   "Author": "",
-  "ProjectDescription": "Opens an input URL in the configured web browser and returns the resulting DOM content.",
+  "ProjectDescription": "Opens an input URL in the configured web browser and returns the rendered DOM. Optionally waits before reading the DOM to allow asynchronously loaded content to appear.",
+  "UseProjectDescriptionForProjectSpace": true,
   "AssistantMetadata": {
-    "$id": "14",
+    "$id": "19",
     "$type": "FlowBlox.Core.Models.Project.AssistantMetadata, FlowBlox.Core",
-    "ShortDescription": "Open a URL and return its rendered DOM content."
+    "ShortDescription": "Open a URL and return its rendered DOM; optional additional wait for asynchronous content."
   },
-  "Notice": "",
+  "Notice": "# Fetch URL DOM\n\nOpens `Input_Url` in the configured browser and returns the full rendered HTML document as `DOM`.\n\n## Optional DOM retrieval waiting time\n\n- `Input_DOMRetrievalWaitingTimeMilliseconds`: Integer in milliseconds, default `0`. A positive value adds a wait before reading the DOM. For example, `2000` waits two seconds.\n\nThe WebBrowser already waits for `document.readyState` to be `complete` and for the document body to exist. This normally suffices, but applications can continue loading content asynchronously afterward. Set a suitable delay for these pages. The delay occurs after the normal readiness wait, before the DOM is read, in the same browser session without another navigation or reload.\n\nThe default of `0` preserves the previous behavior. The additional delay is fixed; it does not guarantee that asynchronous loading has finished. The returned DOM is a snapshot at the time of retrieval.",
   "GridSizeX": 2500,
   "GridSizeY": 2000,
   "AutoIncreaseGridSize": true,
