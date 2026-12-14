@@ -154,15 +154,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                 {
                     response.Success = false;
                     response.IsEmptyResponse = true;
-                    response.Error = new AIEmptyResponseException(ProviderType, response.StopReason).Message;
-                    Logging.FlowBloxLogManager.Instance.GetLogger().Warn(
-                        $"AI provider returned an empty response: provider={ProviderType}, stopReason={response.StopReason ?? "unknown"}.");
+                    response.Exception = new AIEmptyResponseException(ProviderType, response.StopReason);
+                    response.Error = response.Exception.Message;
+                    if (runtime == null)
+                    {
+                        Logging.FlowBloxLogManager.Instance.GetLogger().Warn(
+                            $"AI provider returned an empty response: provider={ProviderType}, stopReason={response.StopReason ?? "unknown"}.");
+                    }
                 }
                 return response;
             }
             catch (Exception ex) when (IsRequestCancellation(ex, cts.Token))
             {
-                runtime?.Report($"AI request cancelled or timed out.", FlowBloxLogLevel.Error, ex);
                 var innerMessage = ex.InnerException?.Message;
 
                 if (ct.IsCancellationRequested)
@@ -170,6 +173,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                     return new AIResponse
                     {
                         Success = false,
+                        Exception = ex,
                         Error = string.IsNullOrWhiteSpace(innerMessage)
                             ? "AI request was cancelled."
                             : $"AI request was cancelled. Details: {innerMessage}"
@@ -180,6 +184,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
                     return new AIResponse
                     {
                         Success = false,
+                        Exception = ex,
                         Error = string.IsNullOrWhiteSpace(innerMessage)
                             ? $"AI request timed out after {timeoutSeconds}s."
                             : $"AI request timed out after {timeoutSeconds}s. Details: {innerMessage}"
@@ -188,21 +193,19 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
             }
             catch (HttpRequestException ex)
             {
-                runtime?.Report($"HTTP error during AI request.", FlowBloxLogLevel.Error, ex);
-
                 return new AIResponse
                 {
                     Success = false,
+                    Exception = ex,
                     Error = ex.ToString()
                 };
             }
             catch (Exception ex)
             {
-                runtime?.Report($"Unexpected error during AI request.", FlowBloxLogLevel.Error, ex);
-
                 return new AIResponse
                 {
                     Success = false,
+                    Exception = ex,
                     Error = ex.ToString()
                 };
             }

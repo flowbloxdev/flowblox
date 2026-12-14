@@ -48,6 +48,9 @@ FlowBlock notification settings:
 - Load GetNotificationSettings and UpdateNotificationSettings with GetToolDefinitions before use.
 - Read notification keys, defaults and effective levels, then update levels or reset individual keys to their defaults.
 - Error severity aborts execution; use notification overrides for intentional severity changes.
+- Use cases: `PreconditionsNotMet=None` for expected alternative branches (ActivationConditions or RequiredFields);
+  `Warning` for unexpected missing prerequisites; `Error` when the selected notification must abort execution.
+  Read the exact key first; changing severity never makes a failed guard execute. See `explaining_conditions_and_decisions` for page routing.
 
 Typed index GetOrCreate (reactive-only collections):
 - Optional syntax: /Collection/<index>:<FullTypeName>/...

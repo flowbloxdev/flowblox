@@ -186,9 +186,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                 var endDate = this.Resolve(x => x.EndDate)?.Date;
                 if (startDate.HasValue && endDate.HasValue && endDate.Value < startDate.Value)
                 {
-                    runtime.Report(
-                        $"{FlowBloxTexts.IMAPMailFetchFlowBlock_Validation_DateRange} StartDate='{startDate.Value:yyyy-MM-dd}', EndDate='{endDate.Value:yyyy-MM-dd}'.",
-                        FlowBloxLogLevel.Error);
+                    ReportNotificationDetails(
+                        runtime,
+                        IMAPMailFetchNotifications.InvalidDateRange,
+                        $"{FlowBloxTexts.IMAPMailFetchFlowBlock_Validation_DateRange} StartDate='{startDate.Value:yyyy-MM-dd}', EndDate='{endDate.Value:yyyy-MM-dd}'.");
                     CreateNotification(runtime, IMAPMailFetchNotifications.InvalidDateRange);
                     GenerateResult(runtime);
                     return;

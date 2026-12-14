@@ -89,7 +89,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                 }
                 catch (Exception e)
                 {
-                    runtime.Report(e.ToString());
+                    ReportNotificationDetails(runtime, FileReaderNotifications.FailedToReadFile, "Failed to read the file.", e);
                     CreateNotification(runtime, FileReaderNotifications.FailedToReadFile);
                     GenerateResult(runtime);
                 }

@@ -164,11 +164,17 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
 
                 if (!result.Success)
                 {
+                    var status = result.Status ?? WebBrowserActionStatus.FileDownloadFailed;
                     if (result.Exception != null)
-                        runtime.Report("A problem occurred while downloading a file.", FlowBloxLogLevel.Error, result.Exception);
+                    {
+                        ReportNotificationDetails(
+                            runtime,
+                            status,
+                            "A problem occurred while downloading a file.",
+                            result.Exception);
+                    }
 
-                    if (result.Status.HasValue)
-                        CreateNotification(runtime, result.Status.Value);
+                    CreateNotification(runtime, status, result.Exception);
                 }
                 else
                 {

@@ -110,18 +110,37 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                      "Please annotate the enum with [FlowBlockNotification(...)] to define its NotificationType.");
 
             var message = notificationEnumValue.GetDisplayName();
+            ReportNotificationDetails(runtime, notificationEnumValue, message, e);
             if (notificationType == NotificationType.Warning)
             {
-                runtime.Report(message, FlowBloxLogLevel.Warning, e);
                 runtime.NotifyWarning(this, message, e);
                 OnWarn?.Invoke(runtime, message);
             }
             else
             {
-                runtime.Report(message, FlowBloxLogLevel.Error, e);
                 runtime.NotifyError(this, message, e);
                 OnError?.Invoke(runtime, message);
             }
+        }
+
+        /// <summary>
+        /// Logs additional runtime details at the notification's effective severity without creating a notification.
+        /// None suppresses the log entry and its exception details.
+        /// </summary>
+        public void ReportNotificationDetails(
+            BaseRuntime runtime,
+            Enum notificationEnumValue,
+            string message,
+            Exception e = null)
+        {
+            var notificationType = GetCurrentNotificationType(notificationEnumValue);
+            if (notificationType == NotificationType.None)
+                return;
+
+            var logLevel = notificationType == NotificationType.Error
+                ? FlowBloxLogLevel.Error
+                : FlowBloxLogLevel.Warning;
+            runtime.Report(message, logLevel, e);
         }
 
         private void UndoWarn(BaseRuntime runtime)
@@ -1197,7 +1216,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             {
                 var summary = string.Join(" ", ActivationConditions.Select((c, i) => i == 0 ?
                     c.DisplayName :
-                    $"{(c.LogicalOperator == LogicalOperator.And ? "and" : "or")} {c.DisplayName}"));
+                    $"{c.LogicalOperator.GetDisplayName()} {c.DisplayName}"));
 
                 messages.Add($"Activation conditions were not met: {summary}");
                 return false;
@@ -1340,7 +1359,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                         ? string.Join(Environment.NewLine, requirementMessages)
                         : "No details provided.";
 
-                    runtime.Report($"Preconditions not met: {details}", FlowBloxLogLevel.Warning);
+                    ReportNotificationDetails(runtime, BaseFlowBlockNotifications.PreconditionsNotMet, $"Preconditions not met: {details}");
+
                     CreateNotification(runtime, BaseFlowBlockNotifications.PreconditionsNotMet);
                 }
 

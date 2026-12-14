@@ -14,6 +14,7 @@ using FlowBlox.Test.Runtime;
 using FlowBloxTest.FlowBlocks;
 using FlowBloxTest.FlowBlocks.Execution;
 using Newtonsoft.Json.Linq;
+using FlowBloxTest.Helper;
 using System.Collections.ObjectModel;
 
 namespace FlowBloxTest.Models.Generators
@@ -32,8 +33,11 @@ namespace FlowBloxTest.Models.Generators
         }
 
         [TestMethod]
-        public void IncludesExpectedValueInPrompt()
+        [DataRow("de-DE", "Anzahl der Datensätze ist gleich \"6\"")]
+        [DataRow("en-US", "Number of records equals \"6\"")]
+        public void IncludesExpectedValueInPrompt(string cultureName, string expectedCondition)
         {
+            using var culture = new UICultureScope(cultureName);
             var startFlowBlock = CreateFlowBlock<StartFlowBlock>();
             var resultBlock = CreateFlowBlock<ExecutionOrderTestFlowBlock>(startFlowBlock);
             var expectedValue = "w123-280e-1955-c001";
@@ -82,7 +86,7 @@ namespace FlowBloxTest.Models.Generators
                 });
 
             Assert.IsTrue(provider.LastPrompt?.Contains($"ExpectedValue={expectedValue}") == true);
-            Assert.IsTrue(provider.LastPrompt?.Contains("NumberOfDatasets Equals 6") == true);
+            Assert.IsTrue(provider.LastPrompt?.Contains(expectedCondition) == true);
         }
 
         [TestMethod]

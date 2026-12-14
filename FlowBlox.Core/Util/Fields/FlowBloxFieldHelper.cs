@@ -91,7 +91,10 @@ namespace FlowBlox.Core.Util.Fields
             // TODO: Support multi-level field references using recursive resolution with cycle protection.
             // HIGH IMPACT: This resolver is shared across FlowBlox. Thoroughly test all consumers
             // and backward compatibility before changing the current single-pass behavior.
-            foreach (FieldElement fieldElement in registry?.GetFieldElements() ?? Enumerable.Empty<FieldElement>())
+
+            // Match longer registered names first so a field cannot consume the prefix of another field.
+            foreach (FieldElement fieldElement in (registry?.GetFieldElements() ?? Enumerable.Empty<FieldElement>())
+                .OrderByDescending(field => field.FullyQualifiedName.Length))
             {
                 if (!value.Contains(fieldElement.FullyQualifiedName))
                     continue;
@@ -166,7 +169,8 @@ namespace FlowBlox.Core.Util.Fields
                 return ReplaceFieldsInString(sqlStatement);
 
             int index = 0;
-            foreach (FieldElement fieldElement in FlowBloxRegistryProvider.GetRegistry().GetFieldElements())
+            foreach (FieldElement fieldElement in FlowBloxRegistryProvider.GetRegistry().GetFieldElements()
+                .OrderByDescending(field => field.FullyQualifiedName.Length))
             {
                 if (sqlStatement.Contains(fieldElement.FullyQualifiedName))
                 {

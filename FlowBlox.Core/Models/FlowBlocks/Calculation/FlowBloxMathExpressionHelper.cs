@@ -15,7 +15,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
 
             parameters = new Dictionary<string, object>();
             int index = 0;
-            foreach (var field in FlowBloxRegistryProvider.GetRegistry().GetFieldElements())
+            foreach (var field in FlowBloxRegistryProvider.GetRegistry().GetFieldElements()
+                .OrderByDescending(field => field.FullyQualifiedName.Length))
             {
                 if (!expression.Contains(field.FullyQualifiedName))
                     continue;

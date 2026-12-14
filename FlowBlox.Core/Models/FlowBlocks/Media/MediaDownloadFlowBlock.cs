@@ -169,9 +169,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
                 }
                 catch (Exception exception)
                 {
+                    var failureResult = CreateFailureResult(exception, url);
                     if (exception is not ExecutionEnvironmentPrerequisiteException)
-                        runtime.Report("Media download failed.", FlowBloxLogLevel.Warning, exception);
-                    results = new[] { CreateFailureResult(exception, url) };
+                    {
+                        ReportNotificationDetails(
+                            runtime,
+                            GetFailureNotification(failureResult.FailureReason),
+                            "Media download failed.",
+                            exception);
+                    }
+                    results = new[] { failureResult };
                 }
 
                 CompleteDownload(runtime, results);
@@ -196,7 +203,15 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
         private void CompleteDownload(BaseRuntime runtime, IReadOnlyList<MediaDownloadResult> results)
         {
             foreach (var result in results.Where(result => !result.Success))
-                runtime.Report("Media download entry failed: " + result.SourceUrl + ". " + result.ErrorMessage, FlowBloxLogLevel.Warning);
+            {
+                var notification = result.ExecutionEnvironmentPrerequisiteFailure != null
+                    ? MediaDownloadNotifications.SetupRequired
+                    : GetFailureNotification(result.FailureReason);
+                ReportNotificationDetails(
+                    runtime,
+                    notification,
+                    "Media download entry failed: " + result.SourceUrl + ". " + result.ErrorMessage);
+            }
 
             var environmentPrerequisiteFailures = results
                 .Where(result => !result.Success && result.ExecutionEnvironmentPrerequisiteFailure != null)

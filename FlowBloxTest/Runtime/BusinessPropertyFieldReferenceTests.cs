@@ -205,11 +205,11 @@ public sealed class BusinessPropertyFieldReferenceTests : FlowBloxTestsBase
         {
             Separator = delimiter.FullyQualifiedName,
             EncodingName = DotNetEncodingNames.UTF8,
-            FirstRowHeader = false,
+            UseHeader = false,
             DataSource = memory
         };
         table.SetPropertySelectedField(nameof(table.EncodingName), encoding);
-        table.SetPropertySelectedField(nameof(table.FirstRowHeader), header);
+        table.SetPropertySelectedField(nameof(table.UseHeader), header);
 
         var data = table.Read();
         Assert.AreEqual(2, data.Columns.Count);
@@ -220,7 +220,7 @@ public sealed class BusinessPropertyFieldReferenceTests : FlowBloxTestsBase
         Assert.AreEqual(delimiter.FullyQualifiedName, table.Separator);
         Assert.AreEqual(DotNetEncodingNames.UTF8, table.EncodingName);
         Assert.AreEqual(DotNetEncodingNames.ASCII, memory.EncodingName);
-        Assert.IsFalse(table.FirstRowHeader);
+        Assert.IsFalse(table.UseHeader);
     }
 
     [TestMethod]

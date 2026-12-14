@@ -38,7 +38,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
             [Display(Name = "WebBrowserEventTypes_ClickAll", ResourceType = typeof(FlowBloxTexts))]
             ClickAll,
             [Display(Name = "WebBrowserEventTypes_SendSpecialKey", ResourceType = typeof(FlowBloxTexts))]
-            SendSpecialKey
+            SendSpecialKey,
+            [Display(Name = "WebBrowserEventTypes_Clear", ResourceType = typeof(FlowBloxTexts))]
+            Clear
         }
 
         [Display(Name = "WebEventFlowBlock_WebBrowserEventType", Description = "WebEventFlowBlock_WebBrowserEventType_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 0)]
@@ -53,6 +55,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
         [Display(Name = "WebEventFlowBlock_InputText", Description = "WebEventFlowBlock_InputText_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         [FlowBloxTextBox(MultiLine = true)]
         public string InputText { get; set; }
+
+        [ActivationCondition(MemberName = nameof(WebBrowserEventType), Value = WebBrowserEventTypes.Enter)]
+        [Display(Name = "WebEventFlowBlock_ClearExistingContent", Description = "WebEventFlowBlock_ClearExistingContent_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
+        public bool ClearExistingContent { get; set; }
 
         [ActivationCondition(MemberName = nameof(WebBrowserEventType), Values = new object[] { WebBrowserEventTypes.SendSpecialKey })]
         [Display(Name = "WebEventFlowBlock_SpecialKey", Description = "WebEventFlowBlock_SpecialKey_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
@@ -113,6 +119,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
             return this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.Click ||
                    this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.ClickAll ||
                    this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.Enter ||
+                   this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.Clear ||
                    this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.UpdateDOM ||
                    this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.UploadFile ||
                    this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.SendSpecialKey;
@@ -143,7 +150,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
                     if (!TryRequireAndGetSelector(runtime, out mode, out selector))
                         return;
 
-                    var enterResult = webBrowser.EnterTextForElement(selector, inputText, mode);
+                    var enterResult = webBrowser.EnterTextForElement(
+                        selector,
+                        inputText,
+                        mode,
+                        this.Resolve(x => x.ClearExistingContent));
                     if (runtime != null)
                     {
                         if (enterResult.Success)
@@ -156,6 +167,23 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
                         {
                             HandleFailure(runtime, enterResult);
                         }
+                    }
+                }
+                else if (this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.Clear)
+                {
+                    if (!TryRequireAndGetSelector(runtime, out mode, out selector))
+                        return;
+
+                    var clearResult = webBrowser.ClearElement(selector, mode);
+                    if (clearResult.Success)
+                    {
+                        runtime.Report($"Clear action successfully executed for selector \"{selector}\".");
+                        WaitAfterExecution();
+                        GenerateResult(runtime, webBrowser.DOMContent);
+                    }
+                    else
+                    {
+                        HandleFailure(runtime, clearResult);
                     }
                 }
                 else if (this.Resolve(x => x.WebBrowserEventType) == WebBrowserEventTypes.Click)

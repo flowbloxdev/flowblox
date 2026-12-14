@@ -4080,13 +4080,46 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The first row contains the column headers ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Header index ähnelt.
         /// </summary>
-        public static string DataTableBase_FirstRowHeader
+        public static string DataTableBase_HeaderIndex
         {
             get
             {
-                return ResourceManager.GetString("DataTableBase_FirstRowHeader", resourceCulture);
+                return ResourceManager.GetString("DataTableBase_HeaderIndex", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Zero-based index of the header row: 0 = first row, 1 = second row. Empty rows count toward the index. Ignored when Use header is disabled. ähnelt.
+        /// </summary>
+        public static string DataTableBase_HeaderIndex_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_HeaderIndex_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use header ähnelt.
+        /// </summary>
+        public static string DataTableBase_UseHeader
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_UseHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use the selected header row for column names. Rows up to and including the header are skipped. A completely empty header row is an error. ähnelt.
+        /// </summary>
+        public static string DataTableBase_UseHeader_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_UseHeader_Tooltip", resourceCulture);
             }
         }
         
@@ -20882,6 +20915,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Clear content ähnelt.
+        /// </summary>
+        public static string WebBrowserEventTypes_Clear
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserEventTypes_Clear", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Click ähnelt.
         /// </summary>
         public static string WebBrowserEventTypes_Click
@@ -21567,6 +21611,28 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Clear existing content ähnelt.
+        /// </summary>
+        public static string WebEventFlowBlock_ClearExistingContent
+        {
+            get
+            {
+                return ResourceManager.GetString("WebEventFlowBlock_ClearExistingContent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die For Enter actions, clear the selected editable element before entering the new text. Supports text inputs, textareas and contenteditable elements. Disabled by default to append text. ähnelt.
+        /// </summary>
+        public static string WebEventFlowBlock_ClearExistingContent_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebEventFlowBlock_ClearExistingContent_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Special mode: clone tab ähnelt.
         /// </summary>

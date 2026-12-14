@@ -82,7 +82,7 @@ public sealed class UpsertVectorSourceFlowBlock : BaseSingleResultFlowBlock
             }
             catch (Exception exception) when (exception is not OperationCanceledException && exception is not ExecutionEnvironmentPrerequisiteException)
             {
-                runtime.Report("Failed to index a knowledge source.", FlowBloxLogLevel.Error, exception);
+                ReportNotificationDetails(runtime, IndexNotifications.IndexFailed, "Failed to index a knowledge source.", exception);
                 CreateNotification(runtime, IndexNotifications.IndexFailed, exception);
                 GenerateSourceResult(runtime, sourceId, false);
             }

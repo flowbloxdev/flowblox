@@ -459,38 +459,41 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                 {
                     if (hasInvalidStartIndex)
                     {
-                        runtime.Report(
+                        ReportNotificationDetails(
+                            runtime,
+                            BaseResultFlowBlockNotifications.IndexOutputUnavailable,
                             string.Format(
                                 FlowBloxResourceUtil.GetLocalizedString(
                                     "BaseResultFlowBlock_Warning_StartIndexOutsideResultRange",
                                     typeof(FlowBloxTexts)),
                                 StartIndex.GetValueOrDefault(),
-                                resultMapList.Count),
-                            FlowBloxLogLevel.Warning);
+                                resultMapList.Count));
                     }
 
                     if (hasInvalidEndIndex)
                     {
-                        runtime.Report(
+                        ReportNotificationDetails(
+                            runtime,
+                            BaseResultFlowBlockNotifications.IndexOutputUnavailable,
                             string.Format(
                                 FlowBloxResourceUtil.GetLocalizedString(
                                     "BaseResultFlowBlock_Warning_EndIndexOutsideResultRange",
                                     typeof(FlowBloxTexts)),
                                 EndIndex.GetValueOrDefault(),
-                                resultMapList.Count),
-                            FlowBloxLogLevel.Warning);
+                                resultMapList.Count));
                     }
 
                     if (hasInvalidIndexOrder)
                     {
-                        runtime.Report(
+                        ReportNotificationDetails(
+                            runtime,
+                            BaseResultFlowBlockNotifications.IndexOutputUnavailable,
                             string.Format(
                                 FlowBloxResourceUtil.GetLocalizedString(
                                     "BaseResultFlowBlock_Warning_IndexOrderInvalid",
                                     typeof(FlowBloxTexts)),
                                 EndIndex.GetValueOrDefault(),
-                                StartIndex.GetValueOrDefault()),
-                            FlowBloxLogLevel.Warning);
+                                StartIndex.GetValueOrDefault()));
                     }
 
                     CreateNotification(runtime, BaseResultFlowBlockNotifications.IndexOutputUnavailable);

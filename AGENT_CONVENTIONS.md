@@ -198,6 +198,8 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Define a block-specific enum with `FlowBloxNotificationAttribute` on each entry.
 - Register it via `NotificationTypes` override in the FlowBlock.
 - Trigger it with `CreateNotification(runtime, ...)`.
+- Use `ReportNotificationDetails(runtime, notificationEnumValue, message, exception)` for additional runtime logs tied to a notification.
+  It applies the notification's effective level, including `None`, without creating another notification.
 - `CreateNotification` always derives the compact message from `notificationEnumValue.GetDisplayName()` and passes that
   message to `NotifyWarning`/`NotifyError` and the corresponding events. Do not add a message-override overload or substitute
   an exception's message. Pass the exception separately for detailed diagnostics.

@@ -15,6 +15,7 @@ internal sealed partial class WorkspaceIntegrationChecks
 {
     private async Task CheckWorkspaceSurfacesAsync(Action<bool, string> check, string directory)
     {
+        await CheckSpeechAvailabilityMenuAsync(check);
         var loading = _window.FindControl<Border>("LoadingOverlay");
         _window.FindControl<TextBlock>("LoadingText").Text = "Loading project...";
         loading.IsVisible = true;

@@ -46,27 +46,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.Additions
                 if (Conditions == null || Conditions.Count == 0)
                     return FlowBloxTexts.LogicalGroupCondition_DisplayName;
 
-                string JoinLogicalOperator(LogicalOperator op) =>
-                    op == LogicalOperator.And ? "and" : "or";
-
-                string WrapIfGroup(LogicalCondition condition)
-                {
-                    if (condition is LogicalGroupCondition)
-                        return $"({condition.DisplayName})";
-
-                    return condition.DisplayName;
-                }
-
                 var parts = Conditions
                     .Where(c => c != null)
                     .Select((c, index) =>
                     {
-                        var name = WrapIfGroup(c);
+                        var name = c is LogicalGroupCondition
+                            ? $"({c.DisplayName})"
+                            : c.DisplayName;
 
                         if (index == 0)
                             return name;
 
-                        return $"{JoinLogicalOperator(c.LogicalOperator)} {name}";
+                        return $"{c.LogicalOperator.GetDisplayName()} {name}";
                     })
                     .ToList();
 

@@ -87,8 +87,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
                         }
                         else
                         {
+                            var resultCount = results.Count;
                             results = new List<string>();
-                            runtime.Report($"Index {startEndPattern.Resolve(x => x.Index).Value} is out of range at {results.Count} results.");
+                            ReportNotificationDetails(runtime, StartEndPatternSelectorNotifications.ReturnedNoMatches,
+                                $"Index {startEndPattern.Resolve(x => x.Index).Value} is out of range at {resultCount} results.");
                         }
                     }
 

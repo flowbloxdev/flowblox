@@ -104,15 +104,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.Authorization
                 }
                 catch (Exception ex)
                 {
-                    runtime.Report(ex.ToString());
-                    CreateNotification(runtime, OAuthNotifications.AuthorizationFailed);
-                    throw;
+                    ReportNotificationDetails(runtime, OAuthNotifications.AuthorizationFailed, "OAuth authorization failed.", ex);
+                    CreateNotification(runtime, OAuthNotifications.AuthorizationFailed, ex);
+                    GenerateResult(runtime);
+                    return;
                 }
 
                 if (string.IsNullOrWhiteSpace(token))
                 {
                     CreateNotification(runtime, OAuthNotifications.AuthorizationFailed);
-                    throw new InvalidOperationException("OAuth authorization failed. Access token is empty.");
+                    ReportNotificationDetails(runtime, OAuthNotifications.AuthorizationFailed, "OAuth authorization failed. Access token is empty.");
+                    GenerateResult(runtime);
+                    return;
                 }
 
                 GenerateResult(runtime, [token]);

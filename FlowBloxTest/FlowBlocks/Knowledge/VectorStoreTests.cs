@@ -59,7 +59,7 @@ public sealed class VectorStoreTests
         var filter = new FlowBlox.Core.Models.Components.IO.CsvTable
         {
             Separator = ";",
-            FirstRowHeader = true,
+            UseHeader = true,
             DataSource = new FlowBlox.Core.Models.Components.IO.MemoryObject { Field = field, FileName = "sources.csv" }
         };
         var search = new VectorTable

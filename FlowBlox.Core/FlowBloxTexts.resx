@@ -786,9 +786,9 @@
 
 	</data>
 
-	<data name="DataTableBase_FirstRowHeader" xml:space="preserve">
+	<data name="DataTableBase_UseHeader" xml:space="preserve">
 
-		<value>The first row contains the column headers</value>
+		<value>Use header</value>
 
 	</data>
 
@@ -10819,6 +10819,24 @@ Make sure the directory is available and writable, there is enough free disk spa
   </data>
   <data name="ComparisonOperator_CssSelectorIsFalse_Tooltip" xml:space="preserve">
     <value>True when the HTML field value contains no element matching the CSS selector. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false.</value>
+  </data>
+  <data name="WebEventFlowBlock_ClearExistingContent" xml:space="preserve">
+    <value>Clear existing content</value>
+  </data>
+  <data name="WebEventFlowBlock_ClearExistingContent_Tooltip" xml:space="preserve">
+    <value>For Enter actions, clear the selected editable element before entering the new text. Supports text inputs, textareas and contenteditable elements. Disabled by default to append text.</value>
+  </data>
+  <data name="WebBrowserEventTypes_Clear" xml:space="preserve">
+    <value>Clear content</value>
+  </data>
+  <data name="DataTableBase_UseHeader_Tooltip" xml:space="preserve">
+    <value>Use the selected header row for column names. Rows up to and including the header are skipped. A completely empty header row is an error.</value>
+  </data>
+  <data name="DataTableBase_HeaderIndex" xml:space="preserve">
+    <value>Header index</value>
+  </data>
+  <data name="DataTableBase_HeaderIndex_Tooltip" xml:space="preserve">
+    <value>Zero-based index of the header row: 0 = first row, 1 = second row. Empty rows count toward the index. Ignored when Use header is disabled.</value>
   </data>
 </root>
 

@@ -6,10 +6,16 @@
 
 <PageTitle>@T["SpeechConnect"]</PageTitle>
 <div class="heading"><h1>@T["SpeechConnect"]</h1></div>
+@if (!_available)
+{
+    <p role="status">@T["SpeechRelayDisconnected"]</p>
+}
+else
+{
 <section class="panel">
     <p>@T["SpeechConnectionDescription"]</p>
     @if (_error) { <p class="notice error" role="alert">@T["OperationFailed"]</p> }
-    <label>@T["SpeechApiEndpoint"]<input @bind="_endpoint" disabled="@Connection.Configured" placeholder="https://www.flowblox.net/skill-api/" /></label>
+    <label>@T["SpeechApiEndpoint"]<input readonly value="@Connection.Endpoint" /></label>
     <p role="status">@(Connection.Connected ? T["SpeechRelayConnected"] : T["SpeechRelayDisconnected"])</p>
     @if (!string.IsNullOrEmpty(_code))
     {
@@ -34,15 +40,16 @@
         @if (_localToken != null) { <input readonly value="@_localToken" aria-label="@T["SpeechLocalApiAccess"]" /> }
     </details>
 </section>
+}
 @code {
-    private string _endpoint = "https://www.flowblox.net/skill-api/";
     private string? _code, _localToken;
     private FlowBlox.Integrations.Models.PairingStatus _status = new();
     private bool _busy, _error;
+    private bool _available;
 
     protected override async Task OnInitializedAsync()
     {
-        if (Connection.Configured) _endpoint = Connection.Endpoint;
+        _available = await Connection.IsAvailableAsync(CancellationToken.None);
         await RefreshAsync();
         BeginRefreshing(RefreshAsync);
     }
@@ -50,9 +57,22 @@
     private async Task RunAsync(Func<Task> action)
     {
         if (!await HasSessionAsync()) return;
+        _available = await Connection.IsAvailableAsync(CancellationToken.None, forceRefresh: true);
+        if (!_available)
+            return;
         _busy = true;
         _error = false;
         try { Connection.RequireSafeConfiguration(); await action(); }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _available = false;
+        }
+        catch (FlowBlox.Integrations.SkillApiException exception) when (
+            exception.StatusCode == System.Net.HttpStatusCode.NotFound
+            || exception.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+        {
+            _available = false;
+        }
         catch (Exception exception)
         {
             Logger.LogWarning("Speech configuration failed ({ExceptionType}).", exception.GetType().Name);
@@ -63,7 +83,7 @@
 
     private Task StartAsync() => RunAsync(async () =>
     {
-        var started = await Connection.StartPairingAsync(_endpoint, CancellationToken.None);
+        var started = await Connection.StartPairingAsync(CancellationToken.None);
         _code = started.Code;
         _status = await Connection.GetPairingAsync(CancellationToken.None);
     });

@@ -9,6 +9,7 @@ using FlowBlox.Core.Util.Fields;
 using OfficeOpenXml;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using FlowBlox.Core.Exceptions;
 
 namespace FlowBlox.Core.Models.Components.IO
 {
@@ -20,14 +21,14 @@ namespace FlowBlox.Core.Models.Components.IO
 
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.microsoft_excel, 32, new SKColor(22, 163, 74));
 
-        [Display(Name = "ExcelTable_WorksheetName", Description = "ExcelTable_WorksheetName_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 2)]
+        [Display(Name = "ExcelTable_WorksheetName", Description = "ExcelTable_WorksheetName_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         public string WorksheetName { get; set; }
 
         [Range(0, int.MaxValue)]
-        [Display(Name = "ExcelTable_WorksheetIndex", Description = "ExcelTable_WorksheetIndex_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
+        [Display(Name = "ExcelTable_WorksheetIndex", Description = "ExcelTable_WorksheetIndex_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
         public int WorksheetIndex { get; set; }
 
-        [Display(Name = "ExcelTable_ReadHyperlinkTargets", Description = "ExcelTable_ReadHyperlinkTargets_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
+        [Display(Name = "ExcelTable_ReadHyperlinkTargets", Description = "ExcelTable_ReadHyperlinkTargets_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 5)]
         public bool ReadHyperlinkTargets { get; set; } = true;
 
         public ExcelTable() : base() 
@@ -44,55 +45,103 @@ namespace FlowBlox.Core.Models.Components.IO
 
             using (var memoryStream = new MemoryStream(DataSource.Content))
             {
-                var dataTable = new DataTable();
                 using (var package = new ExcelPackage(memoryStream))
                 {
                     var worksheet = SelectWorksheet(package, create: false);
-                    if (worksheet == null)
-                        return dataTable;
-
-                    var dimension = worksheet.Dimension;
-                    if (dimension == null)
-                        return dataTable;
-
-                    var firstRowHeader = this.Resolve(table => table.FirstRowHeader);
-                    var readHyperlinkTargets = this.Resolve(table => table.ReadHyperlinkTargets);
-                    var hyperlinkTargetColumns = new HashSet<int>();
-                    for (var column = 1; column <= dimension.End.Column; column++)
-                    {
-                        var name = firstRowHeader ? worksheet.Cells[1, column].Text : string.Empty;
-                        if (string.IsNullOrWhiteSpace(name))
-                            name = $"Column {column}";
-
-                        if (readHyperlinkTargets && firstRowHeader && name.Trim().EndsWith("Url", StringComparison.OrdinalIgnoreCase))
-                            hyperlinkTargetColumns.Add(column);
-
-                        var uniqueName = name;
-                        var suffix = 2;
-                        while (dataTable.Columns.Contains(uniqueName))
-                            uniqueName = $"{name}_{suffix++}";
-
-                        dataTable.Columns.Add(uniqueName);
-                    }
-
-                    var startRow = firstRowHeader ? 2 : 1;
-                    for (int rowNum = startRow; rowNum <= dimension.End.Row; rowNum++)
-                    {
-                        DataRow row = dataTable.Rows.Add();
-                        for (var column = 1; column <= dimension.End.Column; column++)
-                        {
-                            var cell = worksheet.Cells[rowNum, column];
-                            var useHyperlinkTarget = hyperlinkTargetColumns.Contains(column)
-                                && cell.Hyperlink != null
-                                && !string.IsNullOrEmpty(cell.Hyperlink.OriginalString);
-                            var value = useHyperlinkTarget ? cell.Hyperlink.OriginalString : cell.Text;
-                            if (!string.IsNullOrEmpty(value))
-                                row[column - 1] = value;
-                        }
-                    }
+                    var sourceDescription = $"worksheet \"{worksheet?.Name}\"";
+                    return ReadWithDiagnostics(() => ReadWorksheet(worksheet, sourceDescription), sourceDescription);
                 }
+            }
+        }
+
+        private DataTable ReadWorksheet(ExcelWorksheet worksheet, string sourceDescription)
+        {
+            var dataTable = new DataTable();
+            var useHeader = this.Resolve(table => table.UseHeader);
+            var headerIndex = useHeader ? this.Resolve(table => table.HeaderIndex) : 0;
+            var dimension = worksheet?.Dimension;
+            if (dimension == null)
+            {
+                if (useHeader)
+                    throw new TableHeaderException(headerIndex, "The selected header row does not exist.");
+
                 return dataTable;
             }
+
+            if (useHeader)
+                ValidateHeaderRow(worksheet, headerIndex, sourceDescription);
+
+            var headerRow = useHeader ? headerIndex + 1 : 0;
+            var readHyperlinkTargets = this.Resolve(table => table.ReadHyperlinkTargets);
+            var hyperlinkTargetColumns = new HashSet<int>();
+            for (var column = 1; column <= dimension.End.Column; column++)
+            {
+                var name = useHeader ? worksheet.Cells[headerRow, column].Text : string.Empty;
+                if (string.IsNullOrWhiteSpace(name))
+                    name = $"Column {column}";
+
+                if (readHyperlinkTargets && useHeader && name.Trim().EndsWith("Url", StringComparison.OrdinalIgnoreCase))
+                    hyperlinkTargetColumns.Add(column);
+
+                var uniqueName = name;
+                var suffix = 2;
+                while (dataTable.Columns.Contains(uniqueName))
+                    uniqueName = $"{name}_{suffix++}";
+
+                dataTable.Columns.Add(uniqueName);
+            }
+
+            var startRow = useHeader ? headerRow + 1 : 1;
+            for (var rowNumber = startRow; rowNumber <= dimension.End.Row; rowNumber++)
+            {
+                var row = dataTable.Rows.Add();
+                for (var column = 1; column <= dimension.End.Column; column++)
+                {
+                    var cell = worksheet.Cells[rowNumber, column];
+                    var useHyperlinkTarget = hyperlinkTargetColumns.Contains(column)
+                        && cell.Hyperlink != null
+                        && !string.IsNullOrEmpty(cell.Hyperlink.OriginalString);
+                    var value = useHyperlinkTarget ? cell.Hyperlink.OriginalString : cell.Text;
+                    if (!string.IsNullOrEmpty(value))
+                        row[column - 1] = value;
+                }
+            }
+
+            return dataTable;
+        }
+
+        private void ValidateHeaderRow(
+            ExcelWorksheet worksheet,
+            int headerIndex,
+            string sourceDescription)
+        {
+            var dimension = worksheet.Dimension;
+            var leadingEmptyRows = 0;
+            while (leadingEmptyRows < dimension.End.Row &&
+                   IsEmptyWorksheetRow(worksheet, leadingEmptyRows + 1, dimension.End.Column))
+            {
+                leadingEmptyRows++;
+            }
+
+            if (leadingEmptyRows > 0 && leadingEmptyRows < dimension.End.Row)
+                ReportLeadingEmptyRows(leadingEmptyRows, sourceDescription);
+
+            if (headerIndex < 0 || headerIndex >= dimension.End.Row)
+                throw new TableHeaderException(headerIndex, "The selected header row does not exist.");
+
+            if (IsEmptyWorksheetRow(worksheet, headerIndex + 1, dimension.End.Column))
+                throw new TableHeaderException(headerIndex, "The selected header row is empty.");
+        }
+
+        private static bool IsEmptyWorksheetRow(ExcelWorksheet worksheet, int row, int columnCount)
+        {
+            for (var column = 1; column <= columnCount; column++)
+            {
+                if (!string.IsNullOrWhiteSpace(worksheet.Cells[row, column].Text))
+                    return false;
+            }
+
+            return true;
         }
 
         public override void Write(DataTable dataTable)

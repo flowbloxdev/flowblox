@@ -23,6 +23,7 @@ namespace FlowBlox.Core.Constants
 
         public const string ApiExtensionServiceBaseUrl = "Api.ExtensionServiceBaseUrl";
         public const string ApiProjectServiceBaseUrl = "Api.ProjectServiceBaseUrl";
+        public const string ApiSkillServiceBaseUrl = "Api.SkillServiceBaseUrl";
 
         public const string AsposeWordsLicenseBase64 = "Aspose.Words.LicenseBase64";
 
@@ -118,6 +119,7 @@ namespace FlowBlox.Core.Constants
 
         public const string WebBrowserServiceName = "WebBrowser.ServiceName";
         public const string WebServerConfirmOnApplicationExit = "WebServer.ConfirmOnApplicationExit";
+        public const string WebServerConfiguration = "WebServer.Configuration";
         public const string ProjectsReadNotices = "Projects.ReadNotices";
         public const string WebBrowserServiceSettings = "WebBrowser.ServiceSettings";
 

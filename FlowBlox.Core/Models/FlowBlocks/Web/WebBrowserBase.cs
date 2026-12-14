@@ -201,11 +201,47 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
 
         public virtual WebBrowserActionResult EnterTextForElement(string selector, string text, WebEventSelectionMode mode)
         {
+            return EnterTextForElementCore(selector, text, mode, clearExistingContent: false);
+        }
+
+        public virtual WebBrowserActionResult EnterTextForElement(
+            string selector,
+            string text,
+            WebEventSelectionMode mode,
+            bool clearExistingContent)
+        {
+            return clearExistingContent
+                ? EnterTextForElementCore(selector, text, mode, clearExistingContent: true)
+                : EnterTextForElement(selector, text, mode);
+        }
+
+        private WebBrowserActionResult EnterTextForElementCore(
+            string selector,
+            string text,
+            WebEventSelectionMode mode,
+            bool clearExistingContent)
+        {
             return this.Invoke(() =>
             {
                 var elem = FindElement(selector, mode);
+                if (clearExistingContent)
+                    elem.Clear();
+
                 elem.SendKeys(text);
                 return new WebBrowserActionResult()
+                {
+                    Success = true
+                };
+            });
+        }
+
+        public virtual WebBrowserActionResult ClearElement(string selector, WebEventSelectionMode mode)
+        {
+            return this.Invoke(() =>
+            {
+                var element = FindElement(selector, mode);
+                element.Clear();
+                return new WebBrowserActionResult
                 {
                     Success = true
                 };

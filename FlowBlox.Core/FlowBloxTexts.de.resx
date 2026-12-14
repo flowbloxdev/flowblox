@@ -786,9 +786,9 @@
 
 	</data>
 
-	<data name="DataTableBase_FirstRowHeader" xml:space="preserve">
+	<data name="DataTableBase_UseHeader" xml:space="preserve">
 
-		<value>Die erste Zeile enthält die Spaltenüberschriften</value>
+		<value>Header verwenden</value>
 
 	</data>
 
@@ -10823,6 +10823,24 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   </data>
   <data name="ComparisonOperator_CssSelectorIsFalse_Tooltip" xml:space="preserve">
     <value>Wahr, wenn der HTML-Feldwert kein zum CSS-Selektor passendes Element enthält. Wertet nur das übergebene HTML ohne Browser aus. Fehlendes HTML oder ein ungültiger Selektor liefert falsch.</value>
+  </data>
+  <data name="WebEventFlowBlock_ClearExistingContent" xml:space="preserve">
+    <value>Bestehenden Inhalt leeren</value>
+  </data>
+  <data name="WebEventFlowBlock_ClearExistingContent_Tooltip" xml:space="preserve">
+    <value>Bei Enter-Aktionen das ausgewählte editierbare Element vor der neuen Texteingabe leeren. Unterstützt Texteingaben, Textareas und contenteditable-Elemente. Standardmäßig deaktiviert, um Text anzuhängen.</value>
+  </data>
+  <data name="WebBrowserEventTypes_Clear" xml:space="preserve">
+    <value>Inhalt leeren</value>
+  </data>
+  <data name="DataTableBase_UseHeader_Tooltip" xml:space="preserve">
+    <value>Die ausgewählte Headerzeile für Spaltennamen verwenden. Zeilen bis einschließlich des Headers werden übersprungen. Eine vollständig leere Headerzeile führt zu einem Fehler.</value>
+  </data>
+  <data name="DataTableBase_HeaderIndex" xml:space="preserve">
+    <value>Header-Index</value>
+  </data>
+  <data name="DataTableBase_HeaderIndex_Tooltip" xml:space="preserve">
+    <value>Nullbasierter Index der Headerzeile: 0 = erste Zeile, 1 = zweite Zeile. Leerzeilen zählen mit. Wird ignoriert, wenn Header verwenden deaktiviert ist.</value>
   </data>
 </root>
 

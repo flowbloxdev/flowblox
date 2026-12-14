@@ -102,7 +102,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
 
                 if (!matchValues.Any())
                 {
-                    runtime.Report("The pattern returned no matches.", FlowBloxLogLevel.Warning);
+                    ReportNotificationDetails(
+                        runtime,
+                        SequenceDetectionNotifications.ReturnedNoMatches,
+                        "The pattern returned no matches.");
                     CreateNotification(runtime, SequenceDetectionNotifications.ReturnedNoMatches);
                 }
 

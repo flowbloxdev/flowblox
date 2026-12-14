@@ -74,7 +74,8 @@ public class RetrieveDOMFlowBlock : BaseSingleResultFlowBlock
             }
             catch (Exception exception)
             {
-                runtime.Report("DOM retrieval failed while reading the active browser document.", FlowBloxLogLevel.Error, exception);
+                ReportNotificationDetails(runtime, RetrieveDOMNotifications.RetrievalFailed,
+                    "DOM retrieval failed while reading the active browser document.", exception);
                 CreateNotification(runtime, RetrieveDOMNotifications.RetrievalFailed, exception);
                 GenerateResult(runtime);
                 return;
