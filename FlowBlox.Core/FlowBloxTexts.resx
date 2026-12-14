@@ -10838,6 +10838,9 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="DataTableBase_HeaderIndex_Tooltip" xml:space="preserve">
     <value>Zero-based index of the header row: 0 = first row, 1 = second row. Empty rows count toward the index. Ignored when Use header is disabled.</value>
   </data>
+  <data name="Portable_OnnxUnavailable" xml:space="preserve">
+    <value>ONNX functionality is unavailable in the portable edition. Use the installed FlowBlox edition for local ONNX features.</value>
+  </data>
 </root>
 
 

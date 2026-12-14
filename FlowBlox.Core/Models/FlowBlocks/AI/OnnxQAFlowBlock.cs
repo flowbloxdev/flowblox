@@ -132,6 +132,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
+            FlowBlox.Core.Util.LocalAI.OnnxAvailability.EnsureAvailable(this, runtime, OnnxQANotifications.PortableUnavailable);
+
             var modelFolder = ResolveModelFolder();
             if (string.IsNullOrWhiteSpace(modelFolder))
                 throw new InvalidOperationException("ONNX QA initialization failed: ModelFolder is null or empty.");
@@ -437,6 +439,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [FlowBloxNotification(NotificationType = NotificationType.Error)]
         [Display(Name = "Setup required")]
-        SetupRequired
+        SetupRequired,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "ONNX unavailable in portable")]
+        PortableUnavailable
     }
 }

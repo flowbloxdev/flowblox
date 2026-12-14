@@ -45,6 +45,9 @@ public partial class AppWindow
 
     private async Task<bool> ConfirmWebServerExitAsync()
     {
+        if (!Core.Services.ApplicationStateService.Current.SupportsWebServer)
+            return true;
+
         try
         {
             if (_webOperation)
@@ -97,6 +100,9 @@ public partial class AppWindow
 
     private void InitializeWebServerMenu()
     {
+        if (!Core.Services.ApplicationStateService.Current.SupportsWebServer)
+            return;
+
         var menu = new MenuEntry
         {
             Text = WebText("Menu"),

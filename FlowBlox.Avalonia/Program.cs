@@ -23,7 +23,7 @@ internal static class Program
     {
         App.StartupOptions = options;
         var fontDirectory = Path.Combine(AppContext.BaseDirectory, "data", "fonts");
-        if (Directory.Exists(fontDirectory))
+        if (!FlowBlox.Core.Services.ApplicationStateService.Current.IsPortable && Directory.Exists(fontDirectory))
             foreach (var file in Directory.EnumerateFiles(fontDirectory).Where(x => x.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".otf", StringComparison.OrdinalIgnoreCase)))
                 try { FontInstaller.InstallFontForCurrentUser(file); }
                 catch (Exception ex) { FlowBloxLogManager.Instance.GetLogger().Error("Unable to install font.", ex); }

@@ -20,3 +20,5 @@ FlowBloxResources/temp/
 TestResults/
 
 /artifacts/voice/
+# Local build, packaging and verification output
+/artifacts/

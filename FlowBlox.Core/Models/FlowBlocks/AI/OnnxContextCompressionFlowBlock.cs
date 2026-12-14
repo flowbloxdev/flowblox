@@ -64,6 +64,8 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
 
     private void EnsureModelInitialized(BaseRuntime runtime)
     {
+        OnnxAvailability.EnsureAvailable(this, runtime, CompressionNotifications.PortableUnavailable);
+
         var folder = this.Resolve(block => block.ModelFolder, required: true);
         try
         {
@@ -131,6 +133,10 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
     {
         [FlowBloxNotification(NotificationType = NotificationType.Warning)]
         [Display(Name = "Original context retained")]
-        OriginalContextRetained
+        OriginalContextRetained,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "ONNX unavailable in portable")]
+        PortableUnavailable
     }
 }

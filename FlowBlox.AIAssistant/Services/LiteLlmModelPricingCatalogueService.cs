@@ -34,7 +34,7 @@ public sealed class LiteLlmModelPricingCatalogueService : IModelPricingCatalogue
         {
             Timeout = TimeSpan.FromSeconds(30)
         },
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlowBlox", "ai_pricingcatalogues"),
+        Path.Combine(Core.Constants.GlobalPaths.UserDataDirectory, "ai_pricingcatalogues"),
         ReadRefreshInterval)
     {
     }

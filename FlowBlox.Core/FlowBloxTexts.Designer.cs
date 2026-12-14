@@ -24397,5 +24397,16 @@ namespace FlowBlox.Core
                 return ResourceManager.GetString("ZipCompressionStrength_VeryHigh", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die ONNX functionality is unavailable in the portable edition. Use the installed FlowBlox edition for local ONNX features. ähnelt.
+        /// </summary>
+        public static string Portable_OnnxUnavailable
+        {
+            get
+            {
+                return ResourceManager.GetString("Portable_OnnxUnavailable", resourceCulture);
+            }
+        }
     }
 }

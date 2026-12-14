@@ -12,8 +12,11 @@ namespace FlowBlox.AvaloniaDesktop.Services.Updates
 
         public static void Schedule(string installerPath)
         {
-            if (!File.Exists(installerPath)
-                || !string.Equals(Path.GetExtension(installerPath), ".msi", StringComparison.OrdinalIgnoreCase))
+            if (!Core.Services.ApplicationStateService.Current.SupportsInstallerUpdates)
+                throw new InvalidOperationException("Installer updates are unavailable in the portable package.");
+
+            if (!File.Exists(installerPath) ||
+                !string.Equals(Path.GetExtension(installerPath), ".msi", StringComparison.OrdinalIgnoreCase))
                 throw new FileNotFoundException("The downloaded MSI update is unavailable.", installerPath);
 
             _pendingInstallerPath = installerPath;

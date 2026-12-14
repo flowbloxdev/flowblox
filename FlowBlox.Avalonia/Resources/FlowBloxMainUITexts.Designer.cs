@@ -2527,5 +2527,27 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
             }
         }
 
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open GitHub release ähnelt.
+        /// </summary>
+        internal static string AppWindow_Notification_PortableUpdate_Action
+        {
+            get
+            {
+                return ResourceManager.GetString("AppWindow_Notification_PortableUpdate_Action", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die FlowBlox {0} is available. Download the new portable version from GitHub. ähnelt.
+        /// </summary>
+        internal static string AppWindow_Notification_PortableUpdate_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("AppWindow_Notification_PortableUpdate_Message", resourceCulture);
+            }
+        }
     }
 }

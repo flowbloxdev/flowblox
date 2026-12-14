@@ -6,7 +6,7 @@ namespace FlowBlox.Core.Constants
     {
         public static string CurrentPath => Assembly.GetExecutingAssembly().GetModules()[0].FullyQualifiedName;
         public static string CurrentDirectory => Path.GetDirectoryName(CurrentPath);
-        public static string UserDataDirectory { get; private set; } = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "FlowBlox");
+        public static string UserDataDirectory { get; private set; } = FlowBlox.Core.Services.ApplicationStateService.Current.UserDataDirectory;
         public static string GlobalConfigurationXml => Path.Combine(UserDataDirectory, "global_configuration.xml");
         public static string RecentProjectsPath => Path.Combine(UserDataDirectory, "recentProjects.json");
 

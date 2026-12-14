@@ -19,6 +19,15 @@ namespace FlowBlox.CLI
             if (args.Length > 0 && args[0].StartsWith('-') && args[0] is not ("--help" or "--version"))
                 args = ["run", .. args];
 
+            if (FlowBlox.Core.Services.ApplicationStateService.Current.IsPortable)
+            {
+                return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions>(args)
+                    .MapResult(
+                        (RunProjectOptions options) => RunWithOptions(options, shutdown.Token),
+                        (ProjectSpaceOptions options) => ProjectSpaceCommand.Run(options),
+                        errors => errors.All(error => error is HelpRequestedError or HelpVerbRequestedError or VersionRequestedError) ? 0 : 2);
+            }
+
             return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions, DownloadUpdateOptions, PrepareUpdateOptions>(args)
                 .MapResult(
                     (RunProjectOptions options) => RunWithOptions(options, shutdown.Token),

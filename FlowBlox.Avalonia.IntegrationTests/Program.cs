@@ -35,6 +35,7 @@ internal static class Program
         // metadata. WPF otherwise resolves /Icons/... against this runner executable.
         System.Reflection.Assembly.SetEntryAssembly(typeof(AvaloniaDesktop.App).Assembly);
         var invalidMode = args.Length == 3
+            && args[2] != "--portable-only"
             && args[2] != "--assistant-project-live"
             && args[2] != "--node-styling-only"
             && args[2] != "--component-assistant-only"
@@ -59,7 +60,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--dashboard-local-variant-only|--project-space-save-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--portable-only|--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--dashboard-local-variant-only|--project-space-save-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -78,17 +79,22 @@ internal static class Program
             var reportPath = Path.Combine(directory, "smoke-result.json");
             if (File.Exists(reportPath)) File.Delete(reportPath);
             var passed = false;
+            using var portableHandler = new PortableReleaseScenarioHandler();
+            using var portableClient = new System.Net.Http.HttpClient(portableHandler);
             var exitCode = global::FlowBlox.AvaloniaDesktop.Program.Run(Array.Empty<string>(), new DesktopStartupOptions
             {
                 WorkspaceDirectory = directory,
                 EnableInteractiveStartup = false,
+                PortableReleaseService = new global::FlowBlox.AvaloniaDesktop.Services.Updates.GitHubReleaseService(portableClient),
                 InstallerUpdateService = args.Length == 3 && (args[2] == "--updates-only" || args[2] == "--notification-options-only")
                     ? new InstallerUpdateScenarioService()
                     : null,
                 UpdateShutdownService = args.Length == 3 && (args[2] == "--updates-only" || args[2] == "--notification-options-only")
                     ? new UpdateShutdownScenarioService()
                     : null,
-                OnStarted = async window => passed = args.Length == 3 && args[2] == "--node-styling-only"
+                OnStarted = async window => passed = args.Length == 3 && args[2] == "--portable-only"
+                    ? await new WorkspaceIntegrationChecks(window).RunPortableChecksAsync(directory, portableHandler)
+                    : args.Length == 3 && args[2] == "--node-styling-only"
                     ? await new WorkspaceIntegrationChecks(window).RunNodeStylingAsync(directory)
                     : args.Length == 3 && args[2] == "--assistant-project-live"
                     ? await new WorkspaceIntegrationChecks(window).RunAssistantProjectLiveAsync(directory)

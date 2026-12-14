@@ -10842,6 +10842,9 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="DataTableBase_HeaderIndex_Tooltip" xml:space="preserve">
     <value>Nullbasierter Index der Headerzeile: 0 = erste Zeile, 1 = zweite Zeile. Leerzeilen zählen mit. Wird ignoriert, wenn Header verwenden deaktiviert ist.</value>
   </data>
+  <data name="Portable_OnnxUnavailable" xml:space="preserve">
+    <value>ONNX-Funktionen stehen in der Portable-Variante nicht zur Verfügung. Verwenden Sie für lokale ONNX-Funktionen die installierte FlowBlox-Version.</value>
+  </data>
 </root>
 
 

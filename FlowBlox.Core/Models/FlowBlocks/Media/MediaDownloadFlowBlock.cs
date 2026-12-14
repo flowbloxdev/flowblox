@@ -210,7 +210,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
                 ReportNotificationDetails(
                     runtime,
                     notification,
-                    "Media download entry failed: " + result.SourceUrl + ". " + result.ErrorMessage);
+                    "Media download entry failed: " + result.SourceUrl + ". " + result.ErrorMessage,
+                    result.ExecutionEnvironmentPrerequisiteFailure);
             }
 
             var environmentPrerequisiteFailures = results

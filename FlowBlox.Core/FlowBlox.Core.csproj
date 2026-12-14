@@ -9,6 +9,7 @@
     <FileVersion>1.0.0.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="FlowBloxPortable" Value="$(FlowBloxPortable)" />
     <None Remove="Files\globalToolbox_chattemplates.json" />
     <None Remove="Files\globalToolbox_aiprompttemplates.json" />
     <None Remove="Files\globalToolbox_counterformat.json" />

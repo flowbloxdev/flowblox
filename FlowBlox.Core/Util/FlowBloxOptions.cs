@@ -108,9 +108,9 @@ namespace FlowBlox.Core.Util
                 new OptionElement("AI.CompactTypeDescriptions", "true", "Compact AI Assistant type descriptions into property rows without removing metadata. Disable to use named property objects. Applies to newly rendered descriptions; existing cached system messages remain unchanged.", OptionElement.OptionType.Boolean, "AI: Compact Type Descriptions"),
                 new OptionElement(OptionsConstants.ProjectsReadNotices, string.Empty, "Read project notices, stored as project identities and content hashes. Changed notices are shown again. Clear entries to show previously read notices.", OptionElement.OptionType.Text, "Projects: Read notices"),
 
-                new OptionElement("Paths.DocumentsDir", @"%userprofile%\Documents\FlowBlox", "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.LocalAppDataDir", @"%localappdata%\FlowBlox", "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.GlobalDataDir", @"%userprofile%\.flowblox", "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.DocumentsDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata\documents" : @"%userprofile%\Documents\FlowBlox", "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.LocalAppDataDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata" : @"%localappdata%\FlowBlox", "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.GlobalDataDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata\global" : @"%userprofile%\.flowblox", "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ToolboxDir", @"$Options::Paths.DocumentsDir\toolbox", "Toolbox directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ToolboxUserFile", @"$Options::Paths.ToolboxDir\userToolbox.json", "Toolbox user file path.", OptionElement.OptionType.Text),
                 new OptionElement("Paths.ProjectDir", @"$Options::Paths.DocumentsDir\projects", "Project directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
@@ -275,10 +275,16 @@ namespace FlowBlox.Core.Util
                 _instance.ResolveOptionPlaceholders(persistentValue, resolvingOptions)));
         }
 
-        private static string NormalizeResolvedOptionValue(OptionElement option, string value) =>
-            option.Name == OptionsConstants.AIOnnxProvider
-                ? FlowBlox.Core.Util.LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString()
-                : value;
+        private static string NormalizeResolvedOptionValue(OptionElement option, string value)
+        {
+            if (option.Name == OptionsConstants.AIOnnxProvider)
+                return LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString();
+
+            if (option.Name?.StartsWith("Paths.", StringComparison.Ordinal) == true)
+                return Services.ApplicationStateService.Current.ResolveDataPath(value);
+
+            return value;
+        }
 
         private string ResolveOptionPlaceholders(string value, HashSet<string> resolvingOptions)
         {

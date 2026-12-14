@@ -25,6 +25,12 @@ namespace FlowBlox.AIAssistant.Builder
                     $"Required assistant system prompt '{AssistantPromptCatalog.SystemMessageKey}' is missing or empty.");
             }
 
+            if (Core.Services.ApplicationStateService.Current.IsPortable)
+            {
+                prompt += "\n\nEnvironment: FlowBlox Portable. Local ONNX FlowBlocks and embeddings cannot execute in this edition. "
+                    + "Use remote AI providers, or explain that local ONNX requires the installed edition.";
+            }
+
             return ReplaceRuntimePromptTokens(prompt);
         }
 

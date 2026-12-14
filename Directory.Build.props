@@ -1,5 +1,8 @@
 <Project>
   <PropertyGroup>
+    <FlowBloxPortable Condition="'$(FlowBloxPortable)' == ''">false</FlowBloxPortable>
+    <PublishCLI Condition="'$(FlowBloxPortable)' == 'true'">false</PublishCLI>
+    <PublishWebServer Condition="'$(FlowBloxPortable)' == 'true'">false</PublishWebServer>
     <FlowBloxCopyrightStartYear Condition="'$(FlowBloxCopyrightStartYear)' == ''">2026</FlowBloxCopyrightStartYear>
     <FlowBloxCopyrightCurrentYear Condition="'$(FlowBloxCopyrightCurrentYear)' == ''">$([System.DateTime]::UtcNow.Year)</FlowBloxCopyrightCurrentYear>
     <FlowBloxCopyrightYears Condition="'$(FlowBloxCopyrightCurrentYear)' == '$(FlowBloxCopyrightStartYear)'">$(FlowBloxCopyrightStartYear)</FlowBloxCopyrightYears>

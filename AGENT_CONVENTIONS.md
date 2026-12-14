@@ -188,6 +188,9 @@ This file summarizes core project conventions for AI/coding agents working in th
   or Basic-authentication configuration. Browser sign-in and token acquisition belong to the execution operation.
 
 ## Runtime/Execution Conventions
+- Runner abort diagnostics use the first abort-triggering report's message and exception as one pair. A null first
+  `AbortException` remains null; later reports or notifications never fill or replace it. Pass an available exception
+  with the initial detail report. Subsequent diagnostics remain available in the runtime log.
 - Possible unresolved field references are diagnostic hints only: report them as warnings, never use their presence to block validation, runtime startup, or FlowBlock execution. Text such as `$ABC::53` may be an intentional literal value. Required fields are missing only when their resolved value is null, empty, or whitespace.
 - Keep execution concerns in `FlowBlox.Core`.
 - Generation strategies and FlowBlock test/runtime integration must use existing runtime pipeline, not parallel ad-hoc execution paths.
