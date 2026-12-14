@@ -70,7 +70,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
                         runtime,
                         RegexSelectorNotifications.ReturnedNoMatches,
                         "The regular expression returned no matches.");
-                    CreateNotification(runtime, RegexSelectorNotifications.ReturnedNoMatches);
+                    CreateNotification(runtime, RegexSelectorNotifications.ReturnedNoMatches, report: false);
                 }
                 else
                 {

@@ -122,7 +122,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote
 
                     ReportNotificationDetails(runtime, AIPromptNotifications.AIPromptExecutionFailed, logMessage, resp.Exception);
 
-                    CreateNotification(runtime, AIPromptNotifications.AIPromptExecutionFailed, resp.Exception);
+                    CreateNotification(runtime, AIPromptNotifications.AIPromptExecutionFailed, resp.Exception, report: false);
                     GenerateResult(runtime);
                     return;
                 }

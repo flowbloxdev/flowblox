@@ -83,7 +83,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                 {
                     ReportNotificationDetails(runtime, OpenXml2TextNotifications.FailedToExtractText,
                         "Failed to extract text from the Open XML Word document.", ex);
-                    CreateNotification(runtime, OpenXml2TextNotifications.FailedToExtractText);
+                    CreateNotification(runtime, OpenXml2TextNotifications.FailedToExtractText, report: false);
                     GenerateResult(runtime);
                 }
             });

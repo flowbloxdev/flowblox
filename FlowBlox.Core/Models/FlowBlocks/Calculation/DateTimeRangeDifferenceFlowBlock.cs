@@ -112,7 +112,7 @@ public class DateTimeRangeDifferenceFlowBlock : BaseResultFlowBlock, IValidatabl
             catch (ArgumentException exception)
             {
                 ReportNotificationDetails(runtime, RangeNotifications.InvalidRange, "Invalid date range subtraction inputs.", exception);
-                CreateNotification(runtime, RangeNotifications.InvalidRange);
+                CreateNotification(runtime, RangeNotifications.InvalidRange, report: false);
                 GenerateResult(runtime);
             }
         });

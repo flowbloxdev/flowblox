@@ -174,7 +174,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
                             result.Exception);
                     }
 
-                    CreateNotification(runtime, status, result.Exception);
+                    CreateNotification(runtime, status, result.Exception, report: result.Exception == null);
                 }
                 else
                 {

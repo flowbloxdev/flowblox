@@ -63,6 +63,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
 
                 string lastStartPattern = null;
                 string lastEndPattern = null;
+                var reportedNoMatchesDetails = false;
                 foreach (var startEndPattern in StartEndPatterns)
                 {
                     var startPattern = startEndPattern.Resolve(owner => owner.StartPattern);
@@ -91,6 +92,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
                             results = new List<string>();
                             ReportNotificationDetails(runtime, StartEndPatternSelectorNotifications.ReturnedNoMatches,
                                 $"Index {startEndPattern.Resolve(x => x.Index).Value} is out of range at {resultCount} results.");
+                            reportedNoMatchesDetails = true;
                         }
                     }
 
@@ -100,7 +102,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
                 results = ApplyReturnOptions(results, lastPattern?.Resolve(x => x.ReturnOptions), lastStartPattern, lastEndPattern);
 
                 if (results.Count == 0)
-                    CreateNotification(runtime, StartEndPatternSelectorNotifications.ReturnedNoMatches);
+                    CreateNotification(runtime, StartEndPatternSelectorNotifications.ReturnedNoMatches, report: !reportedNoMatchesDetails);
 
                 GenerateResult(runtime, results);
             });

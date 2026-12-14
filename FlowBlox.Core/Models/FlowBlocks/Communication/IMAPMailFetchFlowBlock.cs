@@ -190,7 +190,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                         runtime,
                         IMAPMailFetchNotifications.InvalidDateRange,
                         $"{FlowBloxTexts.IMAPMailFetchFlowBlock_Validation_DateRange} StartDate='{startDate.Value:yyyy-MM-dd}', EndDate='{endDate.Value:yyyy-MM-dd}'.");
-                    CreateNotification(runtime, IMAPMailFetchNotifications.InvalidDateRange);
+                    CreateNotification(runtime, IMAPMailFetchNotifications.InvalidDateRange, report: false);
                     GenerateResult(runtime);
                     return;
                 }

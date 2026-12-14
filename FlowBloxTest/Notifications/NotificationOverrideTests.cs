@@ -94,9 +94,13 @@ namespace FlowBloxTest.Notifications
         }
 
         [TestMethod]
-        [DataRow(NotificationType.Warning)]
-        [DataRow(NotificationType.Error)]
-        public void CreateNotification_UsesEnumDisplayNameAndRetainsExceptionDetails(NotificationType notificationType)
+        [DataRow(NotificationType.Warning, true)]
+        [DataRow(NotificationType.Warning, false)]
+        [DataRow(NotificationType.Error, true)]
+        [DataRow(NotificationType.Error, false)]
+        public void CreateNotification_UsesEnumDisplayNameAndRetainsExceptionDetails(
+            NotificationType notificationType,
+            bool report)
         {
             var project = new FlowBloxProject();
             project.FlowBloxRegistry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
@@ -111,11 +115,15 @@ namespace FlowBloxTest.Notifications
                 flowBlock.OnWarn += (_, message) => eventMessage = message;
                 flowBlock.OnError += (_, message) => eventMessage = message;
                 flowBlock.OverrideNotificationType(notification, notificationType);
+                runtime.StopOnWarning = true;
                 runtime.ExternalDebuggingInformation = new RuntimeExternalDebuggingInformation();
                 var debugger = runtime.Interceptors.OfType<RuntimeDebuggingInterceptor>().Single();
                 debugger.NotifyBeforeRuntimeStarted();
 
-                flowBlock.CreateNotification(runtime, notification, exception);
+                var reportCount = 0;
+                runtime.LogEntryCreated += (_, _, _, _) => reportCount++;
+
+                flowBlock.CreateNotification(runtime, notification, exception, report: report);
 
                 debugger.NotifyRuntimeFinished();
                 var result = runtime.GetDebuggingResult();
@@ -126,6 +134,9 @@ namespace FlowBloxTest.Notifications
                 Assert.AreEqual(expectedMessage, eventMessage);
                 Assert.AreEqual(expectedMessage, capturedNotification.Message);
                 Assert.AreEqual(exception.ToString(), capturedNotification.Exception);
+                Assert.AreEqual(report ? 1 : 0, reportCount);
+                Assert.AreEqual(notificationType == NotificationType.Error, runtime.Aborted);
+                Assert.AreEqual(notificationType == NotificationType.Warning, runtime.Pause);
             }
         }
 

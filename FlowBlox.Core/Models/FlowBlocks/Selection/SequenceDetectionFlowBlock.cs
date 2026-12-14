@@ -106,7 +106,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
                         runtime,
                         SequenceDetectionNotifications.ReturnedNoMatches,
                         "The pattern returned no matches.");
-                    CreateNotification(runtime, SequenceDetectionNotifications.ReturnedNoMatches);
+                    CreateNotification(runtime, SequenceDetectionNotifications.ReturnedNoMatches, report: false);
                 }
 
                 GenerateResult(runtime, matchValues);

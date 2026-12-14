@@ -109,13 +109,17 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
                     result.Exception);
             }
 
-            HandleFailure(runtime, status, result.Exception);
+            HandleFailure(runtime, status, result.Exception, report: result.Exception == null);
         }
 
-        protected virtual void HandleFailure(BaseRuntime runtime, Enum? enumValue, Exception exception = null)
+        protected virtual void HandleFailure(
+            BaseRuntime runtime,
+            Enum? enumValue,
+            Exception exception = null,
+            bool report = true)
         {
             if (enumValue != null)
-                CreateNotification(runtime, enumValue, exception);
+                CreateNotification(runtime, enumValue, exception, report: report);
 
             GenerateResult(runtime);
         }

@@ -72,16 +72,21 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
 
         block.Execute(runtime, null!);
 
-        Assert.AreEqual(level == NotificationType.None ? 0 : 2, levels.Count);
+        Assert.AreEqual(level == NotificationType.None ? 0 : 1, levels.Count);
         Assert.IsTrue(levels.All(severity => severity ==
             (level == NotificationType.Error ? FlowBloxLogLevel.Error : FlowBloxLogLevel.Warning)));
     }
 
     [TestMethod]
-    [DataRow(NotificationType.None)]
-    [DataRow(NotificationType.Warning)]
-    [DataRow(NotificationType.Error)]
-    public void WebActionFailure_ExceptionDetailsRespectTheStatusNotificationOverride(NotificationType level)
+    [DataRow(NotificationType.None, true)]
+    [DataRow(NotificationType.None, false)]
+    [DataRow(NotificationType.Warning, true)]
+    [DataRow(NotificationType.Warning, false)]
+    [DataRow(NotificationType.Error, true)]
+    [DataRow(NotificationType.Error, false)]
+    public void WebActionFailure_ReportsOnceWithAndWithoutExceptionDetails(
+        NotificationType level,
+        bool includeException)
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
@@ -93,7 +98,7 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
             {
                 Success = false,
                 Status = WebBrowserActionStatus.ElementNotApplicable,
-                Exception = new InvalidElementStateException("Demo input is read-only.")
+                Exception = includeException ? new InvalidElementStateException("Demo input is read-only.") : null
             });
         typeof(WebBrowserFlowBlock)
             .GetField("_internalWebBrowser", BindingFlags.Instance | BindingFlags.NonPublic)!
@@ -108,7 +113,7 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
 
         block.Execute(runtime, null!);
 
-        Assert.AreEqual(level == NotificationType.None ? 0 : 2, levels.Count);
+        Assert.AreEqual(level == NotificationType.None ? 0 : 1, levels.Count);
         Assert.IsTrue(levels.All(severity => severity ==
             (level == NotificationType.Error ? FlowBloxLogLevel.Error : FlowBloxLogLevel.Warning)));
     }
@@ -141,7 +146,7 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
 
         block.Execute(runtime, null!);
 
-        Assert.AreEqual(level == NotificationType.None ? 0 : 2, entries.Count);
+        Assert.AreEqual(level == NotificationType.None ? 0 : 1, entries.Count);
         Assert.IsTrue(entries.All(entry => ReferenceEquals(exception, entry.Exception)));
         Assert.IsTrue(entries.All(entry => entry.Level ==
             (level == NotificationType.Error ? FlowBloxLogLevel.Error : FlowBloxLogLevel.Warning)));
@@ -165,7 +170,7 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
 
         block.Execute(runtime, null!);
 
-        Assert.AreEqual(level == NotificationType.None ? 0 : 2, levels.Count);
+        Assert.AreEqual(level == NotificationType.None ? 0 : 1, levels.Count);
         Assert.IsTrue(levels.All(severity => severity ==
             (level == NotificationType.Error ? FlowBloxLogLevel.Error : FlowBloxLogLevel.Warning)));
     }

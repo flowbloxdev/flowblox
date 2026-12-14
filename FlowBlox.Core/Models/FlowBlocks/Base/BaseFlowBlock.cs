@@ -96,7 +96,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         /// Creates a scoped notification using the enum display name as its compact message.
         /// The exception carries detailed diagnostics; configured severity overrides still apply.
         /// </summary>
-        public void CreateNotification(BaseRuntime runtime, Enum notificationEnumValue, Exception e = null)
+        /// <param name="report">Whether to log the compact message; disable when the caller reports its own details.</param>
+        public void CreateNotification(
+            BaseRuntime runtime,
+            Enum notificationEnumValue,
+            Exception e = null,
+            bool report = true)
         {
             var notificationType = GetCurrentNotificationType(notificationEnumValue);
             if (notificationType == NotificationType.None)
@@ -110,7 +115,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                      "Please annotate the enum with [FlowBlockNotification(...)] to define its NotificationType.");
 
             var message = notificationEnumValue.GetDisplayName();
-            ReportNotificationDetails(runtime, notificationEnumValue, message, e);
+            if (report)
+                ReportNotificationDetails(runtime, notificationEnumValue, message, e);
             if (notificationType == NotificationType.Warning)
             {
                 runtime.NotifyWarning(this, message, e);
@@ -1361,7 +1367,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
                     ReportNotificationDetails(runtime, BaseFlowBlockNotifications.PreconditionsNotMet, $"Preconditions not met: {details}");
 
-                    CreateNotification(runtime, BaseFlowBlockNotifications.PreconditionsNotMet);
+                    CreateNotification(runtime, BaseFlowBlockNotifications.PreconditionsNotMet, report: false);
                 }
 
                 runtime.NotifyPreconditionsNotMet(this, requirementMessages);

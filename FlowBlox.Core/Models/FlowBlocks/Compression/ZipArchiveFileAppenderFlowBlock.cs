@@ -150,7 +150,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Compression
                 catch (Exception e)
                 {
                     ReportNotificationDetails(runtime, ZipArchiveFileAppenderNotifications.FailedToAppendFile, "Failed to append a file to the ZIP archive.", e);
-                    CreateNotification(runtime, ZipArchiveFileAppenderNotifications.FailedToAppendFile);
+                    CreateNotification(runtime, ZipArchiveFileAppenderNotifications.FailedToAppendFile, report: false);
                     GenerateResult(runtime);
                 }
             });

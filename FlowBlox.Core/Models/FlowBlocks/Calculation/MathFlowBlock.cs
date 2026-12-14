@@ -42,7 +42,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
                 if (string.IsNullOrWhiteSpace(MathExpression))
                 {
                     ReportNotificationDetails(runtime, MathFlowBlockNotifications.ExpressionEmpty, "Math expression is empty.");
-                    CreateNotification(runtime, MathFlowBlockNotifications.ExpressionEmpty);
+                    CreateNotification(runtime, MathFlowBlockNotifications.ExpressionEmpty, report: false);
                     GenerateResult(runtime);
                     return;
                 }
@@ -60,7 +60,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
                         MathFlowBlockNotifications.UnsupportedFieldType,
                         "Failed to prepare math expression.",
                         ex);
-                    CreateNotification(runtime, MathFlowBlockNotifications.UnsupportedFieldType);
+                    CreateNotification(runtime, MathFlowBlockNotifications.UnsupportedFieldType, report: false);
                     GenerateResult(runtime);
                     return;
                 }
@@ -79,7 +79,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
                 {
                     ReportNotificationDetails(runtime, MathFlowBlockNotifications.EvaluationFailed,
                         $"Failed to evaluate math expression '{MathExpression}'. Details: {ex.Message}", ex);
-                    CreateNotification(runtime, MathFlowBlockNotifications.EvaluationFailed);
+                    CreateNotification(runtime, MathFlowBlockNotifications.EvaluationFailed, report: false);
                     GenerateResult(runtime);
                     return;
                 }

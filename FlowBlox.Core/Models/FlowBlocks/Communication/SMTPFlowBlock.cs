@@ -161,7 +161,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                 catch (Exception ex)
                 {
                     ReportNotificationDetails(runtime, SMTPNotifications.MailSendFailure, "Failed to send the SMTP mail.", ex);
-                    CreateNotification(runtime, SMTPNotifications.MailSendFailure);
+                    CreateNotification(runtime, SMTPNotifications.MailSendFailure, report: false);
                     sendSucceeded = false;
                 }
 

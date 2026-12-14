@@ -496,7 +496,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                                 StartIndex.GetValueOrDefault()));
                     }
 
-                    CreateNotification(runtime, BaseResultFlowBlockNotifications.IndexOutputUnavailable);
+                    CreateNotification(runtime, BaseResultFlowBlockNotifications.IndexOutputUnavailable, report: false);
                     resultMap = new List<Dictionary<FieldElement, string>>();
                     return;
                 }

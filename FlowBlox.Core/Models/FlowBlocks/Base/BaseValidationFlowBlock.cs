@@ -96,7 +96,7 @@ public abstract class BaseValidationFlowBlock : BaseResultFlowBlock
                 if (notification != null)
                 {
                     ReportNotificationDetails(runtime, notification, message);
-                    CreateNotification(runtime, notification);
+                    CreateNotification(runtime, notification, report: false);
                 }
                 else if (logLevel.HasValue)
                 {

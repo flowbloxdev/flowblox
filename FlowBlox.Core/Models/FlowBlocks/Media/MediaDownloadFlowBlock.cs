@@ -220,11 +220,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
                 .DistinctBy(failure => (failure.ComponentName, failure.QuickStartTargetType));
 
             foreach (var failure in environmentPrerequisiteFailures)
-                CreateNotification(runtime, MediaDownloadNotifications.SetupRequired, failure);
+                CreateNotification(runtime, MediaDownloadNotifications.SetupRequired, failure, report: false);
 
             foreach (var reason in results.Where(result => !result.Success && result.ExecutionEnvironmentPrerequisiteFailure == null)
                 .Select(result => result.FailureReason).Distinct())
-                CreateNotification(runtime, GetFailureNotification(reason));
+                CreateNotification(runtime, GetFailureNotification(reason), report: false);
 
             if (results.Count == 0)
                 CreateNotification(runtime, MediaDownloadNotifications.NoMediaFound);

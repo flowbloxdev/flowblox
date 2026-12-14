@@ -88,7 +88,7 @@ public sealed class SearchKnowledgeFlowBlock : BaseSingleResultCollectorFlowBloc
             catch (Exception exception) when (exception is not OperationCanceledException && exception is not ExecutionEnvironmentPrerequisiteException)
             {
                 ReportNotificationDetails(runtime, SearchNotifications.SearchFailed, "Knowledge retrieval failed.", exception);
-                CreateNotification(runtime, SearchNotifications.SearchFailed, exception);
+                CreateNotification(runtime, SearchNotifications.SearchFailed, exception, report: false);
                 GenerateResult(runtime);
             }
         });

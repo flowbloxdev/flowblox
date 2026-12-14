@@ -203,6 +203,8 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Trigger it with `CreateNotification(runtime, ...)`.
 - Use `ReportNotificationDetails(runtime, notificationEnumValue, message, exception)` for additional runtime logs tied to a notification.
   It applies the notification's effective level, including `None`, without creating another notification.
+- When a path reports its own notification details, pass `report: false` to `CreateNotification` to avoid a second compact log.
+  The flag defaults to `true` and affects logging only; notification events and runtime cancellation behavior remain unchanged.
 - `CreateNotification` always derives the compact message from `notificationEnumValue.GetDisplayName()` and passes that
   message to `NotifyWarning`/`NotifyError` and the corresponding events. Do not add a message-override overload or substitute
   an exception's message. Pass the exception separately for detailed diagnostics.

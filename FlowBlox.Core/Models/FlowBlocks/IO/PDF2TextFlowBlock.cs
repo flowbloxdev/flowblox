@@ -190,7 +190,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                 catch (Exception ex)
                 {
                     ReportNotificationDetails(runtime, PDF2TextNotifications.FailedToExtractText, "Failed to extract text from the PDF document.", ex);
-                    CreateNotification(runtime, PDF2TextNotifications.FailedToExtractText);
+                    CreateNotification(runtime, PDF2TextNotifications.FailedToExtractText, report: false);
                     GenerateResult(runtime);
                 }
             });

@@ -114,7 +114,7 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
                 runtime.GetCancellationToken().ThrowIfCancellationRequested();
                 ReportNotificationDetails(runtime, CompressionNotifications.OriginalContextRetained,
                     "Context compression failed; retaining the original excerpt.", exception);
-                CreateNotification(runtime, CompressionNotifications.OriginalContextRetained, exception);
+                CreateNotification(runtime, CompressionNotifications.OriginalContextRetained, exception, report: false);
                 GenerateResult(runtime, context);
             }
         });
