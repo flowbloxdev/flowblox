@@ -5,6 +5,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
         public bool Success { get; set; }
         public string Text { get; set; }
         public string Error { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public Exception? Exception { get; set; }
         public string ResponseId { get; set; }
         public string? StopReason { get; set; }
         public bool IsEmptyResponse { get; set; }

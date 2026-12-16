@@ -120,9 +120,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote
                         $"Error: {resp.Error ?? "n/a"}{Environment.NewLine}" +
                         $"Prompt:{Environment.NewLine}{promptResolved}";
 
-                    runtime.Report(logMessage);
+                    ReportNotificationDetails(runtime, AIPromptNotifications.AIPromptExecutionFailed, logMessage, resp.Exception);
 
-                    CreateNotification(runtime, AIPromptNotifications.AIPromptExecutionFailed);
+                    CreateNotification(runtime, AIPromptNotifications.AIPromptExecutionFailed, resp.Exception, report: false);
                     GenerateResult(runtime);
                     return;
                 }

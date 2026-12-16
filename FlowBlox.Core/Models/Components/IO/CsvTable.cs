@@ -19,11 +19,11 @@ namespace FlowBlox.Core.Models.Components.IO
 
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.file_delimited_outline, 32, new SKColor(37, 99, 235));
         [Required]
-        [Display(Name = "PropertyNames_EncodingName", Description = "PropertyNames_EncodingName_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 2)]
+        [Display(Name = "PropertyNames_EncodingName", Description = "PropertyNames_EncodingName_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
         public DotNetEncodingNames EncodingName { get; set; }
 
         [Required]
-        [Display(Name = "CsvTable_Separator", ResourceType = typeof(FlowBloxTexts), Order = 3)]
+        [Display(Name = "CsvTable_Separator", ResourceType = typeof(FlowBloxTexts), Order = 4)]
         public string Separator { get; set; }
 
         public CsvTable() : base()
@@ -49,8 +49,16 @@ namespace FlowBlox.Core.Models.Components.IO
             var dataTableConverter = new DataTableConverter(separator, encoding.ToEncoding());
             using (var memoryStream = new MemoryStream(DataSource.Content))
             {
-                var firstRowHeader = this.Resolve(table => table.FirstRowHeader);
-                return dataTableConverter.GetDataTableFromCsv(memoryStream, firstRowHeader);
+                var useHeader = this.Resolve(table => table.UseHeader);
+                var headerIndex = useHeader ? this.Resolve(table => table.HeaderIndex) : 0;
+                var sourceDescription = $"CSV source \"{DataSource.Name}\"";
+                return ReadWithDiagnostics(
+                    () => dataTableConverter.GetDataTableFromCsv(
+                        memoryStream,
+                        useHeader,
+                        headerIndex,
+                        count => ReportLeadingEmptyRows(count, sourceDescription)),
+                    sourceDescription);
             }
         }
 

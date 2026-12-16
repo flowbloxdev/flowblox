@@ -925,4 +925,10 @@ Wenn Sie den Server beenden, ist die Web App nicht mehr erreichbar.</value>
     <value>Nein, Webserver beenden</value>
   </data>
 <data name="WebServer_SpeechConnect" xml:space="preserve"><value>Mit Sprachassistent verbinden</value></data>
+  <data name="AppWindow_Notification_PortableUpdate_Message" xml:space="preserve">
+    <value>FlowBlox {0} ist verfügbar. Laden Sie die neue Portable-Version auf GitHub herunter.</value>
+  </data>
+  <data name="AppWindow_Notification_PortableUpdate_Action" xml:space="preserve">
+    <value>GitHub-Release öffnen</value>
+  </data>
 </root>

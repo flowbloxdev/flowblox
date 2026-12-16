@@ -88,7 +88,7 @@ namespace FlowBloxTest.FlowBlocks.Json
 
             var table = CreateManagedObject<CsvTable>();
             table.DataSource = dataSource;
-            table.FirstRowHeader = true;
+            table.UseHeader = true;
             table.Separator = ";";
             return table;
         }

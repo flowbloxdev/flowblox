@@ -50,9 +50,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.Additions
         {
             string baseText = GetComparisonDisplayName();
 
-            if (!string.IsNullOrEmpty(baseText) && char.IsUpper(baseText[0]))
-                baseText = char.ToLower(baseText[0]) + baseText.Substring(1);
-
             string name = selector(FieldElement);
 
             return !string.IsNullOrEmpty(name)

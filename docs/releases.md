@@ -1,8 +1,8 @@
 # How to create a FlowBlox release
 
 FlowBlox maintains one current release line. **Pushing** a stable version tag on
-`main` to GitHub starts an automatic Windows x64 release: checks, unit tests, WiX MSI build,
-SHA-256 checksum, and publication on GitHub Releases.
+`main` to GitHub starts an automatic Windows x64 release: checks, unit tests, WiX MSI and
+self-contained portable ZIP builds, SHA-256 checksums, and publication on GitHub Releases.
 
 We aim for a regular release approximately every **six weeks**. This is a planning
 guideline rather than a fixed deadline: scope and readiness may shift a release,
@@ -12,7 +12,7 @@ and important fixes may be delivered sooner.
 
 | Platform | Status | Release workflow | Package |
 | --- | --- | --- | --- |
-| Windows x64 | Available | `release-windows.yml` | WiX MSI |
+| Windows x64 | Available | `release-windows.yml` | WiX MSI and portable ZIP |
 | Linux | Planned; no release build yet | To be added with the Linux port | To be defined |
 
 Release workflows and downloadable artifacts are separated by operating system.
@@ -51,8 +51,8 @@ same version tag as the Windows package.
    ```
 
 5. Open the repository's **Actions** tab and follow **Release Windows x64**.
-   After successful completion, the **Releases** page contains the MSI,
-   its `.sha256` checksum, and automatically generated release notes. The release
+   After successful completion, the **Releases** page contains the MSI, portable ZIP,
+   their `.sha256` checksums, and automatically generated release notes. The release
    title explicitly identifies Windows x64; no Linux package is published yet.
 
 **Pushing the tag publishes the release automatically when all checks pass.**
@@ -117,6 +117,11 @@ does not authorize a push or publication.
   runner. The installed application loads the bundled files, without a NuGet cache.
 - Interactive desktop checks and tests requiring external services, credentials,
   or model downloads are separate from this unit-test job.
+- The independent portable job runs `scripts/Build-FlowBloxPortable.ps1` without ONNX
+  synchronization. It includes the .NET Desktop Runtime, CLI and RunnerHost, but no
+  native ONNX runtimes, WorkerService or WebServer/speech assistant. Publication waits
+  for both packaging jobs. See the [portable guide](portable.md) for local builds,
+  package state, data storage and manual updates.
 - If checks or packaging fail, no public release is created. Inspect the failed
   Actions step and its logs. For a transient failure, use **Re-run failed jobs**.
   A code correction needs a new commit and a new version tag.

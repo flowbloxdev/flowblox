@@ -19,6 +19,14 @@ It writes `project-state-conflict.png`, `project-state-panel.png`, `project-stat
 and `smoke-result.json` in the results directory.
 The projects and remote observations are synthetic; this mode does not publish to Project Space.
 
+Build with `dotnet build FlowBlox.Avalonia.IntegrationTests -c Release -p:FlowBloxPortable=true`
+and run the resulting executable with `<results-directory> <example-project.fbprj> --portable-only`
+for portable checks. This uses synthetic GitHub responses and the actual desktop lifecycle:
+release-link-only notifications, real 15-second expiry, manual recheck, absent portable assets,
+prereleases, older versions and transport failures. It also checks movable data defaults and
+localized ONNX rejection before model loading for QA, GenAI, compression and embeddings.
+Build again without `FlowBloxPortable=true` before running installer-update checks.
+
 Use `--dashboard-local-variant-only` with the direct runner command to check the local hybrid confirmation
 for the shared interactive PS opening boundary. Synthetic files in the configured project directory exercise discovery in subdirectories,
 display of local working names and relative paths, full-path tooltips, the Project Space GUID, and opening/close actions.

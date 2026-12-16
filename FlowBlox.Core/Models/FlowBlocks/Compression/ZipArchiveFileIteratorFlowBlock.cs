@@ -147,8 +147,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Compression
                 }
                 catch (Exception e)
                 {
-                    runtime.Report(e.ToString());
-                    CreateNotification(runtime, ZipArchiveFileIteratorNotifications.FailedToReadArchive);
+                    ReportNotificationDetails(runtime, ZipArchiveFileIteratorNotifications.FailedToReadArchive, "Failed to read the ZIP archive.", e);
+                    CreateNotification(runtime, ZipArchiveFileIteratorNotifications.FailedToReadArchive, report: false);
                     GenerateResult(runtime);
                 }
             });

@@ -1,4 +1,7 @@
 using FlowBlox.Core.Models.Components.IO;
+using FlowBlox.Core.Enums;
+using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Provider;
 using OfficeOpenXml;
 
 namespace FlowBloxTest.FlowBlocks.IO;
@@ -19,6 +22,44 @@ public sealed class ExcelTableReadTests
 
     [TestCleanup]
     public void Cleanup() => Directory.Delete(_directory, true);
+
+    [TestMethod]
+    public void DynamicWorksheetNameIsResolvedAgainAfterAnEarlierReadWithAnEmptyField()
+    {
+        var project = new FlowBloxProject();
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        var sheetName = project.FlowBloxRegistry.CreateUserField(UserFieldTypes.Memory, FieldTypes.Text, "SheetName");
+        sheetName.StringValue = string.Empty;
+        var path = Path.Combine(_directory, "dynamic-sheets.xlsx");
+        using (var package = new ExcelPackage())
+        {
+            var overview = package.Workbook.Worksheets.Add("Overview");
+            overview.Cells[1, 1].Value = "Title";
+            overview.Cells[2, 1].Value = "Overview data";
+            var first = package.Workbook.Worksheets.Add("First (data)");
+            first.Cells[1, 1].Value = "ItemCode";
+            first.Cells[2, 1].Value = "A-01";
+            var second = package.Workbook.Worksheets.Add("Second (data)");
+            second.Cells[1, 1].Value = "ItemCode";
+            second.Cells[2, 1].Value = "B-02";
+            package.SaveAs(new FileInfo(path));
+        }
+
+        var table = new ExcelTable
+        {
+            DataSource = new FileObject { FilePath = path },
+            WorksheetName = sheetName.FullyQualifiedName
+        };
+
+        Assert.AreEqual("Overview data", table.Read().Rows[0]["Title"]);
+
+        sheetName.StringValue = "First (data)";
+        Assert.AreEqual("A-01", table.Read().Rows[0]["ItemCode"]);
+
+        sheetName.StringValue = "Second (data)";
+        Assert.AreEqual("B-02", table.Read().Rows[0]["ItemCode"]);
+        Assert.AreEqual(sheetName.FullyQualifiedName, table.WorksheetName);
+    }
 
     [TestMethod]
     [DataRow("Url", true)]
@@ -48,7 +89,7 @@ public sealed class ExcelTableReadTests
         var table = new ExcelTable
         {
             DataSource = new FileObject { FilePath = path },
-            FirstRowHeader = true
+            UseHeader = true
         };
         if (!readTargets)
             table.ReadHyperlinkTargets = false;
@@ -75,7 +116,7 @@ public sealed class ExcelTableReadTests
             sheet.Cells[2, 6].Value = "right";
             package.SaveAs(new FileInfo(path));
         }
-        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, FirstRowHeader = true };
+        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, UseHeader = true };
         var result = table.Read();
         Assert.AreEqual(6, result.Columns.Count);
         Assert.AreEqual("middle", result.Rows[0]["Third"]);
@@ -97,7 +138,7 @@ public sealed class ExcelTableReadTests
                 sheet.Cells[2, column].Value = "value-" + column;
             package.SaveAs(new FileInfo(path));
         }
-        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, FirstRowHeader = true };
+        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, UseHeader = true };
         var result = table.Read();
         var names = result.Columns.Cast<System.Data.DataColumn>()
             .Select(column => column.ColumnName)
@@ -118,7 +159,7 @@ public sealed class ExcelTableReadTests
             sheet.Cells[2, 5].Value = "second row";
             package.SaveAs(new FileInfo(path));
         }
-        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, FirstRowHeader = false };
+        var table = new ExcelTable { DataSource = new FileObject { FilePath = path }, UseHeader = false };
         var result = table.Read();
         Assert.AreEqual(5, result.Columns.Count);
         Assert.AreEqual(2, result.Rows.Count);

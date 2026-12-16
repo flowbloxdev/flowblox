@@ -66,8 +66,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Selection
 
                 if (matchCollection.Count == 0)
                 {
-                    runtime.Report("The regular expression returned no matches.", FlowBloxLogLevel.Warning);
-                    CreateNotification(runtime, RegexSelectorNotifications.ReturnedNoMatches);
+                    ReportNotificationDetails(
+                        runtime,
+                        RegexSelectorNotifications.ReturnedNoMatches,
+                        "The regular expression returned no matches.");
+                    CreateNotification(runtime, RegexSelectorNotifications.ReturnedNoMatches, report: false);
                 }
                 else
                 {

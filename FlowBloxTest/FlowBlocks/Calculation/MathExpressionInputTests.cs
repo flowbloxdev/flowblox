@@ -32,6 +32,28 @@ public sealed class MathExpressionInputTests : FlowBloxTestsBase
     }
 
     [TestMethod]
+    public void WholeTextFieldExpressionBindsNumericFieldsWithSharedPrefixes()
+    {
+        var project = new FlowBloxProject();
+        FlowBloxProjectManager.Instance.ActiveProject = project;
+        var start = CreateFlowBlock<StartFlowBlock>();
+        var shortField = CreateUserField("Item");
+        shortField.FieldType.FieldType = FieldTypes.Integer;
+        shortField.StringValue = "2";
+        var longField = CreateUserField("ItemCount");
+        longField.FieldType.FieldType = FieldTypes.Integer;
+        longField.StringValue = "7";
+        var source = CreateUserField("Formula");
+        source.StringValue = "$User::ItemCount + $User::Item + $User::ItemCount";
+        var calculate = CreateFlowBlock<MathFlowBlock>(start);
+        calculate.MathExpression = source.FullyQualifiedName;
+
+        CreateRuntimeAndExecute(project);
+
+        Assert.AreEqual(16, Convert.ToInt32(calculate.ResultField.Value));
+    }
+
+    [TestMethod]
     public void TextFragmentsInsideArithmeticStillRequireNumericFieldTypes()
     {
         var project = new FlowBloxProject();

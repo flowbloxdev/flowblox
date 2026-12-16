@@ -12,13 +12,21 @@ namespace FlowBloxTest.FlowBlocks.IO
     public class ExcelTableTests
     {
         [TestMethod]
-        public void Read_EmptyWorksheet_ReturnsEmptyTable()
+        [DataRow(false)]
+        [DataRow(true)]
+        public void Read_EmptyWorksheetRequiresDisablingHeaders(bool useHeader)
         {
             ExcelPackage.License.SetNonCommercialPersonal("FlowBlox Tests");
             var dataSource = new TestDataObject();
-            var excelTable = new ExcelTable { DataSource = dataSource };
+            var excelTable = new ExcelTable { DataSource = dataSource, UseHeader = useHeader };
 
             excelTable.Write(new DataTable());
+
+            if (useHeader)
+            {
+                Assert.ThrowsExactly<InvalidOperationException>(() => excelTable.Read());
+                return;
+            }
 
             var result = excelTable.Read();
 
@@ -34,12 +42,12 @@ namespace FlowBloxTest.FlowBlocks.IO
             using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
             var flag = project.FlowBloxRegistry.CreateUserField(UserFieldTypes.Memory, FieldTypes.Boolean, "Header");
             flag.StringValue = "false";
-            var table = new ExcelTable { DataSource = new TestDataObject(), FirstRowHeader = true };
+            var table = new ExcelTable { DataSource = new TestDataObject(), UseHeader = true };
             var content = new DataTable();
             content.Columns.Add("Header");
             content.Rows.Add("Value");
             table.Write(content);
-            table.SetPropertySelectedField(nameof(table.FirstRowHeader), flag);
+            table.SetPropertySelectedField(nameof(table.UseHeader), flag);
 
             var withoutHeader = table.Read();
             Assert.AreEqual("Column 1", withoutHeader.Columns[0].ColumnName);
@@ -51,7 +59,7 @@ namespace FlowBloxTest.FlowBlocks.IO
             Assert.AreEqual("Header", withHeader.Columns[0].ColumnName);
             Assert.AreEqual(1, withHeader.Rows.Count);
             Assert.AreEqual("Value", withHeader.Rows[0][0]);
-            Assert.IsTrue(table.FirstRowHeader);
+            Assert.IsTrue(table.UseHeader);
         }
 
         [TestMethod]

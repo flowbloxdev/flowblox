@@ -16,6 +16,11 @@ Choose the smallest decision level that fits the outcome:
 - `InheritRequirementsNotMet` defaults to `true`. Setting it to `false` lets a FlowBlock execute even when all direct predecessors were skipped because their requirements or activation conditions were not met; its downstream flow can then continue. Use this only exceptionally when the predecessor's execution and output truly have no effect on the following block.
 - `FieldLogicalComparisonCondition` compares a field with a literal or field-based value. `LogicalGroupCondition` nests conditions. In a list/group, the first item initializes the result; each following item's `LogicalOperator` (`And`/`Or`) joins it to the accumulated result.
 - Use this when an operation itself is optional, for example execute a web click only when a cookie-accept button field has a value.
+- Guards can validate prerequisites or select alternative paths. For page routing, use complementary conditions on the same DOM:
+  one branch when CSS selector `[data-locator="home"]` matches, another when it does not, each with its own handling.
+- A skipped alternative is expected: set that block's `PreconditionsNotMet` notification level to `None` through notification overrides.
+  This also covers intentionally absent `RequiredFields`; retain warnings for missing values or conditions that indicate a real problem.
+  See notification settings in `explaining_edit_and_delete`; overrides change reporting, not guard evaluation or path selection.
 - Obtain the exact collection element types from the FlowBlock's `ActivationConditions` metadata; never guess a condition base type.
 
 3) DecisionFlowBlock - value selection

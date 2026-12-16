@@ -62,6 +62,8 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
 
     private void EnsureModelInitialized(BaseRuntime runtime)
     {
+        OnnxAvailability.EnsureAvailable(this, runtime, CompressionNotifications.PortableUnavailable);
+
         var folder = this.Resolve(block => block.ModelFolder, required: true);
         try
         {
@@ -106,8 +108,9 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 runtime.GetCancellationToken().ThrowIfCancellationRequested();
-                runtime.Report("Context compression failed; retaining the original excerpt.", FlowBloxLogLevel.Warning, exception);
-                CreateNotification(runtime, CompressionNotifications.OriginalContextRetained, exception);
+                ReportNotificationDetails(runtime, CompressionNotifications.OriginalContextRetained,
+                    "Context compression failed; retaining the original excerpt.", exception);
+                CreateNotification(runtime, CompressionNotifications.OriginalContextRetained, exception, report: false);
                 GenerateResult(runtime, context);
             }
         });
@@ -126,6 +129,10 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
     {
         [FlowBloxNotification(NotificationType = NotificationType.Warning)]
         [Display(Name = "Original context retained")]
-        OriginalContextRetained
+        OriginalContextRetained,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "ONNX unavailable in portable")]
+        PortableUnavailable
     }
 }

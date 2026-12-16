@@ -28,7 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FlowBlox.CLI\FlowBlox.CLI.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\FlowBlox.UICore\FlowBlox.UICore.csproj" />
-    <ProjectReference Include="..\FlowBlox.WebServer\FlowBlox.WebServer.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <ProjectReference Include="..\FlowBlox.WebServer\FlowBlox.WebServer.csproj" Condition="'$(FlowBloxPortable)' != 'true'" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\FlowBlox.RunnerHost\FlowBlox.RunnerHost.csproj" ReferenceOutputAssembly="false"
                       GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained">
       <!-- The MSI supplies a separately published runner; standalone publishes keep it included. -->

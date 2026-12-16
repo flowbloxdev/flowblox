@@ -8,10 +8,10 @@
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <Target Name="CopyFlowBloxOnnxRuntimes" AfterTargets="Build" Condition="'$(SkipFlowBloxAppDir)' != 'true'">
+  <Target Name="CopyFlowBloxOnnxRuntimes" AfterTargets="Build" Condition="'$(SkipFlowBloxAppDir)' != 'true' and '$(FlowBloxPortable)' != 'true'">
     <Exec Command="&quot;$(FlowBloxBuildDirectory)postbuild.bat&quot; &quot;$(TargetDir)&quot; &quot;$(RuntimeIdentifier)&quot;" />
   </Target>
-  <Target Name="PublishFlowBloxOnnxRuntimes" AfterTargets="Publish" Condition="'$(SkipFlowBloxAppDir)' != 'true' and '$(PublishDir)' != ''">
+  <Target Name="PublishFlowBloxOnnxRuntimes" AfterTargets="Publish" Condition="'$(SkipFlowBloxAppDir)' != 'true' and '$(FlowBloxPortable)' != 'true' and '$(PublishDir)' != ''">
     <Exec Command="&quot;$(FlowBloxBuildDirectory)postbuild.bat&quot; &quot;$(PublishDir)&quot; &quot;$(RuntimeIdentifier)&quot;" />
   </Target>
 </Project>

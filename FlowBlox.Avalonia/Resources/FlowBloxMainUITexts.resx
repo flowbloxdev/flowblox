@@ -925,4 +925,10 @@ Stopping the server will make the Web App unavailable.</value>
     <value>No, stop web server</value>
   </data>
 <data name="WebServer_SpeechConnect" xml:space="preserve"><value>Connect a voice assistant</value></data>
+  <data name="AppWindow_Notification_PortableUpdate_Message" xml:space="preserve">
+    <value>FlowBlox {0} is available. Download the new portable version from GitHub.</value>
+  </data>
+  <data name="AppWindow_Notification_PortableUpdate_Action" xml:space="preserve">
+    <value>Open GitHub release</value>
+  </data>
 </root>

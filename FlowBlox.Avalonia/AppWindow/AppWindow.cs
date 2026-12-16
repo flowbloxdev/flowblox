@@ -1230,6 +1230,12 @@ private void itmUndo_Click(object sender, EventArgs e)
             _isUpdateCheckRunning = true;
             try
             {
+                if (!ApplicationStateService.Current.SupportsInstallerUpdates)
+                {
+                    await CheckPortableUpdatesAsync(showMessageWhenNoUpdate);
+                    return;
+                }
+
                 var manifestUrl = FlowBloxOptions.GetOptionInstance()
                     .GetOption(OptionsConstants.UpdatesInstallerManifestUrl)
                     ?.Value;

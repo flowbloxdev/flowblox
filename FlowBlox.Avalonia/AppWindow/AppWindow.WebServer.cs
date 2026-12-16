@@ -2,6 +2,9 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using System.Threading;
+using System.Net.Http;
+using System.Text.Json;
 using Avalonia.Threading;
 using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.AvaloniaDesktop.Services;
@@ -26,6 +29,12 @@ public partial class AppWindow
     private readonly MenuEntry _webStart = new(), _webStop = new(), _webRestart = new(), _webOpen = new(), _webAutostart = new();
     private readonly MenuEntry _speechConnect = new();
     private readonly DispatcherTimer _webStatusTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly HttpClient _speechAvailabilityClient = new(new HttpClientHandler { AllowAutoRedirect = false })
+    {
+        Timeout = TimeSpan.FromSeconds(5)
+    };
+    private readonly SemaphoreSlim _speechAvailabilityGate = new(1, 1);
+    private readonly CancellationTokenSource _webStatusStop = new();
     private bool _webOperation;
     private bool _webExitPending;
     private bool _webExitApproved;
@@ -36,6 +45,9 @@ public partial class AppWindow
 
     private async Task<bool> ConfirmWebServerExitAsync()
     {
+        if (!Core.Services.ApplicationStateService.Current.SupportsWebServer)
+            return true;
+
         try
         {
             if (_webOperation)
@@ -88,6 +100,9 @@ public partial class AppWindow
 
     private void InitializeWebServerMenu()
     {
+        if (!Core.Services.ApplicationStateService.Current.SupportsWebServer)
+            return;
+
         var menu = new MenuEntry
         {
             Text = WebText("Menu"),
@@ -117,14 +132,22 @@ public partial class AppWindow
         mnItmMisc.DropDownItems.Insert(mnItmMisc.DropDownItems.Count - 1, menu);
         _speechConnect.Text = WebText("SpeechConnect");
         _speechConnect.Icon = CreateMenuSvgIcon(FlowBloxIcons.account_cog, new SKColor(0x71, 0xC9, 0xEE));
-        _speechConnect.Click += (_, _) =>
+        _speechConnect.Enabled = false;
+        _speechConnect.Click += async (_, _) =>
         {
+            if (!await RefreshSpeechAvailabilityAsync(forceRefresh: true))
+                return;
+
             try { WebServerNavigation.Open("/integrations"); }
             catch (Exception exception) { ShowWebServerError(exception); }
         };
-        mnItmMisc.DropDownItems.Insert(mnItmMisc.DropDownItems.Count - 1, _speechConnect);
         _webStatusTimer.Tick += (_, _) => RefreshWebServerStatus();
-        Closed += (_, _) => _webStatusTimer.Stop();
+        Closed += (_, _) =>
+        {
+            _webStatusTimer.Stop();
+            _webStatusStop.Cancel();
+            _speechAvailabilityClient.Dispose();
+        };
         _webStatusTimer.Start();
         RefreshWebServerStatus();
     }
@@ -133,10 +156,81 @@ public partial class AppWindow
     {
         using var process = WebServerProcess.GetActiveProcess();
         var running = process != null;
-        _speechConnect.Enabled = !_webOperation && running;
+        if (!running || _webOperation)
+            SetSpeechConnectAvailability(false);
+        else
+            _ = RefreshSpeechAvailabilityAsync();
         _webStart.Enabled = !_webOperation && !running;
         _webStop.Enabled = _webRestart.Enabled = _webOpen.Enabled = !_webOperation && running;
         _webAutostart.IsChecked = WebServerAutostart.Enabled;
+    }
+
+    private void SetSpeechConnectAvailability(bool available)
+    {
+        _speechConnect.Enabled = available;
+        if (available)
+        {
+            if (!mnItmMisc.DropDownItems.Contains(_speechConnect))
+                mnItmMisc.DropDownItems.Insert(mnItmMisc.DropDownItems.Count - 1, _speechConnect);
+        }
+        else
+        {
+            mnItmMisc.DropDownItems.Remove(_speechConnect);
+        }
+    }
+
+    private async Task<bool> RefreshSpeechAvailabilityAsync(bool forceRefresh = false)
+    {
+        var acquired = false;
+        try
+        {
+            var token = _webStatusStop.Token;
+            if (forceRefresh)
+            {
+                await _speechAvailabilityGate.WaitAsync(token);
+                acquired = true;
+            }
+            else
+            {
+                acquired = await _speechAvailabilityGate.WaitAsync(0, token);
+                if (!acquired)
+                    return _speechConnect.Enabled;
+            }
+
+            using var process = WebServerProcess.GetActiveProcess();
+            if (process == null || _webOperation)
+            {
+                SetSpeechConnectAvailability(false);
+                return false;
+            }
+
+            var configuration = WebServerConfigurationStore.Load();
+            var address = configuration.BindAddress is "0.0.0.0" or "::" ? "localhost" : configuration.BindAddress;
+            var uri = new UriBuilder(
+                string.IsNullOrEmpty(configuration.CertificateFile) ? "http" : "https",
+                address,
+                configuration.Port,
+                "/api/speech/available")
+            {
+                Query = forceRefresh ? "refresh=true" : string.Empty
+            };
+            using var response = await _speechAvailabilityClient.GetAsync(uri.Uri, token);
+            var available = response.IsSuccessStatusCode && JsonSerializer.Deserialize<bool>(await response.Content.ReadAsStringAsync(token));
+            using var current = WebServerProcess.GetActiveProcess();
+            available = available && !_webOperation && !_webStatusStop.IsCancellationRequested && current?.Id == process.Id;
+            SetSpeechConnectAvailability(available);
+            return available;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or JsonException or IOException or ObjectDisposedException)
+        {
+            SetSpeechConnectAvailability(false);
+            return false;
+        }
+        finally
+        {
+            if (acquired)
+                _speechAvailabilityGate.Release();
+        }
     }
 
     private async Task ControlWebServerAsync(string action)

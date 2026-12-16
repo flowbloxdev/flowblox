@@ -81,8 +81,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                 }
                 catch (Exception ex)
                 {
-                    runtime.Report("Failed to extract text from the Open XML Word document: " + ex);
-                    CreateNotification(runtime, OpenXml2TextNotifications.FailedToExtractText);
+                    ReportNotificationDetails(runtime, OpenXml2TextNotifications.FailedToExtractText,
+                        "Failed to extract text from the Open XML Word document.", ex);
+                    CreateNotification(runtime, OpenXml2TextNotifications.FailedToExtractText, report: false);
                     GenerateResult(runtime);
                 }
             });

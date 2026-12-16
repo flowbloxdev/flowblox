@@ -18,6 +18,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         public void EnsureLoaded(AiExecutionProviders provider, BaseRuntime runtime)
         {
+            Util.LocalAI.OnnxAvailability.EnsureAvailable();
+
             lock (_sync)
             {
                 if (_loadedProvider.HasValue)

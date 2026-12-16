@@ -114,8 +114,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                 }
                 catch (Exception e)
                 {
-                    runtime.Report(e.ToString());
-                    CreateNotification(runtime, FileWriterNotifications.FailedToWriteFile);
+                    ReportNotificationDetails(runtime, FileWriterNotifications.FailedToWriteFile, "Failed to write the file.", e);
+                    CreateNotification(runtime, FileWriterNotifications.FailedToWriteFile, report: false);
                     GenerateResult(runtime);
                 }
             });

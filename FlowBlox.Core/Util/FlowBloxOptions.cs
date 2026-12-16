@@ -88,7 +88,7 @@ namespace FlowBlox.Core.Util
                 new OptionElement("UI.Dashboard.Layout", "", "Dashboard box layout as JSON: shared Height, Widths keyed by technical section name, and HiddenSections.", OptionElement.OptionType.Text) { IsPlaceholderEnabled = false, SystemOption = true },
                 new OptionElement("Projects.SubFlows.MaxProjects", "50", "Maximum number of subflows loaded for a subflow diagram, excluding the root project.", OptionElement.OptionType.Integer),
                 new OptionElement("Projects.SubFlows.MaxDepth", "5", "Maximum dependency depth loaded in a subflow diagram.", OptionElement.OptionType.Integer),
-                new OptionElement(WebServerConfigurationStore.OptionName, "", FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_Description"), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_DisplayName")) { IsPlaceholderEnabled = false, SystemOption = true },
+                new OptionElement(OptionsConstants.WebServerConfiguration, "", FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_Description"), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_DisplayName")) { IsPlaceholderEnabled = false, SystemOption = true },
                 new OptionElement("Vault.Values", "", FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_Description", typeof(FlowBloxTexts)), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_DisplayName", typeof(FlowBloxTexts))),
                 new OptionElement("Account.LoginData", "", "The encrypted login data for the user account. This option stores the login token securely using encryption.", OptionElement.OptionType.Password),
                 new OptionElement("Account.LicenseToken", "", "The encrypted license token for the user account. This option stores the license token securely using encryption.", OptionElement.OptionType.Text),
@@ -105,17 +105,12 @@ namespace FlowBlox.Core.Util
                 new OptionElement("PropertyWindow.ApplyButtonSelection", "ApplyWithoutVerification", "Action executed by the Apply split button. Possible values: Apply, ApplyWithoutVerification.", OptionElement.OptionType.Text),
                 new OptionElement("PropertyWindow.SaveButtonSelection", "Save", "Action executed by the Save split button. Possible values: Save, SaveWithoutVerification.", OptionElement.OptionType.Text),
                 new OptionElement("AI.ApprovedSkillProjects", string.Empty, "Skill projects approved for AI Assistant execution without further confirmation. One entry per line: filename for a distributed skill project template, full path for a custom project. Remove an entry to revoke approval.", OptionElement.OptionType.Text),
-                new OptionElement(
-                    "AI.CompactTypeDescriptions",
-                    "true",
-                    "Compact AI Assistant type descriptions into property rows without removing metadata. Disable to use named property objects. Applies to newly rendered descriptions; existing cached system messages remain unchanged.",
-                    OptionElement.OptionType.Boolean,
-                    "AI: Compact Type Descriptions"),
+                new OptionElement("AI.CompactTypeDescriptions", "true", "Compact AI Assistant type descriptions into property rows without removing metadata. Disable to use named property objects. Applies to newly rendered descriptions; existing cached system messages remain unchanged.", OptionElement.OptionType.Boolean, "AI: Compact Type Descriptions"),
                 new OptionElement(OptionsConstants.ProjectsReadNotices, string.Empty, "Read project notices, stored as project identities and content hashes. Changed notices are shown again. Clear entries to show previously read notices.", OptionElement.OptionType.Text, "Projects: Read notices"),
 
-                new OptionElement("Paths.DocumentsDir", @"%userprofile%\Documents\FlowBlox", "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.LocalAppDataDir", @"%localappdata%\FlowBlox", "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.GlobalDataDir", @"%userprofile%\.flowblox", "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.DocumentsDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata\documents" : @"%userprofile%\Documents\FlowBlox", "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.LocalAppDataDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata" : @"%localappdata%\FlowBlox", "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.GlobalDataDir", Services.ApplicationStateService.Current.IsPortable ? @"userdata\global" : @"%userprofile%\.flowblox", "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ToolboxDir", @"$Options::Paths.DocumentsDir\toolbox", "Toolbox directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ToolboxUserFile", @"$Options::Paths.ToolboxDir\userToolbox.json", "Toolbox user file path.", OptionElement.OptionType.Text),
                 new OptionElement("Paths.ProjectDir", @"$Options::Paths.DocumentsDir\projects", "Project directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
@@ -131,6 +126,7 @@ namespace FlowBlox.Core.Util
 
                 new OptionElement("Api.ExtensionServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the extension management system.", OptionElement.OptionType.Text),
                 new OptionElement("Api.ProjectServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the project space.", OptionElement.OptionType.Text),
+                new OptionElement(OptionsConstants.ApiSkillServiceBaseUrl, "https://www.flowblox.net/skill-api/", "The URL for the Skill API. Required for Alexa pairing and relay polling; restart the WebServer after changing this option. Disconnect before switching an existing installation to another endpoint.", OptionElement.OptionType.Text),
                 new OptionElement("Updates.InstallerManifestUrl", GlobalUrls.FlowBloxInstallerManifestUrl, "The URL of the installer update manifest XML used by the desktop updater notifications.", OptionElement.OptionType.Text, "Updates: Installer Manifest URL"),
                 new OptionElement("Updates.InstallOnExit", "true", "Automatically install a downloaded update when FlowBlox exits. Windows may request administrator permission.", OptionElement.OptionType.Boolean, "Updates: Install on exit"),
                 new OptionElement("Updates.AutoDownload", "true", "Automatically download new FlowBlox updates in the background. Installation is controlled separately by Updates.InstallOnExit.", OptionElement.OptionType.Boolean, "Updates: Automatically download updates"),
@@ -279,10 +275,16 @@ namespace FlowBlox.Core.Util
                 _instance.ResolveOptionPlaceholders(persistentValue, resolvingOptions)));
         }
 
-        private static string NormalizeResolvedOptionValue(OptionElement option, string value) =>
-            option.Name == OptionsConstants.AIOnnxProvider
-                ? FlowBlox.Core.Util.LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString()
-                : value;
+        private static string NormalizeResolvedOptionValue(OptionElement option, string value)
+        {
+            if (option.Name == OptionsConstants.AIOnnxProvider)
+                return LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString();
+
+            if (option.Name?.StartsWith("Paths.", StringComparison.Ordinal) == true)
+                return Services.ApplicationStateService.Current.ResolveDataPath(value);
+
+            return value;
+        }
 
         private string ResolveOptionPlaceholders(string value, HashSet<string> resolvingOptions)
         {

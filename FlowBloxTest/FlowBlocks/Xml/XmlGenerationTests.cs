@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.Models.Components.IO;
+using FlowBlox.Core.Models.Components.IO;
 using FlowBlox.Core.Models.FlowBlocks.Xml;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
@@ -45,7 +45,7 @@ namespace FlowBloxTest.FlowBlocks.Xml
             dataSource.FileName = Path.GetRandomFileName();
 
             var csvTable = CreateManagedObject<CsvTable>();
-            csvTable.FirstRowHeader = true;
+            csvTable.UseHeader = true;
             csvTable.DataSource = dataSource;
 
             tableReader.ReferencedTable = csvTable;

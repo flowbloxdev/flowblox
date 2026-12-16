@@ -99,16 +99,27 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
 
         protected virtual void HandleFailure(BaseRuntime runtime, WebBrowserActionResult result)
         {
+            var status = result.Status ?? WebBrowserActionStatus.UnknownError;
             if (result.Exception != null)
-                runtime.Report("A problem occurred while executing the web action.", FlowBloxLogLevel.Error, result.Exception);
+            {
+                ReportNotificationDetails(
+                    runtime,
+                    status,
+                    "A problem occurred while executing the web action.",
+                    result.Exception);
+            }
 
-            HandleFailure(runtime, result.Status, result.Exception);
+            HandleFailure(runtime, status, result.Exception, report: result.Exception == null);
         }
 
-        protected virtual void HandleFailure(BaseRuntime runtime, Enum? enumValue, Exception exception = null)
+        protected virtual void HandleFailure(
+            BaseRuntime runtime,
+            Enum? enumValue,
+            Exception exception = null,
+            bool report = true)
         {
             if (enumValue != null)
-                CreateNotification(runtime, enumValue, exception);
+                CreateNotification(runtime, enumValue, exception, report: report);
 
             GenerateResult(runtime);
         }

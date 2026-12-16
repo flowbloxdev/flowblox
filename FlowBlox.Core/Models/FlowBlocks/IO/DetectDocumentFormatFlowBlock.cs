@@ -63,8 +63,9 @@ public sealed class DetectDocumentFormatFlowBlock : BaseSingleResultFlowBlock
             }
             catch (Exception exception)
             {
-                runtime.Report("Failed to detect the binary document format: " + exception);
-                CreateNotification(runtime, DocumentFormatNotifications.UnsupportedOrInvalidDocument, exception);
+                ReportNotificationDetails(runtime, DocumentFormatNotifications.UnsupportedOrInvalidDocument,
+                    "Failed to detect the binary document format.", exception);
+                CreateNotification(runtime, DocumentFormatNotifications.UnsupportedOrInvalidDocument, exception, report: false);
                 GenerateResult(runtime);
             }
         });

@@ -41,8 +41,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
 
                 if (string.IsNullOrWhiteSpace(MathExpression))
                 {
-                    runtime.Report("Math expression is empty.", FlowBloxLogLevel.Warning);
-                    CreateNotification(runtime, MathFlowBlockNotifications.ExpressionEmpty);
+                    ReportNotificationDetails(runtime, MathFlowBlockNotifications.ExpressionEmpty, "Math expression is empty.");
+                    CreateNotification(runtime, MathFlowBlockNotifications.ExpressionEmpty, report: false);
                     GenerateResult(runtime);
                     return;
                 }
@@ -55,8 +55,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
                 }
                 catch (Exception ex)
                 {
-                    runtime.Report($"Failed to prepare math expression.", FlowBloxLogLevel.Error, e: ex);
-                    CreateNotification(runtime, MathFlowBlockNotifications.UnsupportedFieldType);
+                    ReportNotificationDetails(
+                        runtime,
+                        MathFlowBlockNotifications.UnsupportedFieldType,
+                        "Failed to prepare math expression.",
+                        ex);
+                    CreateNotification(runtime, MathFlowBlockNotifications.UnsupportedFieldType, report: false);
                     GenerateResult(runtime);
                     return;
                 }
@@ -73,8 +77,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
                 }
                 catch (Exception ex)
                 {
-                    runtime.Report($"Failed to evaluate math expression '{MathExpression}'. Details: {ex.Message}", FlowBloxLogLevel.Error, e: ex);
-                    CreateNotification(runtime, MathFlowBlockNotifications.EvaluationFailed);
+                    ReportNotificationDetails(runtime, MathFlowBlockNotifications.EvaluationFailed,
+                        $"Failed to evaluate math expression '{MathExpression}'. Details: {ex.Message}", ex);
+                    CreateNotification(runtime, MathFlowBlockNotifications.EvaluationFailed, report: false);
                     GenerateResult(runtime);
                     return;
                 }

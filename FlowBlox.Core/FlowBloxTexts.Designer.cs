@@ -2072,12 +2072,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die When enabled, input behaviors are determined automatically when inputs change. Typical cases:        ///
-        ///        ///
-        ///* With multiple inputs, the first dataset from each input is selected.        ///
-        ///        ///
-        ///* With one input, all datasets are processed in sequence.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die When enabled, input behaviors are determined automatically when inputs change. Typical cases:
+        ///
+        ///* With multiple inputs, the first dataset from each input is selected.
+        ///
+        ///* With one input, all datasets are processed in sequence.
+        ///
         ///* If all existing inputs use RowWise, RowWiseValid or Sequential, new inputs inherit that setting. ähnelt.
         /// </summary>
         public static string BaseFlowBlock_AutomaticInputBehaviorAssignment_Tooltip
@@ -3068,6 +3068,50 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die CSS selector does not match ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsFalse
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsFalse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die True when the HTML field value contains no element matching the CSS selector. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false. ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsFalse_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsFalse_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die CSS selector matches ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsTrue
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsTrue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die True when the HTML field value contains an element matching the CSS selector, for example input[type=password]. Evaluates only the supplied HTML without a browser. Missing HTML or an invalid selector returns false. ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_CssSelectorIsTrue_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("ComparisonOperator_CssSelectorIsTrue_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Directory exists ähnelt.
         /// </summary>
         public static string ComparisonOperator_DirectoryExists
@@ -4036,13 +4080,46 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The first row contains the column headers ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Header index ähnelt.
         /// </summary>
-        public static string DataTableBase_FirstRowHeader
+        public static string DataTableBase_HeaderIndex
         {
             get
             {
-                return ResourceManager.GetString("DataTableBase_FirstRowHeader", resourceCulture);
+                return ResourceManager.GetString("DataTableBase_HeaderIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Zero-based index of the header row: 0 = first row, 1 = second row. Empty rows count toward the index. Ignored when Use header is disabled. ähnelt.
+        /// </summary>
+        public static string DataTableBase_HeaderIndex_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_HeaderIndex_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use header ähnelt.
+        /// </summary>
+        public static string DataTableBase_UseHeader
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_UseHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use the selected header row for column names. Rows up to and including the header are skipped. A completely empty header row is an error. ähnelt.
+        /// </summary>
+        public static string DataTableBase_UseHeader_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("DataTableBase_UseHeader_Tooltip", resourceCulture);
             }
         }
         
@@ -10383,12 +10460,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The input directory or one of its files is not writable:        ///
-        ///        ///
-        ///{0}        ///
-        ///        ///
-        ///        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die The input directory or one of its files is not writable:
+        ///
+        ///{0}
+        ///
+        ///
+        ///
         ///Check your write permissions and any read-only protection, or choose a writable input directory. ähnelt.
         /// </summary>
         public static string InputFileMaterializationException_AccessDenied
@@ -10400,12 +10477,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die There is not enough space to prepare the input files:        ///
-        ///        ///
-        ///{0}        ///
-        ///        ///
-        ///        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die There is not enough space to prepare the input files:
+        ///
+        ///{0}
+        ///
+        ///
+        ///
         ///Free up space on the target drive or choose another input directory. ähnelt.
         /// </summary>
         public static string InputFileMaterializationException_DiskFull
@@ -10417,12 +10494,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die An input file is locked by another application:        ///
-        ///        ///
-        ///{0}        ///
-        ///        ///
-        ///        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die An input file is locked by another application:
+        ///
+        ///{0}
+        ///
+        ///
+        ///
         ///Close applications using these files (for example Excel), then try again. ähnelt.
         /// </summary>
         public static string InputFileMaterializationException_FileInUse
@@ -10434,12 +10511,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The configured input path is invalid or too long:        ///
-        ///        ///
-        ///{0}        ///
-        ///        ///
-        ///        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die The configured input path is invalid or too long:
+        ///
+        ///{0}
+        ///
+        ///
+        ///
         ///Check the path and make sure the target drive is available. ähnelt.
         /// </summary>
         public static string InputFileMaterializationException_InvalidPath
@@ -10451,12 +10528,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The input files could not be materialized:        ///
-        ///        ///
-        ///{0}        ///
-        ///        ///
-        ///        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die The input files could not be materialized:
+        ///
+        ///{0}
+        ///
+        ///
+        ///
         ///Make sure the directory is available and writable, there is enough free disk space, and any linked input templates are accessible. ähnelt.
         /// </summary>
         public static string InputFileMaterializationException_MaterializationFailed
@@ -10930,21 +11007,21 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die JPath examples:        ///
-        ///        ///
-        ///- `$` selects the root content; items of a selected array are returned individually.        ///
-        ///        ///
-        ///- `$[*].id` selects the id values of all objects in a root array.        ///
-        ///        ///
-        ///- `$.participant.name` selects a single property value.        ///
-        ///        ///
-        ///- `$.participant.addresses` selects the address array.        ///
-        ///        ///
-        ///- `$.participant.addresses[0].Street` selects the street of the first address.        ///
-        ///        ///
-        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)]` selects address objects whose Country is Germany.        ///
-        ///        ///
-        ///- `$.addresses[?(@.Country  [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die JPath examples:
+        ///
+        ///- `$` selects the root content; items of a selected array are returned individually.
+        ///
+        ///- `$[*].id` selects the id values of all objects in a root array.
+        ///
+        ///- `$.participant.name` selects a single property value.
+        ///
+        ///- `$.participant.addresses` selects the address array.
+        ///
+        ///- `$.participant.addresses[0].Street` selects the street of the first address.
+        ///
+        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)]` selects address objects whose Country is Germany.
+        ///
+        ///- `$.addresses[?(@.Country == &apos;Germany&apos;)].Street` selec [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string JPathSelectorFlowBlock_SpecialExplanation_PathExamples
         {
@@ -13551,12 +13628,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Selects the ONNX execution provider for the entire application process.        ///
-        ///        ///
-        ///The value is read from the global option AI.Onnx.Provider.        ///
-        ///        ///
-        ///Supported values: Default (CPU), CUDA, DirectML, OpenVINO.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selects the ONNX execution provider for the entire application process.
+        ///
+        ///The value is read from the global option AI.Onnx.Provider.
+        ///
+        ///Supported values: Default (CPU), CUDA, DirectML, OpenVINO.
+        ///
         ///Note: Once a provider is loaded, switching providers within the same process is not supported. Restart the application after changing this option. ähnelt.
         /// </summary>
         public static string OnnxBaseFlowBlock_AiExecutionProvider_Tooltip
@@ -15977,6 +16054,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die ONNX functionality is unavailable in the portable edition. Use the installed FlowBlox edition for local ONNX features. ähnelt.
+        /// </summary>
+        public static string Portable_OnnxUnavailable
+        {
+            get
+            {
+                return ResourceManager.GetString("Portable_OnnxUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The execution was terminated by the user. ähnelt.
         /// </summary>
         public static string ProjectExecutions_ProcessTerminated
@@ -16252,8 +16340,8 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die :::text {0}        ///
-        ///Local working - Project Space: {1}        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die :::text {0}
+        ///Local working - Project Space: {1}
         ///::: ähnelt.
         /// </summary>
         public static string ProjectState_ChoiceStatus
@@ -16287,12 +16375,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Local: {0}        ///
-        ///Project Space: {1}        ///
-        ///Saved revision: {2}        ///
-        ///Observed revision: {3}        ///
-        ///Saved server time: {4}        ///
-        ///Last checked: {5}        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local: {0}
+        ///Project Space: {1}
+        ///Saved revision: {2}
+        ///Observed revision: {3}
+        ///Saved server time: {4}
+        ///Last checked: {5}
         ///Comparison: {6} ähnelt.
         /// </summary>
         public static string ProjectState_Details
@@ -16667,17 +16755,19 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The target flow block itself is executed again, followed by its regular execution path. No fields are transferred. The target must already lie on the incoming execution path.$$CONTINUE$$        ///
-        ///        ///
-        ///        ///
-        ///        ///
-        ///Example of a delayed retry:        ///
-        ///        ///
-        ///- Execute a database query and check its result.        ///
-        ///        ///
-        ///- If no result is available: execute Index and check whether Index &lt; RetryLimit. Only then execute Delay -&gt; Recursive call with the database query as its target.        ///
-        ///        ///
-        ///- As soon as a result is available, continue along the regul [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die The target flow block itself is executed again, followed by its regular execution path. No fields are transferred. The target must already lie on the incoming execution path.$$CONTINUE$$
+        ///
+        ///
+        ///
+        ///Example of a delayed retry:
+        ///
+        ///- Execute a database query and check its result.
+        ///
+        ///- If no result is available: execute Index and check whether Index &lt; RetryLimit. Only then execute Delay -&gt; Recursive call with the database query as its target.
+        ///
+        ///- As soon as a result is available, continue along the regular success branch.
+        ///
+        /// [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string RecursiveCallFlowBlock_SpecialExplanation_TargetInvocation
         {
@@ -16992,6 +17082,72 @@ namespace FlowBlox.Core
             get
             {
                 return ResourceManager.GetString("ResultFieldByEnumValue_ObjectDisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Web browser ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_AssociatedWebBrowser
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_AssociatedWebBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Existing browser session to read. If unassigned, uses the preceding WebBrowser block on the flow path. Does not open or reload a page and does not wait for DOM changes. Pass the result field to subsequent HTML processing blocks. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_AssociatedWebBrowser_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_AssociatedWebBrowser_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Reads the current full HTML document from an existing browser session without navigation or interaction. Use after a delay or manual user interaction; each execution produces a fresh snapshot in the result field. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Retrieve DOM ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Waiting time (ms) ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_WaitingTimeMilliseconds
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_WaitingTimeMilliseconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Time to wait before reading the current DOM, for example 8000 ms for dynamic pages or manual interaction. Set to 0 for an immediate snapshot. This is a fixed delay, not a check for page readiness. ähnelt.
+        /// </summary>
+        public static string RetrieveDOMFlowBlock_WaitingTimeMilliseconds_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("RetrieveDOMFlowBlock_WaitingTimeMilliseconds_Tooltip", resourceCulture);
             }
         }
         
@@ -21462,6 +21618,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Clear content ähnelt.
+        /// </summary>
+        public static string WebBrowserEventTypes_Clear
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserEventTypes_Clear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Click ähnelt.
         /// </summary>
         public static string WebBrowserEventTypes_Click
@@ -21594,6 +21761,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die DOM retrieval waiting time (ms) ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Additional wait after page readiness and before reading the DOM, in milliseconds. Default: 0 (no additional wait). For example, 2000 waits two seconds for asynchronous content. ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_DOMRetrievalWaitingTimeMilliseconds_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Advanced settings ähnelt.
         /// </summary>
         public static string WebBrowserFlowBlock_Groups_Advanced
@@ -21693,8 +21882,8 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Chrome is preconfigured by default. To use a different browser, adjust the options &quot;WebBrowser.ServiceName&quot; and &quot;WebBrowser.ServiceSettings&quot; under Options.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Chrome is preconfigured by default. To use a different browser, adjust the options &quot;WebBrowser.ServiceName&quot; and &quot;WebBrowser.ServiceSettings&quot; under Options.
+        ///
         ///Ensure Selenium is installed and configured correctly (Chrome setup: https://www.selenium.dev/documentation/webdriver/browsers/chrome/). ähnelt.
         /// </summary>
         public static string WebBrowserFlowBlock_SpecialExplanation_BrowserConfiguration
@@ -21717,6 +21906,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The browser waits for document.readyState to be complete and for the document body to exist. Pages may still load content asynchronously afterward. Set a positive DOM retrieval waiting time to delay reading the DOM. Default: 0 ms. This fixed delay does not check whether asynchronous loading has finished. ähnelt.
+        /// </summary>
+        public static string WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime
+        {
+            get
+            {
+                return ResourceManager.GetString("WebBrowserFlowBlock_SpecialExplanation_DOMRetrievalWaitingTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die This flow block manages an internal web browser instance. The managed instance can be used by other flow blocks. ähnelt.
         /// </summary>
         public static string WebBrowserFlowBlock_SpecialExplanation_ManagedResource
@@ -21728,8 +21928,8 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die After successfully opening the URL, the current DOM content is written to the result field.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die After successfully opening the URL, the current DOM content is written to the result field.
+        ///
         ///If opening the URL fails, an empty text value is written to the result field. ähnelt.
         /// </summary>
         public static string WebBrowserFlowBlock_SpecialExplanation_ResultBehavior
@@ -22115,6 +22315,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Clear existing content ähnelt.
+        /// </summary>
+        public static string WebEventFlowBlock_ClearExistingContent
+        {
+            get
+            {
+                return ResourceManager.GetString("WebEventFlowBlock_ClearExistingContent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die For Enter actions, clear the selected editable element before entering the new text. Supports text inputs, textareas and contenteditable elements. Disabled by default to append text. ähnelt.
+        /// </summary>
+        public static string WebEventFlowBlock_ClearExistingContent_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("WebEventFlowBlock_ClearExistingContent_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Special mode: clone tab ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_CloneTab
@@ -22247,20 +22469,20 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Best practice: extract links, then open links.$$CONTINUE$$        ///
-        ///        ///
-        ///- Web-Selector: collect target href values.        ///
-        ///        ///
-        ///- Web-Event (Switch to URL): iterate collected URLs.        ///
-        ///        ///
-        ///- Then run detail/download actions on the opened page.        ///
-        ///        ///
-        ///        ///
-        ///        ///
-        ///Benefit:        ///
-        ///        ///
-        ///- Iteration is based on stable URL values (not DOM element handles).        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Best practice: extract links, then open links.$$CONTINUE$$
+        ///
+        ///- Web-Selector: collect target href values.
+        ///
+        ///- Web-Event (Switch to URL): iterate collected URLs.
+        ///
+        ///- Then run detail/download actions on the opened page.
+        ///
+        ///
+        ///
+        ///Benefit:
+        ///
+        ///- Iteration is based on stable URL values (not DOM element handles).
+        ///
         ///- This avoids stale-element issues after navigation/re-render. ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_BestPractice_LinkExtractionAndSwitch
@@ -22272,17 +22494,21 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Best practice for links across multiple pages:        ///
-        ///        ///
-        ///- Step 1: Web-Event (search/submit) -&gt; Web-Selector (collect target links)        ///
-        ///        ///
-        ///- Step 2: From the paging path, use a Web-Selector to check for the next-page element -&gt; Web-Event (click next page)        ///
-        ///        ///
-        ///- Step 3: Web-Event (click next page) -&gt; Injection back to the search/submit result flow block; map the current DOM content to its result field. Injection then resumes at the target&apos;s successors.$$CONTINUE$$        ///
-        ///        ///
-        ///        ///
-        ///        ///
-        ///Repeat until no next-page element is av [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Best practice for links across multiple pages:
+        ///
+        ///- Step 1: Web-Event (search/submit) -&gt; Web-Selector (collect target links)
+        ///
+        ///- Step 2: From the paging path, use a Web-Selector to check for the next-page element -&gt; Web-Event (click next page)
+        ///
+        ///- Step 3: Web-Event (click next page) -&gt; Injection back to the search/submit result flow block; map the current DOM content to its result field. Injection then resumes at the target&apos;s successors.$$CONTINUE$$
+        ///
+        ///
+        ///
+        ///Repeat until no next-page element is available.
+        ///
+        ///
+        ///
+        ///Do/Don&apos;t [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_BestPractice_MultiPageLinkExtraction
         {
@@ -22293,12 +22519,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Hints for event: ClickAll$$CONTINUE$$        ///
-        ///        ///
-        ///- Executes all matching clicks in sequence.        ///
-        ///        ///
-        ///- Does not create a separate result iteration for each clicked element.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Hints for event: ClickAll$$CONTINUE$$
+        ///
+        ///- Executes all matching clicks in sequence.
+        ///
+        ///- Does not create a separate result iteration for each clicked element.
+        ///
         ///- Writes one DOM result only after all clicks have finished. ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_EventType_ClickAll
@@ -22310,12 +22536,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Hints for event: UpdateDOM$$CONTINUE$$        ///
-        ///        ///
-        ///- Replaces the DOM content of the element resolved by XPath or CSS selector.        ///
-        ///        ///
-        ///- Uses the input text as the new DOM content.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Hints for event: UpdateDOM$$CONTINUE$$
+        ///
+        ///- Replaces the DOM content of the element resolved by XPath or CSS selector.
+        ///
+        ///- Uses the input text as the new DOM content.
+        ///
         ///- This is intended for controlled DOM manipulation before subsequent web actions or selectors run. ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_EventType_UpdateDOM
@@ -22327,8 +22553,8 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die After a successful web action, the current DOM content is written to the result field.        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die After a successful web action, the current DOM content is written to the result field.
+        ///
         ///If a web action fails, an empty text value is written to the result field, for example when no DOM element is found for an XPath or CSS selector. ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_ResultBehavior
@@ -22340,12 +22566,12 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Troubleshooting: DOM unchanged after a successful web action? Check browser-owned dialogs and asynchronous page updates.$$CONTINUE$$        ///
-        ///        ///
-        ///- Browser-owned dialogs, such as a password leak warning after login, can block input even when Selenium reports click success.        ///
-        ///- FlowBlox disables Chrome password manager prompts and leak checks by default. Enabling them can restore this interference.        ///
-        ///- For asynchronous page updates, configure WaitingTimeAfterExecution and verify the expected content.        ///
-        ///- The AI Assi [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Troubleshooting: DOM unchanged after a successful web action? Check browser-owned dialogs and asynchronous page updates.$$CONTINUE$$
+        ///
+        ///- Browser-owned dialogs, such as a password leak warning after login, can block input even when Selenium reports click success.
+        ///- FlowBlox disables Chrome password manager prompts and leak checks by default. Enabling them can restore this interference.
+        ///- For asynchronous page updates, configure WaitingTimeAfterExecution and verify the expected content.
+        ///- The AI Assistant can  [Rest der Zeichenfolge wurde abgeschnitten]&quot;; ähnelt.
         /// </summary>
         public static string WebEventFlowBlock_SpecialExplanation_Troubleshooting_UnchangedDom
         {
@@ -23885,10 +24111,10 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Name of the XML node to create or update, e.g. participant.        ///
-        ///        ///
-        ///Optionally, a single-level XPath expression with attribute filter can be used, e.g. participant[@id=&apos;1&apos;].        ///
-        ///        ///
+        ///   Sucht eine lokalisierte Zeichenfolge, die Name of the XML node to create or update, e.g. participant.
+        ///
+        ///Optionally, a single-level XPath expression with attribute filter can be used, e.g. participant[@id=&apos;1&apos;].
+        ///
         ///Multi-level XPath expressions are not allowed here. ähnelt.
         /// </summary>
         public static string XmlDocumentNodeWriterFlowBlock_NodeName_Tooltip

@@ -83,6 +83,16 @@ Production credentials are excluded from source control and release packages.
 Short long-polling requests with backoff avoid WebSocket requirements on PHP hosting.
 The local worker can start offline; dashboard and relay connection states are displayed separately.
 
+Alexa connection controls are hidden until `index.php?route=health` returns an HTTP success response.
+Set the endpoint through `Api.SkillServiceBaseUrl` in FlowBlox options, then restart the WebServer.
+The option is initially populated with `https://www.flowblox.net/skill-api/`; missing, blank or invalid values
+are configuration errors, with no runtime fallback. The connection page displays this centrally configured endpoint.
+Existing installation credentials remain bound to their registered endpoint; disconnect before changing the option.
+No `UP`/`DOWN` response body is required. Network failures, timeouts and HTTP errors leave the feature unavailable
+without an error dialog or startup failure. The desktop rechecks before opening the connection page.
+Health requests have a three-second timeout and their result is cached for 30 seconds; user actions request a fresh check.
+The worker waits without polling while no installation is configured and skips job polling while the API is unavailable.
+
 ## Implementation plan
 
 1. Document the architecture and contract; inspect existing PHP API and .NET client conventions.

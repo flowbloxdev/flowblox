@@ -12,6 +12,15 @@ public static class DashboardEndpoints
 
     public static void MapDashboardEndpoints(this WebApplication app)
     {
+        app.MapGet("/api/speech/available", async (HttpContext context, SpeechConnectionService connection) =>
+        {
+            var address = context.Connection.RemoteIpAddress;
+            if (address == null || !System.Net.IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address))
+                return Results.NotFound();
+
+            var forceRefresh = string.Equals(context.Request.Query["refresh"], "true", StringComparison.Ordinal);
+            return Results.Json(await connection.IsAvailableAsync(context.RequestAborted, forceRefresh));
+        });
         app.MapPost("/session/login", LoginAsync).RequireRateLimiting("login");
         app.MapPost("/session/logout", async (HttpContext context, IAntiforgery antiforgery, WebSessions sessions) =>
         {

@@ -25,7 +25,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
 
             parameters = new Dictionary<string, object>();
             int index = 0;
-            foreach (var field in fields)
+            foreach (var field in fields
+                .OrderByDescending(field => field.FullyQualifiedName.Length))
             {
                 if (!expression.Contains(field.FullyQualifiedName))
                     continue;

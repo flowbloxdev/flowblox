@@ -17,9 +17,11 @@ public sealed class SpeechQueueWorker(
         {
             try
             {
-                if (!connection.Configured)
+                await connection.WaitUntilConfiguredAsync(stoppingToken);
+                if (!await connection.IsAvailableAsync(stoppingToken))
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                    connection.Connected = false;
+                    await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
                     continue;
                 }
                 var client = connection.CreateClient();

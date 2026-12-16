@@ -102,6 +102,8 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
 
     private OnnxEmbeddingModel GetModel()
     {
+        OnnxAvailability.EnsureAvailable();
+
         var modelFolder = this.Resolve(provider => provider.ModelFolder, required: true);
         if (_runtime == null)
             throw new InvalidOperationException("Start the runtime before using local ONNX embeddings.");

@@ -13,6 +13,9 @@ public static class InstallerUpdateDownloadService
         string directory,
         CancellationToken cancellationToken = default)
     {
+        if (!Services.ApplicationStateService.Current.SupportsInstallerUpdates)
+            throw new InvalidOperationException("Installer updates are unavailable in the portable package.");
+
         cancellationToken.ThrowIfCancellationRequested();
         directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
         Directory.CreateDirectory(directory);

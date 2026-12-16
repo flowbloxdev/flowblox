@@ -169,7 +169,8 @@ namespace FlowBlox.Core.Models.Generators
                     $"AI property generation failed for \"{Source?.Name}\".{Environment.NewLine}" +
                     $"Provider: {Provider?.Name ?? "n/a"} ({Provider?.ProviderType ?? "n/a"}){Environment.NewLine}" +
                     $"Error: {response.Error ?? "n/a"}",
-                    FlowBloxLogLevel.Error);
+                    FlowBloxLogLevel.Error,
+                    response.Exception);
                 return null;
             }
 
@@ -352,7 +353,7 @@ namespace FlowBlox.Core.Models.Generators
                     {
                         foreach (var condition in config.ExpectationConditions)
                         {
-                            var targetText = condition.ExpectationConditionTarget.ToString();
+                            var targetText = condition.ExpectationConditionTarget.GetDisplayName();
                             if (condition.ExpectationConditionTarget == ExpectationConditionTarget.ValueAtIndex)
                             {
                                 targetText = $"{targetText}({condition.Index})";
@@ -363,7 +364,7 @@ namespace FlowBlox.Core.Models.Generators
                                 hasAnyExpectationAnchor = true;
                             }
 
-                            sb.AppendLine($"{targetText} {condition.Operator} {condition.Value}");
+                            sb.AppendLine($"{targetText} {condition.DisplayName}");
                         }
                     }
 

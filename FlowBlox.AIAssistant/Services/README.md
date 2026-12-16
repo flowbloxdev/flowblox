@@ -61,7 +61,10 @@ The default round limit is 100.
 
 The service builds the main system instruction and a session bootstrap from the
 [prompt catalog](AssistantPromptCatalog.cs) and embedded prompt templates. The
-bootstrap contains the tool catalog, bootstrap contracts, workflow rules, type-alias guidance, and
+system instruction includes a compact capability hint in portable builds: local ONNX
+FlowBlocks and embeddings cannot execute; remote AI remains available. This comes from
+`ApplicationStateService` and remains stable for the process, without adding runtime messages.
+The bootstrap contains the tool catalog, bootstrap contracts, workflow rules, type-alias guidance, and
 routing information for additional explanations. Explanations designated as initial
 guidance are included directly in that bootstrap; they do not need a tool round to
 load them.

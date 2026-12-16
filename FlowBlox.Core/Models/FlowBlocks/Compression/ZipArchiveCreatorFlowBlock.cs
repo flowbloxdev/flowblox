@@ -74,8 +74,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Compression
                 }
                 catch (Exception e)
                 {
-                    runtime.Report(e.ToString());
-                    CreateNotification(runtime, ZipArchiveCreatorNotifications.FailedToCreateArchive);
+                    ReportNotificationDetails(runtime, ZipArchiveCreatorNotifications.FailedToCreateArchive, "Failed to create the ZIP archive.", e);
+                    CreateNotification(runtime, ZipArchiveCreatorNotifications.FailedToCreateArchive, report: false);
                     GenerateResult(runtime);
                 }
             });

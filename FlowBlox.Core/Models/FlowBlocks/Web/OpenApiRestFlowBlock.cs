@@ -336,8 +336,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
             }
             if ((FailOnHttpError || Paginate) && (result.StatusCode < 200 || result.StatusCode >= 300))
             {
-                CreateNotification(runtime, OpenApiRestNotifications.RequestFailed);
-                runtime.Report($"OpenAPI request failed with HTTP status {result.StatusCode}.", FlowBloxLogLevel.Error);
+                CreateNotification(runtime, OpenApiRestNotifications.RequestFailed, report: false);
+                ReportNotificationDetails(runtime, OpenApiRestNotifications.RequestFailed,
+                    $"OpenAPI request failed with HTTP status {result.StatusCode}.");
                 runtime.Aborted = true;
                 GenerateResult(runtime);
                 return;

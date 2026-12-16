@@ -242,6 +242,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
+            FlowBlox.Core.Util.LocalAI.OnnxAvailability.EnsureAvailable(this, runtime, OnnxRuntimeGenAiNotifications.PortableUnavailable);
+
             var modelFolder = ResolveModelFolder();
             if (string.IsNullOrWhiteSpace(modelFolder))
                 throw new InvalidOperationException("ONNX Runtime GenAI initialization failed: ModelFolder is null or empty.");
@@ -566,6 +568,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [FlowBloxNotification(NotificationType = NotificationType.Error)]
         [Display(Name = "Context window exceeded")]
-        ContextWindowExceeded
+        ContextWindowExceeded,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "ONNX unavailable in portable")]
+        PortableUnavailable
     }
 }

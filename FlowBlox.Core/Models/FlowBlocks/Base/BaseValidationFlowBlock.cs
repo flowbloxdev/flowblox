@@ -93,10 +93,15 @@ public abstract class BaseValidationFlowBlock : BaseResultFlowBlock
 
             if (!valid)
             {
-                if (logLevel.HasValue)
-                    runtime.Report(message, logLevel.Value);
                 if (notification != null)
-                    CreateNotification(runtime, notification);
+                {
+                    ReportNotificationDetails(runtime, notification, message);
+                    CreateNotification(runtime, notification, report: false);
+                }
+                else if (logLevel.HasValue)
+                {
+                    runtime.Report(message, logLevel.Value);
+                }
             }
         });
     }
