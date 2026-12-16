@@ -156,6 +156,41 @@ public sealed class VectorStoreTests
     }
 
     [TestMethod]
+    [DataRow("Which records are in the folder `lab notes`?")]
+    [DataRow(@"Welche Einträge stehen im Verzeichnis ""C:\work\lab notes""?")]
+    public async Task ExplicitFolderScopeFiltersWholePathSegmentsBeforeRanking(string question)
+    {
+        await _store.UpsertAsync(@"C:\work\lab notes\one.txt", "One", "TBS lab notes", _embeddings, default);
+        await _store.UpsertAsync(@"C:\work\lab notes\sub\two.txt", "Two", "TBS calibration", _embeddings, default);
+        await _store.UpsertAsync(@"C:\work\lab notes archive\old.txt", "Archive", "TBS lab notes", _embeddings, default);
+        await _store.UpsertAsync(@"C:\work\other\lab notes.txt", "Other", "TBS lab notes", _embeddings, default);
+
+        var matches = _store.Search([1, 0], _embeddings, 8, question: question, contextMode: KnowledgeContextMode.Balanced);
+
+        CollectionAssert.AreEquivalent(
+            new[] { @"C:\work\lab notes\one.txt", @"C:\work\lab notes\sub\two.txt" },
+            matches.Rows.Cast<System.Data.DataRow>().Select(row => (string)row["SourceId"]).ToArray());
+    }
+
+    [TestMethod]
+    public async Task FolderScopeRequiresAnExplicitPathOrAStoredFolderName()
+    {
+        const string labSource = @"C:\work\lab\records.txt";
+        const string otherSource = @"C:\work\other\records.txt";
+        await _store.UpsertAsync(labSource, "Records", "TBS calibration", _embeddings, default);
+
+        var plainWord = _store.Search([1, 0], _embeddings, 8, question: "What is stored in the folder hierarchy?");
+        var missingFolder = _store.Search([1, 0], _embeddings, 8, question: "What is stored in the folder `missing`?");
+        await _store.UpsertAsync(otherSource, "Other records", "TBS history", _embeddings, default);
+        var filteredFolder = _store.Search([1, 0], _embeddings, 8,
+            new HashSet<string> { otherSource }, question: "What is stored in the folder lab?");
+
+        Assert.AreEqual(labSource, plainWord.Rows[0]["SourceId"]);
+        Assert.AreEqual(0, missingFolder.Rows.Count);
+        Assert.AreEqual(0, filteredFolder.Rows.Count);
+    }
+
+    [TestMethod]
     public async Task MinimumSimilarityCanReturnFewerMatchesWithoutDroppingLowScoringNeighbors()
     {
         var content = "TBS RegisterPERSON parameters: " + new string('x', 80) + " COUNTRY and BIRTHDATE required.";
@@ -173,5 +208,29 @@ public sealed class VectorStoreTests
         Assert.AreEqual(0, expanded.Rows[0]["FirstChunkIndex"]);
         Assert.AreEqual(2, expanded.Rows[0]["LastChunkIndex"]);
         Assert.AreEqual(0, _store.Search([0.5f, 0.5f], _embeddings, 8, minimumSimilarity: 0.9).Rows.Count);
+    }
+
+    [TestMethod]
+    public async Task VectorTableAppliesConfiguredRelativeSourceCutoff()
+    {
+        await _store.UpsertAsync("manual", "Manual", "TBS relay calibration procedure", _embeddings, default);
+        await _store.UpsertAsync("notes", "Notes", "TBS workshop collection", _embeddings, default);
+        var table = new VectorTable
+        {
+            Store = _store,
+            Embeddings = _embeddings,
+            Question = "TBS relay calibration",
+            ContextMode = KnowledgeContextMode.Balanced,
+            MinimumRelativeSourceScore = 1
+        };
+
+        var strict = table.Read();
+        table.MinimumRelativeSourceScore = 0;
+        var unfiltered = table.Read();
+
+        Assert.AreEqual("manual", strict.Rows.Cast<System.Data.DataRow>().Single()["SourceId"]);
+        CollectionAssert.AreEquivalent(
+            new[] { "manual", "notes" },
+            unfiltered.Rows.Cast<System.Data.DataRow>().Select(row => (string)row["SourceId"]).ToArray());
     }
 }

@@ -25,6 +25,9 @@ and BM25 relevance of its source document (30%). Identifier tokenization retains
 component words. When no query terms match, ranking falls back to cosine similarity. `Score` remains the
 matched chunk's cosine similarity; hybrid ordering can therefore differ from descending `Score` order.
 Expanded results additionally expose `RetrievalScore`, `FirstChunkIndex` and `LastChunkIndex` for diagnostics.
+When lexical evidence is available, each source is compared using its highest-scoring passage. Sources below
+the configured fraction of the best hybrid score are excluded. Passages from retained sources still compete for the context
+budget. Vector-only ranking remains available when the question has no lexical matches.
 
 Each passage includes the preceding chunk and following contiguous chunks of the same source and profile,
 within the mode's character target. The original matched chunk is never truncated. Stored overlap is removed
@@ -43,14 +46,25 @@ for compatibility; knowledge-answering flows can explicitly select `Balanced` an
 preserves the unfiltered behavior. Neighbors may score below the threshold because they provide context rather
 than independent matches. A fixed high threshold is unsuitable without calibration: correct detail passages
 can have lower similarity than unrelated prose about the requested output format.
+
+`MinimumRelativeSourceScore` is a field-bindable `VectorTable` setting for expanded context. When hybrid
+scores are available, a source must reach this fraction of the strongest passage score with its own best
+passage. The default is `0.75`, and `0` disables the relative cutoff. Existing flows use the default unless
+the table configures another value or binds the property to a flow input.
 Small embedding windows are useful search units but are not necessarily sufficient answer context, especially
 for tables and schemas. Context expansion cannot recover text missing from conversion or guarantee completeness
 when the relevant section was not retrieved.
 
 `SourceFilter` is optional. When configured, it accepts an `IReadableTable`; `SourceIdColumn`
 selects the column containing allowed source IDs and defaults to `SourceId`. Empty filter results
-allow no sources. Without a filter, retrieval searches the stored collection/profile without an
-additional source-ID restriction. Filtering results does not delete stored documents.
+allow no sources. A question that explicitly names a folder, such as `in the folder "Project Notes"` or
+`im Ordner Projektunterlagen`, also limits retrieval to that folder and its descendants. Folder names match
+complete path components of stored source IDs. This scope intersects any configured source filter and the
+  cosine threshold still applies. Scoped searches skip the relative source cutoff to preserve coverage within
+  the requested folder. A single unquoted word is treated as a folder name only when it matches a stored
+  directory. Use quotes or a path to explicitly scope a search to a folder with no indexed sources.
+  Without a source filter or folder scope, retrieval searches the stored collection/profile. Filtering results
+  does not delete stored documents.
 
 These components can be composed with existing readers, converters and collectors without depending
 on a particular local or Project Space project.

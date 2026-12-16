@@ -74,6 +74,43 @@ public sealed class KnowledgeContextRetrievalTests
     }
 
     [TestMethod]
+    public void HybridSearchDropsWeakSourcesAndKeepsNeighborsOfTheWinningPassage()
+    {
+        var chunks = new[]
+        {
+            Chunk("manual", 0, "Request format: <RegisterDevice>", 0.1, false),
+            Chunk("manual", 1, "<SerialNumber>value</SerialNumber>", 0.8),
+            Chunk("manual", 2, "<Location>value</Location></RegisterDevice>", 0.1, false),
+            Chunk("pricing", 0, "Discover service pricing and device offers.", 0.75),
+            Chunk("designer", 0, "Use the designer to enter XML properties.", 0.72)
+        };
+
+        var result = KnowledgeContextRetrieval.Search(
+            chunks, "RegisterDevice request XML format", 100, KnowledgeContextMode.Balanced, 0, default);
+
+        var passage = result.Single();
+        Assert.AreEqual("manual", passage.Match.SourceId);
+        StringAssert.Contains(passage.Text, "<RegisterDevice>");
+        StringAssert.Contains(passage.Text, "</RegisterDevice>");
+    }
+
+    [TestMethod]
+    public void HybridSearchKeepsIndependentSourcesForTwoNamedSubjects()
+    {
+        var chunks = new[]
+        {
+            Chunk("north", 0, "Northline calibration interval: 30 days.", 0.62),
+            Chunk("south", 0, "Southline calibration interval: 60 days.", 0.52),
+            Chunk("other", 0, "How to complete and submit the calibration form.", 0.66)
+        };
+
+        var result = KnowledgeContextRetrieval.Search(
+            chunks, "Calibration interval for Northline and Southline", 8, KnowledgeContextMode.Balanced, 0, default);
+
+        CollectionAssert.AreEquivalent(new[] { "north", "south" }, result.Select(passage => passage.Match.SourceId).ToArray());
+    }
+
+    [TestMethod]
     public void CompactModeLimitsNeighborsWithoutTruncatingMatchedChunk()
     {
         var chunks = new[]

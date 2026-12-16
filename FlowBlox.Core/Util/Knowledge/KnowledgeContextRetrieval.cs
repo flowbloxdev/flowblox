@@ -6,6 +6,8 @@ namespace FlowBlox.Core.Util.Knowledge;
 
 internal static class KnowledgeContextRetrieval
 {
+    internal const double DefaultMinimumRelativeSourceScore = 0.75;
+
     private static readonly HashSet<string> StopWords = new(
         ("a an the how can i to of for from with and or is are please show me create example examples "
         + "hey kannst du mir mal ein eine einen einer eines einem beispiel beispiele erstellen wie ich nun "
@@ -19,7 +21,8 @@ internal static class KnowledgeContextRetrieval
         KnowledgeContextMode mode,
         int maximumOverlap,
         CancellationToken cancellationToken,
-        int maxContextCharacters = 16000)
+        int maxContextCharacters = 16000,
+        double minimumRelativeSourceScore = DefaultMinimumRelativeSourceScore)
     {
         var maximum = mode switch
         {
@@ -54,16 +57,28 @@ internal static class KnowledgeContextRetrieval
         var documentScores = ScoreTerms(sourceIds.Select(source => documents[source]).ToArray(), terms);
         var maximumLexical = lexicalScores.DefaultIfEmpty().Max();
         var maximumDocument = documentScores.DefaultIfEmpty().Max();
+        var useHybridScore = maximumLexical > 0 && maximumDocument > 0;
         var sourceScores = sourceIds.Select((source, index) => (source, index))
             .ToDictionary(item => item.source, item => documentScores[item.index], StringComparer.Ordinal);
         for (var index = 0; index < passages.Count; index++)
         {
             var passage = passages[index];
-            passage.RankScore = maximumLexical > 0 && maximumDocument > 0
+            passage.RankScore = useHybridScore
                 ? 0.4 * passage.Match.Similarity
                     + 0.3 * lexicalScores[index] / maximumLexical
                     + 0.3 * sourceScores[passage.Match.SourceId] / maximumDocument
                 : passage.Match.Similarity;
+        }
+
+        if (minimumRelativeSourceScore > 0 && useHybridScore)
+        {
+            // Compare sources by their strongest passage so weaker neighbors in a relevant source remain available.
+            var bestScore = passages.Max(passage => passage.RankScore);
+            var minimumScore = Math.Min(bestScore, bestScore * minimumRelativeSourceScore);
+            var relevantSources = passages.Where(passage => passage.RankScore >= minimumScore)
+                .Select(passage => passage.Match.SourceId)
+                .ToHashSet(StringComparer.Ordinal);
+            passages.RemoveAll(passage => !relevantSources.Contains(passage.Match.SourceId));
         }
 
         var selected = new List<KnowledgeSearchPassage>();

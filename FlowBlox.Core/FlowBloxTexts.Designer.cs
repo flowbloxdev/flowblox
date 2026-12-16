@@ -21462,6 +21462,28 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum relative source score ähnelt.
+        /// </summary>
+        public static string VectorTable_MinimumRelativeSourceScore
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MinimumRelativeSourceScore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff. Searches scoped to a folder skip the cutoff. ähnelt.
+        /// </summary>
+        public static string VectorTable_MinimumRelativeSourceScore_Tooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("VectorTable_MinimumRelativeSourceScore_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Minimum similarity ähnelt.
         /// </summary>
         public static string VectorTable_MinimumSimilarity

@@ -146,21 +146,39 @@ public class VectorStore : ManagedObject, IValidatableObject
         string? question = null,
         KnowledgeContextMode contextMode = KnowledgeContextMode.MatchOnly,
         double? minimumSimilarity = null,
-        int maxContextCharacters = 16000)
+        int maxContextCharacters = 16000,
+        double minimumRelativeSourceScore = KnowledgeContextRetrieval.DefaultMinimumRelativeSourceScore)
     {
         VectorMath.Validate(query);
         ArgumentOutOfRangeException.ThrowIfLessThan(topK, 1);
         var collection = this.Resolve(store => store.Collection, required: true);
         var profile = GetProfile(embeddings, this.Resolve(store => store.ChunkSize), this.Resolve(store => store.ChunkOverlap));
+        using var connection = Open();
+        var sourceScope = KnowledgeSourceScope.FromQuestion(question);
+        if (sourceScope != null)
+        {
+            var scopedSources = ResolveScopedSources(connection, collection, profile, sourceScope, cancellationToken);
+            if (scopedSources.Count > 0 || sourceScope.IsExplicitPath)
+            {
+                if (activeSources != null)
+                    scopedSources.RemoveWhere(source => !activeSources.Contains(source));
+                activeSources = scopedSources;
+            }
+            else
+            {
+                // A plain word after "folder" can be part of the question rather than a folder name.
+                sourceScope = null;
+            }
+        }
+
         IReadOnlyList<VectorSearchMatch>? remoteMatches = null;
-        if (IsRemote())
+        if (IsRemote() && activeSources?.Count != 0)
         {
             using var remote = CreateRemoteIndex();
             var candidates = contextMode == KnowledgeContextMode.MatchOnly ? topK : Math.Min(1000, topK * 16);
             remoteMatches = remote.SearchAsync(query, profile, candidates, activeSources, cancellationToken).GetAwaiter().GetResult();
         }
 
-        using var connection = Open();
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT c.source_id, c.title, c.chunk_index, c.content, c.vector, s.content_hash
@@ -218,7 +236,8 @@ public class VectorStore : ManagedObject, IValidatableObject
             result.Columns.Add("FirstChunkIndex", typeof(int));
             result.Columns.Add("LastChunkIndex", typeof(int));
             foreach (var passage in KnowledgeContextRetrieval.Search(
-                contextChunks, question!, topK, contextMode, overlap, cancellationToken, maxContextCharacters))
+                contextChunks, question!, topK, contextMode, overlap, cancellationToken, maxContextCharacters,
+                minimumRelativeSourceScore: sourceScope == null ? minimumRelativeSourceScore : 0))
             {
                 result.Rows.Add(
                     passage.Match.SourceId,
@@ -238,6 +257,32 @@ public class VectorStore : ManagedObject, IValidatableObject
             result.Rows.Add(row.Element);
 
         return result;
+    }
+
+    private static HashSet<string> ResolveScopedSources(
+        SqliteConnection connection,
+        string collection,
+        string profile,
+        KnowledgeSourceScope scope,
+        CancellationToken cancellationToken)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT source_id FROM knowledge_sources WHERE collection=$collection AND profile=$profile
+            """;
+        command.Parameters.AddWithValue("$collection", collection);
+        command.Parameters.AddWithValue("$profile", profile);
+        using var reader = command.ExecuteReader();
+        var sources = new HashSet<string>(StringComparer.Ordinal);
+        while (reader.Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var sourceId = reader.GetString(0);
+            if (scope.Contains(sourceId))
+                sources.Add(sourceId);
+        }
+
+        return sources;
     }
 
     public DataTable GetSources(TextEmbeddingProviderBase embeddings)

@@ -101,17 +101,6 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Button_Save", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die {0} (default) ähnelt.
-        /// </summary>
-        public static string Choice_Default
-        {
-            get
-            {
-                return ResourceManager.GetString("Choice_Default", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Manage ähnelt.

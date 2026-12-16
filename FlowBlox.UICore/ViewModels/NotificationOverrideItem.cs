@@ -18,10 +18,9 @@ public class NotificationOverrideItem : INotifyPropertyChanged
         DefaultNotificationType = defaultType;
         _selectedNotificationType = selectedType;
         var defaultIcon = new UIIconDefinition(typeof(FlowBloxIcons), nameof(FlowBloxIcons.cog_outline), "#708F9A", 16);
-        var defaultFormat = Text("Choice_Default");
         NotificationTypeChoices = Enum.GetValues<NotificationType>()
             .Select(type => new SelectionDropDown.Item(
-                type == defaultType ? string.Format(defaultFormat, type.GetDisplayName()) : type.GetDisplayName(),
+                type.GetDisplayName(),
                 type,
                 null,
                 icon: type == defaultType ? defaultIcon : default,
