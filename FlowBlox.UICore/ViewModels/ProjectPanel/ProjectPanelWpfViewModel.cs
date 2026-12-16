@@ -63,7 +63,6 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         private readonly List<BaseFlowBlock> _copiedFlowBlocks = new();
         private readonly Dictionary<FlowBlockNodeViewModel, FlowBloxCreateAction> _pendingInsertedCreateActions = new();
         private readonly Dictionary<FlowBlockNodeViewModel, NodeLayoutSnapshot> _historyActionLayoutSnapshots = new();
-        private readonly Dictionary<FlowBlockNodeViewModel, System.Drawing.Point> _storageLocationSnapshots = new();
         private ProjectChangelist _subscribedChangelist;
 
         public ProjectPanelWpfViewModel()
@@ -116,6 +115,137 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             }
 
             Rebind(FlowBloxProjectManager.Instance.ActiveProject);
+        }
+
+        public bool ShowLocalSaveState
+        {
+            get
+            {
+                if (_project == null)
+                    return false;
+
+                return !string.IsNullOrWhiteSpace(_project.ProjectFilePath)
+                    && _project.State.LocalSaveState != ProjectSaveState.Unknown;
+            }
+        }
+
+        public bool ShowProjectSpaceSaveState
+        {
+            get
+            {
+                if (_project == null || string.IsNullOrWhiteSpace(_project.ProjectSpaceGuid))
+                    return false;
+
+                var state = _project.State;
+                return state.ProjectSpaceSaveState != ProjectSpaceContentState.Unknown
+                    || state.RemoteComparisonState == ProjectRemoteComparisonState.Checking
+                    || state.IsStable;
+            }
+        }
+
+        public bool ShowNewSaveState
+        {
+            get
+            {
+                return _project?.State.IsNewProject == true;
+            }
+        }
+
+        public string LocalSaveText
+        {
+            get
+            {
+                if (_project == null)
+                    return string.Empty;
+
+                return ProjectStatePresentation.SaveText(_project.State.LocalSaveState);
+            }
+        }
+
+        public string ProjectSpaceSaveText
+        {
+            get
+            {
+                if (_project == null)
+                    return string.Empty;
+
+                return ProjectStatePresentation.ProjectSpaceText(
+                    _project.State.ProjectSpaceSaveState,
+                    _project.State.RemoteComparisonState,
+                    _project.State.IsStable);
+            }
+        }
+
+        public string NewSaveColor
+        {
+            get
+            {
+                return ProjectStatePresentation.WarningColor;
+            }
+        }
+
+        public string NewSaveText
+        {
+            get
+            {
+                return ProjectStatePresentation.SaveText(ProjectSaveState.Unsaved);
+            }
+        }
+
+        public string LocalSaveColor
+        {
+            get
+            {
+                return ProjectStatePresentation.SaveColor(
+                    _project?.State.LocalSaveState ?? ProjectSaveState.NotApplicable);
+            }
+        }
+
+        public string ProjectSpaceSaveColor
+        {
+            get
+            {
+                return ProjectStatePresentation.ProjectSpaceColor(
+                    _project?.State.ProjectSpaceSaveState ?? ProjectSpaceContentState.NotApplicable,
+                    _project?.State.RemoteComparisonState ?? ProjectRemoteComparisonState.NotApplicable);
+            }
+        }
+
+        public bool ShowRemoteProgress
+        {
+            get
+            {
+                return _project?.State.RemoteComparisonState == ProjectRemoteComparisonState.Checking;
+            }
+        }
+
+        public string SaveStateDetails
+        {
+            get
+            {
+                if (_project == null)
+                    return string.Empty;
+
+                return ProjectStatePresentation.Details(_project);
+            }
+        }
+        public string ProjectSpaceStatusDetails
+        {
+            get
+            {
+                var hint = ProjectStatePresentation.ProjectSpaceHint(
+                    _project?.State.ProjectSpaceSaveState ?? ProjectSpaceContentState.NotApplicable,
+                    _project?.State.RemoteComparisonState ?? ProjectRemoteComparisonState.NotApplicable);
+                return string.IsNullOrEmpty(hint) ? SaveStateDetails : hint + "\n\n" + SaveStateDetails;
+            }
+        }
+        public System.Windows.Media.ImageSource ProjectSpaceStatusIcon => ProjectSpaceIconImage.ForState(
+            _project?.State.ProjectSpaceSaveState ?? ProjectSpaceContentState.NotApplicable,
+            _project?.State.RemoteComparisonState ?? ProjectRemoteComparisonState.NotApplicable);
+
+        private void SaveStateChanged(object sender, PropertyChangedEventArgs args)
+        {
+            SynchronizationContextHelper.PostToUi(_uiContext, () => OnPropertyChanged(null));
         }
 
         public ObservableCollection<FlowBlockNodeViewModel> Nodes { get; } = new();
@@ -546,6 +676,10 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (node == null)
                 return;
 
+            from = movedNodeStartPositions != null && movedNodeStartPositions.TryGetValue(node, out var start)
+                ? new System.Drawing.Point((int)Math.Round(start.X), (int)Math.Round(start.Y))
+                : node.DisplayLocationToStored(from);
+            to = node.InternalFlowBlock.Location;
             _pendingInsertedCreateActions.Remove(node, out var pendingCreateAction);
             if (from == to && pendingCreateAction == null)
                 return;
@@ -581,9 +715,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
                 var from = new System.Drawing.Point(
                     (int)Math.Round(item.Value.X),
                     (int)Math.Round(item.Value.Y));
-                var to = new System.Drawing.Point(
-                    (int)Math.Round(node.X),
-                    (int)Math.Round(node.Y));
+                var to = node.InternalFlowBlock.Location;
                 if (from == to)
                     continue;
 
@@ -823,7 +955,12 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             UnsubscribeRegistry();
             ClearNodes();
 
+            if (_project != null)
+                _project.State.PropertyChanged -= SaveStateChanged;
             _project = project;
+            if (_project != null)
+                _project.State.PropertyChanged += SaveStateChanged;
+            OnPropertyChanged(null);
             _registry = project?.FlowBloxRegistry;
             if (_registry != null)
             {
@@ -1289,23 +1426,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         internal void PrepareNodeLocationForStorage()
         {
-            RestoreNodeLocationAfterStorage();
-
-            foreach (var node in Nodes)
-            {
-                var flowBlock = node.InternalFlowBlock;
-                var originalLocation = flowBlock.Location;
-                _storageLocationSnapshots[node] = originalLocation;
-                node.SetStorageLayoutPropertyChangeSuppressed(true);
-
-                var storageLocationYOffset = node.StorageLocationYOffset;
-                if (storageLocationYOffset > 0d)
-                {
-                    flowBlock.Location = new System.Drawing.Point(
-                        originalLocation.X,
-                        Math.Max(0, originalLocation.Y + (int)Math.Round(storageLocationYOffset)));
-                }
-            }
+            // Model locations already exclude transient notification offsets.
         }
 
         private void SyncNodeSizes(Func<FlowBlockNodeViewModel, double> heightSelector)
@@ -1320,18 +1441,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         internal void RestoreNodeLocationAfterStorage()
         {
-            if (_storageLocationSnapshots.Count == 0)
-                return;
-
-            foreach (var item in _storageLocationSnapshots)
-            {
-                var node = item.Key;
-                var location = item.Value;
-                node.InternalFlowBlock.Location = location;
-                node.SetStorageLayoutPropertyChangeSuppressed(false);
-            }
-
-            _storageLocationSnapshots.Clear();
+            // Saving no longer mutates model locations.
         }
 
         private void DeleteSelection()
@@ -1417,8 +1527,11 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             }
         }
 
-        private bool CanManageUserFields() => HasProject()
-            && !FlowBlox.Core.Provider.FlowBloxRegistryProvider.IsCurrentNestedTransactionForDifferentTarget(_project);
+        private bool CanManageUserFields()
+        {
+            return HasProject() && 
+                   !Core.Provider.FlowBloxRegistryProvider.IsCurrentNestedTransactionForDifferentTarget(_project);
+        }
 
         private void ShowUserFields(string preselectedProperty)
         {
@@ -1759,6 +1872,8 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         public void Dispose()
         {
+            if (_project != null)
+                _project.State.PropertyChanged -= SaveStateChanged;
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;

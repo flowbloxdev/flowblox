@@ -9,6 +9,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class CreateFieldHandler : ToolHandlerBase
     {
         public override string Name => "CreateField";
+        public override bool ChangesActiveProject => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,

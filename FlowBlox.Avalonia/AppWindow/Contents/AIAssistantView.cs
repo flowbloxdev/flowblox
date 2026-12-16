@@ -38,6 +38,7 @@ namespace FlowBlox.AppWindow.Contents
             if (_viewModel != null)
             {
                 _viewModel.ConfigureProjectStateAccess(CaptureCurrentProjectState, RestoreProjectStateAsync);
+                _viewModel.ProjectWritesCompleted += Assistant_ProjectWritesCompleted;
                 _viewModel.ChatViewModel.DebugToolsRequested += ChatViewModel_DebugToolsRequested;
             }
         }
@@ -71,6 +72,11 @@ namespace FlowBlox.AppWindow.Contents
             _debugWindow.Show();
         }
 
+        private void Assistant_ProjectWritesCompleted(object sender, EventArgs e)
+        {
+            FlowBloxProjectManager.Instance.ActiveProject?.State.CompleteExternalWriteBatch();
+        }
+
         private void ChatViewModel_DebugToolsRequested(object sender, EventArgs e) => ShowDebugTools();
 
         private AIAssistantProjectStateSnapshot? CaptureCurrentProjectState()
@@ -86,6 +92,7 @@ namespace FlowBlox.AppWindow.Contents
                 ProjectGuid = project.ProjectGuid,
                 ProjectName = project.ProjectName ?? string.Empty,
                 ProjectFilePath = project.ProjectFilePath,
+                LocalInputValues = project.CaptureLocalInputValues(),
                 ProjectJson = JsonConvert.SerializeObject(project, JsonSettings.ProjectExport()),
                 ExtensionsJson = JsonConvert.SerializeObject(project.Extensions ?? new()),
                 ProjectSpaceGuid = project.ProjectSpaceGuid ?? string.Empty,
@@ -109,7 +116,10 @@ namespace FlowBlox.AppWindow.Contents
                     string.IsNullOrWhiteSpace(snapshot.ProjectSpaceEndpointUri) ? null : snapshot.ProjectSpaceEndpointUri,
                     string.IsNullOrWhiteSpace(snapshot.ProjectFilePath) ? null : snapshot.ProjectFilePath);
 
-                return await AppWindow.Instance.RestoreProjectStateWithoutConfirmationAsync(restoredProject);
+                restoredProject.RestoreLocalInputValues(snapshot.LocalInputValues);
+                return await AppWindow.Instance.RestoreProjectStateWithoutConfirmationAsync(
+                    restoredProject,
+                    preserveLatestSaveCheckpoints: true);
             }
             catch (Exception ex)
             {

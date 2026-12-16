@@ -21,21 +21,28 @@ internal static class ProjectSpaceCommand
     {
         try
         {
-            ExecuteAsync(options).GetAwaiter().GetResult();
-            return 0;
+            return ExecuteAsync(options).GetAwaiter().GetResult();
         }
         catch (Exception exception)
         {
             FlowBloxLogManager.Instance.GetLogger().Error("Project Space command failed.", exception);
-            Console.Error.WriteLine(JsonConvert.SerializeObject(new { Error = exception.Message }));
+            var requestFailure = exception as ProjectSpaceRequestException;
+            Console.Error.WriteLine(JsonConvert.SerializeObject(new
+            {
+                Error = exception.Message,
+                ErrorCode = requestFailure?.ErrorCode,
+                Revision = requestFailure?.Revision,
+                UpdatedAt = requestFailure?.UpdatedAt
+            }));
             return exception is UnauthorizedAccessException ? 3 : exception is ArgumentException ? 2 : 1;
         }
     }
 
-    private static async Task ExecuteAsync(ProjectSpaceOptions options)
+    private static async Task<int> ExecuteAsync(ProjectSpaceOptions options)
     {
         if ((options.List ? 1 : 0) + (options.Download != null ? 1 : 0)
-            + (options.Upload != null ? 1 : 0) + (options.Reload != null ? 1 : 0) != 1)
+            + (options.Upload != null ? 1 : 0) + (options.Reload != null ? 1 : 0)
+            + (options.Status != null ? 1 : 0) != 1)
             throw new ArgumentException("Specify exactly one Project Space command. Use project-space --help for usage.");
         if (options.Query != null && !options.List || options.Directory != null && options.Download == null
             || options.Mine && !options.List || options.Mine && options.Private
@@ -73,13 +80,17 @@ internal static class ProjectSpaceCommand
         if (options.List)
         {
             result = (await tools.ListAsync(options.Private, options.Query ?? string.Empty, options.Mine, options.Classification).ConfigureAwait(false))
-                .Select(project => new { ProjectSpaceGuid = project.Guid, project.Name, project.Description, project.Visibility, project.Classification })
+                .Select(project => new { ProjectSpaceGuid = project.Guid, project.Name, project.Description, project.Visibility, project.Classification, project.Revision, project.UpdatedAt })
                 .ToList();
         }
         else if (options.Download != null)
         {
             var directory = options.Directory ?? configuration.GetOption(OptionsConstants.PathsProjectDir).Value;
             result = await tools.DownloadAsync(options.Download, Path.GetFullPath(directory), options.Overwrite).ConfigureAwait(false);
+        }
+        else if (options.Status != null)
+        {
+            result = await tools.StatusAsync(options.Status).ConfigureAwait(false);
         }
         else if (options.Reload != null)
         {
@@ -90,5 +101,6 @@ internal static class ProjectSpaceCommand
             result = await tools.UploadAsync(options.Upload, options.New, options.Description, visibility, options.Classification).ConfigureAwait(false);
         }
         Console.Out.WriteLine(JsonConvert.SerializeObject(result, Formatting.Indented, new StringEnumConverter()));
+        return result is ProjectSpaceStatusResult status && status.RemoteCheckSucceeded == false ? 1 : 0;
     }
 }

@@ -3,6 +3,7 @@ using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.FlowBlocks.Additions;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Models.Testing;
+using FlowBlox.Core.Provider;
 
 namespace FlowBlox.Core.Models.FlowBlocks.Base
 {
@@ -26,6 +27,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         public async Task<bool> ExecuteGenerationAsync()
         {
+            using var registryScope = FlowBloxRegistryProvider.BeginScopedRegistry(Registry);
             var testResults = new Dictionary<FlowBloxTestDefinition, FlowBloxTestResult>();
             FlowBloxTestExecutor runtimeOwnerTestExecutor = null;
             BaseRuntime generationRuntime = null;

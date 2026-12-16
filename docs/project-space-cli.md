@@ -38,6 +38,9 @@ including the distinction between desktop PS Save As and CLI upload to an explic
 # Reload a private project using remembered credentials.
 .\FlowBlox.CLI.exe project-space --reload-ps-project .\work\Example.fbprj --overwrite --private | Out-String
 
+# Inspect the saved local working against server revision metadata; no content download or writes.
+.\FlowBlox.CLI.exe project-space --status-ps-project .\work\Example.fbprj --private | ConvertFrom-Json
+
 # Update the PS project bound to a local file. An unbound file creates a new private project.
 .\FlowBlox.CLI.exe project-space --upload-ps-project .\work\Example.fbprj | Out-String
 
@@ -60,6 +63,49 @@ Successful commands write UTF-8 JSON to stdout. Listing returns `ProjectSpaceGui
 **Every successful upload returns the resulting Project Space GUID**, including newly created projects.
 Errors go to stderr. Exit codes: `0` success/help, `1` operation failure, `2` invalid arguments,
 `3` missing remembered authentication. No tokens or passwords are emitted in command output.
+
+## Working revisions
+
+Downloads persist the working revision returned with the content in `.fblocaldata`. Uploads send that remembered
+revision as `ExpectedRevision`; they never adopt the latest metadata revision merely to authorize an upload.
+A successful update returns and persists its exact committed `Revision` and `UpdatedAt`. List and transfer results
+also expose revision metadata. A conflict returns a structured error containing `ErrorCode`, `Revision` and `UpdatedAt`,
+with no unconditional retry. Unknown legacy baselines require an explicit reload or a new separate PS project.
+Local saves retain unpublished changes and the PS baseline instead of making them appear published.
+
+The status JSON uses `ProjectSpaceSaveState=LocalChanges` for unpublished content and
+`RemoteComparisonState=RemoteChanges` for newer remote-only content. The local HDD destination retains
+`LocalSaveState=Unsaved`; `Conflict` indicates edits on both sides. Field names remain unchanged.
+
+## Read-only status
+
+`--status-ps-project <file.fbprj>` returns `LocalSaveState`, `ProjectSpaceSaveState`, `RemoteComparisonState`,
+`BaselineRevision`, `ObservedRevision`, timestamps, endpoint and stable-version binding as JSON.
+It hashes saved local files, reads their checkpoint and makes at most one `project.php` metadata request.
+It does not load extensions, materialize inputs, run project hooks, download remote content or modify files.
+
+| RemoteComparisonState | Meaning and Assistant action |
+| --- | --- |
+| Current | The working revision matches. `ProjectSpaceSaveState=LocalChanges` can still mean unpublished local edits. |
+| RemoteChanges | Server working is newer; saved local content matches its PS baseline. Reload explicitly before editing. |
+| Conflict | Server working is newer and local content differs from its PS baseline. Preserve local edits and resolve the conflict before uploading. |
+| Unknown | No trustworthy comparison: missing/legacy checkpoint, changed files, missing/lower server revision or metadata failure. Investigate; do not assume reload is safe. |
+| NotApplicable | No PS binding, or a pinned immutable stable version; no working-revision request is made. |
+
+This describes files on disk; unsaved edits in a running desktop session are outside the CLI's view.
+Keep all three project files together and save edits through FlowBlox. External file edits invalidate the stored hashes
+and produce Unknown until an application save records the changed content. Unknown never adopts the observed revision.
+A successful metadata request sets `RemoteCheckSucceeded=true`; no request leaves it null. Failed requests return
+Unknown with `RemoteCheckSucceeded=false`, `Error`/`ErrorCode` and exit code `1`. A missing checkpoint is an expected
+Unknown result with exit code `0`. Stable bindings are identified by `ProjectSpaceVersion`.
+A verified content checkpoint can still report `ProjectSpaceSaveState=Saved/LocalChanges` when its numeric baseline
+revision is missing. In that case `RemoteComparisonState=Unknown` and conditional uploads remain blocked;
+the metadata response is never adopted as the saved content revision.
+Use `--private` for remembered authentication; the configured endpoint must match the saved binding.
+
+Check status before modifying a downloaded working. Reload only an RemoteChanges working whose local edits can be discarded,
+using the existing explicit `--overwrite` confirmation. The later upload still sends its original `ExpectedRevision`:
+a status check is advisory and does not remove race protection against changes made after the check.
 
 ## Authentication
 

@@ -39,8 +39,12 @@ public class ImapAttachmentDownloadFlowBlock : BaseResultFlowBlock
     public override FlowBlockCategory GetCategory() => FlowBlockCategory.Communication;
     public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.Many;
 
-    public List<IMAPMailFetchFlowBlock> GetPossibleImapFlowBlocks() =>
-        FlowBloxRegistryProvider.GetRegistry().GetFlowBlocks<IMAPMailFetchFlowBlock>().ToList();
+    public List<IMAPMailFetchFlowBlock> GetPossibleImapFlowBlocks()
+    {
+        return FlowBloxRegistryProvider.GetRegistry()
+            .GetFlowBlocks<IMAPMailFetchFlowBlock>()
+            .ToList();
+    }
 
     public override List<string> GetDisplayableProperties() => [.. base.GetDisplayableProperties(), nameof(AssociatedImap)];
 

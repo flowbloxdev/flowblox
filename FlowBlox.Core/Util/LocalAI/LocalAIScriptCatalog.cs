@@ -57,6 +57,22 @@ public static class LocalAIScriptCatalog
             ScriptName = "download_knowledge_compression_model.py",
             ModelFolder = "$Project::InputDirectory/compression-model",
             ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/compression"
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.ContextSelectionBgeM3,
+            FlowBlockType = typeof(OnnxContextSelectionFlowBlock),
+            ScriptName = "download_bge_reranker_model.py",
+            ModelFolder = "$Project::InputDirectory/context-selection-model",
+            ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/context-selection"
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.ContextSelection,
+            FlowBlockType = typeof(OnnxContextSelectionFlowBlock),
+            ScriptName = "download_context_selection_model.py",
+            ModelFolder = "$Project::InputDirectory/context-selection-model",
+            ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/context-selection"
         }
     });
 

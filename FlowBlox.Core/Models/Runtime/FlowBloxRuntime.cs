@@ -17,7 +17,7 @@ namespace FlowBlox.Core.Models.Runtime
     {
         public bool IsNoDesignerMode { get; set; }
 
-        public FlowBloxRuntime(FlowBloxProject project) : base(project)
+        public FlowBloxRuntime(FlowBloxProject project) : base(project, project.FlowBloxRegistry)
         {
             this.StepTimeunit = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeStepTimeunit].GetValueInt();
             this.StepwiseExecution = FlowBloxOptions.GetOptionInstance().OptionCollection[OptionsConstants.RuntimeDebuggingStepwiseExecution].Value.ToLower().Equals("true");
@@ -214,6 +214,7 @@ namespace FlowBlox.Core.Models.Runtime
 
         public void Execute()
         {
+            using var registryScope = BeginRegistryScope();
             try
             {
                 this.Running = true;

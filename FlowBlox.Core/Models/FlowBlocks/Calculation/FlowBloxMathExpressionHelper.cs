@@ -13,9 +13,19 @@ namespace FlowBlox.Core.Models.FlowBlocks.Calculation
             if (string.IsNullOrWhiteSpace(expression))
                 throw new ArgumentException("Math expression must not be empty.", nameof(expression));
 
+            var fields = FlowBloxRegistryProvider.GetRegistry().GetFieldElements().ToArray();
+            var expressionField = fields.FirstOrDefault(field =>
+                string.Equals(field.FullyQualifiedName, expression.Trim(), StringComparison.Ordinal));
+            if (expressionField != null && expressionField.FieldType?.FieldType == FieldTypes.Text)
+            {
+                expression = expressionField.StringValue;
+                if (string.IsNullOrWhiteSpace(expression))
+                    throw new ArgumentException("The expression field must contain a math expression.", nameof(expression));
+            }
+
             parameters = new Dictionary<string, object>();
             int index = 0;
-            foreach (var field in FlowBloxRegistryProvider.GetRegistry().GetFieldElements())
+            foreach (var field in fields)
             {
                 if (!expression.Contains(field.FullyQualifiedName))
                     continue;

@@ -8,6 +8,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class RunGenerationStrategiesHandler : ToolHandlerBase
     {
         public override string Name => "RunGenerationStrategies";
+        public override bool ChangesActiveProject => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,

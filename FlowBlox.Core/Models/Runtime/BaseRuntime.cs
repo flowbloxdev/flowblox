@@ -3,6 +3,7 @@ using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Extensions;
@@ -57,6 +58,7 @@ namespace FlowBlox.Core.Models.Runtime
         public RuntimeExternalDebuggingInformation ExternalDebuggingInformation { get; set; }
 
         private readonly IEnumerable<IRuntimeInterceptor> _interceptors;
+        private readonly FlowBloxRegistry _registry;
 
         public IEnumerable<IRuntimeInterceptor> Interceptors => _interceptors;
 
@@ -99,8 +101,14 @@ namespace FlowBlox.Core.Models.Runtime
         }
 
         protected BaseRuntime(FlowBloxProject project)
+            : this(project, FlowBloxRegistryProvider.GetRegistry())
         {
-            this.StartFlowBlock = FlowBloxRegistryProvider.GetRegistry().GetStartFlowBlock();
+        }
+
+        protected BaseRuntime(FlowBloxProject project, FlowBloxRegistry registry)
+        {
+            _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this.StartFlowBlock = _registry.GetStartFlowBlock();
 
             if (StartFlowBlock == null)
                 throw new Exception("You must define a valid start element.");
@@ -112,6 +120,8 @@ namespace FlowBlox.Core.Models.Runtime
             this.Started = DateTime.Now;
             LogMessageCreated += HandleLogMessageCreated;
         }
+
+        internal IDisposable BeginRegistryScope() => FlowBloxRegistryProvider.BeginScopedRegistry(_registry);
 
         private static void HandleLogMessageCreated(BaseRuntime runtime, string message, FlowBloxLogLevel logLevel)
         {
@@ -609,7 +619,7 @@ namespace FlowBlox.Core.Models.Runtime
         public void ValidateUserFieldsAtRuntimeStartup()
         {
             var errors = new List<string>();
-            foreach (var field in Project.FlowBloxRegistry.GetUserFields()
+            foreach (var field in _registry.GetUserFields()
                 .Where(x => x.UserFieldType is UserFieldTypes.Input || x.UserFieldType is UserFieldTypes.Memory))
             {
                 var clearsValue = field.UserFieldType == UserFieldTypes.Memory && field.ClearOnRuntimeStart;

@@ -11,6 +11,7 @@ namespace FlowBlox.Test.Runtime
 
         public void Execute()
         {
+            using var registryScope = BeginRegistryScope();
             this.Running = true;
 
             this.OnBeforeRuntimeStarted();

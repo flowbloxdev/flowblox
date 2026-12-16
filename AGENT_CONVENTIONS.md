@@ -163,6 +163,9 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Keep tests and developer documentation independent of specific external or Project Space flows.
   Use synthetic projects, identifiers and local fixtures/mock servers. Do not add flow-completion reports,
   deployment inventories, real PS GUIDs, user-specific live-run details or dependencies on published flow contents.
+- Apply the same privacy rules to integration-test code and reusable fixtures. Generic questions may mention
+  public brands and dates, but never embed credentials, real accounts, mailbox contents or message identifiers.
+  Authorized live checks must use ignored private artifacts; remove captured mailbox data after verification.
 - Give each test one clear behavioral outcome. Split independent scenarios; do not lock prompt wording or metadata cleanup
   through keyword presence/absence checks. Keep text assertions when the text itself is functional output or protects sensitive data.
 - Keep tests for meaningful behavior with at least 3/10 complexity. Do not add trivial baseline, configuration-only,
@@ -220,6 +223,7 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Do not change project versions or create a version-update commit just to prepare a release tag. The release build derives its version from the tag through the existing version-update script.
 
 ### General implementation
+- Do not automatically migrate existing projects from one FlowBlock type to another when introducing a new block or execution model. Keep existing types and serialized identities separate. Replace project nodes only when explicitly requested; do not add type aliases or import-time replacements for that purpose.
 - After manually editing a `.fbprj`, open it successfully in the active Avalonia host, run the Project Panel toolbar's
   automatic layout command, save through the application and close that session before finalizing or uploading.
   The desktop integration runner supports `--layout-save` for this workflow. Do not spend time hand-positioning generated nodes.
@@ -232,6 +236,10 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Keep changes consistent with annotation-driven UI architecture.
 - Do not introduce user-visible strings without localization keys.
 - For new UI-facing properties: label keys are required. Tooltip keys are strongly recommended for explanatory/complex properties (e.g., XPath/CSS selectors) and should include concise examples when useful.
+- For changes limited to labels, colors, icons or similar UI presentation adjustments, do not run a build or UI tests
+  unless explicitly requested. Do not ask the developer to close the application solely to verify these changes.
+  Required resource-designer regeneration still applies when resource keys change. Use normal validation when the
+  task also changes application behavior.
 - Build and test with `--no-restore` by default, especially after NuGet restore hangs or fails because NuGet cannot be reached.
 - If a local build fails because build outputs are locked, the application is already running, or a similar local environment issue is present, do not work around it with temporary output directories. Report the situation to the developer and let them close the app or run the verification locally.
 - Run restore only when NuGet package references were newly added or changed. If restore is required and cannot reach NuGet, do not keep retrying; report the restore problem and let the developer handle that verification step.

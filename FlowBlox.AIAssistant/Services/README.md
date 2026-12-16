@@ -117,6 +117,10 @@ valid state sources; choose project-wide or targeted component reads by scope an
 The bootstrap groups scope-available tools into full core contracts and short-purpose
 entries for on-demand contracts, as described above. Each handler's `ToolPurpose`
 annotation supplies its purpose and `IncludeContractInBootstrap` classification.
+Handlers that mutate project content override `ChangesActiveProject => true`, analogous to
+`IsLayoutRelevantForAutoAdjustment`. Dispatch reads this handler property to track writes, including partial failures
+and component transactions. The base handler defaults to false. This execution flag is separate from `ToolPurpose`
+and does not add model-facing contract or prompt content.
 
 `GetToolDefinitions(toolNames=[...])` retrieves one or several full contracts from
 the same definitions previously rendered in the bootstrap: descriptions and argument

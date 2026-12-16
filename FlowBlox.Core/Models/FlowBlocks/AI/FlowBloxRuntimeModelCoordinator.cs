@@ -18,6 +18,60 @@ internal static class FlowBloxRuntimeModelCoordinator
 
     internal static IDisposable EnterCache(BaseRuntime runtime) => new FlowBloxRuntimeModelAccess(GetState(runtime).Gate);
 
+    internal static void SetParentPipe(BaseRuntime runtime, string? pipeName)
+    {
+        GetState(runtime).ParentPipeName = pipeName;
+    }
+
+    internal static Task NotifyAncestorsAsync(
+        BaseRuntime runtime,
+        int loadingProcessId,
+        string modelFolder,
+        CancellationToken cancellationToken)
+    {
+        var pipeName = GetState(runtime).ParentPipeName;
+        return string.IsNullOrWhiteSpace(pipeName)
+            ? Task.CompletedTask
+            : OnnxModelLoadChannel.RequestAsync(pipeName, loadingProcessId, modelFolder, cancellationToken);
+    }
+
+    internal static void BeforeModelLoad(BaseRuntime runtime, string modelFolder)
+    {
+        if (!GetState(runtime).AllowMultipleModels)
+        {
+            NotifyAncestorsAsync(runtime, Environment.ProcessId, modelFolder, runtime.GetCancellationToken())
+                .GetAwaiter().GetResult();
+        }
+    }
+
+    internal static void ReleaseForDescendant(
+        BaseRuntime runtime,
+        int loadingProcessId,
+        string modelFolder,
+        CancellationToken cancellationToken)
+    {
+        var state = GetState(runtime);
+        if (state.AllowMultipleModels)
+            return;
+
+        while (!Monitor.TryEnter(state.Gate, TimeSpan.FromMilliseconds(100)))
+            cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var model in state.Models.ToArray())
+            {
+                model.Evict();
+                state.Models.Remove(model);
+                runtime.Report($"Released ONNX model '{model.Folder}' before descendant process {loadingProcessId} loads '{modelFolder}'.");
+            }
+        }
+        finally
+        {
+            Monitor.Exit(state.Gate);
+        }
+    }
+
     internal static void Prepare(BaseRuntime runtime, object owner, string folder)
     {
         var state = GetState(runtime);

@@ -52,6 +52,7 @@ namespace FlowBlox.UICore.ViewModels
         private bool _canGoBackToHistory;
         private string _communicationStatusText = string.Empty;
         private bool _wasPaused;
+        private bool _hasProjectWritesDuringPrompt;
 
         public ObservableCollection<AssistantTranscriptLine> Transcript { get; } = new ObservableCollection<AssistantTranscriptLine>();
         public RelayCommand NewHistoryCommand { get; }
@@ -240,6 +241,7 @@ namespace FlowBlox.UICore.ViewModels
         public event EventHandler? HistoryRequested;
         public event EventHandler? DebugToolsRequested;
         public event EventHandler? BeforeAutomaticLayoutAdjustment;
+        public event EventHandler? ProjectWritesCompleted;
         private bool _isProviderConfigured;
 
         public AiAssistantChatViewModel()
@@ -264,6 +266,7 @@ namespace FlowBlox.UICore.ViewModels
             _service.CommunicationStatusChanged += Service_CommunicationStatusChanged;
             _service.ConversationSummaryChanged += Service_ConversationSummaryChanged;
             _service.BeforeAutomaticLayoutAdjustment += Service_BeforeAutomaticLayoutAdjustment;
+            _service.ProjectWritesCompleted += Service_ProjectWritesCompleted;
 
             NewHistoryCommand = new RelayCommand(() => NewHistoryRequested?.Invoke(this, EventArgs.Empty), () => !IsBusy);
             BackToHistoryCommand = new RelayCommand(RequestHistoryOverview, () => CanGoBackToHistory);
@@ -328,6 +331,11 @@ namespace FlowBlox.UICore.ViewModels
             return IsBusy && IsPaused;
         }
 
+        private void Service_ProjectWritesCompleted(object? sender, EventArgs e)
+        {
+            _hasProjectWritesDuringPrompt = true;
+        }
+
         private void Service_BeforeAutomaticLayoutAdjustment(object? sender, EventArgs e)
         {
             _beforeAutomaticLayoutAdjustment?.Invoke();
@@ -370,8 +378,8 @@ namespace FlowBlox.UICore.ViewModels
                 return;
             }
 
+            _hasProjectWritesDuringPrompt = false;
             var stateBeforePrompt = _captureProjectState?.Invoke();
-            var promptCompleted = false;
             AddUserTranscriptLine(input);
 
             var externalProjectEditActivated = false;
@@ -388,7 +396,6 @@ namespace FlowBlox.UICore.ViewModels
                 _cts = new CancellationTokenSource();
 
                 await _service.ExecutePromptAsync(input, _cts.Token, _runControl);
-                promptCompleted = true;
             }
             catch (OperationCanceledException)
             {
@@ -424,15 +431,18 @@ namespace FlowBlox.UICore.ViewModels
                 ClearCommunicationStatus();
 
                 SaveCurrentHistory();
-                CapturePromptUndoRedoState(promptCompleted, stateBeforePrompt);
+                var projectWritesCommitted = _hasProjectWritesDuringPrompt;
+                if (projectWritesCommitted)
+                    ProjectWritesCompleted?.Invoke(this, EventArgs.Empty);
+                CapturePromptUndoRedoState(projectWritesCommitted, stateBeforePrompt);
             }
         }
 
         private void CapturePromptUndoRedoState(
-            bool promptCompleted,
+            bool projectWritesCommitted,
             AIAssistantProjectStateSnapshot? stateBeforePrompt)
         {
-            if (IsComponentMode || !promptCompleted || stateBeforePrompt == null)
+            if (IsComponentMode || !projectWritesCommitted || stateBeforePrompt == null)
                 return;
 
             var stateAfterPrompt = _captureProjectState?.Invoke();
@@ -1086,6 +1096,7 @@ namespace FlowBlox.UICore.ViewModels
             _service.CommunicationStatusChanged -= Service_CommunicationStatusChanged;
             _service.ConversationSummaryChanged -= Service_ConversationSummaryChanged;
             _service.BeforeAutomaticLayoutAdjustment -= Service_BeforeAutomaticLayoutAdjustment;
+            _service.ProjectWritesCompleted -= Service_ProjectWritesCompleted;
         }
     }
 }

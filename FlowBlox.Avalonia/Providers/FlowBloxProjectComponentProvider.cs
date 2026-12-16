@@ -22,11 +22,17 @@ namespace FlowBlox.AvaloniaDesktop.Providers
 
         private void HandleProjectChanged(object sender, ProjectChangedEventArgs eventArgs)
         {
+            if (eventArgs.OldProject != null)
+                eventArgs.OldProject.State.ExternalWriteBatchCompleted -= ExternalWriteBatchCompleted;
+            if (_currentChangelist != null)
+                _currentChangelist.Changed -= ChangelistChanged;
             var project = eventArgs.NewProject;
             if (project != null)
             {
+                project.State.ExternalWriteBatchCompleted += ExternalWriteBatchCompleted;
                 _currentRegistry = project.FlowBloxRegistry;
                 _currentChangelist = new ProjectChangelist();
+                _currentChangelist.Changed += ChangelistChanged;
             }
             else
             {
@@ -35,6 +41,13 @@ namespace FlowBlox.AvaloniaDesktop.Providers
             }
 
             SetSelectedFlowBlocks(Array.Empty<BaseFlowBlock>());
+        }
+
+        private void ExternalWriteBatchCompleted(object sender, EventArgs args) => _currentChangelist?.ClearChanges();
+
+        private void ChangelistChanged(object sender, EventArgs args)
+        {
+            FlowBloxProjectManager.Instance.ActiveProject?.State.NotifyChange(_currentChangelist.ChangeReason);
         }
 
         public event EventHandler SelectedFlowBlocksChanged;

@@ -7,6 +7,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class UpdateFlowBlockHandler : ToolHandlerBase
     {
         public override string Name => "UpdateFlowBlock";
+        public override bool ChangesActiveProject => true;
         public override bool IsLayoutRelevantForAutoAdjustment => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(

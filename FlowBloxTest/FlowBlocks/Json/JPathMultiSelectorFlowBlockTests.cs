@@ -3,6 +3,9 @@ using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Test.Runtime;
+using Newtonsoft.Json.Linq;
+using System.Globalization;
+using FlowBlox.Core.Enums;
 
 namespace FlowBloxTest.FlowBlocks.Json
 {
@@ -87,6 +90,110 @@ namespace FlowBloxTest.FlowBlocks.Json
             CollectionAssert.AreEqual(
                 new[] { "Dogs", "No category", "No category", "Cats" },
                 rows.Select(row => row[categoryField]).ToArray());
+        }
+
+        [TestMethod]
+        public void IgnoreDuplicatesComparesCompleteRowsWithoutMergingDelimiterCollisions()
+        {
+            var start = CreateFlowBlock<StartFlowBlock>();
+            var selector = CreateFlowBlock<JPathMultiSelectorFlowBlock>(start);
+            var left = CreateUserField("Left");
+            var right = CreateUserField("Right");
+            selector.OutputIgnoreDuplicates = true;
+            selector.JsonContent = """
+            [
+              { "left": "a|b", "right": "c" },
+              { "left": "a", "right": "b|c" },
+              { "left": "a|b", "right": "c" },
+              { "left": "other", "right": "value" }
+            ]
+            """;
+            selector.MappingEntries.Add(new JPathMultiSelectorMappingEntry
+            {
+                JPath = "$[*].left",
+                RowPath = "$[*]",
+                Field = left
+            });
+            selector.MappingEntries.Add(new JPathMultiSelectorMappingEntry
+            {
+                JPath = "$[*].right",
+                RowPath = "$[*]",
+                Field = right
+            });
+            var runtime = new FlowBloxUnitTestRuntime(_project);
+
+            Assert.IsTrue(selector.Execute(runtime, null));
+
+            var rows = selector.GridElementResult.Results
+                .Select(result => result.FieldValueMappings.ToDictionary(mapping => mapping.Field, mapping => mapping.Value))
+                .ToList();
+            Assert.HasCount(3, rows);
+            CollectionAssert.AreEqual(new[] { "a|b", "a", "other" }, rows.Select(row => row[left]).ToArray());
+            CollectionAssert.AreEqual(new[] { "c", "b|c", "value" }, rows.Select(row => row[right]).ToArray());
+        }
+
+        [TestMethod]
+        [DataRow("de-DE")]
+        [DataRow("en-US")]
+        [DataRow("fr-FR")]
+        public void JsonNumericValuesKeepInvariantSyntaxWhileStringsRemainUnchanged(string culture)
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+                Assert.AreEqual("1000.25", JPathTokenSerializer.Serialize(new JValue(1000.25)));
+                Assert.AreEqual("9,8", JPathTokenSerializer.Serialize(new JValue("9,8")));
+                Assert.AreEqual(string.Empty, JPathTokenSerializer.Serialize(JValue.CreateNull()));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
+        }
+
+        [TestMethod]
+        [DataRow("de-DE")]
+        [DataRow("en-US")]
+        public void NumericMappingsRespectEachTargetFieldsDecimalFormat(string culture)
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                var start = CreateFlowBlock<StartFlowBlock>();
+                var selector = CreateFlowBlock<JPathMultiSelectorFlowBlock>(start);
+                var localized = CreateUserField("LocalizedNumber");
+                localized.FieldType.FieldType = FieldTypes.Double;
+                localized.FieldType.DecimalSeparator = ",";
+                localized.FieldType.GroupSeparator = ".";
+                var invariant = CreateUserField("InvariantNumber");
+                invariant.FieldType.FieldType = FieldTypes.Double;
+                invariant.FieldType.DecimalSeparator = ".";
+                invariant.FieldType.GroupSeparator = ",";
+                selector.JsonContent = "[{\"value\":1000.25}]";
+                foreach (var field in new[] { localized, invariant })
+                {
+                    selector.MappingEntries.Add(new JPathMultiSelectorMappingEntry
+                    {
+                        JPath = "$[*].value",
+                        RowPath = "$[*]",
+                        Field = field
+                    });
+                }
+
+                Assert.IsTrue(selector.Execute(new FlowBloxUnitTestRuntime(_project), null));
+
+                var values = selector.GridElementResult.Results.Single().FieldValueMappings
+                    .ToDictionary(mapping => mapping.Field, mapping => mapping.Value);
+                Assert.AreEqual("1000,25", values[localized]);
+                Assert.AreEqual("1000.25", values[invariant]);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
         }
 
         [TestMethod]

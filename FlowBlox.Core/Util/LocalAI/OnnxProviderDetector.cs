@@ -16,9 +16,6 @@ public sealed class OnnxProviderDetector : IOnnxProviderDetector
         if (_onnxHardwareProbe.SupportsCuda())
             return AiExecutionProviders.CUDA;
 
-        if (_onnxHardwareProbe.SupportsAmdDirectML())
-            return AiExecutionProviders.DirectML;
-
         return AiExecutionProviders.Default;
     }
 }

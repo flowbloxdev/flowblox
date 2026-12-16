@@ -29,10 +29,6 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
     public string ModelFolder { get; set; } = "$Project::InputDirectory/compression-model";
 
     [Required]
-    [Display(Name = "OnnxContextCompressionFlowBlock_Question", ResourceType = typeof(FlowBloxTexts), Order = 1)]
-    public string Question { get; set; }
-
-    [Required]
     [Display(Name = "OnnxContextCompressionFlowBlock_Context", ResourceType = typeof(FlowBloxTexts), Order = 2)]
     [FlowBloxTextBox(MultiLine = true)]
     public string Context { get; set; }
@@ -40,9 +36,6 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
     [Range(256, 100000)]
     [Display(Name = "OnnxContextCompressionFlowBlock_TargetCharacters", Description = "OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
     public int TargetCharacters { get; set; } = 2000;
-
-    [Display(Name = "OnnxContextCompressionFlowBlock_SelectTechnicalSections", Description = "OnnxContextCompressionFlowBlock_SelectTechnicalSections_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
-    public bool SelectTechnicalSections { get; set; } = true;
 
     [JsonIgnore]
     [FlowBloxUI(UISelectionButtons.None, ReadOnly = true)]
@@ -55,6 +48,11 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
     public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_box_minus_outline, 16, SKColors.Teal);
     public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_box_minus_outline, 32, SKColors.Teal);
     public override List<Type> NotificationTypes => [.. base.NotificationTypes, typeof(CompressionNotifications)];
+
+    public override List<string> GetDisplayableProperties()
+    {
+        return [.. base.GetDisplayableProperties(), nameof(ModelFolder)];
+    }
 
     public override void RuntimeStarted(BaseRuntime runtime)
     {
@@ -99,10 +97,8 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
                     EnsureModelInitialized(runtime);
                     text = _compressor!.Compress(
                         context,
-                        this.Resolve(block => block.Question, required: true),
                         this.Resolve(block => block.TargetCharacters),
-                        runtime.GetCancellationToken(),
-                        this.Resolve(block => block.SelectTechnicalSections));
+                        runtime.GetCancellationToken());
                 }
                 runtime.Report($"ONNX context compression: {context.Length} -> {text.Length} characters in {timer.Elapsed.TotalMilliseconds:F0} ms.");
                 GenerateResult(runtime, text);

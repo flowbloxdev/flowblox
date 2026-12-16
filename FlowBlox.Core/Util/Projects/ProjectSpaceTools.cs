@@ -28,6 +28,77 @@ public sealed class ProjectSpaceTools
             .ToList();
     }
 
+    /// <summary>
+    /// Compares the saved local checkpoint with one metadata request. Never loads or writes project contents.
+    /// </summary>
+    public async Task<ProjectSpaceStatusResult> StatusAsync(string file, CancellationToken cancellationToken = default)
+    {
+        file = Path.GetFullPath(file);
+        var shortcut = Models.Project.Launcher.ProjectShortcut.FromFile(file);
+        var checkpoint = ProjectStateService.ReadLocalComparison(file);
+        var result = new ProjectSpaceStatusResult
+        {
+            File = file,
+            ProjectSpaceGuid = shortcut.ProjectSpaceGuid,
+            ProjectSpaceEndpointUri = shortcut.ApiEndpoint,
+            ProjectSpaceVersion = shortcut.ProjectSpaceVersion,
+            LocalSaveState = checkpoint == null ? ProjectSaveState.Unknown : ProjectSaveState.Saved,
+            ProjectSpaceSaveState = ProjectSpaceContentState.NotApplicable,
+            RemoteComparisonState = ProjectRemoteComparisonState.NotApplicable,
+            BaselineRevision = checkpoint?.BaselineRevision > 0 ? checkpoint.BaselineRevision : null,
+            BaselineUpdatedAt = checkpoint?.BaselineUpdatedAt
+        };
+        if (string.IsNullOrWhiteSpace(shortcut.ProjectSpaceGuid))
+            return result;
+        if (!string.Equals(shortcut.ApiEndpoint?.TrimEnd('/'), _api.BaseUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The project is bound to a different Project Space endpoint.");
+        if (!Guid.TryParse(shortcut.ProjectSpaceGuid, out _))
+            throw new ArgumentException("A valid Project Space GUID is required.");
+
+        result.ProjectSpaceSaveState = checkpoint == null
+            ? ProjectSpaceContentState.Unknown
+            : checkpoint.LocalPublishedFingerprint == checkpoint.ProjectSpaceFingerprint
+                ? ProjectSpaceContentState.Saved
+                : ProjectSpaceContentState.LocalChanges;
+        if (shortcut.ProjectSpaceVersion.HasValue)
+            return result;
+
+        result.RemoteComparisonState = ProjectRemoteComparisonState.Unknown;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        try
+        {
+            var response = await _api.GetProjectAsync(new FbProjectRequest { Guid = shortcut.ProjectSpaceGuid }, _token, timeout.Token);
+            result.LastCheckedAt = DateTimeOffset.UtcNow;
+            result.RemoteCheckSucceeded = response?.Success == true && response.ResultObject != null;
+            if (result.RemoteCheckSucceeded != true)
+            {
+                result.ErrorCode = response?.ErrorCode;
+                result.Error = response?.ErrorMessage ?? "No Project Space metadata returned.";
+                return result;
+            }
+            result.ObservedRevision = response.ResultObject.Revision > 0 ? response.ResultObject.Revision : null;
+            result.ObservedUpdatedAt = response.ResultObject.UpdatedAt;
+            if (result.ProjectSpaceSaveState != ProjectSpaceContentState.Unknown)
+            {
+                result.RemoteComparisonState = ProjectStateService.CompareRevisions(
+                    result.BaselineRevision, result.ObservedRevision, result.ProjectSpaceSaveState == ProjectSpaceContentState.LocalChanges);
+            }
+            return result;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            result.LastCheckedAt = DateTimeOffset.UtcNow;
+            result.RemoteCheckSucceeded = false;
+            result.Error = exception.Message;
+            return result;
+        }
+    }
+
     public async Task<ProjectSpaceTransferResult> DownloadAsync(string guid, string directory, bool overwrite)
     {
         var metadata = await GetMetadataAsync(guid);
@@ -67,7 +138,10 @@ public sealed class ProjectSpaceTools
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         project.Save(file);
-        return Result(metadata, file);
+        var result = Result(metadata, file);
+        result.Revision = project.State.BaselineRevision;
+        result.UpdatedAt = project.State.BaselineUpdatedAt;
+        return result;
     }
 
     public async Task<ProjectSpaceTransferResult> UploadAsync(
@@ -101,6 +175,8 @@ public sealed class ProjectSpaceTools
             project.ProjectGuid = Guid.NewGuid();
         var content = project.CreateProjectSpaceZipBase64();
         var effectiveVisibility = visibility ?? existing?.Visibility ?? FbProjectVisibility.Private;
+        var submittedFingerprint = project.CreateStateFingerprint();
+        FlowBloxWebApiService.ApiResponse committed;
         if (existing == null)
         {
             var response = await _api.CreateProjectAsync(_token, new FbProjectCreateRequest
@@ -115,12 +191,14 @@ public sealed class ProjectSpaceTools
             if (!Guid.TryParse(response.ProjectGuid, out _))
                 throw new InvalidDataException("Project Space did not return a valid project GUID after upload.");
             guid = response.ProjectGuid;
+            committed = response;
         }
         else
         {
             var response = await _api.UpdateProjectAsync(_token, new FbProjectChangeRequest
             {
                 Classification = classification,
+                ExpectedRevision = project.State.BaselineRevision,
                 ProjectGuid = guid,
                 Name = project.ProjectName,
                 Description = effectiveDescription,
@@ -128,14 +206,18 @@ public sealed class ProjectSpaceTools
                 ContentBase64 = content
             });
             RequireSuccess(response);
+            committed = response;
         }
 
         project.ProjectSpaceGuid = guid;
         project.ProjectSpaceEndpointUri = _api.BaseUrl;
         project.ProjectSpaceVersion = null;
+        project.State.AcknowledgePublication(submittedFingerprint, committed.Revision, committed.UpdatedAt);
         project.Save(file);
         return new ProjectSpaceTransferResult
         {
+            Revision = committed.Revision,
+            UpdatedAt = committed.UpdatedAt,
             ProjectSpaceGuid = guid,
             Name = project.ProjectName,
             Description = effectiveDescription,
@@ -176,6 +258,6 @@ public sealed class ProjectSpaceTools
     private static void RequireSuccess(FlowBloxWebApiService.ApiResponse? response)
     {
         if (response?.Success != true)
-            throw new InvalidOperationException(response?.ErrorMessage ?? "Project Space request failed.");
+            throw new ProjectSpaceRequestException(response);
     }
 }

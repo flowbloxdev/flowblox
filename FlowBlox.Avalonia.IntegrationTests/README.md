@@ -12,6 +12,13 @@ run through `dotnet test`.
 
 ## Running
 
+Use `--project-state-only` to check independent hybrid save groups, dirty title markers, Conflict/RemoteChanges colors,
+localized semantic MessageBox sections and preservation of the active project when source selection is canceled.
+It also checks an actual revision-aware source chooser and snapshot restoration while save checkpoints advance.
+It writes `project-state-conflict.png`, `project-state-panel.png`, `project-state-message.png`, `project-state-chooser.png`
+and `smoke-result.json` in the results directory.
+The projects and remote observations are synthetic; this mode does not publish to Project Space.
+
 Use `--dashboard-local-variant-only` with the direct runner command to check the local hybrid confirmation
 for the shared interactive PS opening boundary. Synthetic files in the configured project directory exercise discovery in subdirectories,
 display of local working names and relative paths, full-path tooltips, the Project Space GUID, and opening/close actions.
@@ -53,7 +60,8 @@ To open a local project, run the Project Panel automatic layout command, save it
 .\FlowBlox.Avalonia.IntegrationTests.exe <results-directory> <project.fbprj> --layout-save
 ```
 
-The runner uses an editable working copy, checks the original for concurrent changes and copies the saved project back.
+The runner uses an editable working copy, checks the original project and sidecars for concurrent changes, and copies
+the saved project, dependencies and local checkpoint metadata back together.
 It does not upload the project. The result is written to `layout-save-result.json`.
 
 For notice-only maintenance, edit `Notice` first and use `--save-only`. It skips automatic layout and saves an application

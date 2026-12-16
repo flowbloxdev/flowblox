@@ -15,17 +15,20 @@ sys.dont_write_bytecode = True
 
 
 class CompressionDownloadTests(unittest.TestCase):
+    script_path = SCRIPT
+
     def setUp(self):
-        specification = importlib.util.spec_from_file_location("compression_bootstrap", SCRIPT)
+        specification = importlib.util.spec_from_file_location("compression_bootstrap", self.script_path)
         self.module = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(self.module)
-        names = [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0]]
+        self.support_files = getattr(self.module, "PORTABLE_SUPPORT_FILES", {})
+        names = [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0], *self.support_files]
         self.content = {name: ("fixture:" + name).encode() for name in names}
         self.hashes = {name: hashlib.sha256(value).hexdigest() for name, value in self.content.items()}
         self.downloads = []
 
     def download(self, url, timeout):
-        relative = url.split(self.module.REVISION + "/", 1)[1]
+        relative = next(name for name in self.content if url.split("?", 1)[0].endswith("/" + name))
         self.downloads.append(relative)
         return io.BytesIO(self.content[relative])
 
@@ -37,7 +40,8 @@ class CompressionDownloadTests(unittest.TestCase):
         if link is not None:
             arguments += ["--model-directory-link", str(link)]
         with patch.object(self.module, "COMMON_FILES", common), patch.object(self.module, "CPU_MODEL", cpu):
-            with patch.object(self.module, "PORTABLE_MODEL", portable):
+            with patch.object(self.module, "PORTABLE_MODEL", portable), patch.object(
+                    self.module, "PORTABLE_SUPPORT_FILES", {name: self.hashes[name] for name in self.support_files}, create=True):
                 with patch.object(self.module.urllib.request, "urlopen", side_effect=self.download):
                     with patch.object(sys, "argv", arguments):
                         self.module.main()
@@ -46,9 +50,9 @@ class CompressionDownloadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             for provider in ["Default", "DirectML", "CUDA", "OpenVINO", "Default"]:
                 self.run_script(temporary, provider)
-            self.assertEqual(self.downloads, [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0]])
+            self.assertEqual(self.downloads, [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0], *self.support_files])
             target = Path(temporary) / self.module.MODEL_NAME
-            for name in [self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0]]:
+            for name in [self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0], *self.support_files]:
                 self.assertEqual((target / name).read_bytes(), self.content[name])
 
     def test_two_projects_share_model_files_across_provider_switches_without_duplicate_downloads(self):
@@ -66,10 +70,10 @@ class CompressionDownloadTests(unittest.TestCase):
             target = cache / self.module.MODEL_NAME
             self.assertTrue(first.samefile(target))
             self.assertTrue(second.samefile(target))
-            for name in [self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0]]:
+            for name in [self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0], *self.support_files]:
                 self.assertTrue((first / name).samefile(target / name))
                 self.assertTrue((second / name).samefile(target / name))
-            self.assertEqual(self.downloads, [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0]])
+            self.assertEqual(self.downloads, [*self.module.COMMON_FILES, self.module.CPU_MODEL[0], self.module.PORTABLE_MODEL[0], *self.support_files])
 
     def test_repointing_model_link_keeps_previous_model_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -114,6 +118,14 @@ class CompressionDownloadTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.module.ensure_model_link(link, target)
             self.assertEqual(marker.read_text(encoding="utf-8"), "user data")
+
+
+class SelectionDownloadTests(CompressionDownloadTests):
+    script_path = SCRIPT.with_name("download_context_selection_model.py")
+
+
+class BgeSelectionDownloadTests(CompressionDownloadTests):
+    script_path = SCRIPT.with_name("download_bge_reranker_model.py")
 
 
 if __name__ == "__main__":

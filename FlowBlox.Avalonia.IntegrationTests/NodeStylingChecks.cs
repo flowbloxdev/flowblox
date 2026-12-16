@@ -47,6 +47,12 @@ internal sealed partial class WorkspaceIntegrationChecks
             ProjectPanelView.OnAfterProjectOpened(project);
             _window.ActivatePanel(ProjectPanelView);
             _window.UpdateUI();
+            _window.Activate();
+            var visibleDeadline = DateTime.UtcNow.AddSeconds(3);
+            while (!IsHostedWindowVisible(ProjectPanelView.Handle) && DateTime.UtcNow < visibleDeadline)
+                await Task.Delay(50);
+            Require(IsHostedWindowVisible(ProjectPanelView.Handle),
+                "The native project panel is visible before styling checks", checks);
             await Task.Delay(350);
             var panel = (ProjectPanelWpfControl)ProjectPanelView.WpfContent;
             var nodes = panel.ViewModel.Nodes.Where(node => node.InternalFlowBlock is FormatFlowBlock).ToList();

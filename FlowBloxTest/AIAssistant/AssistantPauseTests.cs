@@ -279,6 +279,12 @@ public sealed class AssistantPauseTests
 
     private sealed class RecordingToolApi : IFlowBloxAIToolApi
     {
+        public event EventHandler? ProjectWriteObserved
+        {
+            add { }
+            remove { }
+        }
+
         public List<int> ExecutedIds { get; } = new();
         public Action<int>? OnExecute
         {

@@ -114,6 +114,8 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
                     return new ApiResponse<string>
                     {
                         Success = true,
+                        Revision = contentResponse?.Revision,
+                        UpdatedAt = contentResponse?.UpdatedAt,
                         ResultObject = contentResponse?.Content
                     };
                 }
@@ -152,11 +154,13 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
                 if (response.IsSuccessStatusCode)
                 {
                     string responseBody = await response.Content.ReadAsStringAsync();
-                    var createResult = JsonConvert.DeserializeObject<FbProjectCreateResult>(responseBody);
+                    var createResult = JsonConvert.DeserializeObject<CreateProjectApiResponse>(responseBody);
 
                     return new CreateProjectApiResponse
                     {
                         Success = true,
+                        Revision = createResult?.Revision,
+                        UpdatedAt = createResult?.UpdatedAt,
                         ProjectGuid = createResult?.ProjectGuid
                     };
                 }
@@ -184,6 +188,13 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
 
         public async Task<ApiResponse> UpdateProjectAsync(string userToken, FbProjectChangeRequest request)
         {
+            if (!request.ExpectedRevision.HasValue || request.ExpectedRevision <= 0)
+                return new ApiResponse
+                {
+                    Success = false,
+                    ErrorCode = "PROJECT_REVISION_UNKNOWN",
+                    ErrorMessage = "The saved Project Space revision is unknown. Reload the working before updating it."
+                };
             string url = UriHelper.ConcatUri(_baseUrl, "project.php");
             var json = JsonConvert.SerializeObject(request);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
@@ -195,7 +206,10 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
                 HttpResponseMessage response = await _uploadClient.PutAsync(url, content);
                 if (response.IsSuccessStatusCode)
                 {
-                    return new ApiResponse { Success = true };
+                    var body = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<ApiResponse>(body) ?? new ApiResponse();
+                    result.Success = true;
+                    return result;
                 }
                 else
                 {

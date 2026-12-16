@@ -117,6 +117,7 @@ namespace FlowBlox.UICore.ViewModels
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsProjectSelected));
+                OnPropertyChanged(nameof(CanOpenProject));
                 OnPropertyChanged(nameof(HasSubFlows));
                 OnPropertyChanged(nameof(CanEditProject));
                 OnPropertyChanged(nameof(CanDeleteProject));
@@ -133,6 +134,8 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         public bool IsProjectSelected => SelectedProject != null;
+        public bool AllowProjectOpen { get; private set; } = true;
+        public bool CanOpenProject => AllowProjectOpen && IsProjectSelected;
         public bool HasSubFlows => SelectedProject?.SubFlowGuids?.Count > 0;
         public string SubFlowsTitle => SubFlows.SubFlowNodeViewModel.Text("Title");
 
@@ -170,7 +173,7 @@ namespace FlowBlox.UICore.ViewModels
         public bool CanManageVersions => IsProjectSelected && IsMine && ActiveUser != null && !string.IsNullOrWhiteSpace(UserToken);
         public bool CanEditSelectedVersion => CanManageVersions && IsVersionSelected;
         public bool CanDownloadSelectedVersion => IsProjectSelected && IsVersionSelected;
-        public bool CanOpenVersion => IsProjectSelected && IsVersionSelected;
+        public bool CanOpenVersion => CanOpenProject && IsVersionSelected;
 
         public FbUserData ActiveUser
         {
@@ -249,7 +252,7 @@ namespace FlowBlox.UICore.ViewModels
 
             CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
             SearchCommand = new RelayCommand(ExecuteSearch);
-            OpenProjectCommand = new RelayCommand(OpenSelectedProject, _ => IsProjectSelected);
+            OpenProjectCommand = new RelayCommand(OpenSelectedProject, _ => CanOpenProject);
             OpenVersionCommand = new RelayCommand(_ => OpenSelectedVersion(), _ => CanOpenVersion);
             EditProjectCommand = new RelayCommand(EditSelectedProject, CanEditProject);
             DeleteProjectCommand = new RelayCommand(async () => await DeleteSelectedProjectAsync(), () => CanDeleteProject);
@@ -287,10 +290,11 @@ namespace FlowBlox.UICore.ViewModels
                 arg => !string.IsNullOrWhiteSpace(arg as string));
         }
 
-        public PSProjectsViewModel(Window ownerWindow, bool loadRemoteData = true) : this()
+        public PSProjectsViewModel(Window ownerWindow, bool loadRemoteData = true, bool allowProjectOpen = true) : this()
         {
             _ownerWindow = ownerWindow;
             _loadRemoteData = loadRemoteData;
+            AllowProjectOpen = allowProjectOpen;
 
             if (!loadRemoteData)
                 return;
@@ -432,7 +436,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OpenSelectedProject()
         {
-            if (!IsProjectSelected || _ownerWindow == null)
+            if (!CanOpenProject || _ownerWindow == null)
                 return;
 
             _ownerWindow.Tag = new PSProjectSelection(SelectedProject);
@@ -442,7 +446,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OpenSelectedVersion()
         {
-            if (!IsProjectSelected || !IsVersionSelected || _ownerWindow == null)
+            if (!CanOpenVersion || _ownerWindow == null)
                 return;
 
             _ownerWindow.Tag = new PSProjectSelection(SelectedProject, SelectedVersion);

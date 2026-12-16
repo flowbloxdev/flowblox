@@ -28,6 +28,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 return existing;
             }
 
+            FlowBloxRuntimeModelCoordinator.BeforeModelLoad(runtime, key.ModelFolder);
             var created = sessionFactory()
                 ?? throw new InvalidOperationException("The model session factory returned null.");
             var cached = _sessions.GetOrAdd(key, created);

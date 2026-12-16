@@ -193,7 +193,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
                         try
                         {
                             var fallbackValue = mappingEntry.Resolve(owner => owner.FallbackValue);
-                            if (!JPathRowValueResolver.TryResolve(rootToken, jPath, rowPath, fallbackValue, out var rowValues))
+                            if (!JPathRowValueResolver.TryResolve(rootToken, jPath, rowPath, fallbackValue, out var rowValues, mappingEntry.Field))
                             {
                                 hadUnresolvedPaths = true;
                                 continue;
@@ -229,7 +229,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
                     }
 
                     var value = resultTokens.Count == 1
-                        ? JPathTokenSerializer.Serialize(resultTokens[0])
+                        ? JPathTokenSerializer.Serialize(resultTokens[0], mappingEntry.Field)
                         : JPathTokenSerializer.Serialize(new JArray(resultTokens.Select(x => x.DeepClone())));
                     resolvedMappings.Add(new ResolvedMapping(mappingEntry.Field, [value], false, string.Empty));
                 }

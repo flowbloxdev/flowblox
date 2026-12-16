@@ -46,6 +46,7 @@ internal static class Program
             && args[2] != "--dashboard-only"
             && args[2] != "--dashboard-local-variant-only"
             && args[2] != "--project-space-save-only"
+            && args[2] != "--project-state-only"
             && args[2] != "--gradient-background-only"
             && args[2] != "--workspace-surfaces-only"
             && args[2] != "--updates-only"
@@ -59,7 +60,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--dashboard-local-variant-only|--project-space-save-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--dashboard-local-variant-only|--project-space-save-only|--project-state-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -92,6 +93,8 @@ internal static class Program
                     ? await new WorkspaceIntegrationChecks(window).RunNodeStylingAsync(directory)
                     : args.Length == 3 && args[2] == "--assistant-project-live"
                     ? await new WorkspaceIntegrationChecks(window).RunAssistantProjectLiveAsync(directory)
+                    : args.Length == 3 && args[2] == "--project-state-only"
+                    ? await new WorkspaceIntegrationChecks(window).RunProjectStateAsync(directory)
                     : args.Length == 3 && (args[2] == "--layout-save" || args[2] == "--save-only")
                     ? await new WorkspaceIntegrationChecks(window).LayoutAndSaveAsync(directory, sourceProjectPath, args[2] == "--layout-save")
                     : args.Length == 3 && args[2].StartsWith("--component-assistant", StringComparison.Ordinal)

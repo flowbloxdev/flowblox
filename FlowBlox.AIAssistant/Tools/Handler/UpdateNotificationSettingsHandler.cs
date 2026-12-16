@@ -8,6 +8,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler;
 internal sealed class UpdateNotificationSettingsHandler : ToolHandlerBase
 {
     public override string Name => "UpdateNotificationSettings";
+        public override bool ChangesActiveProject => true;
     public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
         Name,
         "Updates notification overrides from GetNotificationSettings. Supply updates or a single key. reset=true restores the enum default; otherwise level is None, Warning or Error. All changes are validated before applying. Use BatchExecuteToolRequests across blocks.",

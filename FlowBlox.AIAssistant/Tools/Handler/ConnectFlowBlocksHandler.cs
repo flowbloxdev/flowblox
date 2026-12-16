@@ -7,6 +7,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class ConnectFlowBlocksHandler : ConnectDisconnectFlowBlocksHandlerBase
     {
         public override string Name => "ConnectFlowBlocks";
+        public override bool ChangesActiveProject => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,

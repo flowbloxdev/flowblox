@@ -18,11 +18,13 @@ namespace FlowBlox.Core.Models.Runtime
 
         public void InitializeRuntime(List<BaseFlowBlock> capturedFlowBlocks)
         {
+            using var registryScope = BeginRegistryScope();
             base.OnBeforeRuntimeStarted(capturedFlowBlocks);
         }
 
         public void ShutdownRuntime(List<BaseFlowBlock> capturedFlowBlocks)
         {
+            using var registryScope = BeginRegistryScope();
             base.OnAfterRuntimeFinished(capturedFlowBlocks);
         }
 

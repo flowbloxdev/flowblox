@@ -34,6 +34,17 @@ internal sealed class ProjectSpaceContentCache
         FlowBloxWebApiService api,
         bool cacheOnly = false)
     {
+        var entry = await LoadEntryAsync(projectSpaceGuid, version, userToken, api, cacheOnly);
+        return Convert.FromBase64String(entry.Content);
+    }
+
+    internal async Task<ProjectSpaceCacheEntry> LoadEntryAsync(
+        string projectSpaceGuid,
+        int? version,
+        string userToken,
+        FlowBloxWebApiService api,
+        bool cacheOnly = false)
+    {
         var guid = Guid.Parse(projectSpaceGuid);
         var endpoint = FlowBloxApiUrlNomalizer.Normalize(api.BaseUrl);
         var versionName = version?.ToString(CultureInfo.InvariantCulture) ?? "working";
@@ -52,7 +63,7 @@ internal sealed class ProjectSpaceContentCache
                 throw new InvalidOperationException($"No valid cached project is available ({context}). Preload the project before cache-only execution.");
 
             logger.Info($"Using cached project without a server request. {context}");
-            return Convert.FromBase64String(cached.Content);
+            return cached;
         }
 
         Directory.CreateDirectory(directory);
@@ -71,12 +82,13 @@ internal sealed class ProjectSpaceContentCache
         var usesLegacyEntry = existing == null && legacyFile != null;
         if (usesLegacyEntry)
             existing = await ReadAsync(legacyFile);
-        if (fingerprint != null && existing?.Fingerprint == fingerprint)
+        if (fingerprint != null && existing?.Fingerprint == fingerprint
+            && (version.HasValue || !metadata.Revision.HasValue || existing.Revision == metadata.Revision))
         {
             if (usesLegacyEntry)
                 await WriteAsync(file, existing);
             logger.Info($"Project Space content is unchanged; using cached project. {context}");
-            return Convert.FromBase64String(existing.Content);
+            return existing;
         }
 
         logger.Info($"Downloading missing, changed or unverifiable Project Space content. {context}");
@@ -90,13 +102,15 @@ internal sealed class ProjectSpaceContentCache
         var bytes = Convert.FromBase64String(response.ResultObject);
         var entry = new ProjectSpaceCacheEntry
         {
-            Fingerprint = fingerprint,
+            Revision = version.HasValue ? null : response.Revision,
+            UpdatedAt = response.UpdatedAt,
+            Fingerprint = !version.HasValue && response.Revision > 0 ? "revision:" + response.Revision.Value.ToString(CultureInfo.InvariantCulture) : fingerprint,
             ContentHash = Hash(bytes),
             Content = response.ResultObject
         };
         await WriteAsync(file, entry);
         logger.Info($"Project Space content downloaded and cached. {context}");
-        return bytes;
+        return entry;
     }
 
     private static async Task<ProjectSpaceCacheEntry> ReadCompatibleAsync(string file, string legacyFile)
@@ -109,6 +123,9 @@ internal sealed class ProjectSpaceContentCache
 
     private static string GetFingerprint(FbProjectResult metadata, int? version)
     {
+        if (!version.HasValue && metadata.Revision > 0)
+            return "revision:" + metadata.Revision.Value.ToString(CultureInfo.InvariantCulture);
+
         var created = metadata.CreatedAt;
         var changed = metadata.UpdatedAt;
         if (version.HasValue)

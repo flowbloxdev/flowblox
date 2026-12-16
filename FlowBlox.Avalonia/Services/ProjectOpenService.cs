@@ -7,10 +7,12 @@ namespace FlowBlox.AvaloniaDesktop.Services;
 internal sealed class ProjectOpenService
 {
     private readonly ProjectOpenSelectionService _selection;
+    private readonly Func<bool> _canOpenProject;
 
-    public ProjectOpenService(ProjectOpenSelectionService selection)
+    public ProjectOpenService(ProjectOpenSelectionService selection, Func<bool> canOpenProject = null)
     {
         _selection = selection;
+        _canOpenProject = canOpenProject ?? (() => true);
     }
 
     /// <summary>
@@ -22,8 +24,11 @@ internal sealed class ProjectOpenService
     public async Task<bool> OpenAsync(ProjectShortcut project, Func<ProjectShortcut, Task<bool>> openProject)
     {
         ArgumentNullException.ThrowIfNull(openProject);
+        if (!_canOpenProject())
+            return false;
+
         var selectedProject = await _selection.ResolveAsync(project);
-        if (selectedProject == null)
+        if (selectedProject == null || !_canOpenProject())
             return false;
 
         BeforeOpen?.Invoke(this, new ProjectOpeningEventArgs(selectedProject));

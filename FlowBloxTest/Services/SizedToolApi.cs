@@ -6,6 +6,8 @@ namespace FlowBloxTest.Services
 {
     internal sealed class SizedToolApi : IFlowBloxAIToolApi
     {
+        public event EventHandler? ProjectWriteObserved { add { } remove { } }
+
         public const int TypeInfoResponseLength = 5000;
         private const int CreateFlowBlockResponseLength = 1500;
 

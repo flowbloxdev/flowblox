@@ -5,6 +5,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using FlowBlox.Core.Constants;
+using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Authentication;
+using FlowBlox.Core.Attributes;
+using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
+using FlowBlox.UICore.Utilities;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project.Launcher;
 using FlowBlox.Core.Util;
@@ -16,12 +21,18 @@ namespace FlowBlox.AvaloniaDesktop.Services;
 internal sealed class ProjectOpenSelectionService
 {
     private readonly IMessageBoxService _messages;
+    private readonly IAppNotificationService _notifications;
     private readonly IImage _workingIcon;
     private readonly IImage _projectSpaceIcon;
 
-    public ProjectOpenSelectionService(IMessageBoxService messages, IImage workingIcon, IImage projectSpaceIcon)
+    public ProjectOpenSelectionService(
+        IMessageBoxService messages,
+        IImage workingIcon,
+        IImage projectSpaceIcon,
+        IAppNotificationService notifications = null)
     {
         _messages = messages;
+        _notifications = notifications;
         _workingIcon = workingIcon;
         _projectSpaceIcon = projectSpaceIcon;
     }
@@ -44,6 +55,23 @@ internal sealed class ProjectOpenSelectionService
         var messageKey = localProjects.Count == 1 ? "LocalVariantAvailable_Message" : "LocalVariantAvailable_MultipleMessage";
         var message = string.Format(FlowBloxResourceUtil.GetLocalizedString(messageKey, typeof(Texts)),
             project.Name, project.ProjectSpaceGuid);
+        var comparison = await CompareLocalWorkingAsync(localProjects[0]);
+        var comparisonText = ProjectStatePresentation.ProjectSpaceText(comparison.SaveState, comparison.Comparison);
+        if (!string.IsNullOrEmpty(comparisonText))
+        {
+            var comparisonTone = comparison.Comparison switch
+            {
+                ProjectRemoteComparisonState.Conflict => "error",
+                ProjectRemoteComparisonState.RemoteChanges => "warning",
+                _ when comparison.SaveState == ProjectSpaceContentState.LocalChanges => "warning",
+                _ => "neutral"
+            };
+            var comparisonMessage = string.Format(
+                ProjectStatePresentation.Text("ChoiceStatus"),
+                comparisonTone,
+                comparisonText);
+            message += "\n\n" + comparisonMessage;
+        }
         var choices = new List<MessageBoxChoice>
         {
             new MessageBoxChoice
@@ -81,18 +109,59 @@ internal sealed class ProjectOpenSelectionService
         };
     }
 
+    private async Task<(ProjectSpaceContentState SaveState, ProjectRemoteComparisonState Comparison)> CompareLocalWorkingAsync(ProjectShortcut local)
+    {
+        var requested = false;
+        var saveState = ProjectSpaceContentState.Unknown;
+        var notificationId = "project.comparison.choice." + local.ProjectSpaceGuid;
+        try
+        {
+            var localComparison = await Task.Run(() =>
+            {
+                var checkpoint = ProjectStateService.ReadLocalComparison(local.ProjectFile, out var filesChanged);
+                return (Checkpoint: checkpoint, FilesChanged: filesChanged);
+            });
+            var state = localComparison.Checkpoint;
+            if (state == null)
+                return (saveState, ProjectRemoteComparisonState.Unknown);
+            var hasLocalChanges = localComparison.FilesChanged
+                || state.LocalPublishedFingerprint != state.ProjectSpaceFingerprint;
+            saveState = hasLocalChanges
+                ? ProjectSpaceContentState.LocalChanges
+                : ProjectSpaceContentState.Saved;
+            using var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var api = new FlowBloxWebApiService(local.ApiEndpoint);
+            var token = FlowBloxAccountManager.Instance.GetUserToken(local.ApiEndpoint);
+            requested = true;
+            var response = await api.GetProjectAsync(new() { Guid = local.ProjectSpaceGuid }, token, timeout.Token);
+            if (response?.Success != true || response.ResultObject == null)
+                throw new InvalidOperationException(response?.ErrorMessage);
+            _notifications?.Dismiss(notificationId);
+            var comparison = ProjectStateService.CompareRevisions(
+                state.BaselineRevision,
+                response.ResultObject.Revision,
+                saveState == ProjectSpaceContentState.LocalChanges);
+            return (saveState, comparison);
+        }
+        catch (Exception exception)
+        {
+            FlowBloxLogManager.Instance.GetLogger().Warn("Failed to compare a local working before project source selection.", exception);
+            if (requested)
+            {
+                _notifications?.Publish(new AppNotification
+                {
+                    Id = notificationId,
+                    NotificationType = NotificationType.Warning,
+                    Message = ProjectStatePresentation.Text("CheckFailed")
+                });
+            }
+            return (saveState, ProjectRemoteComparisonState.Unknown);
+        }
+    }
+
     internal static IReadOnlyList<ProjectShortcut> ReadLocalProjects(string directory)
     {
-        if (!Directory.Exists(directory))
-            return Array.Empty<ProjectShortcut>();
-
-        var files = Directory.EnumerateFiles(directory, "*.fbprj", new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.ReparsePoint
-        });
-        return ReadShortcutFiles(files);
+        return ReadShortcutFiles(LocalProjectFiles.Enumerate(directory));
     }
 
     internal static IReadOnlyList<ProjectShortcut> ReadShortcutFiles(IEnumerable<string> files)

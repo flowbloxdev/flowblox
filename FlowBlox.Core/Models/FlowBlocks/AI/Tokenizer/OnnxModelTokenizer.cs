@@ -1,19 +1,19 @@
 using Microsoft.ML.Tokenizers;
 using System.Text.Json;
 
-namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
+namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer
 {
-    internal sealed class OnnxQAModelTokenizer
+    internal sealed class OnnxModelTokenizer
     {
         private readonly Microsoft.ML.Tokenizers.Tokenizer _tokenizer;
-        private readonly OnnxQASequenceFormat _sequenceFormat;
+        private readonly OnnxSequenceFormat _sequenceFormat;
         private readonly int _classificationTokenId;
         private readonly int _separatorTokenId;
         private readonly OnnxModelTokenVocabulary _modelVocabulary;
 
-        private OnnxQAModelTokenizer(
+        private OnnxModelTokenizer(
             Microsoft.ML.Tokenizers.Tokenizer tokenizer,
-            OnnxQASequenceFormat sequenceFormat,
+            OnnxSequenceFormat sequenceFormat,
             int classificationTokenId,
             int separatorTokenId,
             int maximumSequenceLength,
@@ -31,7 +31,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
         internal int ClassificationTokenId => _classificationTokenId;
         internal int SeparatorTokenId => _separatorTokenId;
 
-        public static OnnxQAModelTokenizer Load(string modelFolder)
+        public static OnnxModelTokenizer Load(string modelFolder)
         {
             var tokenizerConfig = ReadJsonObject(Path.Combine(modelFolder, "tokenizer_config.json"));
             var specialTokensMap = ReadJsonObject(Path.Combine(modelFolder, "special_tokens_map.json"));
@@ -39,8 +39,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
             var modelType = GetString(modelConfig, "model_type")?.ToLowerInvariant();
             var maximumSequenceLength = GetMaximumSequenceLength(tokenizerConfig, modelConfig);
             var sequenceFormat = UsesRobertaSequenceFormat(modelType)
-                ? OnnxQASequenceFormat.Roberta
-                : OnnxQASequenceFormat.Bert;
+                ? OnnxSequenceFormat.Roberta
+                : OnnxSequenceFormat.Bert;
 
             var wordPieceVocabulary = Path.Combine(modelFolder, "vocab.txt");
             if (File.Exists(wordPieceVocabulary))
@@ -60,9 +60,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
                 };
 
                 var tokenizer = BertTokenizer.Create(wordPieceVocabulary, options);
-                return new OnnxQAModelTokenizer(
+                return new OnnxModelTokenizer(
                     tokenizer,
-                    OnnxQASequenceFormat.Bert,
+                    OnnxSequenceFormat.Bert,
                     tokenizer.ClassificationTokenId,
                     tokenizer.SeparatorTokenId,
                     maximumSequenceLength);
@@ -93,7 +93,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
                 };
                 var tokenizer = BpeTokenizer.Create(options);
 
-                return new OnnxQAModelTokenizer(
+                return new OnnxModelTokenizer(
                     tokenizer,
                     sequenceFormat,
                     GetRequiredTokenId(vocabulary, classificationToken),
@@ -104,8 +104,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
             var sentencePieceModel = FindSentencePieceModel(modelFolder);
             if (sentencePieceModel != null)
             {
-                var classificationFallback = sequenceFormat == OnnxQASequenceFormat.Roberta ? "<s>" : "[CLS]";
-                var separatorFallback = sequenceFormat == OnnxQASequenceFormat.Roberta ? "</s>" : "[SEP]";
+                var classificationFallback = sequenceFormat == OnnxSequenceFormat.Roberta ? "<s>" : "[CLS]";
+                var separatorFallback = sequenceFormat == OnnxSequenceFormat.Roberta ? "</s>" : "[SEP]";
                 var classificationToken = GetToken(tokenizerConfig, specialTokensMap, "cls_token", classificationFallback);
                 var separatorToken = GetToken(tokenizerConfig, specialTokensMap, "sep_token", separatorFallback);
                 var addedTokens = ReadAddedTokens(modelFolder);
@@ -120,7 +120,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
                 var unknownToken = GetToken(tokenizerConfig, specialTokensMap, "unk_token", tokenizer.UnknownToken);
                 var modelVocabulary = OnnxModelTokenVocabulary.Load(modelFolder, tokenizer.UnknownId, unknownToken);
 
-                return new OnnxQAModelTokenizer(
+                return new OnnxModelTokenizer(
                     tokenizer,
                     sequenceFormat,
                     modelVocabulary?.GetRequiredTokenId(classificationToken)
@@ -273,22 +273,22 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
             return left == right || (char.IsWhiteSpace(left) && char.IsWhiteSpace(right));
         }
 
-        public OnnxQAEncodedWindow BuildWindow(
-            IReadOnlyList<EncodedToken> questionTokens,
+        public OnnxEncodedWindow BuildWindow(
+            IReadOnlyList<EncodedToken> promptTokens,
             IReadOnlyList<EncodedToken> contextTokens,
             int contextTokenOffset,
             int contextTokenCount)
         {
-            var isRoberta = _sequenceFormat == OnnxQASequenceFormat.Roberta;
+            var isRoberta = _sequenceFormat == OnnxSequenceFormat.Roberta;
             var specialTokenCount = isRoberta ? 4 : 3;
-            var length = questionTokens.Count + contextTokenCount + specialTokenCount;
+            var length = promptTokens.Count + contextTokenCount + specialTokenCount;
             var inputIds = new long[length];
             var attentionMask = Enumerable.Repeat(1L, length).ToArray();
             var tokenTypeIds = new long[length];
             var cursor = 0;
 
             inputIds[cursor++] = _classificationTokenId;
-            foreach (var token in questionTokens)
+            foreach (var token in promptTokens)
                 inputIds[cursor++] = token.Id;
 
             inputIds[cursor++] = _separatorTokenId;
@@ -306,7 +306,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
             inputIds[cursor] = _separatorTokenId;
             tokenTypeIds[cursor] = isRoberta ? 0L : 1L;
 
-            return new OnnxQAEncodedWindow(
+            return new OnnxEncodedWindow(
                 inputIds,
                 attentionMask,
                 tokenTypeIds,
@@ -315,11 +315,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
                 contextTokenCount);
         }
 
-        public int GetAvailableContextTokenCount(int questionTokenCount, int requestedMaximumSequenceLength)
+        public int GetAvailableContextTokenCount(int promptTokenCount, int requestedMaximumSequenceLength)
         {
             var maximumSequenceLength = Math.Min(requestedMaximumSequenceLength, MaximumSequenceLength);
-            return maximumSequenceLength - questionTokenCount -
-                (_sequenceFormat == OnnxQASequenceFormat.Roberta ? 4 : 3);
+            return maximumSequenceLength - promptTokenCount -
+                (_sequenceFormat == OnnxSequenceFormat.Roberta ? 4 : 3);
         }
 
         private static bool UsesRobertaSequenceFormat(string? modelType)
@@ -488,18 +488,4 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
                 $"Required tokenizer token '{token}' is missing from the SentencePiece vocabulary and added tokens.");
         }
     }
-
-    internal enum OnnxQASequenceFormat
-    {
-        Bert,
-        Roberta
-    }
-
-    internal sealed record OnnxQAEncodedWindow(
-        long[] InputIds,
-        long[] AttentionMask,
-        long[] TokenTypeIds,
-        int ContextStartIndex,
-        int ContextTokenOffset,
-        int ContextTokenCount);
 }

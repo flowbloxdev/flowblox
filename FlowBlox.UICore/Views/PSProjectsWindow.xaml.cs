@@ -70,11 +70,12 @@ namespace FlowBlox.UICore.Views
         {
         }
 
-        public PSProjectsWindow(bool loadRemoteData, ProjectSpaceFavorites? favorites = null)
+        public PSProjectsWindow(bool loadRemoteData, ProjectSpaceFavorites? favorites = null, bool allowProjectOpen = true)
         {
             InitializeComponent();
             _favorites = favorites ?? ProjectSpaceFavorites.Instance;
-            DataContext = new PSProjectsViewModel(this, loadRemoteData);
+            DataContext = new PSProjectsViewModel(this, loadRemoteData, allowProjectOpen);
+            SubFlowsControl.ViewModel.AllowProjectOpen = allowProjectOpen;
             var model = (PSProjectsViewModel)DataContext;
             model.PropertyChanged += (_, change) =>
             {

@@ -1,5 +1,5 @@
 using FlowBlox.Core.Models.FlowBlocks.AI;
-using FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA;
+using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using FlowBlox.Core.Util.LocalAI;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
@@ -9,11 +9,11 @@ namespace FlowBlox.Core.Util.Knowledge;
 internal sealed class OnnxKnowledgeCompressor : IDisposable
 {
     private readonly InferenceSession _session;
-    private readonly OnnxQAModelTokenizer _tokenizer;
+    private readonly OnnxModelTokenizer _tokenizer;
 
     internal OnnxKnowledgeCompressor(string modelFolder, AiExecutionProviders provider)
     {
-        _tokenizer = OnnxQAModelTokenizer.Load(modelFolder);
+        _tokenizer = OnnxModelTokenizer.Load(modelFolder);
         using var options = OnnxSessionOptionsFactory.Create(provider);
         options.IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         _session = new InferenceSession(ResolveModelPath(modelFolder, provider), options);
@@ -39,14 +39,9 @@ internal sealed class OnnxKnowledgeCompressor : IDisposable
 
     internal string Compress(
         string context,
-        string question,
         int targetCharacters,
-        CancellationToken cancellationToken,
-        bool selectTechnicalSections = true)
+        CancellationToken cancellationToken)
     {
-        var structured = selectTechnicalSections ? KnowledgeStructuredEvidence.Select(context, question) : null;
-        if (structured != null)
-            return structured;
         if (context.Length <= targetCharacters)
             return context;
 
@@ -92,7 +87,10 @@ internal sealed class OnnxKnowledgeCompressor : IDisposable
             }
         }
 
-        return KnowledgeEvidenceSelection.Select(context, question, targetCharacters, importance);
+        return KnowledgeEvidenceSelection.Select(
+            context,
+            targetCharacters,
+            importance);
     }
 
     public void Dispose() => _session.Dispose();

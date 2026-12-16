@@ -46,7 +46,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         try
         {
             var response = await project.SaveToProjectSpaceAsync(
-                newGuid, "synthetic-token", new FlowBloxWebApiService(endpoint), generateNewProjectGuid: true);
+                newGuid, "synthetic-token", new FlowBloxWebApiService(endpoint), generateNewProjectGuid: true,
+                publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
             check(response.Success, $"PS Save As completes against the synthetic server ({response.ErrorMessage})");
             var pathField = _window.GetType().GetField("_recentProjectPath",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -169,7 +170,7 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool ownProject,
         System.Threading.CancellationToken cancellationToken)
     {
-        var metadata = new FbProjectResult { Guid = guid, Name = "Remote name", Description = "Remote description" };
+        var metadata = new FbProjectResult { Revision = 1, Guid = guid, Name = "Remote name", Description = "Remote description" };
         while (!cancellationToken.IsCancellationRequested)
         {
             using var client = await listener.AcceptTcpClientAsync(cancellationToken).ConfigureAwait(false);

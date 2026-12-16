@@ -46,6 +46,7 @@ namespace FlowBlox.AIAssistant.Services
         public event EventHandler? DebugStateChanged;
         public event EventHandler? ConversationSummaryChanged;
         public event EventHandler? BeforeAutomaticLayoutAdjustment;
+        public event EventHandler? ProjectWritesCompleted;
 
         public AiAssistantService(
             IAiExecutor executor,
@@ -304,6 +305,9 @@ namespace FlowBlox.AIAssistant.Services
             var protocolWriter = TryCreateCommunicationProtocolWriter(config, userPrompt, session.SessionId);
             var formatRetryIssued = false;
             var hasExecutedLayoutRelevantToolCall = false;
+            var hasProjectWrites = false;
+            EventHandler projectWriteObserved = (_, _) => hasProjectWrites = true;
+            _tools.ProjectWriteObserved += projectWriteObserved;
             protocolWriter?.AppendAiAssistantServiceText("System prompt prepared", systemPrompt);
             protocolWriter?.AppendAiAssistantServiceText("Session bootstrap prompt prepared", sessionBootstrapPrompt);
 
@@ -628,12 +632,15 @@ namespace FlowBlox.AIAssistant.Services
             }
             finally
             {
+                _tools.ProjectWriteObserved -= projectWriteObserved;
                 if (selectedProvider != null)
                     selectedProvider.TransportRetrying -= transportRetryHandler;
                 CompleteRunControl(session, runControl);
                 ToolHandlerUtilities.SetCurrentSessionGuid(null);
                 DebugStateChanged?.Invoke(this, EventArgs.Empty);
                 Interlocked.Decrement(ref _activeRunCount);
+                if (hasProjectWrites)
+                    OnProjectWritesCompleted();
                 protocolWriter?.TryWrite(_logger);
             }
         }
@@ -686,6 +693,18 @@ namespace FlowBlox.AIAssistant.Services
             var layoutResult = FlowBlockAutoLayoutAdjuster.AdjustCurrentRegistryLayout();
             _logger?.Info(
                 $"AutoAdjustFlowLayout executed ({reason}). Updated={layoutResult.UpdatedFlowBlocks}, Total={layoutResult.TotalFlowBlocks}, Components={layoutResult.ComponentsProcessed}");
+        }
+
+        private void OnProjectWritesCompleted()
+        {
+            try
+            {
+                ProjectWritesCompleted?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception exception)
+            {
+                _logger?.Warn("Assistant project-write completion handler failed.", exception);
+            }
         }
 
         private void OnBeforeAutomaticLayoutAdjustment()

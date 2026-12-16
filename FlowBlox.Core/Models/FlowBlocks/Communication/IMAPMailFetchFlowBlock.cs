@@ -25,6 +25,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
     [FlowBloxSpecialExplanation("IMAPMailFetchFlowBlock_SpecialExplanation_Usage", Icon = SpecialExplanationIcon.Information)]
     public class IMAPMailFetchFlowBlock : BaseResultFlowBlock
     {
+        [Display(Name = "IMAPMailFetchFlowBlock_BodyPreference", Description = "IMAPMailFetchFlowBlock_BodyPreference_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 15)]
+        public MailBodyPreference BodyPreference { get; set; }
+
         [Required]
         [Display(Name = "IMAPMailFetchFlowBlock_Host", Description = "IMAPMailFetchFlowBlock_Host_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 0)]
         public string Host { get; set; }
@@ -97,6 +100,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
 
         [Display(Name = "IMAPMailFetchFlowBlock_ExcludeQuotedHistory", Description = "IMAPMailFetchFlowBlock_ExcludeQuotedHistory_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 2)]
         public bool ExcludeQuotedHistory { get; set; }
+
+        [Display(Name = "IMAPMailFetchFlowBlock_ExcludeFooters", Description = "IMAPMailFetchFlowBlock_ExcludeFooters_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 3)]
+        public bool ExcludeFooters { get; set; }
 
         [Display(Name = "IMAPMailFetchFlowBlock_ResultFields", ResourceType = typeof(FlowBloxTexts), Order = 20)]
         [FlowBloxDataGrid]
@@ -257,6 +263,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
 
                 var wasUnreadBeforeFetch = new List<UniqueId>();
                 var excludeQuotedHistory = this.Resolve(x => x.ExcludeQuotedHistory);
+                var excludeFooters = this.Resolve(x => x.ExcludeFooters);
                 var resultMap = new List<Dictionary<FieldElement, string>>(orderedUids.Count);
 
                 foreach (var summary in summaries)
@@ -279,12 +286,22 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
 
                     if (includesMessage || includesOriginal)
                     {
-                        using var mimeMessage = ImapMessageBodyReader.Read(
-                            folder, summary, excludeQuotedHistory, cancellationToken);
-                        originalMessage = MailContentCleaner.GetOriginalContent(mimeMessage);
-                        message = excludeQuotedHistory
-                            ? MailContentCleaner.GetCurrentContent(mimeMessage)
-                            : originalMessage;
+                        var preferHtml = this.Resolve(x => x.BodyPreference) == MailBodyPreference.Html;
+
+                        using (var mimeMessage = ImapMessageBodyReader.Read(folder, summary, excludeQuotedHistory || excludeFooters || preferHtml, cancellationToken))
+                        {
+                            originalMessage = MailContentCleaner.GetOriginalContent(mimeMessage);
+
+                            var contentCleaner = new MailContentCleaner(mimeMessage, preferHtml);
+
+                            if (excludeQuotedHistory)
+                                contentCleaner.Exclude(new MailQuotationExcluder());
+
+                            if (excludeFooters)
+                                contentCleaner.Exclude(new MailFooterExcluder());
+
+                            message = contentCleaner.GetCurrentContent();
+                        }
                     }
 
                     var row = new ResultFieldByEnumValueResultBuilder<IMAPMailFetchDestinations>()

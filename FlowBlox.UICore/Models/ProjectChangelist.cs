@@ -1,4 +1,5 @@
 using FlowBlox.Core.Actions;
+using FlowBlox.Core.Models.Project;
 
 namespace FlowBlox.UICore.Models
 {
@@ -11,6 +12,8 @@ namespace FlowBlox.UICore.Models
         public bool CanUndo => ChangeIndex > -1;
 
         public bool CanRedo => ChangeIndex < Changes.Count - 1;
+
+        public ProjectChangeReason ChangeReason { get; private set; }
 
         public event EventHandler Changed;
         public event EventHandler<ProjectChangelistActionEventArgs> BeforeUndo;
@@ -27,7 +30,7 @@ namespace FlowBlox.UICore.Models
         {
             ChangeIndex = -1;
             Changes.Clear();
-            OnChanged();
+            OnChanged(ProjectChangeReason.HistoryReset);
         }
 
         public void AddChange(FlowBloxBaseAction action)
@@ -54,7 +57,7 @@ namespace FlowBlox.UICore.Models
             action.Undo();
             ChangeIndex--;
             OnAfterUndo(action, ChangeIndex);
-            OnChanged();
+            OnChanged(ProjectChangeReason.Undo);
             return action;
         }
 
@@ -68,11 +71,15 @@ namespace FlowBlox.UICore.Models
             OnBeforeRedo(action, ChangeIndex);
             action.Invoke();
             OnAfterRedo(action, ChangeIndex);
-            OnChanged();
+            OnChanged(ProjectChangeReason.Redo);
             return action;
         }
 
-        private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+        private void OnChanged(ProjectChangeReason reason = ProjectChangeReason.ContentChanged)
+        {
+            ChangeReason = reason;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
 
         private void OnBeforeUndo(FlowBloxBaseAction action, int changeIndex)
             => BeforeUndo?.Invoke(this, new ProjectChangelistActionEventArgs(action, "Undo", changeIndex));

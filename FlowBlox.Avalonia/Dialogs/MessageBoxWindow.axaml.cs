@@ -23,7 +23,7 @@ internal sealed partial class MessageBoxWindow : Window
 {
     // Only closed, standalone info/warning containers are interpreted. Other text remains literal.
     private static readonly Regex MessageContainerPattern = new(
-        @"^:::box (?<kind>info|warning)(?: (?<icon>bulb|alert))?[^\S\r\n]*\r?\n(?<text>[\s\S]*?)\r?\n:::[^\S\r\n]*(?=\r?$)",
+        @"^:::(?:box (?<kind>info|warning)(?: (?<icon>bulb|alert))?|text (?<tone>neutral|warning|error))[^\S\r\n]*\r?\n(?<text>[\s\S]*?)\r?\n:::[^\S\r\n]*(?=\r?$)",
         RegexOptions.Multiline | RegexOptions.CultureInvariant);
     private static readonly Geometry BulbGeometry = SvgIconGeometry.Parse(FlowBloxIcons.lightbulb_outline);
     private static readonly Geometry AlertGeometry = SvgIconGeometry.Parse(FlowBloxIcons.alert_circle_outline);
@@ -50,7 +50,8 @@ internal sealed partial class MessageBoxWindow : Window
         AvaloniaXamlLoader.Load(this);
         Title = title;
         this.FindControl<TextBlock>("Caption").Text = title;
-        var displayText = SetMessage(message ?? string.Empty);
+        var messageText = (message ?? string.Empty).ReplaceLineEndings("\n");
+        var displayText = SetMessage(messageText);
         if (items != null && items.Count > 0)
             AddItems(items);
         // Include the icon column, horizontal margins and border in the window width.
@@ -61,7 +62,7 @@ internal sealed partial class MessageBoxWindow : Window
         const double horizontalChrome = 64 + 48 + 2;
         Width = Math.Clamp(
             Math.Max(measured.WidthIncludingTrailingWhitespace, measuredTitle.WidthIncludingTrailingWhitespace) + horizontalChrome
-                + (MessageContainerPattern.IsMatch(message ?? string.Empty) ? 24 : 0),
+                + (MessageContainerPattern.IsMatch(messageText) ? 24 : 0),
             MinWidth,
             MaxWidth);
         if (choices != null)
@@ -191,10 +192,24 @@ internal sealed partial class MessageBoxWindow : Window
         foreach (Match match in MessageContainerPattern.Matches(text))
         {
             AddPlainText(blocks, text[position..match.Index].TrimEnd('\r', '\n'));
-            blocks.Children.Add(CreateMessageHint(
-                match.Groups["text"].Value,
-                match.Groups["icon"].Value,
-                match.Groups["kind"].Value == "warning"));
+            if (match.Groups["tone"].Success)
+            {
+                var section = CreateMessageText(match.Groups["text"].Value, false);
+                section.Foreground = Brush.Parse(match.Groups["tone"].Value switch
+                {
+                    "warning" => FlowBlox.UICore.Utilities.ProjectStatePresentation.WarningColor,
+                    "error" => FlowBlox.UICore.Utilities.ProjectStatePresentation.ConflictColor,
+                    _ => FlowBlox.UICore.Utilities.ProjectStatePresentation.NeutralColor
+                });
+                blocks.Children.Add(section);
+            }
+            else
+            {
+                blocks.Children.Add(CreateMessageHint(
+                    match.Groups["text"].Value,
+                    match.Groups["icon"].Value,
+                    match.Groups["kind"].Value == "warning"));
+            }
             position = match.Index + match.Length;
         }
         AddPlainText(blocks, position == 0 ? text : text[position..].TrimStart('\r', '\n'));

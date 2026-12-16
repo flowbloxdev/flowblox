@@ -42,6 +42,8 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
         }
         protected class ErrorResponse
         {
+            public long? Revision { get; set; }
+            public DateTime? UpdatedAt { get; set; }
             public string Error { get; set; }
             public string ErrorCode { get; set; }
             public string RequestId { get; set; }
@@ -50,6 +52,9 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
 
         public class ApiResponse
         {
+            public long? Revision { get; set; }
+            public DateTime? UpdatedAt { get; set; }
+            public string LocalSaveError { get; set; }
             public bool Success { get; set; }
 
             public HttpStatusCode? StatusCode { get; set; }
@@ -141,6 +146,8 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
             return new ApiResponse
             {
                 Success = false,
+                Revision = error?.Revision,
+                UpdatedAt = error?.UpdatedAt,
                 ErrorCode = error?.ErrorCode,
                 StatusCode = response.StatusCode,
                 ErrorMessage = userMessage
@@ -154,6 +161,8 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi
             return new ApiResponse<TResult>
             {
                 Success = false,
+                Revision = errorResponse.Revision,
+                UpdatedAt = errorResponse.UpdatedAt,
                 ErrorCode = errorResponse.ErrorCode,
                 StatusCode = errorResponse.StatusCode,
                 ErrorMessage = errorResponse.ErrorMessage,

@@ -45,6 +45,8 @@ public sealed class LocalAISetupTests
     [DataRow(LocalAIModel.Qwen3LargeInstruct)]
     [DataRow(LocalAIModel.ExtractiveQA)]
     [DataRow(LocalAIModel.ContextCompression)]
+    [DataRow(LocalAIModel.ContextSelection)]
+    [DataRow(LocalAIModel.ContextSelectionBgeM3)]
     public void PortableProject_FollowsGlobalProviderWithoutCreatingInputs(LocalAIModel model)
     {
         var project = new FlowBloxProject();
@@ -53,6 +55,7 @@ public sealed class LocalAISetupTests
         {
             LocalAIModel.ExtractiveQA => new OnnxQAFlowBlock(),
             LocalAIModel.ContextCompression => new OnnxContextCompressionFlowBlock(),
+            LocalAIModel.ContextSelection or LocalAIModel.ContextSelectionBgeM3 => new OnnxContextSelectionFlowBlock(),
             _ => new OnnxGenAIFlowBlock()
         };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
@@ -70,6 +73,7 @@ public sealed class LocalAISetupTests
                 OnnxGenAIFlowBlock genAI => genAI.AiExecutionProvider,
                 OnnxQAFlowBlock qa => qa.AiExecutionProvider,
                 OnnxContextCompressionFlowBlock compression => compression.AiExecutionProvider,
+                OnnxContextSelectionFlowBlock selection => selection.AiExecutionProvider,
                 _ => throw new AssertFailedException("Unexpected block type.")
             };
             Assert.AreEqual(provider, actualProvider);
@@ -83,10 +87,8 @@ public sealed class LocalAISetupTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var first = new OnnxContextCompressionFlowBlock
         {
-            Question = "Summarize the supplied messages",
             Context = "Source text",
-            TargetCharacters = 6000,
-            SelectTechnicalSections = false
+            TargetCharacters = 6000
         };
         var second = new OnnxContextCompressionFlowBlock();
         project.FlowBloxRegistry.RegisterFlowBlock(first);
@@ -99,10 +101,8 @@ public sealed class LocalAISetupTests
         Assert.IsTrue(setup.ConfigureInputFile());
         StringAssert.Contains(project.InputFiles.Single().Command, "--model-root-directory \"$Options::Paths.GlobalDataDir/onnx/compression\"");
         StringAssert.Contains(project.InputFiles.Single().Command, $"--model-directory-link \"{first.ModelFolder}\"");
-        Assert.AreEqual("Summarize the supplied messages", first.Question);
         Assert.AreEqual("Source text", first.Context);
         Assert.AreEqual(6000, first.TargetCharacters);
-        Assert.IsFalse(first.SelectTechnicalSections);
     }
 
     [TestMethod]

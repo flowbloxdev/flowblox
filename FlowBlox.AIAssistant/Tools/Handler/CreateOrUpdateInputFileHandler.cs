@@ -20,6 +20,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
         public override AssistantScope Scope => AssistantScope.Project;
 
         public override string Name => "CreateOrUpdateInputFile";
+        public override bool ChangesActiveProject => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,

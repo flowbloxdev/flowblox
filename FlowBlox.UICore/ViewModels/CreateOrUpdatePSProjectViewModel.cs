@@ -487,6 +487,8 @@ namespace FlowBlox.UICore.ViewModels
             UpdatedAtText = string.Empty;
         }
 
+        private long? _pendingCreateRevision;
+
         private async Task ExecuteSaveAsync()
         {
             ErrorText = string.Empty;
@@ -517,9 +519,9 @@ namespace FlowBlox.UICore.ViewModels
                 IsBusy = true;
                 await WarnIfExternalProjectReferencesExistAsync();
 
+                long? expectedRevision = SelectedTabIndex == 0 ? _pendingCreateRevision : _project.State.BaselineRevision;
                 if (string.IsNullOrWhiteSpace(ProjectGuid))
                 {
-                    // Create project metadata
                     var create = await _flowBloxWebApiService.Value.CreateProjectAsync(UserToken, new FbProjectCreateRequest
                     {
                         Name = ProjectName,
@@ -527,46 +529,14 @@ namespace FlowBlox.UICore.ViewModels
                         Classification = Classification,
                         Visibility = Visibility
                     });
-
-                    if (create == null || !create.Success || string.IsNullOrWhiteSpace(create.ProjectGuid))
+                    if (create?.Success != true || string.IsNullOrWhiteSpace(create.ProjectGuid))
                     {
-                        await ShowErrorAsync(
-                            ApiErrorMessageHelper.BuildErrorMessage(
-                                FlowBloxResourceUtil.GetLocalizedString("Error_CreateFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
-                                create?.ErrorMessage));
-
+                        await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(create?.ErrorMessage));
                         return;
                     }
-
                     ProjectGuid = create.ProjectGuid;
-                }
-                else
-                {
-                    // Update metadata
-                    var updateMeta = await _flowBloxWebApiService.Value.UpdateProjectAsync(UserToken, new FbProjectChangeRequest
-                    {
-                        ProjectGuid = ProjectGuid,
-                        Name = ProjectName,
-                        Description = ProjectDescription,
-                        Classification = Classification,
-                        Visibility = Visibility
-                    });
-
-                    if (updateMeta == null || !updateMeta.Success)
-                    {
-                        if (IsProjectNotFound(updateMeta))
-                        {
-                            ShowMissingProjectHint();
-                            return;
-                        }
-
-                        await ShowErrorAsync(
-                            ApiErrorMessageHelper.BuildErrorMessage(
-                                FlowBloxResourceUtil.GetLocalizedString("Error_UpdateFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
-                                updateMeta?.ErrorMessage));
-
-                        return;
-                    }
+                    _pendingCreateRevision = create.Revision;
+                    expectedRevision = create.Revision;
                 }
 
                 // Upload content ZIP
@@ -581,7 +551,15 @@ namespace FlowBlox.UICore.ViewModels
                         ProjectGuid,
                         UserToken,
                         _flowBloxWebApiService.Value,
-                        generateNewProjectGuid);
+                        generateNewProjectGuid,
+                        new FbProjectChangeRequest
+                        {
+                            ExpectedRevision = expectedRevision,
+                            Name = ProjectName,
+                            Description = ProjectDescription,
+                            Classification = Classification,
+                            Visibility = Visibility
+                        });
                 }
                 finally
                 {
@@ -596,39 +574,26 @@ namespace FlowBlox.UICore.ViewModels
                         return;
                     }
 
-                    await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_UploadFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
-                        saveContent?.ErrorMessage));
+                    var failureMessage = saveContent?.ErrorCode == "PROJECT_REVISION_CONFLICT"
+                        ? FlowBlox.UICore.Utilities.ProjectStatePresentation.Text("ConflictMessage")
+                        : saveContent?.ErrorCode == "PROJECT_REVISION_UNKNOWN"
+                            ? FlowBlox.UICore.Utilities.ProjectStatePresentation.Text("UnknownRevision")
+                            : ApiErrorMessageHelper.BuildErrorMessage(
+                                FlowBloxResourceUtil.GetLocalizedString("Error_UploadFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                                saveContent?.ErrorMessage);
+                    await ShowErrorAsync(failureMessage);
 
                     return;
                 }
+
+                _pendingCreateRevision = saveContent.Revision;
+                if (!string.IsNullOrWhiteSpace(saveContent.LocalSaveError))
+                    await ShowErrorAsync(FlowBlox.UICore.Utilities.ProjectStatePresentation.Text("LocalSaveFailed") + " " + saveContent.LocalSaveError);
 
                 if (generateNewProjectGuid)
                     _newProjectIdentityCreated = true;
 
-                // Refresh timestamps
-                var remoteResp = await _flowBloxWebApiService.Value.GetProjectAsync(new FbProjectRequest { Guid = ProjectGuid }, UserToken);
-                if (remoteResp.Success && remoteResp.ResultObject != null)
-                {
-                    var remote = remoteResp.ResultObject;
-
-                    CreatedAtText = remote.CreatedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
-                    UpdatedAtText = remote.UpdatedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
-                }
-                else if (!remoteResp.Success)
-                {
-                    if (IsProjectNotFound(remoteResp))
-                    {
-                        ShowMissingProjectHint();
-                        return;
-                    }
-
-                    await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_RefreshMetadataFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
-                        remoteResp.ErrorMessage));
-
-                    return;
-                }
+                UpdatedAtText = saveContent.UpdatedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? string.Empty;
 
                 await ShowNotificationAsync(
                     FlowBloxResourceUtil.GetLocalizedString("Message_SaveSuccessful", typeof(Resources.CreateOrUpdatePSProjectWindow)));

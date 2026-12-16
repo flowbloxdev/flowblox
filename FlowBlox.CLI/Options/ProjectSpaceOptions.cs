@@ -3,7 +3,7 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 
 namespace FlowBlox.CLI.Options;
 
-[Verb("project-space", HelpText = "List, download, reload or upload Project Space projects.")]
+[Verb("project-space", HelpText = "List, check status, download, reload or upload Project Space projects.")]
 internal sealed class ProjectSpaceOptions
 {
     [Option("list-ps-projects", HelpText = "List public Project Space projects as JSON.")]
@@ -17,6 +17,9 @@ internal sealed class ProjectSpaceOptions
 
     [Option("upload-ps-project", HelpText = "Upload a local .fbprj; update its binding or create a private project.")]
     public string Upload { get; set; }
+
+    [Option("status-ps-project", HelpText = "Check a local .fbprj against server revision metadata without downloading content or changing files.")]
+    public string Status { get; set; }
 
     [Option("private", HelpText = "Use remembered credentials; list only your private projects.")]
     public bool Private { get; set; }

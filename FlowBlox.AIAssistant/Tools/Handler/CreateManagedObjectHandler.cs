@@ -11,6 +11,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class CreateManagedObjectHandler : ToolHandlerBase
     {
         public override string Name => "CreateManagedObject";
+        public override bool ChangesActiveProject => true;
         public override bool IsLayoutRelevantForAutoAdjustment => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(

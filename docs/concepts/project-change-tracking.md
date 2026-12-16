@@ -1,10 +1,10 @@
 # Project state and conflict protection
 
-Status: open; API revision foundation implemented locally, FTP deployment pending. Client changes are deferred.
-Updated: 2026-12-11. Resume client work after confirmed FTP deployment; state/history/UI implementation requires approval.
+Status: implemented and verified with synthetic transports, real desktop checks and a local API CLI round trip.
+Updated: 2026-12-11. No production deployment is part of this change.
 
 Extends [project opening and saving](../flowblox-projects.md). First delivery: independent local/PS save indicators,
-central change tracking and asynchronous remote checks. Atomic server-side overwrite protection follows separately.
+central change tracking, asynchronous remote checks and conditional publication using the API working revision contract.
 
 ## Decisions
 
@@ -18,44 +18,39 @@ central change tracking and asynchronous remote checks. Atomic server-side overw
 - Put status groups at the left of the Project Panel footer; keep connection legends on the right. Use a compact window-title
   marker for pending saves. Failure to check PS never blocks opening or editing.
 
-## Reviewed implementation baseline
+## Implementation
 
-- [ProjectChangelist](../../FlowBlox.UICore/Models/ProjectChangelist.cs) raises `Changed` for Add, Undo, Redo and ClearChanges.
-  The event carries no reason; CanUndo/ChangeIndex do not establish whether current content has been saved.
-- [FlowBloxActionHistoryService](../../FlowBlox.Avalonia/Services/FlowBloxActionHistoryService.cs) registers actions through the
-  current changelist. It is the host adapter, not a Core-wide persisted-content change service.
-- [AiAssistantChatViewModel](../../FlowBlox.UICore/ViewModels/AiAssistantChatViewModel.cs) captures before/after snapshots for a
-  completed prompt. Normal completion does not explicitly clear editor history. Assistant Undo/Redo restores the project;
-  the component provider creates a fresh changelist when the registry is replaced. Read-only and failed prompts need separate handling.
-- The sibling FlowBlox API implements optional ExpectedRevision, row-locked conditional updates and exact Revision/UpdatedAt
-  responses. Content responses carry their matching working Revision too. Timestamp-based revision logic has been removed.
-  This is local source only, not deployed. Legacy clients remain unconditional.
-  [UpdateProjectAsync](../../FlowBlox.Core/ExternalServices/FlowBloxWebApi/FlowBloxWebApiService.Projects.cs) has not yet been adapted
-  to send the condition or read returned revisions. The PS save window fetches metadata afterward for display; project/local-data models
-  do not yet retain that revision as a baseline. The cache reads metadata but returns content bytes, not a project revision contract.
-- Installer-check failures use the application notification service. Reuse this infrastructure and semantic warning styling,
-  not a new message mechanism. [UI feedback](../ui-feedback.md) and [DarkStyle](../ui-style-manifest.md) remain authoritative.
+- Core `ProjectStateService` owns session state and independent destination fingerprints; the project exposes `State` and read-only `IsDirty`.
+- `FlowBloxProject` acknowledges actual successful local writes and publication responses. The sidecar persists the PS baseline,
+  fingerprint format, local published-content checkpoint and project/dependency file hashes.
+- The cache retains content, revision and UpdatedAt together. CLI publication shares the revision contract and exposes structured conflicts.
+- `ProjectChangelist` supplies typed action reasons. The desktop provider forwards committed history changes; a coalescing observer covers
+  component and nested reactive edits. Project/input dialogs explicitly trigger comparison. Runtime notifications are excluded.
+- Assistant handlers recognize project writes, including partial failure. Component writes remain transaction-scoped until commit;
+  canceled or detached edits do not count. Completed batches preserve save checkpoints when clearing editor history.
+- Avalonia performs cancellable session-bound comparisons and reuses application warnings with Retry. The Project Panel and local-working
+  chooser share status wording and semantic colors. Generic localized `:::text neutral|warning|error` sections extend MessageBox rendering.
 
 ## Observable state
 
 | Property | Values | Meaning |
 | --- | --- | --- |
 | `LocalSaveState` | NotApplicable, Saved, Unsaved | Current state versus the last successful local save; only applicable when a local path exists. |
-| `ProjectSpaceSaveState` | NotApplicable, Saved, Unsaved, Unknown | Current publishable content versus the last successfully loaded/published PS content. |
-| `RemoteComparisonState` | NotApplicable, Checking, Current, Outdated, Conflict, Unknown | Newer server content versus the remembered PS baseline and own changes. |
+| `ProjectSpaceSaveState` | NotApplicable, Saved, LocalChanges, Unknown | Current publishable content versus the last successfully loaded/published PS content. |
+| `RemoteComparisonState` | NotApplicable, Checking, Current, RemoteChanges, Conflict, Unknown | Newer server content versus the remembered PS baseline and own changes. |
 | `IsNewProject` | Boolean | Neither a local path nor a PS binding exists. Show Unsaved even before the first edit. |
 | `IsDirty` | Derived Boolean | New project, or pending changes at an applicable local/PS destination. Unknown alone is not proof of edits. |
 
 Expose the project-facing `IsDirty` as a read-only, nonserialized projection of service state. Destination-specific properties
-remain authoritative; do not reset global dirty state on every save. Current/Outdated/Conflict are comparison states, not save states.
-`PS Saved + Outdated` means the local content matches its remembered PS baseline, but the server has advanced.
+remain authoritative; do not reset global dirty state on every save. Current/RemoteChanges/Conflict are comparison states; ProjectSpaceContentState.LocalChanges records unpublished own content independently.
+`PS Saved + RemoteChanges` means the local content matches its remembered PS baseline, but the server has advanced.
 
 Use these rules for working projects with a known baseline:
 
 | Current server Revision | Own changes since PS baseline | Comparison |
 | --- | --- | --- |
 | Equal to baseline | Either | Current; PS save state independently indicates Saved or Unsaved. |
-| Greater than baseline | No | Outdated. |
+| Greater than baseline | No | RemoteChanges. |
 | Greater than baseline | Yes | Conflict; conflict implies a newer remote revision. |
 | Less than baseline | Either | Unknown with a warning about inconsistent server metadata; never downgrade the baseline. |
 | Missing/unavailable or baseline missing | Either | Unknown; retain last successful observation/time as explicitly stale information. |
@@ -70,17 +65,19 @@ Pinned stable snapshots are immutable: show Stable and compare against that pinn
 
 The Project Panel footer contains two groups when both destinations exist:
 
-`[HDD icon] Saved/Unsaved    [PS icon] Saved/Unsaved [Outdated/Conflict/Unknown when applicable]`
+`[HDD icon] Saved/Unsaved    [PS icon] Saved/Local changes/Remote changes/Conflict`
 
 - Local-only: HDD group. PS-only: PS group. New, unbound project: document/new-project icon with Unsaved.
 - Use the existing PS icon and an appropriate HDD icon. Small status glyphs/labels communicate changes without requiring hover.
   Tooltips explain destination, path or PS binding, baseline/server time and last-check result. Accessible names carry the same meaning.
-- Saved and Current are quiet/neutral; Unsaved and Outdated use amber, Conflict uses error red; Unknown uses a warning glyph
-  and subdued text. Checking uses a subtle progress indicator. Do not rely on color alone or add a permanent success banner.
+- Saved icons and labels use quiet petrol blue; Unsaved and local/remote changes use amber, Conflict uses restrained rose red. Unknown labels and glyphs are hidden in the footer and remain in its tooltip. Checking uses a subtle progress indicator. Do not rely on color alone or add a permanent success banner.
+- Present one combined PS status instead of separate save and remote labels. Local changes means unpublished own edits;
+  Remote changes means newer PS content with no own content changes; Conflict means both changed. These labels map
+  from independent PS content/comparison dimensions; CLI reports LocalChanges and RemoteChanges, and conditional uploads are unchanged.
 - Omit the routine Current comparison label from the footer to limit clutter; keep it in the tooltip. The PS Saved label does not
   claim freshness while comparison is Unknown or Checking. Stable gets an explicit label rather than a misleading update action.
 - Window title: append `*` if an applicable destination is Unsaved, or `Unsaved` for a new project. Destination details live in the
-  footer. A local save removes the marker only if no PS changes remain; remote Outdated alone does not add the dirty marker.
+  footer. A local save removes the marker only if no PS changes remain; remote RemoteChanges alone does not add the dirty marker.
 - The footer belongs to project content, not the global menu bar. Its presenter observes the central service; no duplicated state logic.
 
 ## Expected transitions
@@ -93,13 +90,13 @@ The Project Panel footer contains two groups when both destinations exist:
 | Open hybrid | Saved | Compare content with persisted PS baseline | Checking, then compute result. |
 | Create first PS project / PS Save As | NotApplicable | Saved | Current for the submitted content and returned revision. |
 | Save PS-only project locally | Saved | Preserve PS state | Preserve comparison; now hybrid. |
-| Edit hybrid project | Unsaved | Unsaved for publishable changes | Current stays Current; Outdated becomes Conflict. |
+| Edit hybrid project | Unsaved | LocalChanges for publishable changes | Current stays Current; RemoteChanges becomes Conflict. |
 | Save hybrid locally | Saved | Preserve PS state | Preserve comparison; saved local changes can still conflict. |
 | Successfully update hybrid in PS | Saved if its automatic local write also succeeds | Saved for submitted content | Current at returned revision. |
 | PS update succeeds, local persistence fails | Unsaved | Saved for submitted content | Current; report the local failure independently. |
 | Local Save As | Saved under new internal GUID | NotApplicable; clear former PS binding/baseline | NotApplicable. |
 | PS Save As | NotApplicable; clear active path, preserve original files | Saved under new internal/PS GUIDs | Current. |
-| Server advances while client content is unchanged | Preserve local state | Saved relative to baseline | Outdated. |
+| Server advances while client content is unchanged | Preserve local state | Saved relative to baseline | RemoteChanges. |
 | Server advances with own changes already present | Preserve local state | Unsaved | Conflict. |
 | Undo / Redo / Assistant Restore | Recompare with local save checkpoint | Recompare with PS checkpoint | Recompute against last known remote revision. |
 | Cancel or failed save/upload | Preserve previous checkpoints | Preserve previous checkpoints | No successful save implied. |
@@ -144,14 +141,13 @@ Fingerprint the deterministic published project definition and extension payload
 and tracking state. Normalize formatting/generated serialization references while preserving identity, references and meaningful array order.
 Persisting a PS fingerprint is necessary: an IsDirty flag reset at local file load would lose previously saved but unpublished changes.
 Local checkpoints also cover local-only data. Ordinary Save advances only its successful destination checkpoint.
+A known content fingerprint is sufficient to determine PS Saved/Unsaved, even when an older API omitted Revision.
+Missing numeric revisions affect remote freshness/conflict comparison and conditional update authorization only;
+they must not hide proven own content changes or suppress the dirty marker.
 
-Implemented API foundation: create and content-update responses return the exact committed `Revision` and `UpdatedAt`.
-The server stores Revision in the working row in the same transaction as SaveContent; it is not embedded into uploaded project JSON.
-Next, retain the successful revision in project session state before writing a hybrid sidecar and notify dependent state.
-CLI and Assistant publication must use the same path. Working downloads already return content, Revision and UpdatedAt together;
-the client/cache must preserve that association instead of taking a baseline from an unrelated metadata fetch.
-If a future compatibility fallback reads metadata after upload, it must verify the submitted content before adopting that revision.
-Without a coherent result, show publication succeeded but comparison Unknown. Never invent or increment a client-side revision.
+Create and update responses retain the committed Revision and UpdatedAt before any hybrid sidecar write. Desktop metadata
+and content updates use one conditional request; CLI upload uses the same service contract. Download/cache entries retain
+working content with the revision from that content response. No unrelated metadata fetch is adopted as a saved baseline.
 
 ## Asynchronous checking and notifications
 
@@ -163,27 +159,21 @@ per-project notification ID and Retry action. Expected close/switch cancellation
 are explicit Unknown cases, not Current. Retain the last known observation for details; do not clear a proven divergence merely on timeout.
 A successful retry updates the comparison and dismisses/replaces its warning. Deduplicate repeated failures; no modal opening error.
 
-In the local-working versus PS opening dialog, show candidate state and require an explicit choice on divergence or Unknown.
+In the local-working versus PS opening dialog, show the same combined candidate status when known. Omit an
+unknown status line, but retain the explicit source choice and cancellation behavior.
 Keep opening the local file possible offline. Ordinary local execution remains offline unless the caller explicitly requests a PS check.
 Later CLI/Assistant status responses use the same states and structured failure reasons. No background reload, merge or upload.
 
-## Delivery boundary and acceptance
+## Delivery boundary and verification
 
-1. API-only work is complete locally in `C:\Projekte\other\flowblox-api`: optional `ExpectedRevision`, committed/conflicting
-   Revision responses, working content/revision reads, a default-1 BIGINT migration, row-locked comparison, tests and
-   `docs/project-revisions.md`. UpdatedAt remains display metadata; timestamp concurrency logic is removed. No deployment was performed.
-2. Deploy the API by FTP first. After deployment is confirmed, resume the client contract and baseline propagation work.
-   The initial client transport changes were withdrawn to preserve this sequencing.
-3. On approval, implement central observable state, change/history adapters, Assistant write-completion integration, checkpoints,
-   footer/title presentation and asynchronous opening checks with existing notifications.
-4. Propagate baselines into every application writer and add pre-publication conflict dialogs and rollout requirements.
-   Explicit overwrite still checks the newly reviewed revision. Legacy requests without a condition remain unconditional;
-   until all writers use conditional publication, status checks alone cannot prevent concurrent overwrites.
-
-Test all local/PS/hybrid transitions above, plus new projects, legacy baselines, stable bindings, offline/lower/missing revisions,
-mutation during upload, partial local-write failure, retries, stale async results, revision persistence and date-independent comparisons. Verify save then Undo then Redo,
-history clear without mutation, history branching, local-only overrides, Assistant read-only/edit/cancel/partial failure/Restore, and reload
-of a locally saved PS-dirty project. UI checks cover icon groups, title markers, tooltips/accessibility and warning reuse/dismissal.
-The API tests cover two competing updates against one revision, migration preservation and content-save revision consistency.
-Future client integration must retain the successful response token and surface conflicts without partial metadata publication.
-External filesystem edits while open require a separate file-set overwrite check; they are not PS revision conflicts.
+- Client transport, checkpoints, action/history adapters, Assistant committed-write handling, footer/title presentation and asynchronous
+  comparison are implemented. The API contract is read from the separate API repository; no production API deployment is performed.
+- Local verification uses synthetic projects and independent loopback database fixtures. Desktop checks include source selection cancellation,
+  save modes, both destination groups, title markers and localized semantic message sections.
+- Unknown legacy baselines block publication until reload or a separate project is created. There is no force-upload or merge UI.
+- Existing editor action paths cover property edits, fields, connections, layout, imports and normal Undo/Redo. Coalesced nested reactive
+  notifications supplement those paths; non-notifying external writers must explicitly call `State.NotifyChange`.
+- External filesystem overwrite checks, universal notification coverage for arbitrary third-party mutation, and atomic replacement of all
+  local sidecars are separate concerns. Legacy API clients can still omit ExpectedRevision and overwrite concurrent work.
+- The live API must expose working revisions before deployment of this client. Live local checks require a remembered test login; isolated
+  tests must never use deployment credentials or depend on published Project Space content.

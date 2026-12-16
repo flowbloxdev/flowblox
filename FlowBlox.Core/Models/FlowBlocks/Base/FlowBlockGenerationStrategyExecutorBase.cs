@@ -2,6 +2,8 @@ using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.FlowBlocks.Additions;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Models.Testing;
+using FlowBlox.Core.Provider;
+using FlowBlox.Core.Provider.Registry;
 
 namespace FlowBlox.Core.Models.FlowBlocks.Base
 {
@@ -20,10 +22,12 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
     public abstract class FlowBlockGenerationStrategyExecutorBase
     {
         protected readonly BaseFlowBlock FlowBlock;
+        protected readonly FlowBloxRegistry Registry;
 
         protected FlowBlockGenerationStrategyExecutorBase(BaseFlowBlock flowBlock)
         {
             FlowBlock = flowBlock;
+            Registry = FlowBloxRegistryProvider.GetRegistry();
         }
 
         public event EventHandler<LogCreatedEventArgs> LogCreated;
@@ -32,6 +36,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             BaseRuntime generationRuntime,
             IReadOnlyDictionary<FlowBloxTestDefinition, FlowBloxTestResult> testResults)
         {
+            using var registryScope = generationRuntime.BeginRegistryScope();
             foreach (var flowBloxGenerationStrategy in FlowBlock.GenerationStrategies)
             {
                 object result;

@@ -9,6 +9,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
     internal sealed class UpdateManagedObjectHandler : ToolHandlerBase
     {
         public override string Name => "UpdateManagedObject";
+        public override bool ChangesActiveProject => true;
         public override bool IsLayoutRelevantForAutoAdjustment => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(

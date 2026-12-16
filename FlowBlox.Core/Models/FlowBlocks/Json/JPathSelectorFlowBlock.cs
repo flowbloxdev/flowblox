@@ -110,7 +110,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
                 if (!string.IsNullOrWhiteSpace(rowPath))
                 {
                     var fallbackValue = this.Resolve(owner => owner.FallbackValue);
-                    if (!JPathRowValueResolver.TryResolve(rootToken, path, rowPath, fallbackValue, out var rowValues))
+                    if (!JPathRowValueResolver.TryResolve(rootToken, path, rowPath, fallbackValue, out var rowValues, ResultField))
                     {
                         CreateNotification(runtime, JPathSelectorNotifications.JsonTokenCouldNotBeResolved);
                         GenerateResult(runtime);
@@ -136,11 +136,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
                     if (resultToken is JArray array)
                     {
                         foreach (var item in array)
-                            results.Add(JPathTokenSerializer.Serialize(item));
+                            results.Add(JPathTokenSerializer.Serialize(item, ResultField));
                     }
                     else
                     {
-                        results.Add(JPathTokenSerializer.Serialize(resultToken));
+                        results.Add(JPathTokenSerializer.Serialize(resultToken, ResultField));
                     }
                 }
 

@@ -8,6 +8,8 @@ namespace FlowBloxTest.Models.Project;
 
 internal sealed class ProjectSpaceCacheHttpHandler : HttpMessageHandler
 {
+    internal long? Revision { get; set; }
+    internal long? ContentRevision { get; set; }
     internal string ProjectSpaceGuid { get; } = Guid.NewGuid().ToString("N");
     internal DateTime? CreatedAt { get; set; } = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     internal DateTime? UpdatedAt { get; set; }
@@ -28,6 +30,7 @@ internal sealed class ProjectSpaceCacheHttpHandler : HttpMessageHandler
             status = MetadataStatus;
             body = new FbProjectResult
             {
+                Revision = Revision,
                 Guid = ProjectSpaceGuid,
                 Name = ProjectName,
                 CreatedAt = CreatedAt,
@@ -52,7 +55,7 @@ internal sealed class ProjectSpaceCacheHttpHandler : HttpMessageHandler
                     ManagedObjects = Array.Empty<object>()
                 }));
             }
-            body = new { Content = Convert.ToBase64String(memory.ToArray()) };
+            body = new { Content = Convert.ToBase64String(memory.ToArray()), Revision = ContentRevision ?? Revision, UpdatedAt };
         }
 
         return Task.FromResult(new HttpResponseMessage(status)

@@ -72,6 +72,7 @@ public sealed class LocalAISetup
             OnnxGenAIFlowBlock genAI => genAI.ModelFolder,
             OnnxQAFlowBlock qa => qa.ModelFolder,
             OnnxContextCompressionFlowBlock compression => compression.ModelFolder,
+            OnnxContextSelectionFlowBlock selection => selection.ModelFolder,
             _ => throw new InvalidOperationException(Text("LocalAISetup_IncompatibleBlock"))
         };
         if (!_options.OverwriteBlockModel && !string.IsNullOrWhiteSpace(modelFolder))
@@ -137,6 +138,10 @@ public sealed class LocalAISetup
         else if (_block is OnnxQAFlowBlock qa)
         {
             qa.ModelFolder = ModelFolder;
+        }
+        else if (_block is OnnxContextSelectionFlowBlock selection)
+        {
+            selection.ModelFolder = ModelFolder;
         }
         else if (_block is OnnxContextCompressionFlowBlock compression)
         {

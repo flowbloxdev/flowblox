@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using Newtonsoft.Json;
 using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Exceptions;
@@ -31,7 +32,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         private static readonly FlowBloxRuntimeModelCache<QAModelSession> ModelCache = new();
 
         private InferenceSession _session;
-        private OnnxQAModelTokenizer _tokenizer;
+        private OnnxModelTokenizer _tokenizer;
         private string _resolvedModelFolder;
 
         #region Tab: Default
@@ -249,7 +250,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             var session = new InferenceSession(modelPath, sessionOptions);
             try
             {
-                var tokenizer = OnnxQAModelTokenizer.Load(modelFolder);
+                var tokenizer = OnnxModelTokenizer.Load(modelFolder);
                 ValidateModelContract(session);
                 return new QAModelSession(session, tokenizer);
             }
@@ -308,7 +309,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             return context[start..end];
         }
 
-        private (float[] StartLogits, float[] EndLogits) RunModel(OnnxQAEncodedWindow window)
+        private (float[] StartLogits, float[] EndLogits) RunModel(OnnxEncodedWindow window)
         {
             var inputs = new List<NamedOnnxValue>
             {
@@ -359,14 +360,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         private sealed class QAModelSession : IDisposable
         {
-            public QAModelSession(InferenceSession session, OnnxQAModelTokenizer tokenizer)
+            public QAModelSession(InferenceSession session, OnnxModelTokenizer tokenizer)
             {
                 Session = session;
                 Tokenizer = tokenizer;
             }
 
             public InferenceSession Session { get; }
-            public OnnxQAModelTokenizer Tokenizer { get; }
+            public OnnxModelTokenizer Tokenizer { get; }
 
             public void Dispose() => Session.Dispose();
         }

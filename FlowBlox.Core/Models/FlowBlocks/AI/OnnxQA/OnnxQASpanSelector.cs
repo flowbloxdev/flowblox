@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using Microsoft.ML.Tokenizers;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
@@ -7,7 +8,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA
         public static OnnxQASpanCandidate? SelectBestSpan(
             ReadOnlySpan<float> startLogits,
             ReadOnlySpan<float> endLogits,
-            OnnxQAEncodedWindow window,
+            OnnxEncodedWindow window,
             IReadOnlyList<EncodedToken> contextTokens,
             int maximumAnswerLength)
         {

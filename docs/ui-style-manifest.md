@@ -36,6 +36,16 @@ Localized MessageBox text supports closed `:::box info`, `:::box info bulb` and 
 Use `:::box warning` (closed with `:::` on its own line) for caution: it maps to the existing MDI `alert-outline`
 triangle in saturated amber (`#FFB547`) and warm readable text (`#FFE0A6`) on the dark surface.
 Keep the marker in the localized resource and show the message through `IMessageBoxService`.
+Closed `:::text neutral`, `:::text warning` and `:::text error` sections color a text block without a box or icon.
+The markers live in RESX content and use the shared project-status neutral, amber and error palette. They are reusable
+MessageBox sections, including for the local-working versus PS chooser; no badge/tag syntax is involved.
+Project status uses neutral slate (#BCCDD4), muted amber (#E3B66F) and restrained rose red (#DE8792).
+Saved destination icons and labels use muted petrol blue (#9CBCC8). Unsaved icons and labels share the amber status color.
+The PS indicator combines content and remote comparison into one direction-aware label: Local changes (not yet in PS),
+Remote changes (not yet in the local working), or Conflict (both changed). The local HDD save indicator remains separate.
+Source-selection messages use these same labels and omit Unknown instead of displaying a comparison placeholder.
+Unknown status stays in the footer tooltip. The PS footer mark is a vector DrawingImage, retaining the source SVG
+viewport and outlines so WPF rasterizes it at the final display DPI instead of enlarging a 16-pixel bitmap.
 
 When a name such as "project view" is ambiguous, identify the actual surface before changing it: the flow canvas and
 its chrome belong to DarkStyle; the project's configuration forms belong to LightBlue Style.

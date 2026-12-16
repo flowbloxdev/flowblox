@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace FlowBlox.Core.Models.Project
@@ -9,6 +9,13 @@ namespace FlowBlox.Core.Models.Project
         /// Unique identifier of the project space.
         /// </summary>
         public string ProjectSpaceGuid { get; set; }
+        public long? BaselineRevision { get; set; }
+        public DateTime? BaselineUpdatedAt { get; set; }
+        public string ProjectSpaceFingerprint { get; set; }
+        public string FingerprintFormat { get; set; }
+        public string LocalPublishedFingerprint { get; set; }
+        public string ProjectFileHash { get; set; }
+        public string DependenciesFileHash { get; set; }
 
         /// <summary>
         /// Local project space version.

@@ -82,6 +82,81 @@ public sealed class ComponentAssistantScopeTests
         _api.ExecuteAsync(new ToolRequest { ToolName = name, Arguments = arguments }, CancellationToken.None);
 
     [TestMethod]
+    public async Task ProjectToolPartialFailure_RecordsAlreadyCommittedWrites()
+    {
+        _api = new DefaultToolApi();
+        var before = _project.State.ExternalWriteCount;
+        var observedWrites = 0;
+        _api.ProjectWriteObserved += (_, _) => observedWrites++;
+        var response = await Execute("UpdateFlowBlock", new JObject
+        {
+            ["name"] = _source.Name,
+            ["updates"] = new JArray
+            {
+                new JObject { ["path"] = "/RegularExpression", ["value"] = "Committed before failure" },
+                new JObject { ["path"] = "/MissingProperty", ["value"] = "Invalid" }
+            }
+        });
+        Assert.IsFalse(response.Ok);
+        Assert.AreEqual("Committed before failure", _source.RegularExpression);
+        Assert.AreEqual(1, observedWrites);
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+    }
+
+    [TestMethod]
+    public async Task ComponentAssistantCanceledTransaction_DoesNotAcknowledgeAProjectWrite()
+    {
+        _working = Open(_source);
+        var before = _project.State.ExternalWriteCount;
+        var response = await Execute("UpdateFlowBlock", new JObject
+        {
+            ["name"] = _working.Name,
+            ["path"] = "/RegularExpression",
+            ["value"] = "Canceled assistant edit"
+        });
+        Assert.IsTrue(response.Ok, response.Error);
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+        _transaction.Cancel();
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+        Assert.AreEqual("Before", _source.RegularExpression);
+    }
+
+    [TestMethod]
+    public async Task ComponentAssistantCommittedTransaction_UsesEditorCommitWithoutExternalWriteBatch()
+    {
+        _working = Open(_source);
+        var before = _project.State.ExternalWriteCount;
+        var completed = 0;
+        _project.State.ExternalWriteBatchCompleted += (_, _) => completed++;
+        var response = await Execute("UpdateFlowBlock", new JObject
+        {
+            ["name"] = _working.Name,
+            ["updates"] = new JArray
+            {
+                new JObject { ["path"] = "/RegularExpression", ["value"] = "Committed" },
+                new JObject { ["path"] = "/Group", ["value"] = "Assistant group" }
+            }
+        });
+        Assert.IsTrue(response.Ok, response.Error);
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+        _transaction.Commit(_source, _working);
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+        Assert.AreEqual(0, completed);
+        Assert.AreEqual("Committed", _source.RegularExpression);
+    }
+
+    [TestMethod]
+    public async Task ReadOnlyComponentTool_DoesNotMarkTransactionAsAssistantWrite()
+    {
+        _working = Open(_source);
+        var before = _project.State.ExternalWriteCount;
+        var response = await Execute("GetComponentSnapshot", new JObject { ["kind"] = "FlowBlock", ["name"] = _working.Name });
+        Assert.IsTrue(response.Ok, response.Error);
+        _transaction.Commit(_source, _working);
+        Assert.AreEqual(before, _project.State.ExternalWriteCount);
+    }
+
+    [TestMethod]
     public async Task DetachedEditorAboveComponentTransaction_DoesNotInvalidateOrRedirectAssistantWrites()
     {
         _working = Open(_source);

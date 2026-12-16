@@ -8,20 +8,43 @@ namespace FlowBlox.Core.Util.Json
 {
     internal static class ProjectSerializationOrdering
     {
-        public static (List<FieldElement> UserFields, List<IManagedObject> ManagedObjects, List<BaseFlowBlock> FlowBlocks) CreateOrderedTopLevelCollections(FlowBloxRegistry registry)
+        public static (List<FieldElement> UserFields, List<IManagedObject> ManagedObjects, List<BaseFlowBlock> FlowBlocks) CreateOrderedTopLevelCollections(
+            FlowBloxRegistry registry,
+            IEnumerable<IManagedObject> existingManagedObjects = null)
         {
             if (registry == null)
                 throw new ArgumentNullException(nameof(registry));
 
             var userFields = registry.GetUserFields().ToList();
             var managedObjects = OrderByReferenceDependencies(
-                registry.GetManagedObjects(),
+                PreserveExistingOrder(registry.GetManagedObjects(), existingManagedObjects),
                 managedObject => managedObject.GetAssociatedManagedObjects());
             var flowBlocks = OrderByReferenceDependencies(
                 registry.GetFlowBlocks(),
                 flowBlock => flowBlock.ReferencedFlowBlocks.ExceptNull());
 
             return (userFields, managedObjects, flowBlocks);
+        }
+
+        private static IEnumerable<IManagedObject> PreserveExistingOrder(
+            IEnumerable<IManagedObject> registeredObjects,
+            IEnumerable<IManagedObject> existingObjects)
+        {
+            var registered = registeredObjects.ToList();
+            var remaining = new HashSet<IManagedObject>(registered);
+
+            // Loading registers block fields first; keep the saved inventory order for stable fingerprints.
+            foreach (var managedObject in existingObjects ?? Enumerable.Empty<IManagedObject>())
+            {
+                if (remaining.Remove(managedObject))
+                    yield return managedObject;
+            }
+
+            foreach (var managedObject in registered)
+            {
+                if (remaining.Remove(managedObject))
+                    yield return managedObject;
+            }
         }
 
         private static List<T> OrderByReferenceDependencies<T>(

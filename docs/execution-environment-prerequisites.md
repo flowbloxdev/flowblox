@@ -21,8 +21,10 @@ Legacy block values and provider field selections cannot override the applicatio
 resolve to `Default` (CPU), including when expanded in an input-file command.
 
 The desktop initializes the provider once through its options registration and persists
-`AI.Onnx.ProviderInitialized`. It prefers usable CUDA hardware, then supported AMD DirectML hardware on Windows,
-and otherwise CPU. Native provider changes require an application restart.
+`AI.Onnx.ProviderInitialized`. On Windows and Linux it selects CUDA when the CUDA driver and required
+runtime libraries are usable, and otherwise CPU. DirectML is never selected automatically.
+Existing saved selections remain unchanged; DirectML and OpenVINO remain explicit manual choices.
+Native provider changes require an application restart.
 
 Local AI setup creates no provider input. Model commands pass `--provider "$Options::AI.Onnx.Provider"`
 directly; GenAI model bootstraps cache separate CPU/GPU packages under the configured global model root.
@@ -209,6 +211,19 @@ reuses the current model and disposes it before loading a different model. GenAI
 text embeddings and local evidence compression participate in this policy. Active inference holds an
 access scope, so another model waits until that inference finishes before replacing it. Blocks refresh
 their cached reference when invoked again after eviction. Separate runtimes retain independent caches.
+
+`ExecuteProjectFlowBlock` creates a private named pipe for each child RunnerHost invocation. Before a
+child loads a new model with the single-model policy enabled, it sends its process ID and model folder
+to its parent. The parent releases models in the calling runtime under the same inference gate and
+forwards the request to its own parent. Loading waits for acknowledgement from the entire ancestor
+chain. Each receiver respects its runtime's multiple-model option and logs any released model in the
+runtime log. Cached model reuse does not send another request.
+
+The channel checks the immediate child's process ID and restricts access to the same user. Channels
+are disposed when the child exits; unrelated runtimes, sibling processes and independent execution
+trees receive no requests. No broadcast, polling directory or persistent coordination files are used.
+Coordination has a 30-second timeout and honors cancellation. A failed acknowledgement prevents that
+model load instead of silently exceeding the residency policy.
 
 Enable the option on machines with enough memory to retain multiple models and allow their inference
 to overlap. The option is captured when the runtime first accesses its model cache; changes apply to

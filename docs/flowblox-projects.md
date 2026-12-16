@@ -5,8 +5,8 @@
 This chapter covers local, Project Space (PS), and hybrid projects together. The destination of a save operation
 determines the resulting project type. A download cache is an implementation detail, not a local editing path.
 
-Proposed change indicators and conditional-upload protection are described separately in
-[Project changes and conflict protection](concepts/project-change-tracking.md); they are not implemented behavior.
+Independent save indicators and revision-based conditional uploads are implemented by the central project state service.
+See [Project changes and conflict protection](concepts/project-change-tracking.md) for the state model and delivery limits.
 
 ### Identity and storage
 
@@ -38,7 +38,9 @@ Proposed change indicators and conditional-upload protection are described separ
 | Cancel the local-choice dialog | Cancel opening. |
 | Open recent project | Reopen its stored local path or PS reference according to the recent entry. |
 
-The local-choice dialog lists working copies only, without badges or a stable warning. Paths are relative to the
+The local-choice dialog lists working copies only, without badges or a stable warning. It shows the PS comparison for the
+working that the local action opens: RemoteChanges is amber, Conflict is red, and unavailable or unverifiable comparisons are
+Unknown. A verified Current result requires a persisted revision and matching file/checkpoint hashes. Paths are relative to the
 configured project directory; tooltips show absolute paths. The working action is the default, and PS is on the right.
 The Close button cancels opening, just like closing the dialog window.
 Explicit local-file opening and explicit PS stable selection remain available.
@@ -93,6 +95,7 @@ After a successful upload, a later metadata-refresh failure does not undo the up
   An explicit stable binding is retained. CLI overwrite rules are described in [Project Space CLI](project-space-cli.md).
 - An Execute Project reference without a version selects working. Explicit positive versions pin stable dependencies.
 - The shared PS cache never becomes the destination of local Save merely because content was read from it.
+  Cache-only execution retains the content baseline but reports its unverified remote comparison as Unknown.
 - CLI upload uses an explicit input filename and intentionally writes its resulting PS binding to that file.
   `--new` creates a new PS project; this CLI transfer command differs from desktop PS Save As, which clears the local path.
 - Distributed examples/skills have protected source paths; ordinary Save is disabled. Save As is the explicit way to
@@ -101,11 +104,86 @@ After a successful upload, a later metadata-refresh failure does not undo the up
 See [Project Space content cache](project-space-cache.md) for cache/access behavior and
 [Project Space CLI](project-space-cli.md) for download/edit/upload workflows.
 
+### Save state and conflicts
+
+Each project session owns a `ProjectStateService`, exposed as `FlowBloxProject.State`. `IsDirty` is a read-only,
+nonserialized projection. Local and PS save checkpoints are independent: a local save can leave unpublished changes,
+and Undo/Redo compares content with both checkpoints. Clearing editor history does not acknowledge a save.
+The local destination uses `ProjectSaveState.Saved/Unsaved`. PS content uses the separate
+`ProjectSpaceContentState.Saved/LocalChanges`; server comparison uses `ProjectRemoteComparisonState.RemoteChanges`
+or `Conflict` when newer remote content is known. The CLI exposes the same directional enum names.
+
+The Project Panel footer shows applicable HDD and PS groups, or Unsaved for a new project. The HDD group retains
+Saved/Unsaved. The PS group combines content and remote comparison into one label: Saved, Local changes,
+Remote changes or Conflict. Local changes are not yet published to PS; Remote changes are present in PS but absent
+from the local working. Conflict means both sides changed. Saved uses muted petrol blue; local/remote changes use
+muted amber, and Conflict uses a restrained rose red. Icon and label share their color. Checking has a progress
+indicator, and unchanged pinned versions show Stable. Unknown labels/icons and routine Current status stay in the tooltip. The title appends `*` while any
+applicable destination is unsaved. Remote divergence alone does not set this marker.
+
+Working content downloads retain their matching positive `Revision` and `UpdatedAt`, including through the shared
+cache. Updates send the remembered `ExpectedRevision`. A 409 leaves the baseline and local files unchanged,
+records the conflicting observation and reports the conflict; there is no unconditional retry. Unknown revisions
+remain unknown and cannot authorize an update. Reload or create a separate project to recover a legacy binding.
+Stable version numbers remain independent of working revisions.
+
+Content checkpoints and server revisions are independent: a project downloaded from an older API without Revision
+still has a known content baseline. It displays PS Saved/Unsaved and updates the dirty title when content changes.
+Only the remote comparison remains Unknown; conditional working updates remain blocked until a valid revision is available.
+If no content checkpoint exists either, the PS save state remains Unknown. Local input overrides do not affect PS status.
+
+The `.fblocaldata` sidecar persists the PS revision, its content fingerprint and fingerprint format. It also stores
+the published-content fingerprint of the last local save and hashes of the project/dependency files so the source
+chooser can compare a candidate without loading extensions. A local save never adopts a newly observed revision.
+A missing or incompatible checkpoint and externally changed files leave comparison unknown; the chooser omits
+that status line. When local content is verifiable, the chooser uses the same combined PS label as the footer,
+including Local changes even if the server revision is unavailable.
+
+Opening starts an asynchronous metadata check using existing credentials. Failure does not block editing; the
+existing application notification service provides a warning and Retry. Closing, replacing or rebinding a session
+invalidates pending replies. No background reload, merge or publication occurs.
+
+Runtime warning/error banners change only the displayed node position; model coordinates remain canonical.
+Showing, clearing or saving these banners does not create unsaved content, and move Undo restores canonical coordinates.
+
+Editor actions and coalesced component/nested-object notifications trigger content comparison. Project metadata and
+input-file dialogs also notify explicitly. Assistant writes are compared independently of action history, including
+partial failures. A completed project write batch clears editor history once while preserving save checkpoints.
+Read-only requests and canceled component transactions do not clear history. Component writes count only when
+the containing transaction reaches the project; Assistant snapshot restoration preserves the latest destinations,
+revision and real save checkpoints instead of restoring old storage metadata.
+
+Desktop publication combines changed metadata and content in one conditional update. Only the exact returned
+revision and timestamp become the new baseline. A subsequent local-write failure is reported independently:
+PS remains Saved while local persistence remains Unsaved. CLI uploads use the same transport/checkpoint contract,
+return revisions, and include conflict codes and observed revisions in structured failures.
+
+External filesystem overwrite protection remains separate from PS revision checks. Status does not make project
+file writes atomic across all sidecars, and it cannot protect against legacy server clients that omit conditions.
+
+### Runtime and editor transactions
+
+`FlowBloxRuntime.Execute` holds an `AsyncLocal` registry scope bound to its project's registry for the
+entire execution, including initialization, error handling and cleanup. Opening a property dialog on
+the UI thread must not redirect runtime graph traversal or field resolution to the dialog's working
+copies. The editor keeps its own current transaction; disposing the runtime scope restores the
+previous execution context without committing or cancelling that transaction.
+
+`BaseRuntime` retains the registry chosen at construction. Regular runtimes explicitly choose the
+project registry, including their start block. Transient and unit-test runtimes retain the caller's
+registry, which may be an editor working copy. Their lifecycle entry points, test execution and
+generation use scoped access to that captured registry; required-input validation reads it as well.
+Scopes flow to child tasks through the normal execution context and restore the caller's context on exit.
+
 ### Verification
 
+- `ProjectStateTests`: independent checkpoints, history reset and Undo/Redo, revision conflicts, stale replies, local-only overrides,
+  partial local persistence failure, rebinding and snapshot restoration against the latest real save checkpoints.
 - `FlowBloxProjectSaveTests`: internal GUID changes, local/hybrid/PS sources, working/stable bindings, original-file
   preservation, reload from sidecars, normal-save behavior, and identity restoration on failed saves/uploads.
 - `ProjectSpaceContentCacheTests` and `ProjectLauncherTests`: working/stable selection, cache and local matching.
+- Desktop `--project-state-only`: destination status/color rendering, source chooser cancellation, delayed snapshot
+  restoration and runtime notification/move/save checkpoints.
 - Desktop `--project-space-save-only`: own/foreign/stable save modes, missing-GUID recovery, and PS Save As clearing
   the model and desktop local paths while preserving the original files.
 - Desktop `--dashboard-local-variant-only`: working-only choice, relative paths/tooltips, actions and cancellation.

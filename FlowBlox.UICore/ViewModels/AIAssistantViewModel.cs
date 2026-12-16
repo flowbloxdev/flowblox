@@ -13,6 +13,7 @@ namespace FlowBlox.UICore.ViewModels
         public string ComponentScope { get; init; } = string.Empty;
         public string ProjectName { get; init; }
         public string ProjectFilePath { get; init; }
+        public Dictionary<string, string> LocalInputValues { get; init; } = new();
         public string ProjectJson { get; init; }
         public string ExtensionsJson { get; init; }
         public string ProjectSpaceGuid { get; init; }
@@ -53,6 +54,18 @@ namespace FlowBlox.UICore.ViewModels
         public string CurrentConversationSummary => ChatViewModel.CurrentConversationSummary;
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        public event EventHandler? ProjectWritesCompleted
+        {
+            add
+            {
+                ChatViewModel.ProjectWritesCompleted += value;
+            }
+            remove
+            {
+                ChatViewModel.ProjectWritesCompleted -= value;
+            }
+        }
 
         public AIAssistantViewModel()
         {

@@ -1,4 +1,5 @@
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using Newtonsoft.Json.Linq;
 using System.IO.Compression;
@@ -99,7 +100,7 @@ namespace FlowBloxTest.Models.Project
                 var originalPath = project.ProjectFilePath;
                 var api = new StubWebApiService(success ? HttpStatusCode.OK : HttpStatusCode.BadRequest);
                 var response = await project.SaveToProjectSpaceAsync("destination-ps-guid", "token", api,
-                    generateNewProjectGuid: true);
+                    generateNewProjectGuid: true, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
                 Assert.AreEqual(success, response.Success);
                 Assert.AreEqual(success, project.ProjectGuid != originalGuid);
@@ -338,7 +339,7 @@ namespace FlowBloxTest.Models.Project
                 "project-space-guid",
                 "token",
                 webApi,
-                generateNewProjectGuid: true);
+                generateNewProjectGuid: true, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
             Assert.IsTrue(response.Success);
             Assert.AreNotEqual(originalGuid, project.ProjectGuid);
@@ -361,7 +362,7 @@ namespace FlowBloxTest.Models.Project
             var response = await project.SaveToProjectSpaceAsync(
                 "project-space-guid",
                 "token",
-                webApi);
+                webApi, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
             Assert.IsTrue(response.Success);
             Assert.AreEqual(originalGuid, project.ProjectGuid);
@@ -386,7 +387,7 @@ namespace FlowBloxTest.Models.Project
                 "project-space-guid",
                 "token",
                 webApi,
-                generateNewProjectGuid: true);
+                generateNewProjectGuid: true, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
             Assert.IsFalse(response.Success);
             Assert.AreEqual(originalGuid, project.ProjectGuid);
@@ -419,7 +420,7 @@ namespace FlowBloxTest.Models.Project
                 var webApi = new StubWebApiService(HttpStatusCode.OK);
 
                 var response = await project.SaveToProjectSpaceAsync(
-                    "new-project-space-guid", "token", webApi, generateNewProjectGuid: saveAs);
+                    "new-project-space-guid", "token", webApi, generateNewProjectGuid: saveAs, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
                 Assert.IsTrue(response.Success);
                 var reloaded = FlowBloxProject.FromFile(file);
@@ -473,7 +474,7 @@ namespace FlowBloxTest.Models.Project
 
                 var response = await project.SaveToProjectSpaceAsync(
                     "new-project-space-guid", "token", new StubWebApiService(HttpStatusCode.BadRequest),
-                    generateNewProjectGuid: saveAs);
+                    generateNewProjectGuid: saveAs, publication: new FbProjectChangeRequest { ExpectedRevision = 1 });
 
                 Assert.IsFalse(response.Success);
                 Assert.AreEqual(file, project.ProjectFilePath);

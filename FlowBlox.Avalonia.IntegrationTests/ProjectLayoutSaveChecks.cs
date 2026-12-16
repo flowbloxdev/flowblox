@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -22,9 +23,11 @@ internal sealed partial class WorkspaceIntegrationChecks
             var original = File.ReadAllBytes(projectPath);
             var workingPath = Path.Combine(directory, Path.GetFileName(projectPath));
             File.Copy(projectPath, workingPath, true);
+            var originalSidecars = new Dictionary<string, byte[]>();
             foreach (var extension in new[] { ".fbdeps", ".fblocaldata" })
             {
                 var sidecar = Path.ChangeExtension(projectPath, extension);
+                originalSidecars[sidecar] = File.Exists(sidecar) ? File.ReadAllBytes(sidecar) : null;
                 if (File.Exists(sidecar))
                     File.Copy(sidecar, Path.ChangeExtension(workingPath, extension), true);
             }
@@ -79,7 +82,15 @@ internal sealed partial class WorkspaceIntegrationChecks
                 throw new InvalidOperationException("The source project changed while the layout session was open.");
             if (autoLayout)
             {
+                foreach (var sidecar in originalSidecars)
+                {
+                    var exists = File.Exists(sidecar.Key);
+                    if (exists != (sidecar.Value != null) || (exists && !File.ReadAllBytes(sidecar.Key).SequenceEqual(sidecar.Value)))
+                        throw new InvalidOperationException("A source sidecar changed while the layout session was open.");
+                }
                 File.Copy(workingPath, projectPath, true);
+                foreach (var extension in new[] { ".fbdeps", ".fblocaldata" })
+                    File.Copy(Path.ChangeExtension(workingPath, extension), Path.ChangeExtension(projectPath, extension), true);
             }
             else
             {

@@ -2,6 +2,8 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models
 {
     public class FbProjectResult
     {
+        public long? Revision { get; set; }
+
         public FbProjectClassification Classification { get; set; }
         public int UsedByCount { get; set; }
         public List<string> SubFlowGuids { get; set; }

@@ -1,5 +1,11 @@
 # Field references in property editors
 
+For `MathFlowBlock.MathExpression`, a whole text-field reference can supply a generated formula, for example
+`$ReadFormula::Expression` containing `(12.50 + 7.25) / 2.0`. Numeric field references inside that formula retain
+the existing typed-parameter handling. Text fields embedded as individual operands remain unsupported.
+Keep units separate from formulas. If a formula comes from model output, validate its allowed syntax in the
+calling flow and treat an empty or failed result as unsupported rather than as a valid calculation.
+
 Possible unresolved field references are checked by the FlowBlock after its regular
 requirements pass and before execution. Only the current values of its associated
 fields are inspected. The FlowBlock collects `GetAssociatedFields()` once per runtime

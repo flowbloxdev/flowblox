@@ -677,7 +677,7 @@
                         IsCancel="True"/>
                 <Button Style="{StaticResource FlowBlox.WindowActionButton}"
                         Command="{Binding OpenProjectCommand}"
-                        IsEnabled="{Binding IsProjectSelected}"
+                        IsEnabled="{Binding CanOpenProject}"
                         IsDefault="True">
                     <StackPanel Orientation="Horizontal">
                         <iconPacks:PackIconMaterial Kind="FolderOpenOutline" Style="{StaticResource FlowBlox.WindowActionIcon.Execute}"/>

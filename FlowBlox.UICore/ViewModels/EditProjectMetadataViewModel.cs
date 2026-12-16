@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
+using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Commands;
@@ -118,6 +118,7 @@ namespace FlowBlox.UICore.ViewModels
                 _userToken,
                 new FbProjectChangeRequest
                 {
+                    ExpectedRevision = _project.Revision,
                     ProjectGuid = _project.Guid,
                     Name = ProjectName,
                     Description = ProjectDescription,
@@ -134,6 +135,12 @@ namespace FlowBlox.UICore.ViewModels
             }
 
             // Apply changes locally (no additional API call)
+            _project.Revision = updateMeta.Revision;
+            _project.UpdatedAt = updateMeta.UpdatedAt;
+            var activeProject = FlowBlox.Core.Provider.Project.FlowBloxProjectManager.Instance.ActiveProject;
+            if (string.Equals(activeProject?.ProjectSpaceGuid, _project.Guid, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(activeProject?.ProjectSpaceEndpointUri?.TrimEnd('/'), _webApiService.BaseUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+                activeProject.State.Observe(updateMeta.Revision, updateMeta.UpdatedAt);
             _project.Name = ProjectName;
             _project.Description = ProjectDescription;
             _project.Visibility = Visibility;

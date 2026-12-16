@@ -32,6 +32,7 @@ namespace FlowBlox.Core.Models.Testing
             BaseFlowBlock currentFlowBlock,
             IEnumerable<BaseFlowBlock>? includedFlowBlocks = null)
         {
+            using var registryScope = FlowBloxRegistryProvider.BeginScopedRegistry(_registry);
             _testDefinition = testDefinition;
 
             FlowBloxTestCapture flowBloxCapture = new FlowBloxTestCapture();
@@ -64,6 +65,7 @@ namespace FlowBlox.Core.Models.Testing
 
         public FlowBloxTestResult ExecuteTest()
         {
+            using var registryScope = FlowBloxRegistryProvider.BeginScopedRegistry(_registry);
             if (_localRuntime == null ||
                 _testDefinition == null ||
                 _capturedFlowBlocks == null)

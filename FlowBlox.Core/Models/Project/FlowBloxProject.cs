@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.Attributes;
+using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Exceptions;
@@ -31,6 +31,16 @@ namespace FlowBlox.Core.Models.Project
     {
         [field: NonSerialized]
         public event EventHandler<ProjectGuidChangedEventArgs> ProjectGuidChanged;
+
+        [NonSerialized]
+        private ProjectStateService _state;
+        private bool _registryInitialized;
+
+        [JsonIgnore]
+        public ProjectStateService State => _state ??= new ProjectStateService(this);
+
+        [JsonIgnore]
+        public bool IsDirty => State.IsDirty;
 
         public Guid ProjectGuid { get; set; }
         public string ProjectName { get; set; }
@@ -472,6 +482,8 @@ namespace FlowBlox.Core.Models.Project
             // Materialize managed input files according to their sync modes.
             FlowBloxInputFileHelper.PrepareInputDirectory(this);
 
+            _registryInitialized = true;
+            State.Initialize();
             _logger.Info("Project loaded successfully.");
         }
 
@@ -611,6 +623,7 @@ namespace FlowBlox.Core.Models.Project
 
                 // Apply local user field values after registry is initialized
                 project.ApplyLocalUserFieldValues(localData);
+                project.State.Initialize(localData);
 
                 _logger.Info($"Project loaded successfully from {fileName}");
                 return project;
@@ -772,9 +785,9 @@ namespace FlowBlox.Core.Models.Project
 
             try
             {
-                var zipBytes = await new ProjectSpaceContentCache().LoadAsync(
+                var cachedContent = await new ProjectSpaceContentCache().LoadEntryAsync(
                     projectSpaceGuid, projectSpaceVersion, userToken, webApi, cacheOnly);
-                var extracted = ExtractProjectSpaceZip(zipBytes);
+                var extracted = ExtractProjectSpaceZip(Convert.FromBase64String(cachedContent.Content));
 
                 // Load project + extensions. No local data involved for ProjectSpace.
                 var project = FromJsonContents(
@@ -786,6 +799,10 @@ namespace FlowBlox.Core.Models.Project
                     fileNameForAdjustments: null);
 
                 project.ProjectSpaceGuid = projectSpaceGuid;
+                project.State.Initialize();
+                project.State.AcknowledgePublication(project.CreateStateFingerprint(), cachedContent.Revision, cachedContent.UpdatedAt);
+                if (cacheOnly)
+                    project.State.ClearRemoteObservation();
 
                 _logger.Info($"Project loaded successfully from Project Space. Guid={projectSpaceGuid}, Version={versionText}");
                 return project;
@@ -804,7 +821,8 @@ namespace FlowBlox.Core.Models.Project
 
         public void RefreshOrderedTopLevelCollectionsForSerialization()
         {
-            var ordered = ProjectSerializationOrdering.CreateOrderedTopLevelCollections(FlowBloxRegistry);
+            _registryInitialized = true;
+            var ordered = ProjectSerializationOrdering.CreateOrderedTopLevelCollections(FlowBloxRegistry, ManagedObjects);
             UserFields = ordered.UserFields;
             ManagedObjects = ordered.ManagedObjects;
             FlowBlocks = ordered.FlowBlocks;
@@ -848,7 +866,8 @@ namespace FlowBlox.Core.Models.Project
             string projectGuid,
             string userToken,
             FlowBloxWebApiService webApi,
-            bool generateNewProjectGuid = false)
+            bool generateNewProjectGuid = false,
+            FbProjectChangeRequest publication = null)
         {
             if (string.IsNullOrWhiteSpace(projectGuid))
             {
@@ -869,11 +888,13 @@ namespace FlowBlox.Core.Models.Project
                 // Create ZIP payload (project + extensions only)
                 var base64Zip = CreateProjectSpaceZipBase64();
 
-                var request = new FbProjectChangeRequest
-                {
-                    ProjectGuid = projectGuid,
-                    ContentBase64 = base64Zip
-                };
+                var submittedFingerprint = CreateStateFingerprint();
+                var request = publication ?? new FbProjectChangeRequest();
+                request.ProjectGuid = projectGuid;
+                request.ContentBase64 = base64Zip;
+                if (publication == null && string.Equals(projectGuid, ProjectSpaceGuid, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(webApi.BaseUrl.TrimEnd('/'), ProjectSpaceEndpointUri?.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+                    request.ExpectedRevision = State.BaselineRevision;
 
                 var result = await webApi.UpdateProjectAsync(userToken, request);
                 if (result?.Success == true)
@@ -888,13 +909,29 @@ namespace FlowBlox.Core.Models.Project
                         OnProjectGuidChanged(previousProjectGuid, ProjectGuid);
                     }
 
+                    State.AcknowledgePublication(submittedFingerprint, result.Revision, result.UpdatedAt);
+
                     // Keep an existing local project and its sidecars linked to the uploaded identity.
                     if (!string.IsNullOrWhiteSpace(ProjectFilePath) && File.Exists(ProjectFilePath))
-                        Save(ProjectFilePath);
+                    {
+                        try
+                        {
+                            Save(ProjectFilePath);
+                        }
+                        catch (Exception localException)
+                        {
+                            _logger.Error("Project Space publication succeeded, but local project persistence failed.", localException);
+                            result.LocalSaveError = localException.Message;
+                            State.MarkLocalPersistenceFailed();
+                        }
+                    }
                 }
-                else if (generateNewProjectGuid)
+                else
                 {
-                    ProjectGuid = previousProjectGuid;
+                    if (result?.ErrorCode == "PROJECT_REVISION_CONFLICT")
+                        State.Observe(result.Revision, result.UpdatedAt);
+                    if (generateNewProjectGuid)
+                        ProjectGuid = previousProjectGuid;
                 }
 
                 return result;
@@ -933,6 +970,8 @@ namespace FlowBlox.Core.Models.Project
                 // Collect current registry state and order by dependency for clean top-level JSON references.
                 RefreshOrderedTopLevelCollectionsForSerialization();
 
+                CreateStateFingerprints(out var submittedPublishedFingerprint, out var submittedLocalFingerprint);
+
                 // Project file (*.fbprj)
                 var projectFileContent = JsonConvert.SerializeObject(this, JsonSettings.ProjectExport());
                 AdjustFileContentAfterSerialization(fileName, ref projectFileContent);
@@ -945,9 +984,15 @@ namespace FlowBlox.Core.Models.Project
                 // Local data (*.fblocaldata)
                 var localDataPath = BuildSidecarPath(fileName, LocalDataFileSuffix);
                 var localData = BuildLocalDataForSave();
+                localData.LocalPublishedFingerprint = submittedPublishedFingerprint;
+                localData.ProjectFileHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(fileName)));
+                localData.DependenciesFileHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(depsPath)));
                 JsonHelper.SerializeToFile(localDataPath, localData);
 
                 SetProjectFilePath(fileName);
+                if (generateNewProjectGuid)
+                    State.ClearProjectSpaceCheckpoint();
+                State.AcknowledgeLocalSave(submittedLocalFingerprint);
 
                 _logger.Info($"Project saved successfully to {fileName}");
             }
@@ -990,17 +1035,63 @@ namespace FlowBlox.Core.Models.Project
                 : Path.GetFullPath(fileName);
         }
 
+        internal string CreateStateFingerprint(bool includeLocalData = false)
+        {
+            CreateStateFingerprints(out var published, out var local);
+            return includeLocalData ? local : published;
+        }
+
+        internal void CreateStateFingerprints(out string published, out string local)
+        {
+            if (_registryInitialized)
+                RefreshOrderedTopLevelCollectionsForSerialization();
+            var localData = BuildLocalDataForSave();
+            if (localData != null)
+            {
+                localData.BaselineRevision = null;
+                localData.BaselineUpdatedAt = null;
+                localData.ProjectSpaceFingerprint = null;
+                localData.FingerprintFormat = null;
+            }
+            var projectJson = JsonConvert.SerializeObject(this, JsonSettings.ProjectExport());
+            var extensionsJson = JsonConvert.SerializeObject(Extensions ?? new List<FlowBloxProjectExtension>());
+            published = ProjectContentFingerprint.Create(projectJson, extensionsJson);
+            local = ProjectContentFingerprint.Create(projectJson, extensionsJson, JsonConvert.SerializeObject(localData));
+        }
+
+        public Dictionary<string, string> CaptureLocalInputValues() => new(BuildLocalDataForSave().LocalUserFieldValues);
+
+        public void RestoreLocalInputValues(Dictionary<string, string> values)
+        {
+            ApplyLocalUserFieldValues(new FlowBloxProjectLocalData { LocalUserFieldValues = values ?? new() });
+        }
+
+        public void PreserveSaveStateFrom(FlowBloxProject source)
+        {
+            if (ProjectGuid != source.ProjectGuid)
+                throw new InvalidOperationException("Cannot restore a snapshot from another project identity.");
+            ProjectSpaceGuid = source.ProjectSpaceGuid;
+            ProjectSpaceVersion = source.ProjectSpaceVersion;
+            ProjectSpaceEndpointUri = source.ProjectSpaceEndpointUri;
+            SetProjectFilePath(source.ProjectFilePath);
+            State.CopyCheckpointsFrom(source.State);
+        }
+
         private FlowBloxProjectLocalData BuildLocalDataForSave()
         {
             var localData = new FlowBloxProjectLocalData
             {
                 ProjectSpaceGuid = ProjectSpaceGuid,
                 ProjectSpaceVersion = ProjectSpaceVersion,
-                ProjectSpaceEndpointUri = ProjectSpaceEndpointUri
+                ProjectSpaceEndpointUri = ProjectSpaceEndpointUri,
+                BaselineRevision = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineRevision,
+                BaselineUpdatedAt = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineUpdatedAt,
+                ProjectSpaceFingerprint = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineFingerprint,
+                FingerprintFormat = ProjectContentFingerprint.Format
             };
 
             // Input overrides stay local; defaults are part of the project.
-            var userFields = FlowBloxRegistry.GetUserFields();
+            var userFields = _registryInitialized ? FlowBloxRegistry.GetUserFields() : UserFields ?? new();
             foreach (var field in userFields)
             {
                 if (field == null)

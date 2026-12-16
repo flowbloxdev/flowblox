@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="FlowBlox.UICore.Views.ProjectPanelWpfControl"
+<UserControl x:Class="FlowBlox.UICore.Views.ProjectPanelWpfControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
@@ -900,8 +900,32 @@
         </ScrollViewer>
 
         <Border Grid.Row="3" Background="{StaticResource ProjectPanel.ChromeSurface}"
-                BorderBrush="#45606B" BorderThickness="0,1,0,0">
+                BorderBrush="#45606B" BorderThickness="0,1,0,0"
+                UseLayoutRounding="True" SnapsToDevicePixels="True" ToolTip="{Binding SaveStateDetails}">
         <DockPanel LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="10,4,0,4" ToolTip="{Binding SaveStateDetails}"
+                        AutomationProperties.Name="{Binding SaveStateDetails}">
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,0"
+                            Visibility="{Binding ShowLocalSaveState, Converter={StaticResource BoolToVisibilityConverter}}"
+                            AutomationProperties.Name="{Binding LocalSaveText}">
+                    <iconPacks:PackIconMaterial Kind="Harddisk" Width="16" Height="16" Foreground="{Binding LocalSaveColor}"/>
+                    <TextBlock Text="{Binding LocalSaveText}" Foreground="{Binding LocalSaveColor}" Margin="5,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,0"
+                            Visibility="{Binding ShowProjectSpaceSaveState, Converter={StaticResource BoolToVisibilityConverter}}"
+                            AutomationProperties.Name="{Binding ProjectSpaceSaveText}"
+                            ToolTip="{Binding ProjectSpaceStatusDetails}">
+                    <Image Source="{Binding ProjectSpaceStatusIcon}" Width="16" Height="16"/>
+                    <TextBlock Text="{Binding ProjectSpaceSaveText}" Foreground="{Binding ProjectSpaceSaveColor}" Margin="5,0,0,0"/>
+                    <ProgressBar Width="18" Height="4" Margin="7,0,0,0" IsIndeterminate="True"
+                                 Visibility="{Binding ShowRemoteProgress, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding ShowNewSaveState, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <iconPacks:PackIconMaterial Kind="FileDocumentOutline" Width="16" Height="16" Foreground="{Binding NewSaveColor}"/>
+                    <TextBlock Text="{Binding NewSaveText}" Foreground="{Binding NewSaveColor}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" Margin="0,0,8,0">
                 <StackPanel Style="{StaticResource ProjectPanel.LegendItem}">
                     <StackPanel.ToolTip>

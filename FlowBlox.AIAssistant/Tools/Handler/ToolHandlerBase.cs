@@ -9,6 +9,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
         public abstract string Name { get; }
         public abstract ToolDefinition Definition { get; }
         public virtual bool IsLayoutRelevantForAutoAdjustment => false;
+        public virtual bool ChangesActiveProject => false;
         public abstract Task<ToolResponse> HandleAsync(JObject args, CancellationToken ct);
     }
 }

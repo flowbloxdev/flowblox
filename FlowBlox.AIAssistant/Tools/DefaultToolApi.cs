@@ -18,6 +18,7 @@ namespace FlowBlox.AIAssistant.Tools
         private readonly List<ToolDefinition> _definitions;
         public Func<ToolRequest, bool>? ToolExecutionConfirmationCallback { get; set; }
         public AssistantComponentContext? ComponentContext { get; set; }
+        public event EventHandler? ProjectWriteObserved;
 
         public DefaultToolApi(
             Func<AssistantConfiguration>? assistantConfigurationProvider = null,
@@ -164,7 +165,9 @@ namespace FlowBlox.AIAssistant.Tools
                 (request.ToolName == "CreateField" || request.ToolName == "CreateManagedObject")
                     ? ComponentContext.CaptureRegisteredObjects()
                     : null;
-            ToolResponse response;
+            ToolResponse? response = null;
+            var changesProject = ComponentContext == null && project != null && handler.ChangesActiveProject;
+            var contentBefore = changesProject ? CaptureProjectContent(project) : null;
             try
             {
                 response = await handler.HandleAsync(request.Arguments ?? new JObject(), ct);
@@ -172,6 +175,16 @@ namespace FlowBlox.AIAssistant.Tools
             catch (Exception exception) when (ComponentContext != null && exception is not OperationCanceledException)
             {
                 response = ToolHandlerUtilities.Fail(exception.Message);
+            }
+
+            finally
+            {
+                if (changesProject)
+                {
+                    var contentAfter = CaptureProjectContent(project);
+                    if (response?.Ok == true || contentBefore != contentAfter)
+                        ProjectWriteObserved?.Invoke(this, EventArgs.Empty);
+                }
             }
 
             if (ComponentContext != null)
@@ -205,6 +218,19 @@ namespace FlowBlox.AIAssistant.Tools
                 (response.Ok && handler.IsLayoutRelevantForAutoAdjustment);
 
             return response;
+        }
+
+        private static string? CaptureProjectContent(FlowBloxProject? project)
+        {
+            try
+            {
+                return project?.State.CapturePublishedFingerprint();
+            }
+            catch (Exception exception)
+            {
+                FlowBlox.Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to capture an Assistant project write checkpoint.", exception);
+                return null;
+            }
         }
 
         private static bool RequiresUserConfirmation(ToolRequest request)

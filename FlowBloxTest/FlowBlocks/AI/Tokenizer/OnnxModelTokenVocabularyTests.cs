@@ -1,8 +1,7 @@
-using FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using Microsoft.ML.Tokenizers;
 
-namespace FlowBloxTest.FlowBlocks.AI;
+namespace FlowBloxTest.FlowBlocks.AI.Tokenizer;
 
 [TestClass]
 [TestCategory(FlowBloxTestCategories.UnitTest)]
@@ -22,10 +21,10 @@ public sealed class OnnxModelTokenVocabularyTests
     }
 
     [TestMethod]
-    public void QaWindowUsesModelIdsAndPreservesUnknownCharacterOffsets()
+    public void PairedWindowUsesModelIdsAndPreservesUnknownCharacterOffsets()
     {
         using var fixture = new SentencePieceModelFixture();
-        var tokenizer = OnnxQAModelTokenizer.Load(fixture.DirectoryPath);
+        var tokenizer = OnnxModelTokenizer.Load(fixture.DirectoryPath);
         const string context = "aa\uF0FBbb";
         var question = tokenizer.EncodeTokens("a");
         var tokens = tokenizer.EncodeTokens(context);

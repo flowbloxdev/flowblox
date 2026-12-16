@@ -14,6 +14,7 @@ using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.Core.Provider.Toolbox;
 using Microsoft.ML.OnnxRuntimeGenAI;
+using GenAITokenizer = Microsoft.ML.OnnxRuntimeGenAI.Tokenizer;
 using Newtonsoft.Json;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
@@ -28,12 +29,13 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
     [FlowBloxSpecialExplanation("OnnxGenAIFlowBlock_SpecialExplanation_ModelProvisioning", Icon = SpecialExplanationIcon.Hint)]
     public class OnnxGenAIFlowBlock : BaseSingleResultFlowBlock
     {
+        private const int CpuPrefillChunkSize = 512;
         public const string DefaultModelFolderName = "Phi-4-mini-instruct-onnx";
 
         private static readonly FlowBloxRuntimeModelCache<GenAIModelSession> ModelCache = new();
 
         private Model _model;
-        private Tokenizer _tokenizer;
+        private GenAITokenizer _tokenizer;
         private string _resolvedModelFolder;
 
         #region Tab: Default
@@ -300,7 +302,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             runtime.Report($"Loading ONNX model from folder: {modelFolder}");
 
             Model model = null;
-            Tokenizer tokenizer = null;
+            GenAITokenizer tokenizer = null;
             try
             {
                 if (executionProvider == AiExecutionProviders.CUDA || executionProvider == AiExecutionProviders.DirectML)
@@ -314,7 +316,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 {
                     model = new Model(modelFolder);
                 }
-                tokenizer = new Tokenizer(model);
+                tokenizer = new GenAITokenizer(model);
                 return new GenAIModelSession(model, tokenizer);
             }
             catch
@@ -363,14 +365,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         {
             public GenAIModelSession(
                 Model model,
-                Tokenizer tokenizer)
+                GenAITokenizer tokenizer)
             {
                 Model = model;
                 Tokenizer = tokenizer;
             }
 
             public Model Model { get; }
-            public Tokenizer Tokenizer { get; }
+            public GenAITokenizer Tokenizer { get; }
 
             public void Dispose()
             {
@@ -384,6 +386,26 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             return !string.IsNullOrWhiteSpace(_resolvedModelFolder)
                 ? _resolvedModelFolder
                 : ResolveModelFolder();
+        }
+
+        private void AppendPromptTokens(BaseRuntime runtime, Generator generator, Sequences sequences)
+        {
+            var cancellationToken = runtime.GetCancellationToken();
+            if (AiExecutionProvider != AiExecutionProviders.Default || sequences.NumSequences != 1)
+            {
+                generator.AppendTokenSequences(sequences);
+                return;
+            }
+
+            var tokens = sequences[0];
+            for (var offset = 0; offset < tokens.Length; offset += CpuPrefillChunkSize)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var count = Math.Min(CpuPrefillChunkSize, tokens.Length - offset);
+                generator.AppendTokens(tokens.Slice(offset, count));
+                if (tokens.Length > CpuPrefillChunkSize)
+                    runtime.Report($"ONNX GenAI prefill progress: {offset + count}/{tokens.Length} tokens.");
+            }
         }
 
         private string RunGenAI(BaseRuntime runtime, string modelFolder, string prompt, int maxNewTokens)
@@ -429,7 +451,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             var executionTimer = Stopwatch.StartNew();
             runtime.Report($"ONNX GenAI prefill started: {promptLen} tokens.");
             cancellationToken.ThrowIfCancellationRequested();
-            generator.AppendTokenSequences(inputSeq);
+            AppendPromptTokens(runtime, generator, inputSeq);
             cancellationToken.ThrowIfCancellationRequested();
             var prefillTime = executionTimer.Elapsed;
             runtime.Report($"ONNX GenAI prefill completed in {prefillTime.TotalSeconds:F2} s.");

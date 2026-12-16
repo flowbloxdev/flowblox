@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using System.Security.Cryptography;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Util.LocalAI;

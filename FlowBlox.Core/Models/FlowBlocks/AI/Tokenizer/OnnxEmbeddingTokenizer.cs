@@ -1,17 +1,17 @@
 using System.Text.Json;
-using FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA;
+using FlowBlox.Core.Util.Knowledge;
 
-namespace FlowBlox.Core.Util.Knowledge;
+namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 
 internal sealed class OnnxEmbeddingTokenizer
 {
-    private readonly OnnxQAModelTokenizer _tokenizer;
+    private readonly OnnxModelTokenizer _tokenizer;
     private readonly int _startToken;
     private readonly int _endToken;
 
     internal OnnxEmbeddingTokenizer(string folder)
     {
-        _tokenizer = OnnxQAModelTokenizer.Load(folder);
+        _tokenizer = OnnxModelTokenizer.Load(folder);
         _startToken = _tokenizer.ClassificationTokenId;
         _endToken = _tokenizer.SeparatorTokenId;
         using var sentenceConfig = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "sentence_bert_config.json")));

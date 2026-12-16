@@ -24,6 +24,68 @@ public sealed class ProjectSpaceContentCacheTests
     }
 
     [TestMethod]
+    [DoNotParallelize]
+    public async Task RevisionlessDownload_TracksEditsAndUndoWhileConditionalUploadRemainsBlocked()
+    {
+        var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsLocalAppDataDir);
+        var previous = option.PersistentValue;
+        using var handler = new ProjectSpaceCacheHttpHandler();
+        using var api = new ProjectSpaceCacheWebApi(handler);
+        try
+        {
+            option.PersistentValue = _directory;
+            var project = await FlowBloxProject.FromProjectSpaceGuidAsync(handler.ProjectSpaceGuid, "", api);
+            Assert.IsNull(project.State.BaselineRevision);
+            Assert.AreEqual(ProjectSpaceContentState.Saved, project.State.ProjectSpaceSaveState);
+            Assert.AreEqual(ProjectRemoteComparisonState.Unknown, project.State.RemoteComparisonState);
+            var originalName = project.ProjectName;
+            project.ProjectName = "Changed after a revisionless download";
+            project.State.NotifyChange();
+            Assert.AreEqual(ProjectSpaceContentState.LocalChanges, project.State.ProjectSpaceSaveState);
+            Assert.IsTrue(project.IsDirty);
+            Assert.AreEqual(ProjectRemoteComparisonState.Unknown, project.State.RemoteComparisonState);
+
+            var uploadHandler = new ProjectRevisionHttpHandler();
+            using var uploadApi = new ProjectRevisionTestApi(uploadHandler);
+            var response = await project.SaveToProjectSpaceAsync(project.ProjectSpaceGuid, "test", uploadApi);
+            Assert.IsFalse(response.Success);
+            Assert.AreEqual("PROJECT_REVISION_UNKNOWN", response.ErrorCode);
+            Assert.AreEqual(0, uploadHandler.Calls);
+            Assert.AreEqual(ProjectSpaceContentState.LocalChanges, project.State.ProjectSpaceSaveState);
+
+            project.ProjectName = originalName;
+            project.State.NotifyChange(ProjectChangeReason.Undo);
+            Assert.AreEqual(ProjectSpaceContentState.Saved, project.State.ProjectSpaceSaveState);
+            Assert.IsFalse(project.IsDirty);
+            Assert.IsNull(project.State.BaselineRevision);
+        }
+        finally
+        {
+            option.PersistentValue = previous;
+        }
+    }
+
+    [TestMethod]
+    public async Task WorkingCache_RetainsContentRevisionInsteadOfEarlierMetadataRevision()
+    {
+        var handler = new ProjectSpaceCacheHttpHandler { Revision = 7, ContentRevision = 8 };
+        using var api = new ProjectSpaceCacheWebApi(handler);
+        var cache = new ProjectSpaceContentCache(_directory);
+        var first = await cache.LoadEntryAsync(handler.ProjectSpaceGuid, null, "", api);
+        Assert.AreEqual(8L, first.Revision);
+        handler.Revision = 8;
+        handler.UpdatedAt = DateTime.MaxValue;
+        var second = await cache.LoadEntryAsync(handler.ProjectSpaceGuid, null, "", api);
+        Assert.AreEqual(8L, second.Revision);
+        Assert.AreEqual(1, handler.ContentCalls);
+        handler.Revision = 9;
+        handler.ContentRevision = 9;
+        var third = await cache.LoadEntryAsync(handler.ProjectSpaceGuid, null, "", api);
+        Assert.AreEqual(9L, third.Revision);
+        Assert.AreEqual(2, handler.ContentCalls);
+    }
+
+    [TestMethod]
     public async Task CacheOnlyMiss_FailsWithoutServerAccess()
     {
         using var handler = new ProjectSpaceCacheHttpHandler();
@@ -219,14 +281,19 @@ public sealed class ProjectSpaceContentCacheTests
     {
         var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsLocalAppDataDir);
         var previous = option.PersistentValue;
-        using var handler = new ProjectSpaceCacheHttpHandler();
+        using var handler = new ProjectSpaceCacheHttpHandler { Revision = 7 };
         using var api = new ProjectSpaceCacheWebApi(handler);
         try
         {
             option.PersistentValue = _directory;
             var first = await FlowBloxProject.FromProjectSpaceGuidAsync(handler.ProjectSpaceGuid, "", api);
+            Assert.AreEqual(7L, first.State.BaselineRevision);
+            Assert.AreEqual(ProjectRemoteComparisonState.Current, first.State.RemoteComparisonState);
             first.ProjectName = "Runtime change";
             var second = await FlowBloxProject.FromProjectSpaceGuidAsync(handler.ProjectSpaceGuid, "", api, cacheOnly: true);
+            Assert.AreEqual(7L, second.State.BaselineRevision);
+            Assert.AreEqual(ProjectSpaceContentState.Saved, second.State.ProjectSpaceSaveState);
+            Assert.AreEqual(ProjectRemoteComparisonState.Unknown, second.State.RemoteComparisonState);
             Assert.AreEqual(handler.ProjectName, second.ProjectName);
             Assert.AreEqual(first.ProjectGuid, second.ProjectGuid);
             Assert.AreNotSame(first.FlowBloxRegistry, second.FlowBloxRegistry);

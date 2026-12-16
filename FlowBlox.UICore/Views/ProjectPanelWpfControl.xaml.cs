@@ -758,10 +758,10 @@ namespace FlowBlox.UICore.Views
         {
             _draggedNodeStartPositions.Clear();
             foreach (var node in ViewModel.SelectedNodes)
-                _draggedNodeStartPositions[node] = new Point(node.X, node.Y);
+                _draggedNodeStartPositions[node] = new Point(node.InternalFlowBlock.Location.X, node.InternalFlowBlock.Location.Y);
 
             if (draggedNode != null && !_draggedNodeStartPositions.ContainsKey(draggedNode))
-                _draggedNodeStartPositions[draggedNode] = new Point(draggedNode.X, draggedNode.Y);
+                _draggedNodeStartPositions[draggedNode] = new Point(draggedNode.InternalFlowBlock.Location.X, draggedNode.InternalFlowBlock.Location.Y);
         }
 
         private void MoveSelectedNodesWithDraggedNode(Vector effectiveDelta)
@@ -773,7 +773,7 @@ namespace FlowBlox.UICore.Views
                     continue;
 
                 node.X = item.Value.X + effectiveDelta.X;
-                node.Y = item.Value.Y + effectiveDelta.Y;
+                node.Y = node.StoredYToDisplay(item.Value.Y) + effectiveDelta.Y;
                 ViewModel.EnsureCanvasContainsNode(
                     node,
                     CanvasScrollViewer.ViewportWidth / 2d,

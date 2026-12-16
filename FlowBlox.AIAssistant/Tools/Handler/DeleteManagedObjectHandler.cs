@@ -10,6 +10,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
         public override AssistantScope Scope => AssistantScope.Project;
 
         public override string Name => "DeleteManagedObject";
+        public override bool ChangesActiveProject => true;
         public override bool IsLayoutRelevantForAutoAdjustment => true;
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(

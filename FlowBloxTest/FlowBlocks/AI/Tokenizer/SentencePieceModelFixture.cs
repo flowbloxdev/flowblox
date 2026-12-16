@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace FlowBloxTest.FlowBlocks.AI;
+namespace FlowBloxTest.FlowBlocks.AI.Tokenizer;
 
 internal sealed class SentencePieceModelFixture : IDisposable
 {

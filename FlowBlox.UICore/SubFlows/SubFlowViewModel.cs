@@ -25,6 +25,7 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? GraphChanged;
     public RelayCommand ReloadCommand { get; }
+    public bool AllowProjectOpen { get; set; } = true;
     public string Title => SubFlowNodeViewModel.Text("Title");
     public string ReloadTooltip => SubFlowNodeViewModel.Text("Reload");
     public bool IsLoading
@@ -94,7 +95,7 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
                 return;
 
             _graph = graph;
-            Nodes = graph.Nodes.Select(node => new SubFlowNodeViewModel(node)).ToList();
+            Nodes = graph.Nodes.Select(node => new SubFlowNodeViewModel(node, AllowProjectOpen)).ToList();
             Status = graph.IsTruncated ? SubFlowNodeViewModel.Text("LimitReached")
                 : graph.Nodes.Any(node => node.Project.IsUnavailable) ? SubFlowNodeViewModel.Text("Unavailable")
                 : graph.Nodes.Any(node => node.Project.MetadataUnavailable) ? SubFlowNodeViewModel.Text("MetadataUnavailable")

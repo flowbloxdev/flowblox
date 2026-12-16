@@ -27,7 +27,8 @@ public partial class AppWindow
     internal ProjectOpenSelectionService ProjectOpenSelection => _projectOpenSelection ??= new ProjectOpenSelectionService(
         DesktopDialogs.Messages,
         CreateMenuSvgIcon(FlowBloxIcons.file_document_edit_outline, SKColor.Parse("#82C5FF")),
-        LoadAsset("project-space-16.png"));
+        LoadAsset("project-space-16.png"),
+        _appNotificationService);
 
     internal ProjectOpenService ProjectOpening
     {
@@ -35,7 +36,9 @@ public partial class AppWindow
         {
             if (_projectOpenService == null)
             {
-                _projectOpenService = new ProjectOpenService(ProjectOpenSelection);
+                _projectOpenService = new ProjectOpenService(
+                    ProjectOpenSelection,
+                    () => !IsProjectEditingReadOnly && !_isReloadingFromProjectSpace);
                 _projectOpenService.BeforeOpen += ProjectOpening_BeforeOpen;
             }
             return _projectOpenService;
@@ -103,13 +106,12 @@ public partial class AppWindow
 
     private async Task OpenProjectSpacePickerAsync()
     {
-        await ConfirmProjectSwitchAndOpenAsync(async () =>
-        {
-            var dialog = new PSProjectsWindow();
-            WpfDialogHost.ShowDialog(dialog, this);
-            if (dialog.DialogResult == true && dialog.Tag is PSProjectSelection selection)
-                await OpenProjectSpaceSelectionAsync(selection);
-        });
+        var dialog = new PSProjectsWindow(
+            loadRemoteData: true,
+            allowProjectOpen: !IsProjectEditingReadOnly && !_isReloadingFromProjectSpace);
+        WpfDialogHost.ShowDialog(dialog, this);
+        if (dialog.DialogResult == true && dialog.Tag is PSProjectSelection selection)
+            await ConfirmProjectSwitchAndOpenAsync(() => OpenProjectSpaceSelectionAsync(selection));
     }
 
     internal async Task OpenProjectSpaceSelectionAsync(PSProjectSelection selection)

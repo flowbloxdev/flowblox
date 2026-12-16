@@ -12,32 +12,29 @@ namespace FlowBloxTest.LocalAI;
 public sealed class OnnxProviderInitializationTests
 {
     [TestMethod]
-    [DataRow(true, true, AiExecutionProviders.CUDA)]
-    [DataRow(true, false, AiExecutionProviders.CUDA)]
-    [DataRow(false, true, AiExecutionProviders.DirectML)]
-    [DataRow(false, false, AiExecutionProviders.Default)]
-    public void Detection_SelectsUsableGpuWithCpuFallback(bool cuda, bool directML, AiExecutionProviders expected)
+    [DataRow(true, AiExecutionProviders.CUDA)]
+    [DataRow(false, AiExecutionProviders.Default)]
+    public void Detection_SelectsUsableCudaWithCpuFallback(bool cuda, AiExecutionProviders expected)
     {
         var hardware = Substitute.For<IOnnxHardwareProbe>();
         hardware.SupportsCuda().Returns(cuda);
-        hardware.SupportsAmdDirectML().Returns(directML);
 
         var detector = new OnnxProviderDetector(hardware);
 
         Assert.AreEqual(expected, detector.Detect());
-        if (cuda)
-            hardware.DidNotReceive().SupportsAmdDirectML();
     }
 
     [TestMethod]
-    public void Initialization_PersistsSelectionAndMarkerAcrossSerializedReload()
+    [DataRow(AiExecutionProviders.CUDA)]
+    [DataRow(AiExecutionProviders.Default)]
+    public void Initialization_PersistsSelectionAndMarkerAcrossSerializedReload(AiExecutionProviders detectedProvider)
     {
         var detector = Substitute.For<IOnnxProviderDetector>();
-        detector.Detect().Returns(AiExecutionProviders.CUDA);
+        detector.Detect().Returns(detectedProvider);
         var defaults = CreateDefaults();
         var registration = new OnnxProviderOptionsRegistration(detector);
         registration.OptionsInit(defaults, []);
-        Assert.AreEqual("CUDA", defaults[0].PersistentValue);
+        Assert.AreEqual(detectedProvider.ToString(), defaults[0].PersistentValue);
         Assert.AreEqual(bool.TrueString, defaults[1].PersistentValue);
 
         var document = new XmlDocument();

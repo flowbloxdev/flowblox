@@ -30,7 +30,6 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         private bool _isConnectionTargetBlocked;
         private bool _isReference;
         private bool _isRuntimeFocused;
-        private bool _suppressStorageLayoutPropertyChanges;
         private string _warningMessage = string.Empty;
         private string _errorMessage = string.Empty;
         private readonly FlowBlockNodeCenterPreservationGuard _centerPreservationGuard;
@@ -97,14 +96,14 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         public double Y
         {
-            get => InternalFlowBlock.Location.Y;
+            get => Math.Max(0, InternalFlowBlock.Location.Y - NotificationLocationYOffset);
             set
             {
                 var y = Math.Max(0, (int)Math.Round(value));
-                if (InternalFlowBlock.Location.Y == y)
+                if (Y == y)
                     return;
 
-                InternalFlowBlock.Location = new Point(InternalFlowBlock.Location.X, y);
+                InternalFlowBlock.Location = DisplayLocationToStored(new Point(InternalFlowBlock.Location.X, y));
                 OnPositionChanged();
             }
         }
@@ -166,7 +165,27 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         private double RuntimeInfoHeight => HasExecutionIndex ? RowHeight : 0d;
         private double NotificationInfoHeight => HasNotification ? NotificationHeight : 0d;
         private double DesiredHeight => HeaderHeight + (Rows.Count * RowHeight) + RuntimeInfoHeight + NotificationInfoHeight + 8d;
-        internal double StorageLocationYOffset => NotificationInfoHeight / 2d;
+
+        // Runtime notifications affect presentation only.
+        // Persist the location without their temporary height.
+        private double NotificationLocationYOffset
+        {
+            get
+            {
+                return IsNote ? 0d :
+                    (Height - Math.Min(MaxBlockHeight, DesiredHeight - NotificationInfoHeight)) / 2d;
+            }
+        }
+
+        internal Point DisplayLocationToStored(Point location)
+        {
+            return new Point(location.X, Math.Max(0, location.Y + (int)Math.Round(NotificationLocationYOffset)));
+        }
+
+        internal double StoredYToDisplay(double y)
+        {
+            return Math.Max(0, y - NotificationLocationYOffset);
+        }
 
         public bool ElementSelected => IsSelected;
 
@@ -328,15 +347,8 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             OnPropertyChanged(nameof(IterationProgressToolTip));
         }
 
-        internal void SetStorageLayoutPropertyChangeSuppressed(bool suppressed)
-            => _suppressStorageLayoutPropertyChanges = suppressed;
-
         private void FlowBlock_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (_suppressStorageLayoutPropertyChanges &&
-                e.PropertyName == nameof(BaseFlowBlock.Location))
-                return;
-
             SynchronizationContextHelper.PostToUi(_uiContext, () => HandleFlowBlockPropertyChanged(e));
         }
 
@@ -378,11 +390,9 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (string.Equals(_warningMessage, message ?? string.Empty, StringComparison.Ordinal))
                 return;
 
-            UpdatePreservingCenter(() =>
-            {
-                _warningMessage = message ?? string.Empty;
-                NotifyNotificationChanged();
-            });
+            _warningMessage = message ?? string.Empty;
+            NotifyNotificationChanged();
+            OnPositionChanged();
         }
 
         private void SetError(string message)
@@ -390,11 +400,9 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (string.Equals(_errorMessage, message ?? string.Empty, StringComparison.Ordinal))
                 return;
 
-            UpdatePreservingCenter(() =>
-            {
-                _errorMessage = message ?? string.Empty;
-                NotifyNotificationChanged();
-            });
+            _errorMessage = message ?? string.Empty;
+            NotifyNotificationChanged();
+            OnPositionChanged();
         }
 
         private void NotifyNotificationChanged()

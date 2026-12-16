@@ -55,6 +55,33 @@ additional source-ID restriction. Filtering results does not delete stored docum
 These components can be composed with existing readers, converters and collectors without depending
 on a particular local or Project Space project.
 
+## Storage backends and interoperability
+
+`EmbeddedSqlite`, `Qdrant`, `Pinecone` and `Chroma` are supported backend selections. Remote adapters use
+the respective vendors' JSON APIs; there is no shared REST endpoint format across these products.
+
+| Backend | Endpoint/configuration | Search contract |
+| --- | --- | --- |
+| Qdrant | Server root; unnamed vector collection with matching dimensions and Cosine distance | Query Points API, payload filters and bounded `limit` |
+| Pinecone | Existing dense-vector index host; matching dimensions and cosine metric; collection maps to namespace | Vector query/upsert APIs, metadata filters and bounded `topK` |
+| Chroma | Database API root including `/api/v2/tenants/{tenant}/databases/{database}`; cosine collection | Collection query/upsert APIs, metadata filters and bounded `n_results` |
+
+Embedding model, dimensions, chunking profile and source revision must agree. Chroma cosine distances are
+converted to similarity; final public scores are recomputed from the current local vectors as cosine similarity.
+Consequently, a minimum similarity such as 0.4 has the same mathematical meaning across these adapters,
+although approximate candidate retrieval can still return different neighbors.
+
+Remote backends currently retain a required local SQLite sidecar containing document text, vectors, profiles
+and revisions. It provides revision verification and neighboring context; remote results alone do not supply
+answer text. This is a hybrid implementation, not a fully remote document store or an import adapter for
+arbitrary pre-existing third-party collections. SQLite-independent storage requires a separate implementation
+of document/revision/context persistence. Backend API review does not replace live integration tests against
+the chosen server version and configuration.
+
+API references: [Qdrant query/filtering](https://qdrant.tech/documentation/search/),
+[Pinecone vector queries](https://sdk.pinecone.io/python/how-to/vectors/upsert-and-query.html),
+[Chroma API](https://api.trychroma.com/docs/).
+
 ## Local ONNX model variants
 
 `OnnxTextEmbeddingProvider` reads the global `AI.Onnx.Provider` option. Its distributed bootstrap
@@ -67,36 +94,85 @@ The embedding profile hashes the selected weights and tokenizer files. A CPU/GPU
 invalidates previous source/index profiles, while switching between GPU providers using identical weights
 can reuse that profile. Reindex before querying a different profile; `IndexOnly` does not rebuild sources.
 
-## Local evidence compression
+## Local context selection and compression
 
-`OnnxContextCompressionFlowBlock` accepts the question and one retrieved passage, and returns a shorter
-extract for an answer model. Apply it before joining passages in the local knowledge-answering flow.
-It does not change the stored chunks, embedding profile or index.
+`OnnxContextSelectionFlowBlock` accepts `Prompt`, `Context`, `TargetCharacters` and `ModelFolder`.
+New blocks default to a 16,000-character selection budget. This is a general starting point, not a token
+limit or a completeness guarantee. Tune it for the downstream model and verify that representative answers
+retain their supporting evidence. Existing projects keep their explicitly configured budgets.
+Its setup action offers BGE-reranker-v2-m3 and multilingual mMARCO MiniLMv2 profiles.
+The model scores overlapping tokenizer windows together with the prompt. `ContextWindowTokens` controls the
+window size. Identical scoring inputs reuse their scores within one invocation, without removing source occurrences.
+Each invocation creates its own cache, which is not retained after selection. Its keys hash the model/provider, prompt,
+complete window including its source header, and window limit; text is not retained in the cache.
+Runtime logs report model evaluations and reused scores. This avoids repeated inference
+for exact duplicates; it does not change the selected text budget or replace reference compression downstream.
+`ContextWindowTokens` remains subject to the model's limit and the space needed for the prompt and optional source headers.
+Windows preserve neighboring content and never cross a configured literal `SourceSeparator`.
+`SourceHeaderLines` repeats each source's leading metadata lines when scoring its windows and retains those
+headers in the selected output. Configure these boundaries to match the upstream source-record format.
+The highest scoring windows fill a soft character budget; overlapping ranges are merged and emitted in source order.
+No keywords, language word lists, schema patterns or domain-specific score adjustments are added.
+`MinimumScore` optionally filters model relevance probabilities before applying the output budget. Its scale is
+model-dependent and separate from the embedding similarity threshold. Without a minimum score, short inputs
+within the output budget pass through unchanged without loading the selection model.
 
-The block first extracts matching method sections and XML schema definitions. Simple schema sequences
-share repeated field attributes while retaining field names, order, casing and differing constraints.
-Definitions containing annotations or nested restrictions remain verbatim. Other long passages use
-LLMLingua-2 token importance together with question terms to select original lines. Citation headers,
-XML lines, parameter rows and numeric lookup mappings receive additional protection. This is extractive compression, not a
-generative summary; it can still omit relevant prose and should be validated against representative questions.
+Join source records before selection to allocate one shared answer-context budget. Keep complete source content
+in the index: a later question may need different passages. Selection is lossy and does not guarantee complete
+evidence for aggregation, counting or a full procedure. Evaluate coverage separately from relevance, including
+retrieval filters. The local search function projects use bounded `TopK=100`; vector retrieval additionally
+uses optional `MinimumSimilarity`, initially 0.4. Calibrate this value with representative questions and documents.
+Neighbor expansion remains available across supported backends; there is no SQLite-only unlimited retrieval mode.
+Raw `Matches` outputs remain available separately from the globally selected `Evidence` output. Callers that
+only need file matches can disable `IncludeEvidence` to skip model loading and body selection.
 
-`SelectTechnicalSections` defaults to `true` for question-focused evidence retrieval. Disable it for an
-overall summary of a document or message collection: the model then ranks lines across the complete
-input instead of first narrowing it to a matching method or schema section.
+`OnnxContextCompressionFlowBlock` is separate, query-independent LLMLingua-2 compression.
+It accepts context and a soft character budget, scores token importance and selects original complete lines.
+There is no question, preserve mode or technical-section extraction. Existing compression blocks are never
+automatically migrated to selection blocks; changing a project pipeline requires an explicit project edit.
+Inference failures retain the original input with a warning; downstream model limits must account for that fallback.
 
-`TargetCharacters` defaults to 2000 per passage and is a soft target: protected evidence can exceed it.
-Other passages below the target pass through unchanged. Compression failures preserve the original passage and report a
-warning, so downstream context limits still need to account for this fallback.
-Check referenced key tables as well as request schemas when evaluating technical answers. A complete
-field list alone does not establish that an illustrative lookup value is valid for this source.
+After selection, use the generic **Compress text** pipe with a **Line deduplication** managed strategy
+to factor repeated exact line sequences into self-contained reference definitions. Keep the complete result
+for answer generation; relevance scoring itself still requires expanded text. The companion **Decompress text**
+pipe restores the exact original selection. See [reversible text compression](text-compression.md).
 
-Use the block's local AI setup action to configure the shared setup window, or package
-`FlowBlox.Build/data/python/download_knowledge_compression_model.py` as an input file executed before runtime.
-Pass the resolved global `AI.Onnx.Provider` through `--provider` and set `--model-directory-link` to the
-block's model folder. The bootstrap pins the model revision and SHA-256 hashes, validates cached files,
-and replaces downloads only after validation. CPU uses INT8 weights; DirectML, CUDA and OpenVINO use
-portable FP32 weights. Both variants can coexist in the shared cache. GPU selection rejects a folder
-containing only the CPU export. The tokenizer and license files are provisioned with the selected weights.
+Use the **HTML to text** modifier (`HtmlToTextModifier`) at HTML source boundaries, before text is mixed with
+converted PDF, Office or other plain-text sources. Mail bodies and Confluence HTML are suitable boundaries.
+For multipart IMAP messages, `BodyPreference=Html` selects the HTML alternative before applying the modifier;
+plain-text bodies remain the default. Keep raw HTML for DOM/link analysis and preserve existing browser `innerText` extraction for rendered web pages.
+Do not attach the modifier indiscriminately to generic converted text or attachment outputs.
+It extracts readable HTML content, decodes entities and keeps paragraphs, lists and table values.
+Scripts, styles, document head content and explicitly hidden elements are excluded. Plain text and non-HTML
+markup such as XML schemas pass through unchanged. Escaped markup inside a code example is decoded once.
+The extractor does not execute JavaScript or evaluate external stylesheets; it is not a browser renderer or
+a semantic article detector. Visible navigation and footer text remain available for downstream relevance selection.
+For IMAP sources, opt into `ExcludeFooters` independently of `ExcludeQuotedHistory` to remove explicitly
+marked HTML footer, contentinfo, disclaimer and signature regions before text extraction. Plain-text signatures
+are removed only after a separate `-- ` delimiter line. Unmarked legal paragraphs and numbered footnotes
+remain; the cleaner does not infer their relevance. Both options leave `OriginalMessage` unchanged and
+require no additional generation call. Savings depend on the source markup and should be measured on
+representative messages before reducing the downstream evidence budget.
+Attach the modifier to a field directly, or use a Field Copy block with the modifier on its copied output
+when a separate processing step is useful. File2Text conversion can stay upstream for binary documents.
 
-The compressor and answer model participate in the runtime's shared ONNX residency policy; see
+`NonHtmlBehavior` selects `KeepOriginal` (default) or `ReturnEmpty` when HTML is not detected.
+Recognized HTML with no readable content always returns empty text. The optional `ContentType` accepts a
+source MIME type: known HTML/XHTML is parsed as HTML, and known non-HTML types such as `text/plain` or
+`application/xml` bypass extraction. Empty or generic binary types use `HtmlContentDetector`.
+Detection uses leading [WHATWG HTML signatures](https://mimesniff.spec.whatwg.org/#identifying-a-resource-with-an-unknown-mime-type)
+and additionally recognizes HTML fragment elements. This is conservative detection, not HTML validation or
+a complete MIME sniffer. A literal tag mentioned in the middle of plain text does not trigger extraction;
+ambiguous leading markup still requires source-type information for a reliable distinction.
+
+Use the block's local AI setup action, or package its bootstrap under `FlowBlox.Build/data/python`:
+`download_bge_reranker_model.py` or
+`download_context_selection_model.py` for selection, and `download_knowledge_compression_model.py` for compression.
+Pass the resolved global `AI.Onnx.Provider` via `--provider` and set `--model-directory-link` to the block's model folder.
+The scripts pin model revisions and SHA-256 hashes, validate cached files and replace downloads atomically.
+CPU uses a quantized INT8 export; GPU providers use portable FP16 or FP32
+weights according to the profile. Both exports coexist in a shared cache.
+GPU execution rejects CPU-only exports. Tokenizer and license information are provisioned with the selected weights.
+
+The selection, compression and answer models participate in the runtime's shared ONNX residency policy; see
 [execution environment prerequisites](execution-environment-prerequisites.md#onnx-model-residency).

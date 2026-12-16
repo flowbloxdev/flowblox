@@ -320,7 +320,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
             foreach (var record in resultMap)
             {
-                var recordValues = string.Join("|", record.OrderBy(x => x.Key).Select(x => x.Value));
+                var recordValues = JsonConvert.SerializeObject(record
+                    .OrderBy(entry => entry.Key.FullyQualifiedName, StringComparer.Ordinal)
+                    .Select(entry => new[] { entry.Key.FullyQualifiedName, entry.Value }));
                 if (alreadyProcessedValues.Contains(recordValues))
                     continue;
 

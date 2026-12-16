@@ -157,6 +157,7 @@ namespace FlowBlox.AppWindow
             if (_projectOpenService != null)
                 _projectOpenService.BeforeOpen -= ProjectOpening_BeforeOpen;
             DisposeShortcuts();
+            ObserveProjectState(FlowBloxProjectManager.Instance.ActiveProject, null);
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             UnsubscribeCurrentChangelist();
             UnsubscribeCurrentProjectGuidChanges();
@@ -228,6 +229,7 @@ namespace FlowBlox.AppWindow
 
         private void ProjectManager_ProjectChanged(object sender, ProjectChangedEventArgs e)
         {
+            ObserveProjectState(e.OldProject, e.NewProject);
             SubscribeCurrentChangelist();
             SubscribeCurrentProjectGuidChanges();
             UpdateUI();
@@ -325,7 +327,7 @@ namespace FlowBlox.AppWindow
 
             itmCreateProject.Enabled = !isRuntimeActive;
             itmOpenProject.Enabled = !isRuntimeActive;
-            itmOpenFromProjectSpace.Enabled = !isRuntimeActive;
+            itmOpenFromProjectSpace.Enabled = true;
             itmOpenExampleProject.Enabled = !isRuntimeActive;
             itmRecentProjects.Enabled = !isRuntimeActive && itmRecentProjects.DropDownItems.Count > 0;
             itmCloseProject.Enabled = isProjectActive && !isRuntimeActive;
@@ -388,7 +390,7 @@ namespace FlowBlox.AppWindow
                 ? $" ({string.Join(" ", suffixParts)})"
                 : string.Empty;
 
-            Text = $"{baseTitle} \"{project.ProjectName}\"{suffix}";
+            Text = $"{baseTitle} \"{project.ProjectName}\"{suffix}{(project.IsDirty ? " *" : string.Empty)}";
         }
 
         private async void itmNewProject_Click(object sender, EventArgs e)
@@ -903,7 +905,9 @@ namespace FlowBlox.AppWindow
             this.UpdateUI();
         }
 
-        internal async Task<bool> RestoreProjectStateWithoutConfirmationAsync(FlowBloxProject project)
+        internal async Task<bool> RestoreProjectStateWithoutConfirmationAsync(
+            FlowBloxProject project,
+            bool preserveLatestSaveCheckpoints = false)
         {
             if (project == null)
                 return false;
@@ -915,6 +919,13 @@ namespace FlowBlox.AppWindow
 
             try
             {
+                if (preserveLatestSaveCheckpoints)
+                {
+                    var currentProject = FlowBloxProjectManager.Instance.ActiveProject;
+                    if (currentProject == null || currentProject.ProjectGuid != project.ProjectGuid)
+                        return false;
+                    project.PreserveSaveStateFrom(currentProject);
+                }
                 UnloadProject();
                 FlowBloxProjectManager.Instance.ActiveProjectPath = string.IsNullOrWhiteSpace(project.ProjectFilePath)
                     ? null
@@ -993,6 +1004,7 @@ namespace FlowBlox.AppWindow
 
             var projectView = new CreateEditProjectWindow(FlowBloxProjectManager.Instance.ActiveProject, isEditing: true);
             WpfDialogHost.ShowDialog(projectView, this);
+            FlowBloxProjectManager.Instance.ActiveProject?.State.NotifyChange();
             UpdateUI();
             UpdateUI_ProjectName();
         }
@@ -1697,6 +1709,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
             var dialog = new ManageInputFilesWindow(project, readOnly: IsProjectEditingReadOnly);
             WpfDialogHost.ShowDialog(dialog, this);
+            project.State.NotifyChange();
         }
 
         private void itmOpenInputDir_Click(object sender, EventArgs e) =>

@@ -8,80 +8,35 @@ namespace FlowBloxTest.FlowBlocks.Knowledge;
 public sealed class KnowledgeEvidenceCompressionTests
 {
     [TestMethod]
-    public void SchemaSelectionRetainsOrderedNamesCasingAndNonSharedConstraints()
+    public void CompressionUsesOnlyModelImportanceAndReturnsOriginalLinesInOrder()
     {
-        var source = "[3] Transfer manual\nSource: source-key\n"
-            + "<definitions xmlns:s=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:transfer\">"
-            + "<s:element name=\"InsertPERSON\"><s:complexType><s:sequence>"
-            + "<s:element name=\"NAME\" type=\"s:string\" minOccurs=\"0\" maxOccurs=\"1\"/>"
-            + "<s:element name=\"Pwd\" type=\"s:string\" minOccurs=\"1\" maxOccurs=\"1\"/>"
-            + "</s:sequence></s:complexType></s:element>"
-            + "<s:element name=\"InsertCOMPANY\"><s:complexType><s:sequence>"
-            + "<s:element name=\"UNRELATED\" type=\"s:string\"/>"
-            + "</s:sequence></s:complexType></s:element></definitions>";
+        const string text = "Low priority\nSecond relevant line\nThird relevant line\n";
+        var spans = new KnowledgeTextImportance[]
+        {
+            new() { Start = 0, Length = 13, Score = 0.1 },
+            new() { Start = 13, Length = 21, Score = 0.8 },
+            new() { Start = 34, Length = 20, Score = 0.9 }
+        };
 
-        var result = KnowledgeStructuredEvidence.Select(source, "Create XML for a person")!;
+        var result = KnowledgeEvidenceSelection.Select(text, 30, spans);
 
-        StringAssert.Contains(result, "[3]\nSource: source-key");
-        StringAssert.Contains(result, "targetNamespace=\"urn:transfer\"");
-        StringAssert.Contains(result, "type=\"s:string\"");
-        StringAssert.Contains(result, "name=\"NAME\" minOccurs=\"0\"");
-        StringAssert.Contains(result, "name=\"Pwd\" minOccurs=\"1\"");
-        Assert.IsTrue(result.IndexOf("name=\"NAME\"", StringComparison.Ordinal) < result.IndexOf("name=\"Pwd\"", StringComparison.Ordinal));
-        Assert.IsFalse(result.Contains("UNRELATED", StringComparison.Ordinal));
+        Assert.AreEqual("Second relevant line\nThird relevant line", result);
     }
 
     [TestMethod]
-    public void AnnotatedSchemaIsKeptVerbatimInsteadOfDroppingItsRules()
+    public void TechnicalLookingLinesDoNotBypassTheBudget()
     {
-        const string schema = "<s:element name=\"InsertPERSON\"><s:complexType><s:sequence>"
-            + "<s:element name=\"NAME\"><s:annotation><s:documentation>Must be provided</s:documentation>"
-            + "</s:annotation></s:element></s:sequence></s:complexType></s:element>";
+        const string text = "<schema>irrelevant</schema>\nFunction ByVal example\nRelevant evidence\n";
+        var span = new KnowledgeTextImportance
+        {
+            Start = text.IndexOf("Relevant evidence", StringComparison.Ordinal),
+            Length = 17,
+            Score = 1
+        };
 
-        var result = KnowledgeStructuredEvidence.Select(schema, "person XML");
+        var result = KnowledgeEvidenceSelection.Select(text, 10, [span]);
 
-        Assert.AreEqual(schema, result);
-    }
-
-    [TestMethod]
-    public void MethodSectionSelectionPreservesWrappedParametersAndStopsAtNextMethod()
-    {
-        const string text = "[2] Manual\nSource: source-key\nGeneral introduction\n"
-            + "2.1. InsertPERSON\nBIRTHCOUNTRY Country code\nnumeric\nrequired; see appendix\n"
-            + "PWD Upload password\n2.2. InsertCOMPANY\nUnrelated company fields";
-
-        var result = KnowledgeStructuredEvidence.Select(text, "Example XML for a person")!;
-
-        StringAssert.Contains(result, "BIRTHCOUNTRY Country code\nnumeric\nrequired; see appendix");
-        StringAssert.Contains(result, "PWD Upload password");
-        Assert.IsFalse(result.Contains("Unrelated company", StringComparison.Ordinal));
-    }
-
-    [TestMethod]
-    public void ImportanceSelectionReturnsSourceLinesAndKeepsWrappedTechnicalRowsBeyondSoftBudget()
-    {
-        const string text = "[1] Manual\nSource: source-key\nOptional prose\nBIRTHCOUNTRY Country code\n"
-            + "numeric\nrequired; see appendix\nNAME Person name\nOther prose\n";
-
-        var result = KnowledgeEvidenceSelection.Select(text, "person", 20, []);
-
-        StringAssert.Contains(result, "BIRTHCOUNTRY Country code\nnumeric\nrequired; see appendix\nNAME Person name");
-        Assert.IsTrue(result.Length > 20);
-        foreach (var line in result.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            StringAssert.Contains(text, line);
-    }
-
-    [TestMethod]
-    public void NumericLookupMappingsSurviveWhenImportanceBudgetIsAlreadyExhausted()
-    {
-        const string text = "[1] Manual\nSource: source-key\nIntroduction\n"
-            + "Unrelated prose\nMore prose\nMore prose\nMore prose\nMore prose\n"
-            + "Country values\n004 Germany\n276 Ghana\n";
-
-        var result = KnowledgeEvidenceSelection.Select(text, "create participant", 20, []);
-
-        StringAssert.Contains(result, "Country values\n004 Germany\n276 Ghana");
-        Assert.IsTrue(result.Length > 20);
+        Assert.AreEqual("Relevant evidence", result);
     }
 
     [TestMethod]

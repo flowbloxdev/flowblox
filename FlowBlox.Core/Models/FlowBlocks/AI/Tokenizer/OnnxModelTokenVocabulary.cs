@@ -1,7 +1,7 @@
 using Microsoft.ML.Tokenizers;
 using System.Text.Json;
 
-namespace FlowBlox.Core.Models.FlowBlocks.AI.OnnxQA;
+namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 
 internal sealed class OnnxModelTokenVocabulary
 {

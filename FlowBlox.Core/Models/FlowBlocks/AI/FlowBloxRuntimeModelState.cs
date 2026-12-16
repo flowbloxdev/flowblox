@@ -8,6 +8,7 @@ internal sealed class FlowBloxRuntimeModelState
     }
 
     internal bool AllowMultipleModels { get; }
+    internal string? ParentPipeName { get; set; }
     internal object Gate { get; } = new();
     internal List<FlowBloxRuntimeModelRegistration> Models { get; } = [];
 }

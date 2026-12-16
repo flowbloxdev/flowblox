@@ -1,4 +1,3 @@
-using FlowBlox.Core.Models.FlowBlocks.Communication;
 using FlowBlox.Core.Util.Communication;
 using MimeKit;
 
@@ -6,8 +5,28 @@ namespace FlowBloxTest.FlowBlocks.Communication;
 
 [TestClass]
 [TestCategory(FlowBloxTestCategories.UnitTest)]
-public sealed class MailProcessingTests
+public sealed class MailQuotationExcluderTests
 {
+    [TestMethod]
+    public void ExcludesQuotationWithoutRemovingFooterMarkup()
+    {
+        var excluder = new MailQuotationExcluder();
+        var html = "<p>Current</p><blockquote><div>Previous</div></blockquote><footer>Footer</footer>";
+
+        var cleaned = excluder.ExcludeHtml(html, out var excluded);
+
+        Assert.IsTrue(excluded);
+        Assert.AreEqual("<p>Current</p><footer>Footer</footer>", cleaned);
+    }
+
+    [TestMethod]
+    public void PlainTextQuotationExclusionKeepsSignatures()
+    {
+        var cleaned = new MailQuotationExcluder().ExcludeText("Current\n> Previous\n-- \nSignature");
+
+        Assert.AreEqual(("Current\n-- \nSignature").ReplaceLineEndings(Environment.NewLine), cleaned);
+    }
+
     [TestMethod]
     [DataRow("On Monday, Alice wrote:")]
     [DataRow("Am Montag schrieb Alice:")]
@@ -18,7 +37,7 @@ public sealed class MailProcessingTests
         var message = new MimeMessage { Body = new TextPart("plain") { Text = original } };
         var originalContent = message.TextBody;
 
-        var cleaned = MailContentCleaner.GetCurrentContent(message);
+        var cleaned = ExcludeQuotations(message);
 
         Assert.Contains("New information", cleaned);
         Assert.Contains("My inline answer", cleaned);
@@ -35,7 +54,7 @@ public sealed class MailProcessingTests
     {
         var message = new MimeMessage { Body = new TextPart("plain") { Text = "New information\n\n" + history } };
 
-        Assert.AreEqual(("New information\n\n" + history).ReplaceLineEndings(Environment.NewLine), MailContentCleaner.GetCurrentContent(message));
+        Assert.AreEqual(("New information\n\n" + history).ReplaceLineEndings(Environment.NewLine), ExcludeQuotations(message));
     }
 
     [TestMethod]
@@ -47,7 +66,7 @@ public sealed class MailProcessingTests
         var html = "<p>New information &amp; details</p>" + quote + "<p>My inline answer</p>";
         var message = new MimeMessage { Body = new TextPart("html") { Text = html } };
 
-        var cleaned = MailContentCleaner.GetCurrentContent(message);
+        var cleaned = ExcludeQuotations(message);
 
         Assert.Contains("New information & details", cleaned);
         Assert.Contains("My inline answer", cleaned);
@@ -71,7 +90,7 @@ public sealed class MailProcessingTests
         };
         var message = new MimeMessage { Body = alternatives };
 
-        var cleaned = MailContentCleaner.GetCurrentContent(message);
+        var cleaned = ExcludeQuotations(message);
 
         Assert.Contains("Nouvelle information", cleaned);
         Assert.Contains("Réponse en ligne", cleaned);
@@ -85,7 +104,14 @@ public sealed class MailProcessingTests
         var text = "From: our documentation\nThis is not a reply header.\n\n-----Forwarded message-----\nRelevant forwarded text";
         var message = new MimeMessage { Body = new TextPart("plain") { Text = text } };
 
-        Assert.AreEqual(text.ReplaceLineEndings(Environment.NewLine), MailContentCleaner.GetCurrentContent(message));
+        Assert.AreEqual(text.ReplaceLineEndings(Environment.NewLine), ExcludeQuotations(message));
     }
 
+
+    private static string ExcludeQuotations(MimeMessage message, bool preferHtml = false)
+    {
+        var cleaner = new MailContentCleaner(message, preferHtml);
+        cleaner.Exclude(new MailQuotationExcluder());
+        return cleaner.GetCurrentContent();
+    }
 }
