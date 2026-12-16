@@ -15,13 +15,13 @@ using SkiaSharp;
 namespace FlowBlox.Core.Models.FlowBlocks.AI;
 
 [Display(Name = "OnnxTextClassificationFlowBlock_DisplayName", Description = "OnnxTextClassificationFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
-public sealed class OnnxTextClassificationFlowBlock : BaseSingleResultFlowBlock
+public sealed class OnnxTextClassificationFlowBlock : OnnxModelFlowBlock
 {
 
     [Required]
     [Display(Name = "OnnxTextClassificationFlowBlock_ModelFolder", ResourceType = typeof(FlowBloxTexts), Order = 0)]
     [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
-    public string ModelFolder { get; set; } = "$Project::InputDirectory/text-classification-model";
+    public override string ModelFolder { get; set; } = "$Project::InputDirectory/text-classification-model";
 
     [Required]
     [Display(Name = "OnnxTextClassificationFlowBlock_Text", ResourceType = typeof(FlowBloxTexts), Order = 1)]

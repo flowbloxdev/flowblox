@@ -1,11 +1,13 @@
 ﻿using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Enums;
+using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.Components.IO;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.Resources;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
@@ -13,7 +15,6 @@ using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 using UglyToad.PdfPig.Rendering.Skia;
 using UglyToad.PdfPig.Graphics.Colors;
-using FlowBlox.Core.Exceptions;
 using Tesseract;
 
 namespace FlowBlox.Core.Models.FlowBlocks.IO
@@ -23,6 +24,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
              ResourceType = typeof(FlowBloxTexts))]
     public class PDF2TextFlowBlock : BaseSingleResultFlowBlock
     {
+        private const string ProjectOcrDataSubdirectory = "ocr/tessdata";
+        private const string DefaultOcrDataDirectory = "$Project::InputDirectory/" + ProjectOcrDataSubdirectory;
+
         [Required]
         [Display(Name = "PropertyNames_DataSource", ResourceType = typeof(FlowBloxTexts), Order = 0)]
         [FlowBloxAssociation]
@@ -44,7 +48,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
         [ActivationCondition(MemberName = nameof(UseOcr), Value = true)]
         [Display(Name = "PDF2TextFlowBlock_OcrDataDirectory", Description = "PDF2TextFlowBlock_OcrDataDirectory_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
         [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
-        public string OcrDataDirectory { get; set; }
+        public string OcrDataDirectory { get; set; } = DefaultOcrDataDirectory;
 
         [ActivationCondition(MemberName = nameof(UseOcr), Value = true)]
         [Range(72, 600)]
@@ -154,7 +158,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                             var ocrText = string.Empty;
                             if (useOcr && (this.Resolve(block => block.OcrMode) == PdfOcrMode.AllPages || string.IsNullOrWhiteSpace(text)))
                             {
-                                engine ??= CreateOcrEngine();
+                                engine ??= CreateOcrEngine(runtime);
                                 using var bitmap = pdf.GetPageAsSKBitmap(page.Number, this.Resolve(block => block.OcrDpi) / 72f, SKColors.White);
                                 using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
                                 using var image = Pix.LoadFromMemory(png.ToArray());
@@ -196,23 +200,37 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
             });
         }
 
-        private TesseractEngine CreateOcrEngine()
+        private TesseractEngine CreateOcrEngine(BaseRuntime runtime)
         {
-            var configuredDirectory = this.Resolve(block => block.OcrDataDirectory);
-            var directory = string.IsNullOrWhiteSpace(configuredDirectory)
-                ? Path.Combine(AppContext.BaseDirectory, "data", "ocr", "tessdata")
-                : configuredDirectory;
-            var languages = this.Resolve(block => block.OcrLanguages, required: true);
+            var configuredDirectory = FlowBloxFieldHelper.GetSimplePropertyOrFieldValue(this, block => block.OcrDataDirectory);
+            var projectDirectory = Path.GetFullPath(Path.Combine(runtime.Project.ProjectInputDirectory, ProjectOcrDataSubdirectory));
+            var resolvedDirectory = configuredDirectory == DefaultOcrDataDirectory
+                ? projectDirectory
+                : FlowBloxFieldHelper.ReplaceFieldsInString(configuredDirectory);
+            var directory = string.IsNullOrWhiteSpace(resolvedDirectory) ? projectDirectory : Path.GetFullPath(resolvedDirectory);
+            var languages = this.Resolve(block => block.OcrLanguages, required: true)
+                .Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (languages.Length == 0 || languages.Any(language =>
+                language.IndexOfAny(new[] { '/', '\\' }) >= 0 || language.Contains("..", StringComparison.Ordinal)))
+                throw new InvalidOperationException("OCR languages must be trained-data language names, for example deu+eng.");
+
+            var languageFiles = languages.Select(language => language + ".traineddata").ToArray();
+            var bundledDirectory = Path.Combine(AppContext.BaseDirectory, "data", ProjectOcrDataSubdirectory);
+            var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (string.Equals(Path.TrimEndingDirectorySeparator(directory), projectDirectory, pathComparison)
+                && !languageFiles.Any(file => File.Exists(Path.Combine(directory, file)))
+                && languageFiles.All(file => File.Exists(Path.Combine(bundledDirectory, file))))
+                directory = bundledDirectory;
+
             try
             {
-                foreach (var language in languages.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                foreach (var file in languageFiles)
                 {
-                    if (language.IndexOfAny(new[] { '/', '\\' }) >= 0 || language.Contains("..", StringComparison.Ordinal))
-                        throw new InvalidOperationException("OCR languages must be trained-data language names, for example deu+eng.");
-                    if (!File.Exists(Path.Combine(directory, language + ".traineddata")))
-                        throw new FileNotFoundException($"OCR language data '{language}.traineddata' is missing from '{directory}'.");
+                    var path = Path.Combine(directory, file);
+                    if (!File.Exists(path))
+                        throw new FileNotFoundException($"OCR language data '{file}' is missing from '{directory}'.", path);
                 }
-                return new TesseractEngine(directory, languages, EngineMode.LstmOnly);
+                return new TesseractEngine(directory, string.Join('+', languages), EngineMode.LstmOnly);
             }
             catch (Exception exception)
             {

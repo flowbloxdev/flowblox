@@ -11,8 +11,16 @@ Existing field names and references remain valid. Additional page fields are `Pd
   It never concatenates the two versions, avoiding duplicated text. Callers can explicitly combine the separate fields.
 - A Join Collector converts the page datasets to one document content value.
 
-German and English `tessdata_fast` 4.1.0 language files are bundled under `data/ocr/tessdata`.
-Other languages can be supplied through a custom data directory. The default rendering resolution is 300 DPI.
+New blocks default to `deu+eng`. German and English `tessdata_fast` 4.1.0 files are included under
+`data/ocr/tessdata`. Set **OCR languages** to the language codes for the document, joined by `+`.
+The application locale does not select OCR languages.
+
+For additional languages, download the required `.traineddata` files from the
+[official Tesseract language-data guide](https://tesseract-ocr.github.io/tessdoc/Data-Files.html).
+Add them as managed input files under `ocr/tessdata` or configure **OCR data directory** to point to a different folder.
+Keep all selected language files in the same folder. The default project directory falls back to the bundled data when it
+contains none of the selected files and the bundle contains all of them. Missing files open the PDF OCR Quick Start.
+The default rendering resolution is 300 DPI.
 The Tesseract wrapper includes Windows native binaries; other platforms require compatible native Tesseract/Leptonica libraries.
 OCR is CPU based and local. No document is sent to an OCR service.
 

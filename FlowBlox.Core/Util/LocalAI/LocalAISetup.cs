@@ -67,16 +67,9 @@ public sealed class LocalAISetup
             throw new InvalidOperationException(Text("LocalAISetup_MissingScript"));
         _script = Encoding.UTF8.GetBytes(script.TrimStart('\uFEFF'));
 
-        var modelFolder = _block switch
-        {
-            OnnxGenAIFlowBlock genAI => genAI.ModelFolder,
-            OnnxQAFlowBlock qa => qa.ModelFolder,
-            OnnxContextCompressionFlowBlock compression => compression.ModelFolder,
-            OnnxContextSelectionFlowBlock selection => selection.ModelFolder,
-            OnnxTextClassificationFlowBlock classification => classification.ModelFolder,
-            _ => throw new InvalidOperationException(Text("LocalAISetup_IncompatibleBlock"))
-        };
-        if (!_options.OverwriteBlockModel && !string.IsNullOrWhiteSpace(modelFolder))
+        if (_block is not OnnxModelFlowBlock onnxBlock)
+            throw new InvalidOperationException(Text("LocalAISetup_IncompatibleBlock"));
+        if (!_options.OverwriteBlockModel && !string.IsNullOrWhiteSpace(onnxBlock.ModelFolder))
             throw new InvalidOperationException(Text("LocalAISetup_BlockModelConflict"));
         var files = _project.InputFiles
             .Where(file => string.Equals(file.FileName, ScriptName, StringComparison.OrdinalIgnoreCase))
@@ -130,27 +123,11 @@ public sealed class LocalAISetup
     {
         EnsurePrepared();
         _block.PropertySelectedFieldMap.Remove(nameof(OnnxGenAIFlowBlock.AiExecutionProvider));
+        ((OnnxModelFlowBlock)_block).ModelFolder = ModelFolder;
         if (_block is OnnxGenAIFlowBlock genAI)
         {
-            genAI.ModelFolder = ModelFolder;
             genAI.UseChatTemplate = true;
             genAI.ChatTemplate = _metadata.ChatTemplate;
-        }
-        else if (_block is OnnxQAFlowBlock qa)
-        {
-            qa.ModelFolder = ModelFolder;
-        }
-        else if (_block is OnnxContextSelectionFlowBlock selection)
-        {
-            selection.ModelFolder = ModelFolder;
-        }
-        else if (_block is OnnxContextCompressionFlowBlock compression)
-        {
-            compression.ModelFolder = ModelFolder;
-        }
-        else if (_block is OnnxTextClassificationFlowBlock classification)
-        {
-            classification.ModelFolder = ModelFolder;
         }
     }
 

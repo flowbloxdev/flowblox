@@ -10186,7 +10186,7 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="PDF2TextFlowBlock_OcrDataDirectory" xml:space="preserve"><value>OCR language data directory</value></data>
 
-  <data name="PDF2TextFlowBlock_OcrDataDirectory_Tooltip" xml:space="preserve"><value>Optional custom tessdata directory. Leave empty to use the bundled German and English data.</value></data>
+  <data name="PDF2TextFlowBlock_OcrDataDirectory_Tooltip" xml:space="preserve"><value>Directory containing the selected OCR language files. The default is ocr/tessdata in the project input directory. German and English are available from the application bundle when no selected language files are present in the default project directory.</value></data>
 
   <data name="PDF2TextFlowBlock_OcrDpi" xml:space="preserve"><value>OCR rendering DPI</value></data>
 
@@ -10775,7 +10775,7 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="VectorTable_MinimumSimilarity_Tooltip" xml:space="preserve"><value>Optional cosine similarity threshold for matched chunks (-1 to 1). Empty applies no threshold. Examples to calibrate: 0.40 broad, 0.50 moderate, 0.60 stricter. These are starting points, not universal relevance thresholds. TopK is an upper limit; fewer or no results may be returned. Neighbors may score lower. High thresholds can remove necessary details.</value></data>
   <data name="VectorTable_MaxContextCharacters" xml:space="preserve"><value>Maximum context characters</value></data>
   <data name="VectorTable_MinimumRelativeSourceScore" xml:space="preserve"><value>Minimum relative source score</value></data>
-  <data name="VectorTable_MinimumRelativeSourceScore_Tooltip" xml:space="preserve"><value>Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff. Searches scoped to a folder skip the cutoff.</value></data>
+  <data name="VectorTable_MinimumRelativeSourceScore_Tooltip" xml:space="preserve"><value>Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff.</value></data>
   <data name="VectorTable_MaxContextCharacters_Tooltip" xml:space="preserve"><value>Total text budget for expanded passages, excluding citation headers. Retrieval stops before the next passage exceeds this budget; passages are never cut midway through a table or schema. TopK remains an upper limit. Default: 16,000 characters.</value></data>
   <data name="OnnxContextCompressionFlowBlock_DisplayName" xml:space="preserve"><value>Compress context (ONNX)</value></data>
   <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Reduces context using LLMLingua-2 token importance without a query or domain-specific rules.</value></data>
@@ -11004,6 +11004,8 @@ Local working - Project Space: {1}
   <data name="OnnxTextClassificationFlowBlock_MaximumTokens_Tooltip" xml:space="preserve"><value>Total token budget for text, hypothesis and special tokens, limited by the model window. Oversized input fails explicitly instead of silently truncating the question.</value></data>
   <data name="OnnxGenAIFlowBlock_PreloadModel" xml:space="preserve"><value>Preload model</value></data>
   <data name="OnnxGenAIFlowBlock_PreloadModel_Tooltip" xml:space="preserve"><value>Load the model when the runtime starts. Disable to load it only when this block actually executes, for example in optional calculation branches.</value></data>
+  <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
+  <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Local AI (ONNX)</value></data>
 </root>
 
 

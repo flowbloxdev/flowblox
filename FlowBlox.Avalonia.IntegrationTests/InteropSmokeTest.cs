@@ -145,6 +145,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             if (quickStartsOnly)
             {
                 CheckQuickStartMenu(Check, directory);
+                await CheckExecutionPrerequisiteGuidanceAsync(Check, directory);
                 return true;
             }
 

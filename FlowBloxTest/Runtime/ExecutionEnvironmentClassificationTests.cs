@@ -57,7 +57,7 @@ public sealed class ExecutionEnvironmentClassificationTests
 
         Assert.AreEqual(missingFolder, exception.Location);
         Assert.HasCount(1, failures);
-        Assert.AreEqual(block.GetType().FullName, failures[0].QuickStartTargetTypeName);
+        Assert.AreEqual(typeof(OnnxModelFlowBlock).FullName, failures[0].QuickStartTargetTypeName);
     }
 
     [TestMethod]

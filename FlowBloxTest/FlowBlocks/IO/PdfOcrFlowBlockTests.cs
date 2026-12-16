@@ -1,3 +1,4 @@
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.Components.IO;
@@ -6,6 +7,7 @@ using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Util;
 using SkiaSharp;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
@@ -18,6 +20,40 @@ namespace FlowBloxTest.FlowBlocks.IO;
 [TestCategory(FlowBloxTestCategories.UnitTest)]
 public sealed class PdfOcrFlowBlockTests
 {
+    [TestMethod]
+    public void ProjectInputLanguageFileCanBeUsedFromDefaultDirectory()
+    {
+        var inputRoot = Directory.CreateTempSubdirectory("FlowBloxOcr-");
+        var inputOption = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsInputDir);
+        var previousInputRoot = inputOption.Value;
+        try
+        {
+            inputOption.Value = inputRoot.FullName;
+            var project = new FlowBloxProject
+            {
+                ProjectName = "OCR input files",
+                InputFiles =
+                [
+                    new FlowBloxInputFile
+                    {
+                        RelativePath = "ocr/tessdata/custom_eng.traineddata",
+                        ContentBytes = File.ReadAllBytes(Path.Combine(FindLanguageData(), "eng.traineddata")),
+                        SyncMode = FlowBloxInputFileSyncMode.CreateIfNotExists
+                    }
+                ]
+            };
+            FlowBloxInputFileHelper.PrepareInputDirectory(project);
+            var block = Execute(CreateScan(false), true, PdfOcrMode.EmptyPages, project: project,
+                configure: current => current.OcrLanguages = "custom_eng");
+            StringAssert.Contains(Value(block, 0, block.OcrTextResult), "7429");
+        }
+        finally
+        {
+            inputOption.Value = previousInputRoot;
+            inputRoot.Delete(recursive: true);
+        }
+    }
+
     [TestMethod]
     public void LegacyTextChannelStillEmitsOneDatasetPerPage()
     {
@@ -62,9 +98,11 @@ public sealed class PdfOcrFlowBlockTests
         Assert.AreEqual("Existing text", Value(block, 0, block.ResultField).Trim());
     }
 
-    private static PDF2TextFlowBlock Execute(byte[] bytes, bool useOcr, PdfOcrMode mode, string? dataDirectory = null)
+    private static PDF2TextFlowBlock Execute(byte[] bytes, bool useOcr, PdfOcrMode mode, string? dataDirectory = null,
+        FlowBloxProject? project = null, Action<PDF2TextFlowBlock>? configure = null)
     {
-        var project = new FlowBloxProject();
+        var useProjectDefaults = project != null;
+        project ??= new FlowBloxProject();
         project.FlowBloxRegistry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var block = project.FlowBloxRegistry.CreateFlowBlockUnregistered<PDF2TextFlowBlock>();
@@ -85,7 +123,9 @@ public sealed class PdfOcrFlowBlockTests
         };
         block.UseOcr = useOcr;
         block.OcrMode = mode;
-        block.OcrDataDirectory = dataDirectory ?? FindLanguageData();
+        if (!useProjectDefaults || dataDirectory != null)
+            block.OcrDataDirectory = dataDirectory ?? FindLanguageData();
+        configure?.Invoke(block);
         using var runtime = new TransientRuntime(project);
         var errors = new List<string>();
         runtime.LogMessageCreated += (_, message, level) =>

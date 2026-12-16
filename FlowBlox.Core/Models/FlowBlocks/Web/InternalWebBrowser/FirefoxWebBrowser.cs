@@ -9,7 +9,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser
         public FirefoxWebBrowser(string serializedSettings)
         {
             var settings = DeserializeToSettings<FirefoxWebBrowserSettingsDto>(serializedSettings);
-            var firefoxService = FirefoxDriverService.CreateDefaultService();
+            var driverPath = FindRequiredDriver("geckodriver", "SE_GECKODRIVER");
+            var firefoxService = FirefoxDriverService.CreateDefaultService(Path.GetDirectoryName(driverPath), Path.GetFileName(driverPath));
             firefoxService.HideCommandPromptWindow = settings.HideCommandPromptWindow;
 
             var firefoxOptions = new FirefoxOptions();

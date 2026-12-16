@@ -18,13 +18,13 @@ using SkiaSharp;
 namespace FlowBlox.Core.Models.FlowBlocks.AI;
 
 [Display(Name = "OnnxContextCompressionFlowBlock_DisplayName", Description = "OnnxContextCompressionFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
-public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
+public sealed class OnnxContextCompressionFlowBlock : OnnxModelFlowBlock
 {
 
     [Required]
     [Display(Name = "OnnxContextCompressionFlowBlock_ModelFolder", ResourceType = typeof(FlowBloxTexts), Order = 0)]
     [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
-    public string ModelFolder { get; set; } = "$Project::InputDirectory/compression-model";
+    public override string ModelFolder { get; set; } = "$Project::InputDirectory/compression-model";
 
     [Required]
     [Display(Name = "OnnxContextCompressionFlowBlock_Context", ResourceType = typeof(FlowBloxTexts), Order = 2)]

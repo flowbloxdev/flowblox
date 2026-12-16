@@ -14096,6 +14096,17 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local AI (ONNX) ähnelt.
+        /// </summary>
+        public static string OnnxModelFlowBlock_SetupName
+        {
+            get
+            {
+                return ResourceManager.GetString("OnnxModelFlowBlock_SetupName", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI execution provider ähnelt.
         /// </summary>
         public static string OnnxQAFlowBlock_AiExecutionProvider
@@ -15933,7 +15944,7 @@ namespace FlowBlox.Core
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optional custom tessdata directory. Leave empty to use the bundled German and English data. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Directory containing the selected OCR language files. The default is ocr/tessdata in the project input directory. German and English are available from the application bundle when no selected language files are present in the default project directory. ähnelt.
         /// </summary>
         public static string PDF2TextFlowBlock_OcrDataDirectory_Tooltip
         {
@@ -16809,6 +16820,17 @@ namespace FlowBlox.Core
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Python ähnelt.
+        /// </summary>
+        public static string PythonRuntime_DisplayName
+        {
+            get
+            {
+                return ResourceManager.GetString("PythonRuntime_DisplayName", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die QA Tokenizer ähnelt.
         /// </summary>
@@ -21473,7 +21495,7 @@ namespace FlowBlox.Core
         }
 
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff. Searches scoped to a folder skip the cutoff. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff. ähnelt.
         /// </summary>
         public static string VectorTable_MinimumRelativeSourceScore_Tooltip
         {

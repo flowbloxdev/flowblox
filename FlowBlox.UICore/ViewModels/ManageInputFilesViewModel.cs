@@ -1,6 +1,9 @@
 ﻿using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util.Resources;
+using FlowBlox.Core.DependencyInjection;
+using FlowBlox.Core.Models.Runtime;
 using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.Utilities;
 using MahApps.Metro.Controls;
 using Microsoft.Win32;
@@ -368,6 +371,8 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
+                FlowBloxServiceLocator.Instance.GetService<IQuickStartViewService>()
+                    ?.RequestSetupGuidance(ex, ExecutionEnvironmentPrerequisiteFailure.FromException(ex));
                 ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_ExecuteInputFileCommandFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
             }
         }

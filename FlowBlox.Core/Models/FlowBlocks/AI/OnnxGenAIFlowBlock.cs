@@ -28,7 +28,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
     [Display(Name = "OnnxRuntimeGenAIFlowBlock_DisplayName", Description = "OnnxRuntimeGenAIFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
     [FlowBloxSpecialExplanation("OnnxGenAIFlowBlock_SpecialExplanation_ManagedResource", Icon = SpecialExplanationIcon.Information)]
     [FlowBloxSpecialExplanation("OnnxGenAIFlowBlock_SpecialExplanation_ModelProvisioning", Icon = SpecialExplanationIcon.Hint)]
-    public class OnnxGenAIFlowBlock : BaseSingleResultFlowBlock
+    public class OnnxGenAIFlowBlock : OnnxModelFlowBlock
     {
 
         public const string DefaultModelFolderName = "Phi-4-mini-instruct-onnx";
@@ -41,7 +41,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
         [FlowBloxFieldSelection(AllowedFieldSelectionModes = FieldSelectionModes.ProjectProperties)]
         [FlowBloxOpenFromFileSystem(InitialDirectoryMethod = nameof(GetInitialModelDirectory))]
-        public string ModelFolder { get; set; }
+        public override string ModelFolder { get; set; }
 
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_Prompt", ResourceType = typeof(FlowBloxTexts), Order = 2)]
         [FlowBloxTextBox(IsCodingMode = true, MultiLine = true)]
@@ -157,7 +157,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 {
                     var failure = string.IsNullOrWhiteSpace(modelFolder)
                         ? null
-                        : new ExecutionEnvironmentPrerequisiteException("ONNX GenAI", typeof(OnnxGenAIFlowBlock), modelFolder);
+                        : new ExecutionEnvironmentPrerequisiteException("ONNX GenAI", typeof(OnnxModelFlowBlock), modelFolder);
                     CreateNotification(runtime, OnnxRuntimeGenAiNotifications.ModelFolderMissing, failure);
                     GenerateResult(runtime);
                     return;
@@ -267,7 +267,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
             OnnxAvailability.EnsureAvailable(this, runtime, OnnxRuntimeGenAiNotifications.PortableUnavailable);
-            OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Load));
+            OnnxInferenceClient.Preload(runtime, this, CreateRequest(OnnxOperation.Load), OnnxRuntimeGenAiNotifications.SetupRequired);
         }
 
         private string ResolveModelFolder() =>

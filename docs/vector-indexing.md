@@ -21,9 +21,14 @@ matching chunks from `Store`. It reuses the store's collection and profile confi
 | Detailed | Hybrid ranking with neighboring text | 6,000 |
 
 Context modes combine chunk cosine similarity (40%), BM25 term relevance of the expanded passage (30%)
-and BM25 relevance of its source document (30%). Identifier tokenization retains compound names and their
-component words. When no query terms match, ranking falls back to cosine similarity. `Score` remains the
-matched chunk's cosine similarity; hybrid ordering can therefore differ from descending `Score` order.
+and BM25 relevance of its source document (30%). The title and `SourceId` form a separate lexical field
+scored once per source. When source metadata matches, its normalized score contributes half of the final
+rank. The language-neutral Lucene.NET analyzer produces individual terms and adjacent two-term shingles for
+body text. BM25 uses inverse frequencies across stored chunks for body text and gives additional weight to
+matching shingles. The separate identifier tokenizer retains compound names and their component words in
+titles, paths and URLs. There are no fixed stop-word lists. Indexed embeddings and returned passage text
+are unchanged. Without lexical matches, ranking uses cosine similarity. `Score`
+remains the matched chunk's cosine similarity and can differ from the final rank.
 Expanded results additionally expose `RetrievalScore`, `FirstChunkIndex` and `LastChunkIndex` for diagnostics.
 When lexical evidence is available, each source is compared using its highest-scoring passage. Sources below
 the configured fraction of the best hybrid score are excluded. Passages from retained sources still compete for the context
@@ -57,14 +62,8 @@ when the relevant section was not retrieved.
 
 `SourceFilter` is optional. When configured, it accepts an `IReadableTable`; `SourceIdColumn`
 selects the column containing allowed source IDs and defaults to `SourceId`. Empty filter results
-allow no sources. A question that explicitly names a folder, such as `in the folder "Project Notes"` or
-`im Ordner Projektunterlagen`, also limits retrieval to that folder and its descendants. Folder names match
-complete path components of stored source IDs. This scope intersects any configured source filter and the
-  cosine threshold still applies. Scoped searches skip the relative source cutoff to preserve coverage within
-  the requested folder. A single unquoted word is treated as a folder name only when it matches a stored
-  directory. Use quotes or a path to explicitly scope a search to a folder with no indexed sources.
-  Without a source filter or folder scope, retrieval searches the stored collection/profile. Filtering results
-  does not delete stored documents.
+allow no sources. Use this filter for an exact set of sources. Without a source filter, retrieval searches
+the stored collection/profile. Filtering results does not delete stored documents.
 
 These components can be composed with existing readers, converters and collectors without depending
 on a particular local or Project Space project.

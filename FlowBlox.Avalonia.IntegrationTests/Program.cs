@@ -76,6 +76,8 @@ internal static class Program
         try
         {
             Directory.CreateDirectory(directory);
+            if (args.Length == 3 && args[2] == "--quick-starts-only")
+                FlowBlox.Core.Constants.GlobalPaths.UseUserDataDirectory(Path.Combine(directory, "user-data"));
             // Prevent a failed startup from being mistaken for a previous successful run.
             var reportPath = Path.Combine(directory, "smoke-result.json");
             if (File.Exists(reportPath)) File.Delete(reportPath);

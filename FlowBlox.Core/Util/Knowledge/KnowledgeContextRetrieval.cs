@@ -1,18 +1,23 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using FlowBlox.Core.Models.Components.Knowledge;
+using Lucene.Net.Analysis.Shingle;
+using Lucene.Net.Analysis.Standard;
+using Lucene.Net.Analysis.TokenAttributes;
+using Lucene.Net.Analysis.Util;
+using Lucene.Net.Util;
 
 namespace FlowBlox.Core.Util.Knowledge;
 
 internal static class KnowledgeContextRetrieval
 {
     internal const double DefaultMinimumRelativeSourceScore = 0.75;
+    private const double SourceMetadataWeight = 0.5;
+    private const double AdjacentTermBoost = 3;
 
-    private static readonly HashSet<string> StopWords = new(
-        ("a an the how can i to of for from with and or is are please show me create example examples "
-        + "hey kannst du mir mal ein eine einen einer eines einem beispiel beispiele erstellen wie ich nun "
-        + "bitte kann zeige gib und der die das für von zu mit auf den dem des ist als aus im in am an zum zur es")
-        .Split(' '), StringComparer.Ordinal);
+    private static readonly StandardAnalyzer TextAnalyzer = new(
+        LuceneVersion.LUCENE_48,
+        new CharArraySet(LuceneVersion.LUCENE_48, 0, ignoreCase: false));
 
     internal static IReadOnlyList<KnowledgeSearchPassage> Search(
         IReadOnlyList<KnowledgeSearchChunk> chunks,
@@ -31,7 +36,7 @@ internal static class KnowledgeContextRetrieval
             _ => 4000
         };
         var passages = new List<KnowledgeSearchPassage>();
-        var documents = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+        var documents = new Dictionary<string, (Dictionary<string, int> Content, Dictionary<string, int> Metadata)>(StringComparer.Ordinal);
         foreach (var source in chunks.GroupBy(chunk => chunk.SourceId, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -40,7 +45,7 @@ internal static class KnowledgeContextRetrieval
             foreach (var chunk in ordered)
                 AppendWithoutOverlap(document, chunk.Text, maximumOverlap);
 
-            documents[source.Key] = Tokenize(document.ToString());
+            documents[source.Key] = (AnalyzeText(document.ToString()), TokenizeIdentifiers(ordered[0].Title + "\n" + source.Key));
             for (var index = 0; index < ordered.Length; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -49,28 +54,37 @@ internal static class KnowledgeContextRetrieval
             }
         }
 
-        var terms = Tokenize(question).Keys
-            .Where(term => term.Length > 2 && !StopWords.Contains(term))
-            .ToArray();
-        var lexicalScores = ScoreTerms(passages.Select(passage => Tokenize(passage.Text)).ToArray(), terms);
+        var textTerms = AnalyzeText(question).Keys.ToArray();
+        var termWeights = CalculateChunkTermWeights(chunks, textTerms, cancellationToken);
+        var metadataTerms = TokenizeIdentifiers(question).Keys.Where(term => term.Length > 2).ToArray();
+        var lexicalScores = ScoreTerms(passages.Select(passage => AnalyzeText(passage.Text)).ToArray(), textTerms, termWeights);
         var sourceIds = documents.Keys.ToArray();
-        var documentScores = ScoreTerms(sourceIds.Select(source => documents[source]).ToArray(), terms);
-        var maximumLexical = lexicalScores.DefaultIfEmpty().Max();
-        var maximumDocument = documentScores.DefaultIfEmpty().Max();
-        var useHybridScore = maximumLexical > 0 && maximumDocument > 0;
+        var documentScores = ScoreTerms(sourceIds.Select(source => documents[source].Content).ToArray(), textTerms, termWeights);
+        var metadataScores = ScoreTerms(sourceIds.Select(source => documents[source].Metadata).ToArray(), metadataTerms);
         var sourceScores = sourceIds.Select((source, index) => (source, index))
-            .ToDictionary(item => item.source, item => documentScores[item.index], StringComparer.Ordinal);
+            .ToDictionary(
+                item => item.source,
+                item => (Content: documentScores[item.index], Metadata: metadataScores[item.index]),
+                StringComparer.Ordinal);
+        var maximumLexical = lexicalScores.DefaultIfEmpty().Max();
+        var maximumDocument = passages.Select(passage => sourceScores[passage.Match.SourceId].Content).DefaultIfEmpty().Max();
+        var maximumMetadata = passages.Select(passage => sourceScores[passage.Match.SourceId].Metadata).DefaultIfEmpty().Max();
+        var lexicalWeight = maximumLexical > 0 ? 0.3 / maximumLexical : 0;
+        var metadataWeight = maximumMetadata > 0 ? SourceMetadataWeight : 0;
         for (var index = 0; index < passages.Count; index++)
         {
             var passage = passages[index];
-            passage.RankScore = useHybridScore
+            var sourceScore = sourceScores[passage.Match.SourceId];
+            var contentScore = maximumDocument > 0
                 ? 0.4 * passage.Match.Similarity
-                    + 0.3 * lexicalScores[index] / maximumLexical
-                    + 0.3 * sourceScores[passage.Match.SourceId] / maximumDocument
+                    + lexicalWeight * lexicalScores[index]
+                    + 0.3 * sourceScore.Content / maximumDocument
                 : passage.Match.Similarity;
+            var metadataScore = maximumMetadata > 0 ? sourceScore.Metadata / maximumMetadata : 0;
+            passage.RankScore = (1 - metadataWeight) * contentScore + metadataWeight * metadataScore;
         }
 
-        if (minimumRelativeSourceScore > 0 && useHybridScore)
+        if (minimumRelativeSourceScore > 0 && (maximumDocument > 0 || maximumMetadata > 0))
         {
             // Compare sources by their strongest passage so weaker neighbors in a relevant source remain available.
             var bestScore = passages.Max(passage => passage.RankScore);
@@ -171,7 +185,27 @@ internal static class KnowledgeContextRetrieval
         return 0;
     }
 
-    private static Dictionary<string, int> Tokenize(string text)
+    private static Dictionary<string, int> AnalyzeText(string text)
+    {
+        var frequencies = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var term in AnalyzeTextTokens(text))
+            frequencies[term] = frequencies.GetValueOrDefault(term) + 1;
+
+        return frequencies;
+    }
+
+    private static IEnumerable<string> AnalyzeTextTokens(string text)
+    {
+        using var tokens = new ShingleFilter(TextAnalyzer.GetTokenStream(string.Empty, text), 2);
+        var termAttribute = tokens.AddAttribute<ICharTermAttribute>();
+        tokens.Reset();
+        while (tokens.IncrementToken())
+            yield return termAttribute.ToString();
+
+        tokens.End();
+    }
+
+    private static Dictionary<string, int> TokenizeIdentifiers(string text)
     {
         // Keep identifiers intact and also expose their words: ADR-Info/ADRInfo and InsertPERSON/PERSON.
         var original = Regex.Replace(text, @"(?<=\w)-(?=\w)", string.Empty);
@@ -187,7 +221,34 @@ internal static class KnowledgeContextRetrieval
         return frequencies;
     }
 
-    private static double[] ScoreTerms(IReadOnlyList<Dictionary<string, int>> documents, string[] terms)
+    private static Dictionary<string, double> CalculateChunkTermWeights(
+        IReadOnlyList<KnowledgeSearchChunk> chunks,
+        string[] terms,
+        CancellationToken cancellationToken)
+    {
+        var frequencies = terms.ToDictionary(term => term, _ => 0, StringComparer.Ordinal);
+        if (frequencies.Count == 0)
+            return new Dictionary<string, double>(StringComparer.Ordinal);
+
+        foreach (var chunk in chunks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matches = AnalyzeTextTokens(chunk.Text).Where(frequencies.ContainsKey).Distinct(StringComparer.Ordinal);
+            foreach (var term in matches)
+                frequencies[term]++;
+        }
+
+        return frequencies.ToDictionary(
+            item => item.Key, item => InverseDocumentFrequency(chunks.Count, item.Value), StringComparer.Ordinal);
+    }
+
+    private static double InverseDocumentFrequency(int count, int frequency) =>
+        Math.Log(1 + (count - frequency + 0.5) / (frequency + 0.5));
+
+    private static double[] ScoreTerms(
+        IReadOnlyList<Dictionary<string, int>> documents,
+        string[] terms,
+        IReadOnlyDictionary<string, double>? termWeights = null)
     {
         var scores = new double[documents.Count];
         if (documents.Count == 0)
@@ -197,13 +258,15 @@ internal static class KnowledgeContextRetrieval
         var averageLength = Math.Max(1, lengths.Average());
         foreach (var term in terms)
         {
-            var frequency = documents.Count(document => document.ContainsKey(term));
-            var idf = Math.Log(1 + (documents.Count - frequency + 0.5) / (frequency + 0.5));
+            var idf = termWeights != null
+                ? termWeights[term]
+                : InverseDocumentFrequency(documents.Count, documents.Count(document => document.ContainsKey(term)));
+            var boost = term.Contains(' ') ? AdjacentTermBoost : 1;
             for (var index = 0; index < documents.Count; index++)
             {
                 var count = documents[index].GetValueOrDefault(term);
                 if (count > 0)
-                    scores[index] += idf * count * 2.2 / (count + 1.2 * (0.25 + 0.75 * lengths[index] / averageLength));
+                    scores[index] += boost * idf * count * 2.2 / (count + 1.2 * (0.25 + 0.75 * lengths[index] / averageLength));
             }
         }
 

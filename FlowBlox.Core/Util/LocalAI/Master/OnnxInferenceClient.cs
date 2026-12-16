@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Components.Knowledge;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util;
@@ -58,6 +59,26 @@ internal static class OnnxInferenceClient
         return InvokeAsync(GetConnection(runtime), runtime, request, runtime.GetCancellationToken()).GetAwaiter().GetResult();
     }
 
+    internal static void Preload(BaseRuntime runtime, BaseFlowBlock block, OnnxInferenceRequest request, Enum setupNotification)
+    {
+        if (string.IsNullOrWhiteSpace(request.ModelFolder))
+            throw new InvalidOperationException($"ONNX {request.ModelKind} initialization failed: ModelFolder is null or empty.");
+
+        var modelFolder = Path.GetFullPath(request.ModelFolder);
+        try
+        {
+            if (!Directory.Exists(modelFolder))
+                throw new ExecutionEnvironmentPrerequisiteException("ONNX " + request.ModelKind, GetSetupTarget(request.ModelKind), modelFolder);
+
+            Invoke(runtime, request);
+        }
+        catch (ExecutionEnvironmentPrerequisiteException failure)
+        {
+            block.CreateNotification(runtime, setupNotification, failure);
+            throw;
+        }
+    }
+
     internal static async Task<OnnxInferenceResult> InvokeAsync(
         OnnxMasterConnection connection,
         BaseRuntime runtime,
@@ -109,16 +130,8 @@ internal static class OnnxInferenceClient
         }
     }
 
-    private static Type GetSetupTarget(OnnxModelKind kind) => kind switch
-    {
-        OnnxModelKind.GenAI => typeof(OnnxGenAIFlowBlock),
-        OnnxModelKind.QuestionAnswering => typeof(OnnxQAFlowBlock),
-        OnnxModelKind.Embedding => typeof(VectorStore),
-        OnnxModelKind.ContextSelection => typeof(OnnxContextSelectionFlowBlock),
-        OnnxModelKind.ContextCompression => typeof(OnnxContextCompressionFlowBlock),
-        OnnxModelKind.TextClassification => typeof(OnnxTextClassificationFlowBlock),
-        _ => typeof(OnnxGenAIFlowBlock)
-    };
+    private static Type GetSetupTarget(OnnxModelKind kind) =>
+        kind == OnnxModelKind.Embedding ? typeof(VectorStore) : typeof(OnnxModelFlowBlock);
 
     internal static void Finish(BaseRuntime runtime)
     {

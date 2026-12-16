@@ -6,12 +6,14 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Window_Title" xml:space="preserve"><value>Webbrowser-Automatisierung einrichten</value></data>
   <data name="Step1_Headline" xml:space="preserve"><value>Browser und WebDriver erforderlich</value></data>
-  <data name="Step1_Description" xml:space="preserve"><value>Installiere zuerst einen unterstützten Webbrowser. Um ihn zu automatisieren, benötigst du außerdem mindestens einen passenden **WebDriver**.</value></data>
+  <data name="Step1_Description" xml:space="preserve"><value>Installiere den in FlowBlox ausgewählten Browser und den passenden WebDriver. Entpacke den Treiber in ein Verzeichnis, das in PATH steht, und starte FlowBlox neu.
+
+Für Firefox verwende [Mozilla Firefox](https://www.mozilla.org/firefox/new/) mit [geckodriver](https://github.com/mozilla/geckodriver/releases).</value></data>
   <data name="Step2_Headline" xml:space="preserve"><value>Chrome ist bereits vorkonfiguriert</value></data>
   <data name="Step2_Description" xml:space="preserve"><value>Browser: **Google Chrome** ist standardmäßig konfiguriert. Installiere ihn hier:
 [**Google Chrome**]({0})
 
-**WebDriver**: **ChromeDriver** ist ebenfalls vorkonfiguriert. Lade hier die zu deinem Browser passende Version herunter:
+**WebDriver**: Lade hier die zu deinem Browser passende ChromeDriver-Version herunter:
 [**ChromeDriver-Downloads**]({1})
 
 {2}</value></data>

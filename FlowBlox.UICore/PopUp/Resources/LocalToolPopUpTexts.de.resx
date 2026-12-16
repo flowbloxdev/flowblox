@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Python_Title" xml:space="preserve"><value>Python einrichten</value></data>
+  <data name="Python_Headline" xml:space="preserve"><value>Python für FlowBlox verfügbar machen</value></data>
+  <data name="Python_Description" xml:space="preserve"><value>Installieren Sie eine unterstützte Python-Version von [python.org]({0}). Öffnen Sie ein neues Terminal und prüfen Sie den Befehl aus Ihrem Startskript, zum Beispiel mit `python --version`.
+
+Starten Sie FlowBlox nach der Installation oder einer Änderung von PATH neu. Führen Sie dann das Projekt erneut aus.</value></data>
+  <data name="Onnx_Title" xml:space="preserve"><value>Lokale KI einrichten</value></data>
+  <data name="Onnx_Headline" xml:space="preserve"><value>Das Modell in FlowBlox konfigurieren</value></data>
+  <data name="Onnx_Description" xml:space="preserve"><value>Öffnen Sie die Eigenschaften des FlowBlocks und wählen Sie **{0}**. Wählen Sie ein Modell für Ihren eingestellten ONNX-Provider und übernehmen Sie die Einrichtung. FlowBlox fügt das Downloadskript als Eingabedatei hinzu und verknüpft den Modellordner mit dem FlowBlock.
+
+Führen Sie das Projekt aus, um das Modell herunterzuladen. Falls der Startbefehl Python benötigt, folgen Sie dem Python-Quick-Start.</value></data>
+  <data name="Ocr_Title" xml:space="preserve"><value>Texterkennung für PDF einrichten</value></data>
+  <data name="Ocr_Headline" xml:space="preserve"><value>OCR-Sprachdateien zum Projekt hinzufügen</value></data>
+  <data name="Ocr_Description" xml:space="preserve"><value>Weitere Sprachen findest du unter [Tesseract-Sprachdownloads]({0}) oder direkt bei den [tessdata_fast-Sprachdateien]({1}).
+
+Füge die benötigten `.traineddata`-Dateien als Projekt-Eingabedateien unter `ocr/tessdata` hinzu. Trage im PDF-FlowBlock unter **OCR-Sprachen** das Kürzel aus dem Dateinamen ein. Bei mehreren Sprachen trenne die Kürzel mit `+` und lege alle ausgewählten Dateien in denselben Ordner.
+
+Deutsch und Englisch bringt FlowBlox mit. Einen anderen Ordner kannst du im FlowBlock unter **OCR-Datenverzeichnis** einstellen.</value></data>
+</root>

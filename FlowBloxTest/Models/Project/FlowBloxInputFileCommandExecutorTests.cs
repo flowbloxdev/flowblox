@@ -1,6 +1,9 @@
 using FlowBlox.Core.Constants;
+using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util;
+using FlowBlox.Core.Util.Execution;
 
 namespace FlowBloxTest.Models.Project
 {
@@ -49,6 +52,36 @@ namespace FlowBloxTest.Models.Project
             Assert.AreEqual("print('ready')", File.ReadAllText(targetPath));
             StringAssert.Contains(result.Command, targetPath);
             Assert.AreEqual(project.ProjectInputDirectory, result.WorkingDirectory);
+        }
+
+        [TestMethod]
+        public void Execute_MissingPythonReturnsItsRegisteredSetupTarget()
+        {
+            var inputFile = CreateInputFile(FlowBloxInputFileSyncMode.CreateIfNotExists, "print('ready')");
+            var project = CreateProject(inputFile);
+            var interpreter = Path.Combine(_temporaryInputRoot, "Missing Python", OperatingSystem.IsWindows() ? "python.exe" : "python3");
+            inputFile.Command = $"\"{interpreter}\" \"$InputFile::Path\"";
+
+            var exception = Assert.ThrowsExactly<ExecutionEnvironmentPrerequisiteException>(
+                () => FlowBloxInputFileCommandExecutor.Execute(project, inputFile));
+            var failure = ExecutionEnvironmentPrerequisiteFailure.FromException(exception).Single();
+
+            Assert.AreEqual(typeof(PythonRuntime).FullName, failure.QuickStartTargetTypeName);
+            Assert.AreEqual(typeof(PythonRuntime).Assembly.GetName().Name, failure.QuickStartTargetAssemblyName);
+            Assert.AreEqual(interpreter, failure.Location);
+        }
+
+        [TestMethod]
+        public void Execute_MissingUnrelatedCommandKeepsTheShellFailure()
+        {
+            var inputFile = CreateInputFile(FlowBloxInputFileSyncMode.CreateIfNotExists, "example");
+            var project = CreateProject(inputFile);
+            inputFile.Command = "flowblox-nonexistent-startup-command \"$InputFile::Path\"";
+
+            var result = FlowBloxInputFileCommandExecutor.Execute(project, inputFile);
+
+            Assert.IsFalse(result.Success);
+            Assert.AreNotEqual(0, result.ExitCode);
         }
 
         [TestMethod]

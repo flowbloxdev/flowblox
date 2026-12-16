@@ -156,38 +156,40 @@ public sealed class VectorStoreTests
     }
 
     [TestMethod]
-    [DataRow("Which records are in the folder `lab notes`?")]
-    [DataRow(@"Welche Einträge stehen im Verzeichnis ""C:\work\lab notes""?")]
-    public async Task ExplicitFolderScopeFiltersWholePathSegmentsBeforeRanking(string question)
+    [DataRow("Which records are in the folder `Skyline`?")]
+    [DataRow("Show me Skyline records.")]
+    public async Task HybridSearchRanksSourceIdentifiersAndTitlesAcrossSourceTypes(string question)
     {
-        await _store.UpsertAsync(@"C:\work\lab notes\one.txt", "One", "TBS lab notes", _embeddings, default);
-        await _store.UpsertAsync(@"C:\work\lab notes\sub\two.txt", "Two", "TBS calibration", _embeddings, default);
-        await _store.UpsertAsync(@"C:\work\lab notes archive\old.txt", "Archive", "TBS lab notes", _embeddings, default);
-        await _store.UpsertAsync(@"C:\work\other\lab notes.txt", "Other", "TBS lab notes", _embeddings, default);
+        const string fileSource = @"C:\work\skyline\notes.txt";
+        const string webSource = "https://example.test/skyline/guide";
+        const string titledSource = "https://example.test/reference";
+        const string content = "TBS calibration procedure";
+        await _store.UpsertAsync(fileSource, "Lab notes", content, _embeddings, default);
+        await _store.UpsertAsync(webSource, "Lab guide", content, _embeddings, default);
+        await _store.UpsertAsync(titledSource, "Skyline reference", content, _embeddings, default);
+        await _store.UpsertAsync(@"C:\work\other\notes.txt", "Lab notes", content, _embeddings, default);
 
-        var matches = _store.Search([1, 0], _embeddings, 8, question: question, contextMode: KnowledgeContextMode.Balanced);
+        var matches = _store.Search([1, 0], _embeddings, 8, question: question, contextMode: KnowledgeContextMode.Balanced)
+            .Rows.Cast<System.Data.DataRow>().ToArray();
 
         CollectionAssert.AreEquivalent(
-            new[] { @"C:\work\lab notes\one.txt", @"C:\work\lab notes\sub\two.txt" },
-            matches.Rows.Cast<System.Data.DataRow>().Select(row => (string)row["SourceId"]).ToArray());
+            new[] { fileSource, webSource, titledSource }, matches.Select(row => (string)row["SourceId"]).ToArray());
+        Assert.IsTrue(matches.All(row => (string)row["Text"] == content));
     }
 
     [TestMethod]
-    public async Task FolderScopeRequiresAnExplicitPathOrAStoredFolderName()
+    public async Task HybridSearchUsesRecipientFromContentWithoutSourceMetadata()
     {
-        const string labSource = @"C:\work\lab\records.txt";
-        const string otherSource = @"C:\work\other\records.txt";
-        await _store.UpsertAsync(labSource, "Records", "TBS calibration", _embeddings, default);
+        await _store.UpsertAsync("first", "Entry one", "TBS Empfänger: Juniper Logistics. Betrag: 30 EUR.", _embeddings, default);
+        await _store.UpsertAsync("second", "Entry two", "TBS Empfänger: Juniper Logistics. Betrag: 50 EUR.", _embeddings, default);
+        await _store.UpsertAsync("manual", "Handbook", "TBS Regeln zur Prüfung aller Dokumente und aller Einträge.", _embeddings, default);
 
-        var plainWord = _store.Search([1, 0], _embeddings, 8, question: "What is stored in the folder hierarchy?");
-        var missingFolder = _store.Search([1, 0], _embeddings, 8, question: "What is stored in the folder `missing`?");
-        await _store.UpsertAsync(otherSource, "Other records", "TBS history", _embeddings, default);
-        var filteredFolder = _store.Search([1, 0], _embeddings, 8,
-            new HashSet<string> { otherSource }, question: "What is stored in the folder lab?");
+        var matches = _store.Search([1, 0], _embeddings, 8,
+            question: "Was ist die Gesamtsumme aller Rechnungen an Juniper Logistics?",
+            contextMode: KnowledgeContextMode.Balanced);
 
-        Assert.AreEqual(labSource, plainWord.Rows[0]["SourceId"]);
-        Assert.AreEqual(0, missingFolder.Rows.Count);
-        Assert.AreEqual(0, filteredFolder.Rows.Count);
+        CollectionAssert.AreEquivalent(
+            new[] { "first", "second" }, matches.Rows.Cast<System.Data.DataRow>().Select(row => (string)row["SourceId"]).ToArray());
     }
 
     [TestMethod]

@@ -8,6 +8,12 @@ namespace FlowBlox.AppWindow;
 
 public partial class AppWindow
 {
+    internal void AttachRuntimeSetupGuidance(BaseRuntime runtime)
+    {
+        runtime.ExecutionEnvironmentPrerequisiteFailed += Runtime_ExecutionEnvironmentPrerequisiteFailed;
+        runtime.Finish += Runtime_DetachExecutionEnvironmentPrerequisiteGuidance;
+    }
+
     internal void RequestSetupGuidance(
         object execution,
         IEnumerable<ExecutionEnvironmentPrerequisiteFailure> failures)

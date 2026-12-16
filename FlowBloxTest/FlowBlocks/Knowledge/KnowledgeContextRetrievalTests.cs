@@ -111,6 +111,20 @@ public sealed class KnowledgeContextRetrievalTests
     }
 
     [TestMethod]
+    public void HybridSearchKeepsShortUnicodeTermsInContent()
+    {
+        var chunks = new[]
+        {
+            Chunk("delivery", 0, "納期は三日です。", 0.6),
+            Chunk("catalog", 0, "Product catalog and order details.", 0.8)
+        };
+
+        var result = KnowledgeContextRetrieval.Search(chunks, "納期", 8, KnowledgeContextMode.Balanced, 0, default);
+
+        Assert.AreEqual("delivery", result.Single().Match.SourceId);
+    }
+
+    [TestMethod]
     public void CompactModeLimitsNeighborsWithoutTruncatingMatchedChunk()
     {
         var chunks = new[]

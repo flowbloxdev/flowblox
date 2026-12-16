@@ -18,13 +18,13 @@ using SkiaSharp;
 namespace FlowBlox.Core.Models.FlowBlocks.AI;
 
 [Display(Name = "OnnxContextSelectionFlowBlock_DisplayName", Description = "OnnxContextSelectionFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
-public sealed class OnnxContextSelectionFlowBlock : BaseSingleResultFlowBlock
+public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
 {
 
     [Required]
     [Display(Name = "OnnxContextSelectionFlowBlock_ModelFolder", ResourceType = typeof(FlowBloxTexts), Order = 0)]
     [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
-    public string ModelFolder { get; set; } = "$Project::InputDirectory/context-selection-model";
+    public override string ModelFolder { get; set; } = "$Project::InputDirectory/context-selection-model";
 
     [Required]
     [Display(Name = "OnnxContextSelectionFlowBlock_Prompt", Description = "OnnxContextSelectionFlowBlock_Prompt_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 1)]

@@ -1,5 +1,6 @@
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.ShellExecution;
+using FlowBlox.Core.Util.Execution;
 
 namespace FlowBlox.Core.Models.Project
 {
@@ -33,12 +34,14 @@ namespace FlowBlox.Core.Models.Project
 
             onCommandResolved?.Invoke(resolvedCommand);
 
-            return FlowBloxShellExecutor.Execute(new FlowBloxShellExecutionRequest
+            var result = FlowBloxShellExecutor.Execute(new FlowBloxShellExecutionRequest
             {
                 Command = resolvedCommand,
                 WorkingDirectory = project.ProjectInputDirectory,
                 CancellationToken = cancellationToken
             });
+            PythonRuntime.ThrowIfUnavailable(result);
+            return result;
         }
     }
 }

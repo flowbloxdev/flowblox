@@ -26,7 +26,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
     [FlowBloxSpecialExplanation("OnnxQAFlowBlock_SpecialExplanation_ModelFolder", Icon = SpecialExplanationIcon.Information)]
     [FlowBloxSpecialExplanation("OnnxQAFlowBlock_SpecialExplanation_ModelProvisioning", Icon = SpecialExplanationIcon.Hint)]
     [FlowBloxSpecialExplanation("OnnxQAFlowBlock_SpecialExplanation_Extractive", Icon = SpecialExplanationIcon.Hint)]
-    public class OnnxQAFlowBlock : BaseSingleResultFlowBlock
+    public class OnnxQAFlowBlock : OnnxModelFlowBlock
     {
         public const string DefaultModelFolderName = "mdeberta-v3-base-squad2";
 
@@ -38,7 +38,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
         [FlowBloxFieldSelection(AllowedFieldSelectionModes = FieldSelectionModes.ProjectProperties)]
         [FlowBloxOpenFromFileSystem(InitialDirectoryMethod = nameof(GetInitialModelDirectory))]
-        public string ModelFolder { get; set; }
+        public override string ModelFolder { get; set; }
 
         [Required]
         [Display(Name = "OnnxQAFlowBlock_Question", Description = "OnnxQAFlowBlock_Question_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 2)]
@@ -152,7 +152,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
             OnnxAvailability.EnsureAvailable(this, runtime, OnnxQANotifications.PortableUnavailable);
-            OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Load));
+            OnnxInferenceClient.Preload(runtime, this, CreateRequest(OnnxOperation.Load), OnnxQANotifications.SetupRequired);
         }
 
         public override bool Execute(BaseRuntime runtime, object data)
@@ -165,7 +165,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 {
                     var failure = string.IsNullOrWhiteSpace(modelFolder)
                         ? null
-                        : new ExecutionEnvironmentPrerequisiteException("ONNX QA", typeof(OnnxQAFlowBlock), modelFolder);
+                        : new ExecutionEnvironmentPrerequisiteException("ONNX QA", typeof(OnnxModelFlowBlock), modelFolder);
                     CreateNotification(runtime, OnnxQANotifications.ModelFolderMissing, failure);
                     GenerateResult(runtime);
                     return;

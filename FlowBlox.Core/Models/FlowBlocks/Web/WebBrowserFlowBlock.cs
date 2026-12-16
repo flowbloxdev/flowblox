@@ -64,11 +64,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web
 
         private static bool IsBrowserEnvironmentFailure(Exception exception)
         {
-            var cause = exception.GetBaseException();
-            return cause is OpenQA.Selenium.WebDriverException
-                || cause is System.ComponentModel.Win32Exception
-                || cause is DllNotFoundException
-                || cause is FileNotFoundException;
+            for (Exception? cause = exception; cause != null; cause = cause.InnerException)
+            {
+                if (cause is OpenQA.Selenium.WebDriverException or System.ComponentModel.Win32Exception
+                    or DllNotFoundException or FileNotFoundException)
+                    return true;
+            }
+
+            return false;
         }
 
         public WebBrowserFlowBlock()

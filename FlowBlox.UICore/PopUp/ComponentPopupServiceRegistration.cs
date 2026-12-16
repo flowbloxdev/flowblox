@@ -1,5 +1,6 @@
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Implementations;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,18 +35,6 @@ namespace FlowBlox.UICore.PopUp
             serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
                 sp.GetRequiredService<WebBrowserPopUpProvider>());
 
-            serviceCollection.AddSingleton<OnnxGenAIPopUpProvider>();
-            serviceCollection.AddSingleton<IComponentPopupProvider>(sp =>
-                sp.GetRequiredService<OnnxGenAIPopUpProvider>());
-            serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
-                sp.GetRequiredService<OnnxGenAIPopUpProvider>());
-
-            serviceCollection.AddSingleton<OnnxQAPopUpProvider>();
-            serviceCollection.AddSingleton<IComponentPopupProvider>(sp =>
-                sp.GetRequiredService<OnnxQAPopUpProvider>());
-            serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
-                sp.GetRequiredService<OnnxQAPopUpProvider>());
-
             serviceCollection.AddSingleton<ComponentValidationFailedPopUpProvider>();
             serviceCollection.AddSingleton<IComponentPopupProvider>(sp =>
                 sp.GetRequiredService<ComponentValidationFailedPopUpProvider>());
@@ -77,6 +66,9 @@ namespace FlowBlox.UICore.PopUp
                 sp.GetRequiredService<FFmpegToolPopUpProvider>());
 
             serviceCollection.AddSingleton<IComponentPopupProvider, IterationContextQuickStart>();
+            serviceCollection.AddSingleton<IComponentPopupProvider, PythonPopUpProvider>();
+            serviceCollection.AddSingleton<IComponentPopupProvider, PdfOcrPopUpProvider>();
+            serviceCollection.AddSingleton<IComponentPopupProvider, OnnxSetupPopUpProvider>();
             serviceCollection.AddSingleton<IQuickStartService, QuickStartService>();
             serviceCollection.AddSingleton<IQuickStartViewService, QuickStartViewService>();
         }

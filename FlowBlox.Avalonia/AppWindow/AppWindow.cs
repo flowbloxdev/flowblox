@@ -1157,8 +1157,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         internal void OnBeforeRuntimeStarted(BaseRuntime runtime)
         {
-            runtime.ExecutionEnvironmentPrerequisiteFailed += Runtime_ExecutionEnvironmentPrerequisiteFailed;
-            runtime.Finish += Runtime_DetachExecutionEnvironmentPrerequisiteGuidance;
+            AttachRuntimeSetupGuidance(runtime);
             runtime.LogMessageCreated += Runtime_LogMessageCreated;
 
             foreach (var backtraceInterceptor in runtime.Interceptors.OfType<RuntimeBacktraceInterceptor>())
