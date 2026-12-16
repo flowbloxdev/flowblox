@@ -136,6 +136,8 @@ Use `--node-styling-only` to render synthetic FlowBlocks in normal, selected,
 reference, running, disabled, warning and error states. The desktop check verifies
 selection/runtime visibility and stable node dimensions, and writes
 `node-styling-states.png` with its report. It does not execute external flows.
+The same mode checks ProjectPanel value search, text highlighting, empty results, selection preservation and scrolling
+to distant nodes and rows inside their scrollable content. It saves `project-panel-search.png`.
 
 Use `--component-assistant-only` for a synthetic desktop check covering expansion/collapse,
 working-copy updates, history navigation, fresh chats and cancelling the editor.

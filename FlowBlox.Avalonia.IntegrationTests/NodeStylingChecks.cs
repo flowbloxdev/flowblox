@@ -106,6 +106,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                 ((SolidColorBrush)GetStyledNodeBorder(panel, failed).BorderBrush).Color != runtimeColor,
                 "Warning and error outlines remain visible on selected nodes", checks);
             SaveMenuImage(directory, panel, "node-styling-states.png");
+            await VerifyProjectPanelSearchAsync(directory, panel, checks);
         }
         catch (Exception exception)
         {

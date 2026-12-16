@@ -1,3 +1,4 @@
+using System.Management;
 using System.Runtime.InteropServices;
 
 namespace FlowBlox.Core.Util.LocalAI;
@@ -41,6 +42,35 @@ public sealed class OnnxHardwareProbe : IOnnxHardwareProbe
         {
             NativeLibrary.Free(driver);
         }
+    }
+
+    public bool SupportsOpenVino()
+    {
+        if (!OperatingSystem.IsWindows() || RuntimeInformation.ProcessArchitecture != Architecture.X64)
+            return false;
+
+        var dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
+        var providerPath = Path.Combine("openvino", "win-x64", "onnxruntime_providers_openvino.dll");
+        if (!File.Exists(Path.Combine(dataDirectory, "onnxruntimes", providerPath))
+            || !File.Exists(Path.Combine(dataDirectory, "onnxruntimesgenai", providerPath)))
+            return false;
+
+        using var searcher = new ManagementObjectSearcher(
+            "SELECT Name, PNPDeviceID FROM Win32_VideoController WHERE ConfigManagerErrorCode = 0");
+        using var adapters = searcher.Get();
+        foreach (ManagementObject adapter in adapters)
+        {
+            using (adapter)
+            {
+                var name = adapter["Name"] as string;
+                var deviceId = adapter["PNPDeviceID"] as string;
+                if (deviceId?.StartsWith(@"PCI\VEN_8086&", StringComparison.OrdinalIgnoreCase) == true
+                    && name?.Contains(" Arc", StringComparison.OrdinalIgnoreCase) == true)
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool CanLoadLibrary(string name)

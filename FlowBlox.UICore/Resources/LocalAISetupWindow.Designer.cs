@@ -708,6 +708,39 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Scores configurable category hypotheses without generating text. Six transformer layers; uses the global ONNX provider. ähnelt.
+        /// </summary>
+        public static string TextClassificationDescription
+        {
+            get
+            {
+                return ResourceManager.GetString("TextClassificationDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Weights: about 107 MB CPU INT8 or 428 MB portable FP32 for CUDA, DirectML and OpenVINO. Pinned revisions and SHA-256 verification. Python standard library; downloads the selected variant at the next execution and links the project model folder to the global cache. No GenAI runtime required. ähnelt.
+        /// </summary>
+        public static string TextClassificationDetails
+        {
+            get
+            {
+                return ResourceManager.GetString("TextClassificationDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Multilingual MiniLMv2 classification ähnelt.
+        /// </summary>
+        public static string TextClassificationTitle
+        {
+            get
+            {
+                return ResourceManager.GetString("TextClassificationTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Local AI setup assistant ähnelt.
         /// </summary>
         public static string Title

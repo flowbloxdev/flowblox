@@ -931,4 +931,5 @@ Wenn Sie den Server beenden, ist die Web App nicht mehr erreichbar.</value>
   <data name="AppWindow_Notification_PortableUpdate_Action" xml:space="preserve">
     <value>GitHub-Release öffnen</value>
   </data>
+  <data name="AppWindow_FindProjectPanel" xml:space="preserve"><value>Im Projekt suchen</value></data>
 </root>

@@ -12,12 +12,15 @@ namespace FlowBloxTest.LocalAI;
 public sealed class OnnxProviderInitializationTests
 {
     [TestMethod]
-    [DataRow(true, AiExecutionProviders.CUDA)]
-    [DataRow(false, AiExecutionProviders.Default)]
-    public void Detection_SelectsUsableCudaWithCpuFallback(bool cuda, AiExecutionProviders expected)
+    [DataRow(true, false, AiExecutionProviders.CUDA)]
+    [DataRow(true, true, AiExecutionProviders.CUDA)]
+    [DataRow(false, true, AiExecutionProviders.OpenVINO)]
+    [DataRow(false, false, AiExecutionProviders.Default)]
+    public void Detection_PrefersCudaThenOpenVinoWithCpuFallback(bool cuda, bool openVino, AiExecutionProviders expected)
     {
         var hardware = Substitute.For<IOnnxHardwareProbe>();
         hardware.SupportsCuda().Returns(cuda);
+        hardware.SupportsOpenVino().Returns(openVino);
 
         var detector = new OnnxProviderDetector(hardware);
 
@@ -26,6 +29,7 @@ public sealed class OnnxProviderInitializationTests
 
     [TestMethod]
     [DataRow(AiExecutionProviders.CUDA)]
+    [DataRow(AiExecutionProviders.OpenVINO)]
     [DataRow(AiExecutionProviders.Default)]
     public void Initialization_PersistsSelectionAndMarkerAcrossSerializedReload(AiExecutionProviders detectedProvider)
     {

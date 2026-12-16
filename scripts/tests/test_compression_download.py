@@ -128,5 +128,9 @@ class BgeSelectionDownloadTests(CompressionDownloadTests):
     script_path = SCRIPT.with_name("download_bge_reranker_model.py")
 
 
+class TextClassificationDownloadTests(CompressionDownloadTests):
+    script_path = SCRIPT.with_name("download_text_classification_model.py")
+
+
 if __name__ == "__main__":
     unittest.main()

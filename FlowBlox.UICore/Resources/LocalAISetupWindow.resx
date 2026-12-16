@@ -63,4 +63,7 @@
   <data name="ContextSelectionBgeM3Title" xml:space="preserve"><value>BGE Reranker v2 M3</value></data>
   <data name="ContextSelectionBgeM3Description" xml:space="preserve"><value>Multilingual cross-encoder for selecting relevant original passages. Does not generate answers or summaries.</value></data>
   <data name="ContextSelectionBgeM3Details" xml:space="preserve"><value>Weights: about 571 MB CPU INT8 or 1.14 GB portable FP16 for GPU. Pinned revision and SHA-256 verification. Python standard library; downloads at the next execution.</value></data>
+  <data name="TextClassificationTitle" xml:space="preserve"><value>Multilingual MiniLMv2 classification</value></data>
+  <data name="TextClassificationDescription" xml:space="preserve"><value>Scores configurable category hypotheses without generating text. Six transformer layers; uses the global ONNX provider.</value></data>
+  <data name="TextClassificationDetails" xml:space="preserve"><value>Weights: about 107 MB CPU INT8 or 428 MB portable FP32 for CUDA, DirectML and OpenVINO. Pinned revisions and SHA-256 verification. Python standard library; downloads the selected variant at the next execution and links the project model folder to the global cache. No GenAI runtime required.</value></data>
 </root>

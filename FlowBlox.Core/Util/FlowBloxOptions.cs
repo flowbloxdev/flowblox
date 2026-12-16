@@ -8,12 +8,14 @@ using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util.Resources;
+using System.Globalization;
 using System.Xml;
 
 namespace FlowBlox.Core.Util
 {
     public class FlowBloxOptions
     {
+        internal const int DefaultOnnxPrefillChunkSize = 512;
 
         private static FlowBloxOptions _instance = null;
 
@@ -152,7 +154,11 @@ namespace FlowBlox.Core.Util
 
                 new OptionElement("AI.Onnx.ProviderInitialized", "False", "Whether initial ONNX provider detection has completed. Subsequent application starts preserve the selected provider.", OptionElement.OptionType.Boolean),
                 new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("AI.Onnx.AllowMultipleLoadedModels", "false", "Keep multiple ONNX models loaded per runtime. When disabled, reuse the current model and unload it before loading another model, across GenAI, QA, embeddings and context compression. Active inference finishes before switching models. Changes apply to new runtimes.", OptionElement.OptionType.Boolean, "ONNX: Keep multiple models loaded")
+                new OptionElement("AI.Onnx.CpuPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per CPU GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: CPU prefill chunk size"),
+                new OptionElement("AI.Onnx.DirectMlPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native DirectML GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: DirectML prefill chunk size"),
+                new OptionElement("AI.Onnx.CudaPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native CUDA GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: CUDA prefill chunk size"),
+                new OptionElement("AI.Onnx.OpenVinoPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native OpenVINO GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: OpenVINO prefill chunk size"),
+                new OptionElement("AI.Onnx.MaxResidentModels", "1", "Maximum ONNX model instances retained by the root flow for its entire execution tree. 1 keeps one model; 0 means unlimited. At capacity, the master evicts the least recently used model. Inference is sequential. Changes apply to new masters.", OptionElement.OptionType.Integer, "ONNX: Maximum resident models")
             };
 
             var optionsRegistrations = FlowBloxServiceLocator.Instance.GetServices<IOptionsRegistration>().ToList();
@@ -172,6 +178,17 @@ namespace FlowBlox.Core.Util
             {
                 foreach (var option in defaultOptions)
                 {
+                    if (option.Name == OptionsConstants.AIOnnxMaxResidentModels
+                        && OptionCollection.TryGetValue("AI.Onnx.AllowMultipleLoadedModels", out var legacyResidency))
+                    {
+                        if (!overwrite
+                            && !OptionCollection.ContainsKey(option.Name)
+                            && bool.TryParse(legacyResidency.Value, out var allowMultiple))
+                            option.PersistentValue = allowMultiple ? "0" : "1";
+
+                        OptionCollection.Remove("AI.Onnx.AllowMultipleLoadedModels");
+                    }
+
                     bool hasOptionValue = false;
                     if (OptionCollection.TryGetValue(option.Name, out OptionElement resolvedOption))
                         hasOptionValue = resolvedOption.HasStoredValue;

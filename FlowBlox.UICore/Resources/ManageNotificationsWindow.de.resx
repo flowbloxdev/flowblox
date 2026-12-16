@@ -144,4 +144,8 @@
   <data name="ResetConfirmation_Message" xml:space="preserve">
     <value>Möchten Sie wirklich alle benutzerdefinierten Meldungseinstellungen für diesen Flow-Block zurücksetzen?</value>
   </data>
+  <data name="GridColumn_DefaultNotificationType" xml:space="preserve"><value>Standardwert</value></data>
+  <data name="Choice_Default" xml:space="preserve"><value>{0} (Standard)</value></data>
+  <data name="State_Default" xml:space="preserve"><value>Standardwert: {0}</value></data>
+  <data name="State_Overridden" xml:space="preserve"><value>Überschrieben - Standardwert: {0}</value></data>
 </root>

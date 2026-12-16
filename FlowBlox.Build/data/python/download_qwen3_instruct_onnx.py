@@ -85,15 +85,17 @@ def download_model(target: Path, repository: str, revision: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", type=normalize_provider, choices=tuple(PACKAGES), default="cpu")
+    parser.add_argument("--provider", type=normalize_provider, choices=(*PACKAGES, "openvino"), default="cpu")
     parser.add_argument("--model-root-directory", type=Path, default=DEFAULT_MODEL_ROOT)
     parser.add_argument("--model-directory-link", type=Path)
     parser.add_argument("--output-directory", "--target", dest="output_directory", type=Path)
     args = parser.parse_args()
     if args.provider == "directml" and sys.platform != "win32":
         raise RuntimeError("DirectML requires Windows and a compatible GPU driver.")
-    repository, revision = PACKAGES[args.provider]
-    target = (args.output_directory or args.model_root_directory / f"{MODEL_NAME}-{args.provider}").expanduser().resolve()
+    # OpenVINO uses the CPU-exported ONNX graph with its own execution provider at runtime.
+    package_provider = "cpu" if args.provider == "openvino" else args.provider
+    repository, revision = PACKAGES[package_provider]
+    target = (args.output_directory or args.model_root_directory / f"{MODEL_NAME}-{package_provider}").expanduser().resolve()
     if not is_complete_model(target):
         download_model(target, repository, revision)
     configuration = json.loads((target / "genai_config.json").read_text(encoding="utf-8-sig"))

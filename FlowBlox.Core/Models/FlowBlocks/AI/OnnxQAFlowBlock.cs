@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI.Master;
 using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using Newtonsoft.Json;
 using FlowBlox.Core.Util.LocalAI;
@@ -29,11 +30,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
     {
         public const string DefaultModelFolderName = "mdeberta-v3-base-squad2";
 
-        private static readonly FlowBloxRuntimeModelCache<QAModelSession> ModelCache = new();
-
-        private InferenceSession _session;
-        private OnnxModelTokenizer _tokenizer;
-        private string _resolvedModelFolder;
 
         #region Tab: Default
 
@@ -131,56 +127,32 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             EnsureModelInitialized(runtime);
         }
 
-        private void EnsureModelInitialized(BaseRuntime runtime)
+        private OnnxInferenceRequest CreateRequest(OnnxOperation operation, string question = "", string context = "")
         {
-            FlowBlox.Core.Util.LocalAI.OnnxAvailability.EnsureAvailable(this, runtime, OnnxQANotifications.PortableUnavailable);
-
-            var modelFolder = ResolveModelFolder();
-            if (string.IsNullOrWhiteSpace(modelFolder))
-                throw new InvalidOperationException("ONNX QA initialization failed: ModelFolder is null or empty.");
-
-            try
+            return new OnnxInferenceRequest
             {
-                InitializeModel(runtime, modelFolder);
-            }
-            catch (Exception exception)
-            {
-                var failure = new ExecutionEnvironmentPrerequisiteException(
-                    "ONNX QA", typeof(OnnxQAFlowBlock), modelFolder, exception);
-                CreateNotification(runtime, OnnxQANotifications.SetupRequired, failure);
-                throw failure;
-            }
+                ModelKind = OnnxModelKind.QuestionAnswering,
+                Operation = operation,
+                Source = Name,
+                Provider = AiExecutionProvider,
+                ModelFolder = ResolveModelFolder(),
+                Prompt = question,
+                Text = context,
+                QuestionAnswering = operation == OnnxOperation.Load ? new OnnxQuestionAnsweringOptions() : new OnnxQuestionAnsweringOptions
+                {
+                    MaxSequenceLength = this.Resolve(block => block.MaxSequenceLength),
+                    DocumentStride = this.Resolve(block => block.DocumentStride),
+                    MaxAnswerLength = this.Resolve(block => block.MaxAnswerLength),
+                    AllowNoAnswer = this.Resolve(block => block.AllowNoAnswer),
+                    NoAnswerThreshold = this.Resolve(block => block.NoAnswerThreshold)
+                }
+            };
         }
 
-        private void InitializeModel(BaseRuntime runtime, string modelFolder)
+        private void EnsureModelInitialized(BaseRuntime runtime)
         {
-            _resolvedModelFolder = modelFolder;
-            ValidateModelFolder(_resolvedModelFolder);
-            FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(GetResolvedExecutionProvider(), runtime);
-
-            try
-            {
-                var modelSession = ModelCache.Open(
-                    runtime,
-                    _resolvedModelFolder,
-                    () => CreateModelSession(runtime, _resolvedModelFolder),
-                    out var alreadyOpen);
-                _session = modelSession.Session;
-                _tokenizer = modelSession.Tokenizer;
-
-                if (alreadyOpen)
-                {
-                    runtime.Report(
-                        $"Inference session is already open; using cached session for FlowBlock '{Name}' " +
-                        $"and model folder: {_resolvedModelFolder}");
-                }
-            }
-            catch
-            {
-                _session = null;
-                _tokenizer = null;
-                throw;
-            }
+            OnnxAvailability.EnsureAvailable(this, runtime, OnnxQANotifications.PortableUnavailable);
+            OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Load));
         }
 
         public override bool Execute(BaseRuntime runtime, object data)
@@ -188,7 +160,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             return Invoke(runtime, data, () =>
             {
 
-                var modelFolder = !string.IsNullOrWhiteSpace(_resolvedModelFolder) ? _resolvedModelFolder : ResolveModelFolder();
+                var modelFolder = ResolveModelFolder();
                 if (string.IsNullOrWhiteSpace(modelFolder) || !Directory.Exists(modelFolder))
                 {
                     var failure = string.IsNullOrWhiteSpace(modelFolder)
@@ -210,16 +182,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
                 try
                 {
-                    string result;
-                    using (ModelCache.Enter(runtime))
-                    {
-                        EnsureModelInitialized(runtime);
-                        result = PredictAnswer(question, context);
-                    }
+                    var result = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Answer, question, context)).Text;
                     runtime.Report($"ONNX QA result: {result}");
                     GenerateResult(runtime, result);
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     CreateNotification(runtime, OnnxQANotifications.ExecutionFailed, ex);
                     GenerateResult(runtime);
@@ -227,172 +194,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             });
         }
 
-        public override void RuntimeFinished(BaseRuntime runtime)
-        {
-            if (!string.IsNullOrWhiteSpace(_resolvedModelFolder))
-            {
-                var closed = ModelCache.Close(runtime, _resolvedModelFolder);
-                runtime.Report(closed
-                    ? $"Closed cached ONNX QA inference session after FlowBlock '{Name}' finished."
-                    : $"Cached ONNX QA inference session was already closed when FlowBlock '{Name}' finished.");
-            }
-
-            _session = null;
-            _tokenizer = null;
-            _resolvedModelFolder = null;
-            base.RuntimeFinished(runtime);
-        }
-
-        private QAModelSession CreateModelSession(BaseRuntime runtime, string modelFolder)
-        {
-            var modelPath = ResolveModelPath(modelFolder);
-            runtime.Report($"Loading ONNX question answering model from folder: {modelFolder}");
-
-            using var sessionOptions = CreateSessionOptions(runtime);
-            var session = new InferenceSession(modelPath, sessionOptions);
-            try
-            {
-                var tokenizer = OnnxModelTokenizer.Load(modelFolder);
-                ValidateModelContract(session);
-                return new QAModelSession(session, tokenizer);
-            }
-            catch
-            {
-                session.Dispose();
-                throw;
-            }
-        }
-
-        private string PredictAnswer(string question, string context)
-        {
-            if (_session == null || _tokenizer == null)
-                throw new InvalidOperationException("The ONNX QA model is not initialized.");
-
-            var questionTokens = _tokenizer.EncodeTokens(question);
-            var contextTokens = _tokenizer.EncodeTokens(context);
-            var contextCapacity = _tokenizer.GetAvailableContextTokenCount(questionTokens.Count, this.Resolve(x => x.MaxSequenceLength));
-            if (contextCapacity <= 0)
-                throw new InvalidOperationException("The question is too long for the configured maximum sequence length.");
-            if (this.Resolve(x => x.DocumentStride) >= contextCapacity)
-                throw new InvalidOperationException("DocumentStride must be smaller than the number of context tokens in a window.");
-
-            OnnxQASpanCandidate bestSpan = null;
-            var bestNullScore = float.PositiveInfinity;
-            var windowStep = Math.Max(1, contextCapacity - this.Resolve(x => x.DocumentStride));
-
-            for (var contextOffset = 0; contextOffset < contextTokens.Count; contextOffset += windowStep)
-            {
-                var contextCount = Math.Min(contextCapacity, contextTokens.Count - contextOffset);
-                var window = _tokenizer.BuildWindow(questionTokens, contextTokens, contextOffset, contextCount);
-                var (startLogits, endLogits) = RunModel(window);
-
-                var nullScore = startLogits[0] + endLogits[0];
-                bestNullScore = Math.Min(bestNullScore, nullScore);
-
-                var candidate = OnnxQASpanSelector.SelectBestSpan(
-                    startLogits,
-                    endLogits,
-                    window,
-                    contextTokens,
-                    this.Resolve(x => x.MaxAnswerLength));
-                if (candidate != null && (bestSpan == null || candidate.Score > bestSpan.Score))
-                    bestSpan = candidate;
-
-                if (contextOffset + contextCount >= contextTokens.Count)
-                    break;
-            }
-
-            if (bestSpan == null ||
-                (this.Resolve(x => x.AllowNoAnswer) && bestNullScore - bestSpan.Score > this.Resolve(x => x.NoAnswerThreshold)))
-                return string.Empty;
-
-            var start = Math.Clamp(bestSpan.CharacterStart, 0, context.Length);
-            var end = Math.Clamp(bestSpan.CharacterEnd, start, context.Length);
-            return context[start..end];
-        }
-
-        private (float[] StartLogits, float[] EndLogits) RunModel(OnnxEncodedWindow window)
-        {
-            var inputs = new List<NamedOnnxValue>
-            {
-                NamedOnnxValue.CreateFromTensor("input_ids", CreateTensor(window.InputIds)),
-                NamedOnnxValue.CreateFromTensor("attention_mask", CreateTensor(window.AttentionMask))
-            };
-
-            if (_session.InputMetadata.ContainsKey("token_type_ids"))
-                inputs.Add(NamedOnnxValue.CreateFromTensor("token_type_ids", CreateTensor(window.TokenTypeIds)));
-
-            using var results = _session.Run(inputs);
-            var startLogits = results.First(result => result.Name == "start_logits").AsEnumerable<float>().ToArray();
-            var endLogits = results.First(result => result.Name == "end_logits").AsEnumerable<float>().ToArray();
-            return (startLogits, endLogits);
-        }
-
-        private static DenseTensor<long> CreateTensor(IReadOnlyList<long> values)
-        {
-            var tensor = new DenseTensor<long>(new[] { 1, values.Count });
-            for (var index = 0; index < values.Count; index++)
-                tensor[0, index] = values[index];
-            return tensor;
-        }
-
-        private SessionOptions CreateSessionOptions(BaseRuntime runtime)
-        {
-            var provider = GetResolvedExecutionProvider();
-            var options = OnnxSessionOptionsFactory.Create(provider);
-            runtime.Report($"Using {provider} ONNX execution provider.");
-
-            return options;
-        }
-
-        private static void ValidateModelContract(InferenceSession session)
-        {
-            foreach (var input in new[] { "input_ids", "attention_mask" })
-            {
-                if (!session.InputMetadata.ContainsKey(input))
-                    throw new InvalidDataException($"The ONNX model does not expose the required input '{input}'.");
-            }
-
-            foreach (var output in new[] { "start_logits", "end_logits" })
-            {
-                if (!session.OutputMetadata.ContainsKey(output))
-                    throw new InvalidDataException($"The ONNX model does not expose the required output '{output}'.");
-            }
-        }
-
-        private sealed class QAModelSession : IDisposable
-        {
-            public QAModelSession(InferenceSession session, OnnxModelTokenizer tokenizer)
-            {
-                Session = session;
-                Tokenizer = tokenizer;
-            }
-
-            public InferenceSession Session { get; }
-            public OnnxModelTokenizer Tokenizer { get; }
-
-            public void Dispose() => Session.Dispose();
-        }
-
-        private static void ValidateModelFolder(string modelFolder)
-        {
-            if (string.IsNullOrWhiteSpace(modelFolder))
-                throw new InvalidOperationException("ONNX QA initialization failed: ModelFolder is null or empty.");
-            if (!Directory.Exists(modelFolder))
-                throw new DirectoryNotFoundException($"ONNX QA model folder does not exist: '{modelFolder}'.");
-        }
-
-        private static string ResolveModelPath(string modelFolder)
-        {
-            var preferredPath = Path.Combine(modelFolder, "model.onnx");
-            if (File.Exists(preferredPath))
-                return preferredPath;
-
-            var models = Directory.GetFiles(modelFolder, "*.onnx", SearchOption.TopDirectoryOnly);
-            return models.Length == 1
-                ? models[0]
-                : throw new FileNotFoundException("The model folder must contain model.onnx or exactly one ONNX file.");
-        }
 
         private string ResolveModelFolder() => this.Resolve(owner => owner.ModelFolder);
 

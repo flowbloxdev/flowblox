@@ -142,7 +142,7 @@ namespace FlowBlox.Core.Runner
                     ExternalDebuggingInformation = MapDebuggingInformation(request.ExternalDebuggingInformation)
                 };
 
-                Models.FlowBlocks.AI.FlowBloxRuntimeModelCoordinator.SetParentPipe(runtime, request.ParentModelPipeName);
+                Util.LocalAI.Master.OnnxInferenceClient.Attach(runtime, request.OnnxMasterEndpoint, request.OnnxMasterRegistration);
                 runtime.ExecutionEnvironmentPrerequisiteFailed += (_, failure) => AddExecutionEnvironmentPrerequisiteFailure(response, failure);
                 shutdownRegistration = cancellationToken.Register(() => runtime.CancelExecution(
                     RuntimeCancellationKind.UserCancellation,

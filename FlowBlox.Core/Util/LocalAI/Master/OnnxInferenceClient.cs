@@ -1,0 +1,134 @@
+using System.IO.Pipes;
+using System.Runtime.CompilerServices;
+using FlowBlox.Core.Constants;
+using FlowBlox.Core.Exceptions;
+using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Runtime;
+using FlowBlox.Core.Util;
+
+namespace FlowBlox.Core.Util.LocalAI.Master;
+
+/// <summary>
+/// The single ONNX access layer for root and descendant runtimes. Only the root owns a server.
+/// </summary>
+internal static class OnnxInferenceClient
+{
+    private static readonly ConditionalWeakTable<BaseRuntime, OnnxMasterConnection> Connections = new();
+    private static readonly object ConnectionGate = new();
+
+    internal static void Attach(BaseRuntime runtime, string? endpoint, string? accessToken)
+    {
+        if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(accessToken))
+            return;
+        if (string.IsNullOrWhiteSpace(endpoint) || string.IsNullOrWhiteSpace(accessToken))
+            throw new InvalidDataException("The root ONNX master endpoint and registration must both be provided.");
+        lock (ConnectionGate)
+        {
+            if (Connections.TryGetValue(runtime, out _))
+                throw new InvalidOperationException("The runtime already has an ONNX master connection.");
+            Connections.Add(runtime, new OnnxMasterConnection { Endpoint = endpoint, AccessToken = accessToken });
+        }
+    }
+
+    internal static OnnxMasterConnection GetConnection(BaseRuntime runtime, IOnnxInferenceBackend? backend = null)
+    {
+        lock (ConnectionGate)
+        {
+            if (Connections.TryGetValue(runtime, out var existing))
+                return existing;
+            var configured = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxMaxResidentModels)?.Value;
+            var maximum = int.TryParse(configured, out var value) && value >= 0 ? value : 1;
+            var server = new OnnxMasterServer(runtime, maximum, backend);
+            var connection = new OnnxMasterConnection
+            {
+                Endpoint = server.Endpoint,
+                AccessToken = server.AccessToken,
+                OwnedServer = server
+            };
+            Connections.Add(runtime, connection);
+            runtime.Report($"ONNX master pid={Environment.ProcessId}: Started for root runtime; maximum resident models={maximum}.");
+            return connection;
+        }
+    }
+
+    internal static OnnxInferenceResult Invoke(BaseRuntime runtime, OnnxInferenceRequest request)
+    {
+        request.ModelFolder = Path.GetFullPath(request.ModelFolder);
+        return InvokeAsync(GetConnection(runtime), runtime, request, runtime.GetCancellationToken()).GetAwaiter().GetResult();
+    }
+
+    internal static async Task<OnnxInferenceResult> InvokeAsync(
+        OnnxMasterConnection connection,
+        BaseRuntime runtime,
+        OnnxInferenceRequest request,
+        CancellationToken cancellationToken)
+    {
+        using var pipe = new NamedPipeClientStream(".", connection.Endpoint, PipeDirection.InOut, PipeOptions.Asynchronous);
+        using var admission = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        admission.CancelAfter(TimeSpan.FromSeconds(30));
+        await pipe.ConnectAsync(admission.Token).ConfigureAwait(false);
+        var envelope = new OnnxWireRequest { AccessToken = connection.AccessToken, Request = request };
+        await OnnxPipeProtocol.WriteAsync(pipe, envelope, admission.Token).ConfigureAwait(false);
+
+        using var registration = cancellationToken.Register(() => pipe.Dispose());
+        while (true)
+        {
+            OnnxWireMessage message;
+            
+            try
+            {
+                message = await OnnxPipeProtocol.ReadAsync<OnnxWireMessage>(pipe, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (cancellationToken.IsCancellationRequested && exception is IOException or ObjectDisposedException)
+            {
+                throw new OperationCanceledException("The ONNX request was cancelled.", exception, cancellationToken);
+            }
+
+            if (message.RequestId != request.RequestId && message.Kind != "Error")
+                throw new InvalidDataException("The ONNX master response belongs to another request.");
+
+            switch (message.Kind)
+            {
+                case "Log":
+                    runtime.Report(message.Message, message.Level);
+                    break;
+                case "Result":
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return message.Result ?? throw new InvalidDataException("Missing ONNX result.");
+                case "Cancelled":
+                    throw new OperationCanceledException(message.Message, cancellationToken);
+                case "Error":
+                    var failure = new OnnxRemoteException(message.Message, message.ExceptionType, message.ExceptionDetails);
+                    if (message.IsSetupFailure)
+                        throw new ExecutionEnvironmentPrerequisiteException("ONNX " + request.ModelKind, GetSetupTarget(request.ModelKind), request.ModelFolder, failure);
+                    throw failure;
+                default:
+                    throw new InvalidDataException("Unknown ONNX master message.");
+            }
+        }
+    }
+
+    private static Type GetSetupTarget(OnnxModelKind kind) => kind switch
+    {
+        OnnxModelKind.GenAI => typeof(OnnxGenAIFlowBlock),
+        OnnxModelKind.QuestionAnswering => typeof(OnnxQAFlowBlock),
+        OnnxModelKind.Embedding => typeof(VectorStore),
+        OnnxModelKind.ContextSelection => typeof(OnnxContextSelectionFlowBlock),
+        OnnxModelKind.ContextCompression => typeof(OnnxContextCompressionFlowBlock),
+        OnnxModelKind.TextClassification => typeof(OnnxTextClassificationFlowBlock),
+        _ => typeof(OnnxGenAIFlowBlock)
+    };
+
+    internal static void Finish(BaseRuntime runtime)
+    {
+        OnnxMasterConnection? connection;
+        lock (ConnectionGate)
+        {
+            if (!Connections.TryGetValue(runtime, out connection))
+                return;
+            Connections.Remove(runtime);
+        }
+        connection.OwnedServer?.Dispose();
+    }
+}

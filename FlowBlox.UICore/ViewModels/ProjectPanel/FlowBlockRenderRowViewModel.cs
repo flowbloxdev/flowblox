@@ -3,6 +3,8 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
     public sealed class FlowBlockRenderRowViewModel : System.ComponentModel.INotifyPropertyChanged
     {
         private bool _isSelected;
+        private string _searchTerm = string.Empty;
+        private bool _isCurrentSearchResult;
 
         public FlowBlockRenderRowViewModel(
             string kind,
@@ -37,6 +39,30 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         public object PreselectedInstance { get; }
         public bool CanNavigate => Target != null;
         public bool CanCopyValue => !string.IsNullOrEmpty(Value);
+        public string SearchTerm
+        {
+            get => _searchTerm;
+            set
+            {
+                if (_searchTerm == value)
+                    return;
+                _searchTerm = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(SearchTerm)));
+            }
+        }
+
+        public bool IsCurrentSearchResult
+        {
+            get => _isCurrentSearchResult;
+            set
+            {
+                if (_isCurrentSearchResult == value)
+                    return;
+                _isCurrentSearchResult = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsCurrentSearchResult)));
+            }
+        }
+
         public bool IsSelected
         {
             get => _isSelected;

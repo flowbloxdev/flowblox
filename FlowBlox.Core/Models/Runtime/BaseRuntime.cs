@@ -466,17 +466,24 @@ namespace FlowBlox.Core.Models.Runtime
 
         protected virtual void OnAfterRuntimeFinished(IEnumerable<BaseFlowBlock> flowBlocks, IEnumerable<IManagedObject> managedObjects)
         {
-            Report($"Finishing runtime for managed objects...");
-            foreach (var managedObject in managedObjects)
+            try
             {
-                managedObject.RuntimeFinished(this);
+                Report($"Finishing runtime for managed objects...");
+                foreach (var managedObject in managedObjects)
+                {
+                    managedObject.RuntimeFinished(this);
+                }
+                Report($"Finishing runtime for flow blocks...");
+                foreach (var flowBlock in flowBlocks)
+                {
+                    flowBlock.RuntimeFinished(this);
+                }
+                Report($"Finishing runtime completed.");
             }
-            Report($"Finishing runtime for flow blocks...");
-            foreach (var flowBlock in flowBlocks)
+            finally
             {
-                flowBlock.RuntimeFinished(this);
+                Util.LocalAI.Master.OnnxInferenceClient.Finish(this);
             }
-            Report($"Finishing runtime completed.");
         }
 
         private void IntegrityCheck(IEnumerable<BaseFlowBlock> flowBlocks, IEnumerable<FieldElement> userFields)
@@ -686,7 +693,7 @@ namespace FlowBlox.Core.Models.Runtime
 
         public void Dispose()
         {
-
+            Util.LocalAI.Master.OnnxInferenceClient.Finish(this);
         }
 
         private readonly CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();

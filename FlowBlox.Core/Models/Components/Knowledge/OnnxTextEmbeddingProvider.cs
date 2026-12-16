@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI.Master;
 using Newtonsoft.Json;
 using FlowBlox.Core.Util.LocalAI;
 using System.ComponentModel.DataAnnotations;
@@ -20,8 +21,8 @@ namespace FlowBlox.Core.Models.Components.Knowledge;
 public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
 {
     private readonly object _sync = new();
-    private static readonly FlowBloxRuntimeModelCache<OnnxEmbeddingModel> ModelCache = new();
-    private string? _resolvedModelFolder;
+
+
     private BaseRuntime _runtime;
 
     [Required]
@@ -53,30 +54,25 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
     public override void RuntimeFinished(BaseRuntime runtime)
     {
         lock (_sync)
-        {
-            if (_resolvedModelFolder != null)
-                ModelCache.Close(runtime, _resolvedModelFolder);
-            _resolvedModelFolder = null;
             _runtime = null;
-        }
         base.RuntimeFinished(runtime);
     }
 
     public override string GetProfile()
     {
         lock (_sync)
-        {
-            using var access = ModelCache.Enter(GetRuntime());
-            return GetModel().Profile;
-        }
+            return Invoke(OnnxOperation.EmbeddingProfile).Text;
     }
 
     public override IReadOnlyList<string> SplitText(string content, int size, int overlap)
     {
         lock (_sync)
         {
-            using var access = ModelCache.Enter(GetRuntime());
-            return GetModel().SplitText(content, size, overlap);
+            var request = CreateRequest(OnnxOperation.SplitText);
+            request.Text = content;
+            request.ChunkSize = size;
+            request.ChunkOverlap = overlap;
+            return OnnxInferenceClient.Invoke(GetRuntime(), request).Texts;
         }
     }
 
@@ -87,44 +83,31 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
             cancellationToken.ThrowIfCancellationRequested();
             if (texts.Count == 0)
                 return Task.FromResult<IReadOnlyList<float[]>>([]);
-
-            using var access = ModelCache.Enter(GetRuntime());
-            var model = GetModel();
-            var vectors = new List<float[]>(texts.Count);
-            foreach (var text in texts)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                vectors.Add(model.Embed(text, cancellationToken));
-            }
-            return Task.FromResult<IReadOnlyList<float[]>>(vectors);
+            var runtime = GetRuntime();
+            var request = CreateRequest(OnnxOperation.Embed);
+            request.Texts = texts.ToArray();
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, runtime.GetCancellationToken());
+            var result = OnnxInferenceClient.InvokeAsync(OnnxInferenceClient.GetConnection(runtime), runtime, request, linked.Token)
+                .GetAwaiter().GetResult();
+            return Task.FromResult<IReadOnlyList<float[]>>(result.Vectors);
         }
     }
 
-    private OnnxEmbeddingModel GetModel()
+    private OnnxInferenceRequest CreateRequest(OnnxOperation operation)
     {
         OnnxAvailability.EnsureAvailable();
-
-        var modelFolder = this.Resolve(provider => provider.ModelFolder, required: true);
-        if (_runtime == null)
-            throw new InvalidOperationException("Start the runtime before using local ONNX embeddings.");
-
-        try
+        return new OnnxInferenceRequest
         {
-            var provider = AiExecutionProvider;
-            OnnxEmbeddingModel.ValidateFiles(modelFolder, provider);
-            FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(provider, _runtime);
-            var model = ModelCache.Open(_runtime, modelFolder, () => new OnnxEmbeddingModel(modelFolder, provider), out var alreadyOpen);
-            _resolvedModelFolder = modelFolder;
-            if (!alreadyOpen)
-                _runtime.Report($"Loaded local ONNX embedding model for this runtime: {modelFolder}");
-            return model;
-        }
-        catch (Exception exception)
-        {
-            throw new ExecutionEnvironmentPrerequisiteException(
-                "ONNX text embeddings", typeof(VectorStore), modelFolder, exception);
-        }
+            ModelKind = OnnxModelKind.Embedding,
+            Operation = operation,
+            Source = Name,
+            ModelFolder = Path.GetFullPath(this.Resolve(provider => provider.ModelFolder, required: true)),
+            Provider = AiExecutionProvider
+        };
     }
+
+    private OnnxInferenceResult Invoke(OnnxOperation operation) =>
+        OnnxInferenceClient.Invoke(GetRuntime(), CreateRequest(operation));
 
     private BaseRuntime GetRuntime() => _runtime ?? throw new InvalidOperationException("Start the runtime before using local ONNX embeddings.");
 }

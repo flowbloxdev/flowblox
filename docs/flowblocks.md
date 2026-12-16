@@ -70,6 +70,25 @@ By default, FlowBlox resolves the context to the **first common upstream FlowBlo
 
 The target FlowBlock executes at the end of **each individual iteration** of its iteration-context FlowBlock, after the connected input paths have finished processing the current dataset. It combines the input values according to the configured input behaviors and processes the resulting datasets before the next iteration begins. For example: process page 1 → extract its title, description, and author → run TableWriter; then repeat for page 2.
 
+When every successor collects inputs, the producer hands off its complete result batch once per successor through
+the scheduler. Its output fields remain pending until a consumer selects and applies a dataset, including its
+preceding field values. This rule also applies to batches containing one dataset; a later sibling must not read
+those pending fields as though a dataset had already been selected. Connect a dependent operation as a normal
+successor when it needs the producer's selected output.
+
+When dependent collectors or multi-input joins share a context, their queued processing runs after their upstream
+producers have supplied the inputs for that iteration, including paths through intermediate blocks. This work
+finishes before the next outer dataset begins. Receiving the first input alone does not execute a multi-input join early.
+
+## ProjectPanel search
+
+Press **Ctrl+F** or choose **Edit -> Find in project** to search the values displayed in FlowBlock rows, including names.
+Search is literal and case-insensitive; labels, tooltips and undisplayed properties are excluded. Each matching row
+counts as one result. The floating search bar shows the current result and total count. Use its arrows, Enter/F3 or
+Shift+Enter/Shift+F3 to navigate; the panel and node content scroll to the active row. Matching text is highlighted,
+and the active row and node receive a separate search highlight without changing normal selection. Close with X or Esc
+to clear the highlights.
+
 ## Flow design patterns
 
 **Sequential chain:** Connect dependent operations in a downstream sequence when each step needs the previous step's output.

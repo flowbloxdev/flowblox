@@ -389,9 +389,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             }
             else if (nextElementList.All(x => x.HasIterationContext))
             {
+                // Hand off the complete batch once per consumer; its context selects and restores datasets later.
                 this.Fields.ForEach(x => x.Pending = true);
-                nextElementList.ForEach(x => x.Execute(runtime, this));
-                CompleteOutputDatasetProcessing(runtime);
+                var items = new List<IRuntimeWorkItem>(nextElementList.Count + 1);
+                foreach (var next in nextElementList)
+                    items.Add(new Runtime.WorkItems.InvokeFlowBlockWorkItem(next, this));
+
+                items.Add(new Runtime.WorkItems.CompleteOutputDatasetProcessingWorkItem(this));
+                runtime.TaskRunner.EnqueueBatchInExecutionOrder(items);
             }
             else
             {

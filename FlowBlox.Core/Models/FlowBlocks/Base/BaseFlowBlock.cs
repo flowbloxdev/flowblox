@@ -240,7 +240,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             OnPropertyChanged(nameof(HasOverriddenNotifications));
         }
 
-        private NotificationType GetDefaultNotificationType(Enum enumValue)
+        /// <summary>
+        /// Returns the declared notification type before applying per-block overrides.
+        /// </summary>
+        public NotificationType GetDefaultNotificationType(Enum enumValue)
         {
             var memberInfo = enumValue.GetType().GetMember(enumValue.ToString()).Single();
             var attribute = memberInfo.GetCustomAttribute<FlowBloxNotificationAttribute>();

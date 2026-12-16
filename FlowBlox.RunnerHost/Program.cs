@@ -49,6 +49,8 @@ namespace FlowBlox.Core.RunnerHost
                 if (request == null)
                     throw new InvalidOperationException("RunnerRequest could not be deserialized.");
 
+                request.OnnxMasterRegistration = Environment.GetEnvironmentVariable(RunnerRequest.OnnxMasterRegistrationVariable);
+                Environment.SetEnvironmentVariable(RunnerRequest.OnnxMasterRegistrationVariable, null);
                 responseFile = RunnerRequestTemplatePostprocessor.ResolveTemplates(request, options.ResponseFile);
 
                 // Execute project

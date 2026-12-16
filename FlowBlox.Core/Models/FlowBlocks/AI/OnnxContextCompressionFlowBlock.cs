@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI.Master;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using FlowBlox.Core.Attributes;
@@ -19,9 +20,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI;
 [Display(Name = "OnnxContextCompressionFlowBlock_DisplayName", Description = "OnnxContextCompressionFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
 public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
 {
-    private OnnxKnowledgeCompressor? _compressor;
-    private static readonly FlowBloxRuntimeModelCache<OnnxKnowledgeCompressor> ModelCache = new();
-    private string? _resolvedModelFolder;
 
     [Required]
     [Display(Name = "OnnxContextCompressionFlowBlock_ModelFolder", ResourceType = typeof(FlowBloxTexts), Order = 0)]
@@ -60,23 +58,24 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
         EnsureModelInitialized(runtime);
     }
 
+    private OnnxInferenceRequest CreateRequest(OnnxOperation operation, string context = "")
+    {
+        return new OnnxInferenceRequest
+        {
+            ModelKind = OnnxModelKind.ContextCompression,
+            Operation = operation,
+            Source = Name,
+            ModelFolder = this.Resolve(block => block.ModelFolder, required: true),
+            Provider = AiExecutionProvider,
+            Text = context,
+            TargetCharacters = this.Resolve(block => block.TargetCharacters)
+        };
+    }
+
     private void EnsureModelInitialized(BaseRuntime runtime)
     {
         OnnxAvailability.EnsureAvailable(this, runtime, CompressionNotifications.PortableUnavailable);
-
-        var folder = this.Resolve(block => block.ModelFolder, required: true);
-        try
-        {
-            FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(AiExecutionProvider, runtime);
-            _compressor = ModelCache.Open(runtime, folder, () => new OnnxKnowledgeCompressor(folder, AiExecutionProvider), out var alreadyOpen);
-            _resolvedModelFolder = folder;
-            if (!alreadyOpen)
-                runtime.Report($"Loaded ONNX context compressor for this runtime: {folder}");
-        }
-        catch (Exception exception)
-        {
-            throw new ExecutionEnvironmentPrerequisiteException("ONNX context compression", typeof(OnnxContextCompressionFlowBlock), folder, exception);
-        }
+        OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Load));
     }
 
     public override bool Execute(BaseRuntime runtime, object data)
@@ -93,15 +92,7 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
             try
             {
                 var timer = Stopwatch.StartNew();
-                string text;
-                using (ModelCache.Enter(runtime))
-                {
-                    EnsureModelInitialized(runtime);
-                    text = _compressor!.Compress(
-                        context,
-                        this.Resolve(block => block.TargetCharacters),
-                        runtime.GetCancellationToken());
-                }
+                var text = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.CompressContext, context)).Text;
                 runtime.Report($"ONNX context compression: {context.Length} -> {text.Length} characters in {timer.Elapsed.TotalMilliseconds:F0} ms.");
                 GenerateResult(runtime, text);
             }
@@ -116,14 +107,6 @@ public sealed class OnnxContextCompressionFlowBlock : BaseSingleResultFlowBlock
         });
     }
 
-    public override void RuntimeFinished(BaseRuntime runtime)
-    {
-        if (_resolvedModelFolder != null)
-            ModelCache.Close(runtime, _resolvedModelFolder);
-        _compressor = null;
-        _resolvedModelFolder = null;
-        base.RuntimeFinished(runtime);
-    }
 
     public enum CompressionNotifications
     {

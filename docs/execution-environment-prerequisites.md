@@ -206,29 +206,11 @@ extension guides retain the underlying failure diagnostics. Transcript HTTP/HTTP
 
 ## ONNX model residency
 
-`AI.Onnx.AllowMultipleLoadedModels` defaults to `false`. Within each runtime, the shared model cache
-reuses the current model and disposes it before loading a different model. GenAI, question answering,
-text embeddings and local evidence compression participate in this policy. Active inference holds an
-access scope, so another model waits until that inference finishes before replacing it. Blocks refresh
-their cached reference when invoked again after eviction. Separate runtimes retain independent caches.
-
-`ExecuteProjectFlowBlock` creates a private named pipe for each child RunnerHost invocation. Before a
-child loads a new model with the single-model policy enabled, it sends its process ID and model folder
-to its parent. The parent releases models in the calling runtime under the same inference gate and
-forwards the request to its own parent. Loading waits for acknowledgement from the entire ancestor
-chain. Each receiver respects its runtime's multiple-model option and logs any released model in the
-runtime log. Cached model reuse does not send another request.
-
-The channel checks the immediate child's process ID and restricts access to the same user. Channels
-are disposed when the child exits; unrelated runtimes, sibling processes and independent execution
-trees receive no requests. No broadcast, polling directory or persistent coordination files are used.
-Coordination has a 30-second timeout and honors cancellation. A failed acknowledgement prevents that
-model load instead of silently exceeding the residency policy.
-
-Enable the option on machines with enough memory to retain multiple models and allow their inference
-to overlap. The option is captured when the runtime first accesses its model cache; changes apply to
-new runtimes. Native providers can retain allocator memory temporarily after model disposal, so this
-policy limits loaded model instances rather than enforcing a fixed process-memory limit.
+The [ONNX master](onnx-master.md) owns models for the root runtime and its descendants.
+`AI.Onnx.MaxResidentModels` defaults to `1`, higher values retain more models, and `0` means
+unlimited. Invalid or negative values fall back to `1`. The limit applies when the master starts.
+The previous `AI.Onnx.AllowMultipleLoadedModels` setting migrates from `false` to `1` or from
+`true` to `0`. An explicit new value takes precedence.
 
 GenAI traces report prompt tokens, prefill duration, generation progress and output-limit completion.
 No artificial token delay is applied. These measurements distinguish prompt-processing cost from

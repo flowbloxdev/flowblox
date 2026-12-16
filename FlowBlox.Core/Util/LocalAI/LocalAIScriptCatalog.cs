@@ -73,6 +73,14 @@ public static class LocalAIScriptCatalog
             ScriptName = "download_context_selection_model.py",
             ModelFolder = "$Project::InputDirectory/context-selection-model",
             ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/context-selection"
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.TextClassification,
+            FlowBlockType = typeof(OnnxTextClassificationFlowBlock),
+            ScriptName = "download_text_classification_model.py",
+            ModelFolder = "$Project::InputDirectory/text-classification-model",
+            ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/text-classification"
         }
     });
 

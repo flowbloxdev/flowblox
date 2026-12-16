@@ -84,9 +84,9 @@ def parse_args():
     parser.add_argument(
         "--provider",
         type=normalize_provider,
-        choices=("cpu", "cuda", "directml"),
+        choices=("cpu", "cuda", "directml", "openvino"),
         default="cpu",
-        help="CPU (default), NVIDIA CUDA, or AMD/Windows DirectML; GPU providers share one package.",
+        help="CUDA and DirectML share the GPU export. OpenVINO uses the CPU-exported ONNX graph.",
     )
     parser.add_argument(
         "--model-directory-link",
@@ -114,7 +114,7 @@ def parse_args():
 
 def main() -> None:
     args = parse_args()
-    gpu = args.provider != "cpu"
+    gpu = args.provider in ("cuda", "directml")
     if args.provider == "directml" and sys.platform != "win32":
         raise RuntimeError("DirectML requires Windows and a compatible GPU driver.")
     model_folder = MODEL_FOLDER_NAME + ("-gpu" if gpu else "")

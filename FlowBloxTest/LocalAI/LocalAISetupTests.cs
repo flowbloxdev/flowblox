@@ -47,6 +47,7 @@ public sealed class LocalAISetupTests
     [DataRow(LocalAIModel.ContextCompression)]
     [DataRow(LocalAIModel.ContextSelection)]
     [DataRow(LocalAIModel.ContextSelectionBgeM3)]
+    [DataRow(LocalAIModel.TextClassification)]
     public void PortableProject_FollowsGlobalProviderWithoutCreatingInputs(LocalAIModel model)
     {
         var project = new FlowBloxProject();
@@ -56,6 +57,7 @@ public sealed class LocalAISetupTests
             LocalAIModel.ExtractiveQA => new OnnxQAFlowBlock(),
             LocalAIModel.ContextCompression => new OnnxContextCompressionFlowBlock(),
             LocalAIModel.ContextSelection or LocalAIModel.ContextSelectionBgeM3 => new OnnxContextSelectionFlowBlock(),
+            LocalAIModel.TextClassification => new OnnxTextClassificationFlowBlock(),
             _ => new OnnxGenAIFlowBlock()
         };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
@@ -64,7 +66,7 @@ public sealed class LocalAISetupTests
         Assert.AreEqual(ReadDistributedScript(setup.ScriptName).TrimStart('\uFEFF'), Encoding.UTF8.GetString(file.ContentBytes));
         Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
         Assert.IsFalse(block.PropertySelectedFieldMap.ContainsKey(nameof(OnnxGenAIFlowBlock.AiExecutionProvider)));
-        foreach (var provider in new[] { AiExecutionProviders.CUDA, AiExecutionProviders.Default, AiExecutionProviders.DirectML })
+        foreach (var provider in Enum.GetValues<AiExecutionProviders>())
         {
             FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = provider.ToString();
             StringAssert.Contains(FlowBloxFieldHelper.ReplaceFieldsInString(file.Command), $"--provider \"{provider}\"");
@@ -74,6 +76,7 @@ public sealed class LocalAISetupTests
                 OnnxQAFlowBlock qa => qa.AiExecutionProvider,
                 OnnxContextCompressionFlowBlock compression => compression.AiExecutionProvider,
                 OnnxContextSelectionFlowBlock selection => selection.AiExecutionProvider,
+                OnnxTextClassificationFlowBlock classification => classification.AiExecutionProvider,
                 _ => throw new AssertFailedException("Unexpected block type.")
             };
             Assert.AreEqual(provider, actualProvider);

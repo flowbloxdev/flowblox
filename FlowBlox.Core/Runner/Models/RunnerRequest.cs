@@ -4,11 +4,15 @@ namespace FlowBlox.Core.Runner.Contracts
 {
     public sealed class RunnerRequest
     {
+        public const string OnnxMasterRegistrationVariable = "FLOWBLOX_ONNX_MASTER_REGISTRATION";
+
         public string ProjectFile { get; set; }
         public string ProjectSpaceGuid { get; set; }
         public int? ProjectSpaceVersion { get; set; }
         public bool ProjectSpaceCacheOnly { get; set; }
-        public string? ParentModelPipeName { get; set; }
+        public string? OnnxMasterEndpoint { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? OnnxMasterRegistration { get; set; }
         public Dictionary<string, string> UserFields { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public List<string>? PasswordFieldNames { get; set; }
         public Dictionary<string, string> OptionOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);

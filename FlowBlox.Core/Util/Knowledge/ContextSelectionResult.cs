@@ -2,8 +2,8 @@ namespace FlowBlox.Core.Util.Knowledge;
 
 internal sealed class ContextSelectionResult
 {
-    internal required string Text { get; init; }
-    internal int CandidateCount { get; init; }
-    internal int EvaluatedWindowCount { get; init; }
-    internal int PassingCandidateCount { get; init; }
+    public required string Text { get; init; }
+    public int CandidateCount { get; init; }
+    public int EvaluatedWindowCount { get; init; }
+    public int PassingCandidateCount { get; init; }
 }

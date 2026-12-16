@@ -6,4 +6,5 @@ namespace FlowBlox.Core.Util.LocalAI;
 public interface IOnnxHardwareProbe
 {
     bool SupportsCuda();
+    bool SupportsOpenVino();
 }

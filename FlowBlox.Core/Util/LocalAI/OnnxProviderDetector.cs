@@ -16,6 +16,9 @@ public sealed class OnnxProviderDetector : IOnnxProviderDetector
         if (_onnxHardwareProbe.SupportsCuda())
             return AiExecutionProviders.CUDA;
 
+        if (_onnxHardwareProbe.SupportsOpenVino())
+            return AiExecutionProviders.OpenVINO;
+
         return AiExecutionProviders.Default;
     }
 }

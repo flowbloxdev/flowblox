@@ -1380,6 +1380,18 @@ namespace FlowBlox.Core
         /// <summary>
         ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
+        public static byte[] tag_text_outline
+        {
+            get
+            {
+                object obj = ResourceManager.GetObject("tag_text_outline", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
+        /// </summary>
         public static byte[] text_box_check_outline
         {
             get

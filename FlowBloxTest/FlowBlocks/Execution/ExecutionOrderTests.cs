@@ -1,4 +1,6 @@
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
+using FlowBlox.Core.Models.FlowBlocks.Json;
+using FlowBlox.Core.Models.FlowBlocks.TextOperations;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
 
@@ -71,6 +73,39 @@ namespace FlowBloxTest.FlowBlocks.Execution
             Assert.AreEqual(0, resultBlock.OutputDataset_CurrentlyProcessingIndex);
             Assert.AreEqual(1, resultBlock.OutputDatasets_Count);
             Assert.IsTrue(resultBlock.OutputDatasetProcessingCompleted);
+        }
+
+        [TestMethod]
+        [DataRow("[\"one\"]", "one", 1)]
+        [DataRow("[\"one\",\"two\",\"three\"]", "one|two|three", 3)]
+        public void DeferredSuccessorReceivesThePendingResultBatchOnce(string json, string expected, int datasetCount)
+        {
+            var start = CreateFlowBlock<StartFlowBlock>();
+            var source = CreateFlowBlock<JPathSelectorFlowBlock>(start);
+            source.Name = "Source";
+            source.JsonContent = json;
+            source.Path = "$";
+            var deferred = CreateFlowBlock<InvocationCountingJoinCollectorFlowBlock>(source);
+            deferred.Name = "Deferred";
+            deferred.AssociatedIterationContext = start;
+            deferred.Separator = "|";
+            deferred.JoinedParameters.Add(source.ResultField);
+            var pendingBeforeInputProcessing = false;
+            string valueBeforeInputProcessing = null;
+            deferred.OnBeforeInputProcessing += () =>
+            {
+                pendingBeforeInputProcessing = source.ResultField.Pending;
+                valueBeforeInputProcessing = source.ResultField.StringValue;
+            };
+
+            var execution = CreateRuntimeExecuteAndCaptureInvocationOrder(_project);
+
+            Assert.AreEqual(1, deferred.InputInvocationCount);
+            Assert.IsTrue(pendingBeforeInputProcessing);
+            Assert.IsTrue(string.IsNullOrEmpty(valueBeforeInputProcessing));
+            Assert.HasCount(datasetCount, deferred.InputDatasets);
+            Assert.HasCount(datasetCount, execution.InvocationOrder.Where(name => name == "Deferred").ToList());
+            Assert.AreEqual(expected, deferred.ResultField.StringValue);
         }
 
         [TestMethod]

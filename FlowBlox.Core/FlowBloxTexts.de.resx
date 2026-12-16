@@ -302,7 +302,7 @@
 
 	<data name="BaseFlowBlock_AssociatedIterationContext_Tooltip" xml:space="preserve">
 
-		<value>Sammelt eingehende Ergebnisse bis zum Ende einer Iteration des gew?hlten vorgelagerten Blocks und verarbeitet sie dann gem?? den Eingabeverhalten. Dieser Block, seine direkten Vorg?nger und Nachfolger sind nicht w?hlbar. Bl?cke innerhalb bereits gesammelter vorgelagerter Iterationsbereiche sind ausgeblendet; die Bereichsgrenzen bleiben verf?gbar. Start ist als Kontext m?glich. Ohne Zuweisung wird nach M?glichkeit ein automatischer Kontext verwendet.</value>
+		<value>Sammelt eingehende Ergebnisse bis zum Ende einer Iteration des gewählten vorgelagerten Blocks und verarbeitet sie dann gemäß den Eingabeverhalten. Dieser Block, seine direkten Vorgänger und Nachfolger sind nicht wählbar. Blöcke innerhalb bereits gesammelter vorgelagerter Iterationsbereiche sind ausgeblendet; die Bereichsgrenzen bleiben verfügbar. Start ist als Kontext möglich. Ohne Zuweisung wird nach Möglichkeit ein automatischer Kontext verwendet.</value>
 
 	</data>
 
@@ -9587,13 +9587,13 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
 
   <data name="TextLengthModifier_DisplayName" xml:space="preserve">
 
-    <value>Textl?nge</value>
+    <value>Textlänge</value>
 
   </data>
 
   <data name="TextLengthModifier_Description" xml:space="preserve">
 
-    <value>Gibt die Zeichenanzahl einschlie?lich Leerzeichen und Zeilenumbr?chen zur?ck. F?r Berechnungen und Voraussetzungen ein numerisches Ergebnisfeld verwenden.</value>
+    <value>Gibt die Zeichenanzahl einschließlich Leerzeichen und Zeilenumbrüchen zurück. Für Berechnungen und Voraussetzungen ein numerisches Ergebnisfeld verwenden.</value>
 
   </data>
 
@@ -10548,25 +10548,25 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
 
   <data name="ValidationFlowBlock_DisplayName" xml:space="preserve"><value>Eingabewerte validieren</value></data>
 
-  <data name="ValidationFlowBlock_Description" xml:space="preserve"><value>Pr?ft eine Bedingungsgruppe und meldet bei ung?ltigen Eingaben einen konfigurierbaren Text. Nur Fehler ergeben Success=false.</value></data>
+  <data name="ValidationFlowBlock_Description" xml:space="preserve"><value>Prüft eine Bedingungsgruppe und meldet bei ungültigen Eingaben einen konfigurierbaren Text. Nur Fehler ergeben Success=false.</value></data>
 
   <data name="ValidationFlowBlock_Groups_Validation" xml:space="preserve"><value>Validierung</value></data>
 
-  <data name="ValidationFlowBlock_Conditions" xml:space="preserve"><value>Bedingungen f?r g?ltige Eingaben</value></data>
+  <data name="ValidationFlowBlock_Conditions" xml:space="preserve"><value>Bedingungen für gültige Eingaben</value></data>
 
-  <data name="ValidationFlowBlock_Conditions_Tooltip" xml:space="preserve"><value>G?ltige Eingaben mit UND/ODER-Bedingungen und verschachtelten Gruppen beschreiben. Bei nicht erf?llter Gruppe wird die Validierungsmeldung ausgegeben.</value></data>
+  <data name="ValidationFlowBlock_Conditions_Tooltip" xml:space="preserve"><value>Gültige Eingaben mit UND/ODER-Bedingungen und verschachtelten Gruppen beschreiben. Bei nicht erfüllter Gruppe wird die Validierungsmeldung ausgegeben.</value></data>
 
   <data name="ValidationFlowBlock_ValidationMessage" xml:space="preserve"><value>Validierungsmeldung</value></data>
 
-  <data name="ValidationFlowBlock_ValidationMessage_Tooltip" xml:space="preserve"><value>Ausf?hrliche Meldung f?r ung?ltige Eingaben. Unterst?tzt mehrere Zeilen und Feldreferenzen, z. B.: Datei nicht gefunden: $Source::Path.</value></data>
+  <data name="ValidationFlowBlock_ValidationMessage_Tooltip" xml:space="preserve"><value>Ausführliche Meldung für ungültige Eingaben. Unterstützt mehrere Zeilen und Feldreferenzen, z. B.: Datei nicht gefunden: $Source::Path.</value></data>
 
   <data name="ValidationFlowBlock_LogLevel" xml:space="preserve"><value>Log-Level</value></data>
 
-  <data name="ValidationFlowBlock_LogLevel_Tooltip" xml:space="preserve"><value>Schweregrad bei ung?ltigen Eingaben: Info und Warning belassen Success=true; Error setzt Success=false und bricht die Ausf?hrung ab. Notification-Overrides werden ber?cksichtigt.</value></data>
+  <data name="ValidationFlowBlock_LogLevel_Tooltip" xml:space="preserve"><value>Schweregrad bei ungültigen Eingaben: Info und Warning belassen Success=true; Error setzt Success=false und bricht die Ausführung ab. Notification-Overrides werden berücksichtigt.</value></data>
 
   <data name="ValidationFlowBlock_ResultFields" xml:space="preserve"><value>Ausgabefelder zuordnen</value></data>
 
-  <data name="ValidationFlowBlock_InvalidLogLevel" xml:space="preserve"><value>W?hlen Sie Info, Warning oder Error.</value></data>
+  <data name="ValidationFlowBlock_InvalidLogLevel" xml:space="preserve"><value>Wählen Sie Info, Warning oder Error.</value></data>
 
   <data name="MultiValidationFlowBlock_DisplayName" xml:space="preserve">
     <value>Mehrere Eingabewerte validieren</value>
@@ -10780,11 +10780,11 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
   <data name="VectorTable_MaxContextCharacters" xml:space="preserve"><value>Maximale Kontextzeichen</value></data>
   <data name="VectorTable_MaxContextCharacters_Tooltip" xml:space="preserve"><value>Gesamtbudget für den Text erweiterter Ausschnitte, ohne Quellenkopfzeilen. Die Suche stoppt, bevor der nächste Ausschnitt dieses Budget überschreitet; Tabellen oder Schemata werden nicht mittendrin abgeschnitten. TopK bleibt eine Obergrenze. Standard: 16.000 Zeichen.</value></data>
   <data name="OnnxContextCompressionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext komprimieren (ONNX)</value></data>
-  <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Verk?rzt Kontext anhand der LLMLingua-2-Tokenbewertung ohne Fragebezug oder fachliche Sonderregeln.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Verkürzt Kontext anhand der LLMLingua-2-Tokenbewertung ohne Fragebezug oder fachliche Sonderregeln.</value></data>
   <data name="OnnxContextCompressionFlowBlock_ModelFolder" xml:space="preserve"><value>Ordner des Kompressionsmodells</value></data>
   <data name="OnnxContextCompressionFlowBlock_Context" xml:space="preserve"><value>Quellenausschnitt</value></data>
   <data name="OnnxContextCompressionFlowBlock_TargetCharacters" xml:space="preserve"><value>Zielzeichen</value></data>
-  <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Zeichenbudget. Ganze Quellzeilen werden ausschlie?lich nach der Modellbewertung gew?hlt und in Quellreihenfolge ausgegeben.</value></data>
+  <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Zeichenbudget. Ganze Quellzeilen werden ausschließlich nach der Modellbewertung gewählt und in Quellreihenfolge ausgegeben.</value></data>
   <data name="HtmlToTextModifier_DisplayName" xml:space="preserve"><value>HTML zu Text</value></data>
   <data name="HtmlToTextModifier_ContentType" xml:space="preserve"><value>Inhaltstyp</value></data>
   <data name="HtmlToTextModifier_ContentType_Tooltip" xml:space="preserve"><value>Optionaler MIME-Typ der Quelle, zum Beispiel text/html oder text/plain. Ein gültiger bekannter Typ hat Vorrang vor der Erkennung. Leer oder application/octet-stream verwendet HTML-Signatur- und Fragmenterkennung.</value></data>
@@ -10809,7 +10809,7 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
     <value>Nicht zutreffend</value>
   </data>
   <data name="ProjectState_Remote_Checking" xml:space="preserve">
-    <value>Wird gepr?ft...</value>
+    <value>Wird geprüft...</value>
   </data>
   <data name="ProjectState_Remote_Current" xml:space="preserve">
     <value>Aktuell</value>
@@ -10827,7 +10827,7 @@ Stellen Sie sicher, dass das Verzeichnis verfügbar und beschreibbar ist, genüg
     <value>Erneut versuchen</value>
   </data>
   <data name="ProjectState_CheckFailed" xml:space="preserve">
-    <value>Die Project-Space-Revision konnte nicht gepr?ft werden. Bearbeiten und lokales Speichern bleiben verf?gbar.</value>
+    <value>Die Project-Space-Revision konnte nicht geprüft werden. Bearbeiten und lokales Speichern bleiben verfügbar.</value>
   </data>
   <data name="ProjectState_Details" xml:space="preserve">
     <value>Lokal: {0}
@@ -10835,7 +10835,7 @@ Project Space: {1}
 Gespeicherte Revision: {2}
 Beobachtete Revision: {3}
 Gespeicherter Serverzeitpunkt: {4}
-Zuletzt gepr?ft: {5}
+Zuletzt geprüft: {5}
 Vergleich: {6}</value>
   </data>
   <data name="ProjectState_ChoiceStatus" xml:space="preserve">
@@ -10844,7 +10844,7 @@ Lokales Working - Project Space: {1}
 :::</value>
   </data>
   <data name="ProjectState_ConflictMessage" xml:space="preserve">
-    <value>Das Project-Space-Working wurde auf dem Server ge?ndert. Deine ?nderungen wurden nicht hochgeladen. Lade das Working neu oder speichere ein separates Projekt.</value>
+    <value>Das Project-Space-Working wurde auf dem Server geändert. Deine Änderungen wurden nicht hochgeladen. Lade das Working neu oder speichere ein separates Projekt.</value>
   </data>
   <data name="ProjectState_UnknownRevision" xml:space="preserve">
     <value>Die gespeicherte Project-Space-Revision ist unbekannt. Lade das Working vor dem Aktualisieren neu.</value>
@@ -10853,45 +10853,45 @@ Lokales Working - Project Space: {1}
     <value>Der Upload war erfolgreich, aber das lokale Projekt konnte nicht gespeichert werden.</value>
   </data>
   <data name="ProjectState_LocalChanges" xml:space="preserve">
-    <value>Lokale ?nderungen</value>
+    <value>Lokale Änderungen</value>
   </data>
   <data name="ProjectState_RemoteChanges" xml:space="preserve">
-    <value>Server?nderungen</value>
+    <value>Serveränderungen</value>
   </data>
   <data name="ProjectState_LocalChangesHint" xml:space="preserve">
-    <value>Lokale ?nderungen wurden noch nicht in Project Space ver?ffentlicht.</value>
+    <value>Lokale Änderungen wurden noch nicht in Project Space veröffentlicht.</value>
   </data>
   <data name="ProjectState_RemoteChangesHint" xml:space="preserve">
-    <value>Project Space enth?lt ?nderungen, die in diesem lokalen Stand noch fehlen.</value>
+    <value>Project Space enthält Änderungen, die in diesem lokalen Stand noch fehlen.</value>
   </data>
   <data name="ProjectState_ConflictHint" xml:space="preserve">
-    <value>Sowohl dieser lokale Stand als auch Project Space wurden seit dem geladenen Ausgangsstand ge?ndert.</value>
+    <value>Sowohl dieser lokale Stand als auch Project Space wurden seit dem geladenen Ausgangsstand geändert.</value>
   </data>
-  <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext ausw?hlen (ONNX)</value></data>
-  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>W?hlt anhand eines Prompts relevante Originalabschnitte mit einem mehrsprachigen Cross-Encoder aus.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext auswählen (ONNX)</value></data>
+  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Wählt anhand eines Prompts relevante Originalabschnitte mit einem mehrsprachigen Cross-Encoder aus.</value></data>
   <data name="OnnxContextSelectionFlowBlock_ModelFolder" xml:space="preserve"><value>Selection-Modellordner</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt" xml:space="preserve"><value>Prompt</value></data>
-  <data name="OnnxContextSelectionFlowBlock_Prompt_Tooltip" xml:space="preserve"><value>Frage oder Suchauftrag f?r die Bewertung jedes Textabschnitts. Der vollst?ndige Prompt muss in das Modellfenster passen.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_Prompt_Tooltip" xml:space="preserve"><value>Frage oder Suchauftrag für die Bewertung jedes Textabschnitts. Der vollständige Prompt muss in das Modellfenster passen.</value></data>
   <data name="OnnxContextSelectionFlowBlock_Context" xml:space="preserve"><value>Quelltext</value></data>
   <data name="OnnxContextSelectionFlowBlock_TargetCharacters" xml:space="preserve"><value>Zielzeichenanzahl</value></data>
-  <data name="OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Zeichenbudget. Ganze Originalabschnitte bleiben in Quellreihenfolge erhalten und k?nnen das Budget ?berschreiten. Auswahl garantiert keine vollst?ndigen Daten f?r Summen oder Z?hlungen.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Weiches Zeichenbudget. Ganze Originalabschnitte bleiben in Quellreihenfolge erhalten und können das Budget überschreiten. Auswahl garantiert keine vollständigen Daten für Summen oder Zählungen.</value></data>
   <data name="VectorTable_TopK_Tooltip" xml:space="preserve">
 
     <value>Liefert die ähnlichsten Dokumentabschnitte nach absteigender Kosinusähnlichkeit.</value>
 
   </data>
   <data name="IMAPMailFetchFlowBlock_BodyPreference" xml:space="preserve"><value>Bevorzugter Nachrichtentext</value></data>
-  <data name="IMAPMailFetchFlowBlock_BodyPreference_Tooltip" xml:space="preserve"><value>Bevorzugt die Text- oder HTML-Alternative, sofern vorhanden. HTML mit dem Modifier HTML zu Text f?r die weitere Textverarbeitung aufbereiten. Der Originalnachrichtentext bleibt unver?ndert.</value></data>
+  <data name="IMAPMailFetchFlowBlock_BodyPreference_Tooltip" xml:space="preserve"><value>Bevorzugt die Text- oder HTML-Alternative, sofern vorhanden. HTML mit dem Modifier HTML zu Text für die weitere Textverarbeitung aufbereiten. Der Originalnachrichtentext bleibt unverändert.</value></data>
   <data name="MailBodyPreference_PlainText" xml:space="preserve"><value>Text bevorzugen</value></data>
   <data name="MailBodyPreference_Html" xml:space="preserve"><value>HTML bevorzugen</value></data>
   <data name="OnnxContextSelectionFlowBlock_ContextWindowTokens" xml:space="preserve"><value>Kontextfenster (Tokens)</value></data>
-  <data name="OnnxContextSelectionFlowBlock_ContextWindowTokens_Tooltip" xml:space="preserve"><value>Maximale Gr??e eines Bewertungsfensters einschlie?lich Prompt und Quellenkopf. Benachbarter Text wird gemeinsam bewertet. Die Modellgrenze bleibt ma?geblich; Fenster ?berlappen.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_ContextWindowTokens_Tooltip" xml:space="preserve"><value>Maximale Größe eines Bewertungsfensters einschließlich Prompt und Quellenkopf. Benachbarter Text wird gemeinsam bewertet. Die Modellgrenze bleibt maßgeblich; Fenster überlappen.</value></data>
   <data name="OnnxContextSelectionFlowBlock_SourceSeparator" xml:space="preserve"><value>Quellentrenner</value></data>
-  <data name="OnnxContextSelectionFlowBlock_SourceSeparator_Tooltip" xml:space="preserve"><value>Optionaler w?rtlicher Trenner zwischen Quellen im verbundenen Kontext, z. B. --- SOURCE ---. Bewertungsfenster ?berschreiten diese Grenze nicht. Leer behandelt den Kontext als eine Quelle.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SourceSeparator_Tooltip" xml:space="preserve"><value>Optionaler wörtlicher Trenner zwischen Quellen im verbundenen Kontext, z. B. --- SOURCE ---. Bewertungsfenster überschreiten diese Grenze nicht. Leer behandelt den Kontext als eine Quelle.</value></data>
   <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines" xml:space="preserve"><value>Kopfzeilen je Quelle</value></data>
-  <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines_Tooltip" xml:space="preserve"><value>Diese Anzahl f?hrender Zeilen liefert Kontext f?r jedes Fenster und bleibt bei ausgew?hlten Belegen erhalten. ?berlappende K?pfe werden nur einmal ausgegeben.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines_Tooltip" xml:space="preserve"><value>Diese Anzahl führender Zeilen liefert Kontext für jedes Fenster und bleibt bei ausgewählten Belegen erhalten. Überlappende Köpfe werden nur einmal ausgegeben.</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore" xml:space="preserve"><value>Mindest-Relevanzscore</value></data>
-  <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optionaler Schwellwert (0 bis 1) f?r normalisierte Modellscores. Leer w?hlt nur nach Budget. Am Modell und repr?sentativen Fragen kalibrieren; der Score garantiert keine vollst?ndigen Belege.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optionaler Schwellwert (0 bis 1) für normalisierte Modellscores. Leer wählt nur nach Budget. Am Modell und repräsentativen Fragen kalibrieren; der Score garantiert keine vollständigen Belege.</value></data>
   <data name="TextCompressionStrategyBase_DisplayName" xml:space="preserve">
     <value>Textkomprimierungsstrategie</value>
   </data>
@@ -10990,6 +10990,16 @@ Lokales Working - Project Space: {1}
   <data name="Portable_OnnxUnavailable" xml:space="preserve">
     <value>ONNX-Funktionen stehen in der Portable-Variante nicht zur Verfügung. Verwenden Sie für lokale ONNX-Funktionen die installierte FlowBlox-Version.</value>
   </data>
+  <data name="OnnxTextClassificationFlowBlock_DisplayName" xml:space="preserve"><value>ONNX-Textklassifikation</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Description" xml:space="preserve"><value>Klassifiziert Text über konfigurierbare NLI-Hypothesen mit dem globalen ONNX-Ausführungsprovider, ohne Text zu generieren.</value></data>
+  <data name="OnnxTextClassificationFlowBlock_ModelFolder" xml:space="preserve"><value>Modellordner</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Categories" xml:space="preserve"><value>Kategorien</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Categories_Tooltip" xml:space="preserve"><value>JSON-Objekt mit mindestens zwei Ausgabelabels und vollständigen Hypothesensätzen. Beispiel: {"positiv":"Dieser Text drückt eine positive Meinung aus.","negativ":"Dieser Text drückt eine negative Meinung aus."}. Das Label mit dem höchsten Entailment-Score gewinnt; bei Gleichstand das erste. Benötigt ein NLI-Modell, dessen config.json Entailment in id2label benennt.</value></data>
+  <data name="OnnxTextClassificationFlowBlock_MaximumTokens" xml:space="preserve"><value>Maximale Eingabetokens</value></data>
+  <data name="OnnxTextClassificationFlowBlock_MaximumTokens_Tooltip" xml:space="preserve"><value>Gemeinsames Tokenbudget für Text, Hypothese und Spezialtokens, begrenzt durch das Modellfenster. Zu lange Eingaben erzeugen einen Fehler, statt die Frage unbemerkt abzuschneiden.</value></data>
+  <data name="OnnxGenAIFlowBlock_PreloadModel" xml:space="preserve"><value>Modell vorladen</value></data>
+  <data name="OnnxGenAIFlowBlock_PreloadModel_Tooltip" xml:space="preserve"><value>Lädt das Modell beim Start der Runtime. Deaktivieren, um es erst bei der tatsächlichen Ausführung dieses Blocks zu laden, etwa in optionalen Berechnungspfaden.</value></data>
 </root>
 
 

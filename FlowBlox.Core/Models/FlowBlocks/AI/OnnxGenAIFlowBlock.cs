@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI.Master;
 using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
@@ -29,14 +30,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
     [FlowBloxSpecialExplanation("OnnxGenAIFlowBlock_SpecialExplanation_ModelProvisioning", Icon = SpecialExplanationIcon.Hint)]
     public class OnnxGenAIFlowBlock : BaseSingleResultFlowBlock
     {
-        private const int CpuPrefillChunkSize = 512;
+
         public const string DefaultModelFolderName = "Phi-4-mini-instruct-onnx";
 
-        private static readonly FlowBloxRuntimeModelCache<GenAIModelSession> ModelCache = new();
-
-        private Model _model;
-        private GenAITokenizer _tokenizer;
-        private string _resolvedModelFolder;
 
         #region Tab: Default
 
@@ -79,6 +75,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings",
             ResourceType = typeof(FlowBloxTexts), Order = 2)]
         public int MaxNewTokens { get; set; }
+
+        [Display(Name = "OnnxGenAIFlowBlock_PreloadModel", Description = "OnnxGenAIFlowBlock_PreloadModel_Tooltip",
+            GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 9)]
+        public bool PreloadModel { get; set; } = true;
 
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_Temperature", Description = "OnnxRuntimeGenAIFlowBlock_Temperature_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 3)]
@@ -179,22 +179,19 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
                 string result = null;
                 var failed = false;
-                using (ModelCache.Enter(runtime))
+                try
                 {
-                    try
-                    {
-                        // Another ONNX component may have replaced the runtime's retained model.
-                        EnsureModelInitialized(runtime);
-                        result = RunGenAI(runtime, modelFolder, finalPrompt, this.Resolve(x => x.MaxNewTokens));
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException && ex is not ExecutionEnvironmentPrerequisiteException)
-                    {
-                        var notification = ex is OnnxRuntimeGenAIException
-                            ? GetNativeFailureNotification(ex.Message)
-                            : OnnxRuntimeGenAiNotifications.ExecutionFailed;
-                        CreateNotification(runtime, notification, ex);
-                        failed = true;
-                    }
+                    result = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Generate, finalPrompt)).Text;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException && ex is not ExecutionEnvironmentPrerequisiteException)
+                {
+                    var isNativeFailure = ex is OnnxRuntimeGenAIException
+                        || ex is OnnxRemoteException remote && remote.OriginalType == typeof(OnnxRuntimeGenAIException).FullName;
+                    var notification = isNativeFailure
+                        ? GetNativeFailureNotification(ex.Message)
+                        : OnnxRuntimeGenAiNotifications.ExecutionFailed;
+                    CreateNotification(runtime, notification, ex);
+                    failed = true;
                 }
 
                 if (failed)
@@ -210,8 +207,13 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         internal static OnnxRuntimeGenAiNotifications GetNativeFailureNotification(string message)
         {
-            var exceedsModelContext = message.Contains("max_length (", StringComparison.OrdinalIgnoreCase)
-                && message.Contains("cannot be greater than model context_length", StringComparison.OrdinalIgnoreCase);
+            // DirectML includes E_OUTOFMEMORY in its native message, even when the OS text is localized.
+            if (message.Contains("8007000E", StringComparison.OrdinalIgnoreCase))
+                return OnnxRuntimeGenAiNotifications.InsufficientMemory;
+
+            var exceedsModelContext = message.Contains("max_length (", StringComparison.OrdinalIgnoreCase) &&
+                message.Contains("cannot be greater than model context_length", StringComparison.OrdinalIgnoreCase);
+
             var exceedsSequenceLength =
                 (message.Contains("input_ids size (", StringComparison.OrdinalIgnoreCase)
                     || message.Contains("Input tokens size (", StringComparison.OrdinalIgnoreCase))
@@ -237,96 +239,35 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         public override void RuntimeStarted(BaseRuntime runtime)
         {
             base.RuntimeStarted(runtime);
-            EnsureModelInitialized(runtime);
+            if (this.Resolve(block => block.PreloadModel))
+                EnsureModelInitialized(runtime);
+        }
+
+        private OnnxInferenceRequest CreateRequest(OnnxOperation operation, string prompt = "")
+        {
+            return new OnnxInferenceRequest
+            {
+                ModelKind = OnnxModelKind.GenAI,
+                Operation = operation,
+                Source = Name,
+                Provider = AiExecutionProvider,
+                ModelFolder = ResolveModelFolder(),
+                Prompt = prompt,
+                Generation = operation == OnnxOperation.Load ? new OnnxGenerationOptions() : new OnnxGenerationOptions
+                {
+                    MaxNewTokens = this.Resolve(block => block.MaxNewTokens),
+                    TokenSelectionStrategy = this.Resolve(block => block.TokenSelectionStrategy),
+                    Temperature = this.Resolve(block => block.Temperature),
+                    TopP = this.Resolve(block => block.TopP),
+                    TopK = this.Resolve(block => block.TopK)
+                }
+            };
         }
 
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
-            FlowBlox.Core.Util.LocalAI.OnnxAvailability.EnsureAvailable(this, runtime, OnnxRuntimeGenAiNotifications.PortableUnavailable);
-
-            var modelFolder = ResolveModelFolder();
-            if (string.IsNullOrWhiteSpace(modelFolder))
-                throw new InvalidOperationException("ONNX Runtime GenAI initialization failed: ModelFolder is null or empty.");
-            var executionProvider = GetResolvedExecutionProvider();
-
-            try
-            {
-                InitializeModel(runtime, modelFolder, executionProvider);
-            }
-            catch (Exception exception)
-            {
-                var failure = new ExecutionEnvironmentPrerequisiteException(
-                    "ONNX GenAI", typeof(OnnxGenAIFlowBlock), modelFolder, exception);
-                CreateNotification(runtime, OnnxRuntimeGenAiNotifications.SetupRequired, failure);
-                throw failure;
-            }
-        }
-
-        private void InitializeModel(BaseRuntime runtime, string modelFolder, AiExecutionProviders executionProvider)
-        {
-            _resolvedModelFolder = modelFolder;
-            if (!Directory.Exists(modelFolder))
-                throw new DirectoryNotFoundException($"ONNX Runtime GenAI model folder does not exist: '{modelFolder}'.");
-
-            // Ensure ONNX runtime native binaries are loaded:
-            FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(executionProvider, runtime);
-
-            // Ensure GenAI native binaries are loaded:
-            FlowBloxOnnxRuntimeGenAiLoader.Instance.EnsureLoaded(executionProvider, runtime);
-
-            try
-            {
-                var modelSession = ModelCache.Open(
-                    runtime,
-                    modelFolder,
-                    () => CreateModelSession(runtime, modelFolder, executionProvider),
-                    out var alreadyOpen);
-                _model = modelSession.Model;
-                _tokenizer = modelSession.Tokenizer;
-
-                if (alreadyOpen)
-                {
-                    runtime.Report(
-                        $"Inference session is already open; using cached session for FlowBlock '{Name}' " +
-                        $"and model folder: {modelFolder}");
-                }
-            }
-            catch (Exception ex)
-            {
-                _model = null;
-                _tokenizer = null;
-                throw new InvalidOperationException($"ONNX Runtime GenAI initialization failed while loading model from '{modelFolder}'.", ex);
-            }
-        }
-
-        private static GenAIModelSession CreateModelSession(BaseRuntime runtime, string modelFolder, AiExecutionProviders executionProvider)
-        {
-            runtime.Report($"Loading ONNX model from folder: {modelFolder}");
-
-            Model model = null;
-            GenAITokenizer tokenizer = null;
-            try
-            {
-                if (executionProvider == AiExecutionProviders.CUDA || executionProvider == AiExecutionProviders.DirectML)
-                {
-                    using var config = new Config(modelFolder);
-                    config.ClearProviders();
-                    config.AppendProvider(executionProvider == AiExecutionProviders.CUDA ? "cuda" : "dml");
-                    model = new Model(config);
-                }
-                else
-                {
-                    model = new Model(modelFolder);
-                }
-                tokenizer = new GenAITokenizer(model);
-                return new GenAIModelSession(model, tokenizer);
-            }
-            catch
-            {
-                tokenizer?.Dispose();
-                model?.Dispose();
-                throw;
-            }
+            OnnxAvailability.EnsureAvailable(this, runtime, OnnxRuntimeGenAiNotifications.PortableUnavailable);
+            OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Load));
         }
 
         private string ResolveModelFolder() =>
@@ -341,195 +282,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 : string.Empty;
         }
 
-        public override void RuntimeFinished(BaseRuntime runtime)
-        {
-            ReleaseModel(runtime);
-            base.RuntimeFinished(runtime);
-        }
-
-        private void ReleaseModel(BaseRuntime runtime)
-        {
-            if (!string.IsNullOrWhiteSpace(_resolvedModelFolder))
-            {
-                var closed = ModelCache.Close(runtime, _resolvedModelFolder);
-                runtime.Report(closed
-                    ? $"Closed cached ONNX GenAI inference session after FlowBlock '{Name}' finished."
-                    : $"Cached ONNX GenAI inference session was already closed when FlowBlock '{Name}' finished.");
-            }
-
-            _tokenizer = null;
-            _model = null;
-            _resolvedModelFolder = null;
-
-        }
-
-        private sealed class GenAIModelSession : IDisposable
-        {
-            public GenAIModelSession(
-                Model model,
-                GenAITokenizer tokenizer)
-            {
-                Model = model;
-                Tokenizer = tokenizer;
-            }
-
-            public Model Model { get; }
-            public GenAITokenizer Tokenizer { get; }
-
-            public void Dispose()
-            {
-                Tokenizer.Dispose();
-                Model.Dispose();
-            }
-        }
-
-        private string GetResolvedModelFolder()
-        {
-            return !string.IsNullOrWhiteSpace(_resolvedModelFolder)
-                ? _resolvedModelFolder
-                : ResolveModelFolder();
-        }
-
-        private void AppendPromptTokens(BaseRuntime runtime, Generator generator, Sequences sequences)
-        {
-            var cancellationToken = runtime.GetCancellationToken();
-            if (AiExecutionProvider != AiExecutionProviders.Default || sequences.NumSequences != 1)
-            {
-                generator.AppendTokenSequences(sequences);
-                return;
-            }
-
-            var tokens = sequences[0];
-            for (var offset = 0; offset < tokens.Length; offset += CpuPrefillChunkSize)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var count = Math.Min(CpuPrefillChunkSize, tokens.Length - offset);
-                generator.AppendTokens(tokens.Slice(offset, count));
-                if (tokens.Length > CpuPrefillChunkSize)
-                    runtime.Report($"ONNX GenAI prefill progress: {offset + count}/{tokens.Length} tokens.");
-            }
-        }
-
-        private string RunGenAI(BaseRuntime runtime, string modelFolder, string prompt, int maxNewTokens)
-        {
-
-            using var stream = _tokenizer.CreateStream();
-
-            // Encode -> Sequences
-            using var inputSeq = _tokenizer.Encode(prompt);
-            if (inputSeq == null || inputSeq.NumSequences <= 0)
-                return string.Empty;
-
-            // Try to get prompt length
-            int promptLen = 0;
-            try
-            {
-                var promptTokens = inputSeq[0];
-                promptLen = promptTokens.Length;
-            }
-            catch
-            {
-                // Some bindings expose sequence differently
-                // Keep promptLen=0 and use fallback below
-                promptLen = 0;
-            }
-
-            var cancellationToken = runtime.GetCancellationToken();
-            runtime.Report($"ONNX GenAI prompt: {promptLen} tokens; output limit: {maxNewTokens} tokens.");
-            using var genParams = new GeneratorParams(_model);
-
-            // max_length = prompt + newTokens
-            // If promptLen is unknown, use a safe cap
-            int maxLength = (promptLen > 0)
-                ? (promptLen + Math.Max(0, maxNewTokens))
-                : Math.Max(256, maxNewTokens + 2048);
-
-            genParams.SetSearchOption("max_length", (double)maxLength);
-
-            ApplySearchOptions(genParams);
-
-            using var generator = new Generator(_model, genParams);
-
-            var executionTimer = Stopwatch.StartNew();
-            runtime.Report($"ONNX GenAI prefill started: {promptLen} tokens.");
-            cancellationToken.ThrowIfCancellationRequested();
-            AppendPromptTokens(runtime, generator, inputSeq);
-            cancellationToken.ThrowIfCancellationRequested();
-            var prefillTime = executionTimer.Elapsed;
-            runtime.Report($"ONNX GenAI prefill completed in {prefillTime.TotalSeconds:F2} s.");
-
-            var sb = new StringBuilder(capacity: Math.Max(256, maxNewTokens * 4));
-
-            // We decode only newly generated tokens (skip prompt tokens)
-            int lastEmittedLen = 0;
-            var generatedTokens = 0;
-            while (!generator.IsDone())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                generator.GenerateNextToken();
-
-                var seq = generator.GetSequence(0);
-                if (seq == null || seq.Length == 0)
-                    continue;
-
-                // First time: if promptLen is 0 (unknown), assume entire first seq is prompt+first gen token.
-                // We still avoid duplicating by tracking lastEmittedLen.
-                int start = Math.Max(promptLen, lastEmittedLen);
-
-                if (seq.Length <= start)
-                {
-                    lastEmittedLen = seq.Length;
-                    continue;
-                }
-
-                for (int i = start; i < seq.Length; i++)
-                {
-                    int token = seq[i];
-                    sb.Append(stream.Decode(token));
-                }
-
-                lastEmittedLen = seq.Length;
-                generatedTokens = Math.Max(0, seq.Length - promptLen);
-                if (generatedTokens > 0 && generatedTokens % 64 == 0)
-                    runtime.Report($"ONNX GenAI generation progress: {generatedTokens} tokens in {(executionTimer.Elapsed - prefillTime).TotalSeconds:F2} s.");
-
-                // hard stop: if user sets MaxNewTokens and generator doesn't early-stop
-                if (maxNewTokens > 0 && promptLen > 0)
-                {
-                    int generatedSoFar = Math.Max(0, seq.Length - promptLen);
-                    if (generatedSoFar >= maxNewTokens)
-                        break;
-                }
-            }
-
-            runtime.Report($"ONNX GenAI generation completed: {generatedTokens} tokens; total {executionTimer.Elapsed.TotalSeconds:F2} s; "
-                + $"prefill {prefillTime.TotalSeconds:F2} s; output limit reached: {maxNewTokens > 0 && generatedTokens >= maxNewTokens}.");
-            return sb.ToString();
-        }
-
-        private void ApplySearchOptions(GeneratorParams genParams)
-        {
-            // - If Temperature <= 0 or strategy is ArgMax => deterministic
-            // - Else sampling with top_k/top_p/temperature
-            bool deterministic =
-                this.Resolve(x => x.TokenSelectionStrategy) == TokenSelectionStrategy.ArgMax ||
-                this.Resolve(x => x.Temperature) <= 0.0f;
-
-            if (deterministic)
-            {
-                genParams.SetSearchOption("do_sample", false);
-                genParams.SetSearchOption("top_k", 1.0);
-                genParams.SetSearchOption("top_p", 1.0);
-                genParams.SetSearchOption("temperature", 0.0);
-                return;
-            }
-
-            genParams.SetSearchOption("do_sample", true);
-            genParams.SetSearchOption("top_k", (double)Math.Max(1, this.Resolve(x => x.TopK)));
-            genParams.SetSearchOption("top_p", (double)Math.Clamp(this.Resolve(x => x.TopP), 0.0f, 1.0f));
-            genParams.SetSearchOption("temperature", (double)Math.Max(0.0f, this.Resolve(x => x.Temperature)));
-        }
-
+        private string GetResolvedModelFolder() => ResolveModelFolder();
         public override List<string> GetDisplayableProperties()
         {
             var props = base.GetDisplayableProperties();
@@ -572,6 +325,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [FlowBloxNotification(NotificationType = NotificationType.Error)]
         [Display(Name = "ONNX unavailable in portable")]
-        PortableUnavailable
+        PortableUnavailable,
+
+        [FlowBloxNotification(NotificationType = NotificationType.Error)]
+        [Display(Name = "ONNX GenAI ran out of memory. Reduce the prompt or output token limit.")]
+        InsufficientMemory
     }
 }

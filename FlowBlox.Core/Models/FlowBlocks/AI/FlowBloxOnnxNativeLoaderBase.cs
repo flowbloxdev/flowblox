@@ -16,8 +16,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         protected abstract string DataSubFolder { get; }
         protected abstract string LoaderLabel { get; }
 
-        public void EnsureLoaded(AiExecutionProviders provider, BaseRuntime runtime)
+        public void EnsureLoaded(AiExecutionProviders provider, BaseRuntime runtime, Action<string>? report = null)
         {
+            report ??= message => runtime.Report(message);
             Util.LocalAI.OnnxAvailability.EnsureAvailable();
 
             lock (_sync)
@@ -43,10 +44,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                     providerFolder: providerFolder,
                     rid: rid,
                     runtime: runtime,
-                    label: LoaderLabel);
+                    label: LoaderLabel,
+                    report: report);
 
                 _loadedProvider = provider;
-                runtime.Report($"{LoaderLabel} native runtime loaded for provider: {provider} ({rid})");
+                report($"{LoaderLabel} native runtime loaded for provider: {provider} ({rid})");
             }
         }
 
@@ -55,8 +57,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             string providerFolder,
             string rid,
             BaseRuntime runtime,
-            string label)
+            string label,
+            Action<string>? report = null)
         {
+            report ??= message => runtime.Report(message);
             var nativeDir = Path.Combine(
                 AppContext.BaseDirectory,
                 "data",
@@ -67,7 +71,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             if (!Directory.Exists(nativeDir))
                 throw new DirectoryNotFoundException($"{label} directory not found: {nativeDir}");
 
-            runtime.Report($"Loading {label} native runtime from: {nativeDir}");
+            report($"Loading {label} native runtime from: {nativeDir}");
 
             // Load core onnxruntime first
             var ortFileName = GetOnnxRuntimeLibraryFileName();
@@ -96,7 +100,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 }
             }
 
-            runtime.Report($"{label} native runtime loaded from: {nativeDir}");
+            report($"{label} native runtime loaded from: {nativeDir}");
         }
 
         private static IEnumerable<string> EnumerateNativeLibraries(string folder)

@@ -931,4 +931,5 @@ Stopping the server will make the Web App unavailable.</value>
   <data name="AppWindow_Notification_PortableUpdate_Action" xml:space="preserve">
     <value>Open GitHub release</value>
   </data>
+  <data name="AppWindow_FindProjectPanel" xml:space="preserve"><value>Find in project</value></data>
 </root>

@@ -411,6 +411,72 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Close search (Esc) ähnelt.
+        /// </summary>
+        public static string Search_Close
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_Close", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Find ähnelt.
+        /// </summary>
+        public static string Search_Find
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_Find", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Next result (Enter) ähnelt.
+        /// </summary>
+        public static string Search_Next
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_Next", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Previous result (Shift+Enter) ähnelt.
+        /// </summary>
+        public static string Search_Previous
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_Previous", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Search displayed values in the project (Ctrl+F) ähnelt.
+        /// </summary>
+        public static string Search_Query
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_Query", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} / {1} ähnelt.
+        /// </summary>
+        public static string Search_ResultCount
+        {
+            get
+            {
+                return ResourceManager.GetString("Search_ResultCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Auto align ähnelt.
         /// </summary>
         public static string Toolbar_AutoLayout

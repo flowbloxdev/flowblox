@@ -7,6 +7,15 @@ namespace FlowBloxTest.FlowBlocks.AI;
 public sealed class OnnxGenAINotificationTests
 {
     [TestMethod]
+    [DataRow("DmlFusedNode_0_0: Exception(2) tid(83dc) 8007000E Für diesen Vorgang sind nicht genügend Speicherressourcen verfügbar.")]
+    [DataRow("DirectML returned HRESULT 0x8007000e")]
+    public void DirectMlOutOfMemoryUsesDedicatedNotification(string message)
+    {
+        Assert.AreEqual(OnnxRuntimeGenAiNotifications.InsufficientMemory,
+            OnnxGenAIFlowBlock.GetNativeFailureNotification(message));
+    }
+
+    [TestMethod]
     [DataRow("max_length (262145) cannot be greater than model context_length (262144)")]
     [DataRow("input_ids size (5000) + current sequence length (0) exceeds max length (4096)")]
     [DataRow("Input tokens size (5000) exceeds the max length (4096)")]

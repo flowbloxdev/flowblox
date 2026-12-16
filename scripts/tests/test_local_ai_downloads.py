@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 
 DATA = Path(__file__).resolve().parents[2] / "FlowBlox.Build" / "data" / "python"
 SCRIPTS = ("download_phi4_onnx.py", "download_qwen3_14b_instruct_onnx.py")
+GENAI_SCRIPTS = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_instruct_onnx.py")
 
 
 class LocalAIDownloadTests(unittest.TestCase):
@@ -40,8 +41,10 @@ class LocalAIDownloadTests(unittest.TestCase):
             (target / filename).write_text("mock weights", encoding="utf-8")
         (target / "genai_config.json").write_text(json.dumps({"model": {"type": "qwen3"}}), encoding="utf-8")
 
-    def run_script(self, module, root, provider):
+    def run_script(self, module, root, provider, link=None):
         arguments = ["bootstrap", "--provider", provider, "--model-root-directory", str(root)]
+        if link is not None:
+            arguments += ["--model-directory-link", str(link)]
         hub = types.SimpleNamespace(snapshot_download=self.snapshot_download)
         with patch.object(sys, "argv", arguments), patch.dict(sys.modules, {"huggingface_hub": hub}):
             module.main()
@@ -75,6 +78,23 @@ class LocalAIDownloadTests(unittest.TestCase):
                 self.run_script(module, root, "Default")
                 self.assertEqual(len(self.downloads), 2)
 
+    def test_openvino_repoints_the_project_link_and_reuses_the_cpu_export(self):
+        for filename in GENAI_SCRIPTS:
+            with self.subTest(script=filename), tempfile.TemporaryDirectory() as temporary:
+                module = self.load_script(filename)
+                self.downloads = []
+                root = Path(temporary)
+                link = root / "project" / "model"
+                self.run_script(module, root, "Default", link)
+                cpu = link.resolve(strict=True)
+                self.run_script(module, root, "CUDA", link)
+                gpu = link.resolve(strict=True)
+                self.assertNotEqual(cpu, gpu)
+                self.run_script(module, root, "OpenVINO", link)
+                self.assertEqual(link.resolve(strict=True), cpu)
+                self.assertTrue(module.is_complete_model(gpu))
+                self.assertEqual(len(self.downloads), 2)
+
     def test_existing_ordinary_link_destination_is_protected(self):
         for filename in SCRIPTS:
             with self.subTest(script=filename), tempfile.TemporaryDirectory() as temporary:
@@ -95,10 +115,18 @@ class LocalAIDownloadTests(unittest.TestCase):
         raise StopIteration(parsed)
 
     def test_all_setup_scripts_accept_the_same_provider_parameters(self):
-        scripts = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_instruct_onnx.py", "export_onnx_qa_model.py", "download_knowledge_compression_model.py")
+        scripts = (
+            *GENAI_SCRIPTS,
+            "export_onnx_qa_model.py",
+            "download_embedding_model.py",
+            "download_bge_reranker_model.py",
+            "download_context_selection_model.py",
+            "download_knowledge_compression_model.py",
+            "download_text_classification_model.py",
+        )
         for filename in scripts:
             module = self.load_script(filename)
-            for provider, expected in (("Default", "cpu"), ("CUDA", "cuda"), ("DirectML", "directml")):
+            for provider, expected in (("Default", "cpu"), ("CUDA", "cuda"), ("DirectML", "directml"), ("OpenVINO", "openvino")):
                 with self.subTest(script=filename, provider=provider):
                     with patch.object(sys, "argv", ["bootstrap", "--provider", provider]):
                         with patch.object(argparse.ArgumentParser, "parse_args", autospec=True, side_effect=self.parse_then_stop):

@@ -27,6 +27,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         private readonly SynchronizationContext _uiContext;
         private bool _isSelected;
+        private bool _isSearchResult;
         private bool _isConnectionTargetBlocked;
         private bool _isReference;
         private bool _isRuntimeFocused;
@@ -188,6 +189,18 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         }
 
         public bool ElementSelected => IsSelected;
+
+        public bool IsSearchResult
+        {
+            get => _isSearchResult;
+            set
+            {
+                if (_isSearchResult == value)
+                    return;
+                _isSearchResult = value;
+                OnPropertyChanged();
+            }
+        }
 
         public bool IsSelected
         {

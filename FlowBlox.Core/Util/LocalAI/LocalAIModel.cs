@@ -12,5 +12,6 @@ public enum LocalAIModel
     Qwen3LargeInstruct,
     ContextCompression,
     ContextSelection,
-    ContextSelectionBgeM3
+    ContextSelectionBgeM3,
+    TextClassification
 }

@@ -332,6 +332,7 @@ namespace FlowBlox.AppWindow
             itmRecentProjects.Enabled = !isRuntimeActive && itmRecentProjects.DropDownItems.Count > 0;
             itmCloseProject.Enabled = isProjectActive && !isRuntimeActive;
             itmUserFields.Enabled = isProjectActive;
+            itmFindProjectPanel.Enabled = isProjectActive;
             itmManageInputFiles.Enabled = isProjectActive;
 
             itmEditProject.Enabled = isProjectActive && (!isRuntimeActive);

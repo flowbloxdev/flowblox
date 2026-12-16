@@ -13,18 +13,28 @@ namespace FlowBlox.UICore.Utilities
     {
         public class Item
         {
-            public Item(string display, object? value, string? group, UIIconDefinition groupIcon = default)
+            public Item(
+                string display,
+                object? value,
+                string? group,
+                UIIconDefinition groupIcon = default,
+                UIIconDefinition icon = default,
+                string? toolTip = null)
             {
                 Display = display;
                 Value = value;
                 Group = group;
                 GroupIcon = groupIcon;
+                Icon = icon;
+                ToolTip = toolTip;
             }
 
             public string Display { get; }
             public object? Value { get; }
             public string? Group { get; }
             public UIIconDefinition GroupIcon { get; }
+            public UIIconDefinition Icon { get; }
+            public string? ToolTip { get; }
         }
 
         public static ContextMenu CreateMenu(SelectionDropDownControl control, IReadOnlyList<Item> items)
@@ -65,6 +75,18 @@ namespace FlowBlox.UICore.Utilities
                     Padding = new Thickness(4, 2, 4, 2),
                     IsChecked = Equals(control.SelectedValue, item.Value)
                 };
+                choice.ToolTip = item.ToolTip;
+                if (!choice.IsChecked && item.Icon.TryCreateSKImage(out var itemIcon))
+                {
+                    // The shared SVG utility owns and caches the image.
+                    choice.Icon = new Image
+                    {
+                        Source = SkiaWpfImageHelper.ConvertToImageSource(itemIcon),
+                        Width = 16,
+                        Height = 16,
+                        SnapsToDevicePixels = true
+                    };
+                }
                 choice.Click += (_, args) =>
                 {
                     control.SetCurrentValue(SelectionDropDownControl.SelectedValueProperty, item.Value);

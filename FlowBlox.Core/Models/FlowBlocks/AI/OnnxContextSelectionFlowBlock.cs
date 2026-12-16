@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.LocalAI.Master;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using FlowBlox.Core.Attributes;
@@ -19,9 +20,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI;
 [Display(Name = "OnnxContextSelectionFlowBlock_DisplayName", Description = "OnnxContextSelectionFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
 public sealed class OnnxContextSelectionFlowBlock : BaseSingleResultFlowBlock
 {
-    private OnnxContextSelector? _selector;
-    private static readonly FlowBloxRuntimeModelCache<OnnxContextSelector> ModelCache = new();
-    private string? _resolvedModelFolder;
 
     [Required]
     [Display(Name = "OnnxContextSelectionFlowBlock_ModelFolder", ResourceType = typeof(FlowBloxTexts), Order = 0)]
@@ -75,22 +73,6 @@ public sealed class OnnxContextSelectionFlowBlock : BaseSingleResultFlowBlock
         return [.. base.GetDisplayableProperties(), nameof(ModelFolder)];
     }
 
-    private void EnsureModelInitialized(BaseRuntime runtime)
-    {
-        var folder = this.Resolve(block => block.ModelFolder, required: true);
-        try
-        {
-            FlowBloxOnnxRuntimeLoader.Instance.EnsureLoaded(AiExecutionProvider, runtime);
-            _selector = ModelCache.Open(runtime, folder, () => new OnnxContextSelector(folder, AiExecutionProvider), out var alreadyOpen);
-            _resolvedModelFolder = folder;
-            if (!alreadyOpen)
-                runtime.Report($"Loaded ONNX context selector for this runtime: {folder}");
-        }
-        catch (Exception exception)
-        {
-            throw new ExecutionEnvironmentPrerequisiteException("ONNX context selection", typeof(OnnxContextSelectionFlowBlock), folder, exception);
-        }
-    }
 
     public override bool Execute(BaseRuntime runtime, object data)
     {
@@ -121,16 +103,17 @@ public sealed class OnnxContextSelectionFlowBlock : BaseSingleResultFlowBlock
                     return;
                 }
 
-                ContextSelectionResult selection;
-                using (ModelCache.Enter(runtime))
+                var selection = OnnxInferenceClient.Invoke(runtime, new OnnxInferenceRequest
                 {
-                    EnsureModelInitialized(runtime);
-                    selection = _selector!.Select(
-                        context,
-                        this.Resolve(block => block.Prompt, required: true),
-                        options,
-                        runtime.GetCancellationToken());
-                }
+                    ModelKind = OnnxModelKind.ContextSelection,
+                    Operation = OnnxOperation.SelectContext,
+                    Source = Name,
+                    ModelFolder = this.Resolve(block => block.ModelFolder, required: true),
+                    Provider = AiExecutionProvider,
+                    Text = context,
+                    Prompt = this.Resolve(block => block.Prompt, required: true),
+                    Selection = options
+                }).Selection ?? throw new InvalidDataException("The ONNX master returned no context selection.");
                 runtime.Report($"ONNX context selection: {context.Length} -> {selection.Text.Length} characters; "
                     + $"{selection.PassingCandidateCount}/{selection.CandidateCount} windows passed the score filter "
                     + $"with {selection.EvaluatedWindowCount} model evaluations and {selection.CandidateCount - selection.EvaluatedWindowCount} reused scores "
@@ -151,14 +134,6 @@ public sealed class OnnxContextSelectionFlowBlock : BaseSingleResultFlowBlock
         });
     }
 
-    public override void RuntimeFinished(BaseRuntime runtime)
-    {
-        if (_resolvedModelFolder != null)
-            ModelCache.Close(runtime, _resolvedModelFolder);
-        _selector = null;
-        _resolvedModelFolder = null;
-        base.RuntimeFinished(runtime);
-    }
 
     public enum SelectionNotifications
     {

@@ -63,4 +63,7 @@
   <data name="ContextSelectionBgeM3Title" xml:space="preserve"><value>BGE Reranker v2 M3</value></data>
   <data name="ContextSelectionBgeM3Description" xml:space="preserve"><value>Mehrsprachiger Cross-Encoder für die Auswahl relevanter Originalabschnitte. Generiert keine Antworten oder Zusammenfassungen.</value></data>
   <data name="ContextSelectionBgeM3Details" xml:space="preserve"><value>Gewichte: ca. 571 MB CPU INT8 oder 1,14 GB portables FP16 für GPU. Feste Revision und SHA-256-Prüfung. Python-Standardbibliothek; Download bei der nächsten Ausführung.</value></data>
+  <data name="TextClassificationTitle" xml:space="preserve"><value>Mehrsprachige MiniLMv2-Klassifikation</value></data>
+  <data name="TextClassificationDescription" xml:space="preserve"><value>Bewertet konfigurierbare Kategoriehypothesen, ohne Text zu generieren. Sechs Transformer-Schichten; verwendet den globalen ONNX-Provider.</value></data>
+  <data name="TextClassificationDetails" xml:space="preserve"><value>Gewichte: etwa 107 MB CPU INT8 oder 428 MB portables FP32 für CUDA, DirectML und OpenVINO. Feste Revisionen und SHA-256-Prüfung. Python-Standardbibliothek; lädt die gewählte Variante bei der nächsten Ausführung und verknüpft den Projekt-Modellordner mit dem globalen Cache. Keine GenAI-Runtime erforderlich.</value></data>
 </root>

@@ -8,25 +8,16 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using FlowBlox.Core.Attributes;
+using FlowBlox.Core.Util.Resources;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class NotificationOverrideItem
-    {
-        public Type EnumType { get; set; }
-        public Enum EnumValue { get; set; }
-        public string EnumDisplayName { get; set; }
-        public NotificationType SelectedNotificationType { get; set; }
-    }
-
     public class ManageNotificationOverridesViewModel
     {
         private readonly BaseFlowBlock _flowBlock;
         private readonly Window _ownerWindow;
 
         public ObservableCollection<NotificationOverrideItem> Items { get; }
-
-        public ObservableCollection<NotificationType> NotificationTypes { get; }
 
         public ICommand SaveCommand { get; }
         public ICommand CancelCommand { get; }
@@ -39,7 +30,6 @@ namespace FlowBlox.UICore.ViewModels
             ResetCommand = new RelayCommand(Reset);
 
             Items = new ObservableCollection<NotificationOverrideItem>();
-            NotificationTypes = new ObservableCollection<NotificationType>();
         }
 
         public ManageNotificationOverridesViewModel(BaseFlowBlock flowBlock, Window ownerWindow) : this()
@@ -48,12 +38,6 @@ namespace FlowBlox.UICore.ViewModels
             _ownerWindow = ownerWindow;
 
             LoadItems();
-            LoadNotificationTypes();
-        }
-
-        private void LoadNotificationTypes()
-        {
-            this.NotificationTypes.AddRange(Enum.GetValues(typeof(NotificationType)).Cast<NotificationType>());
         }
 
         private void LoadItems()
@@ -62,16 +46,9 @@ namespace FlowBlox.UICore.ViewModels
             {
                 foreach (Enum enumValue in Enum.GetValues(enumType))
                 {
-                    var displayName = enumValue.GetDisplayName();
                     var currentType = _flowBlock.GetCurrentNotificationType(enumValue);
-
-                    Items.Add(new NotificationOverrideItem
-                    {
-                        EnumType = enumType,
-                        EnumValue = enumValue,
-                        EnumDisplayName = displayName,
-                        SelectedNotificationType = currentType
-                    });
+                    var defaultType = _flowBlock.GetDefaultNotificationType(enumValue);
+                    Items.Add(new NotificationOverrideItem(enumValue, defaultType, currentType));
                 }
             }
         }
@@ -96,7 +73,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             var confirmed = await MessageBoxHelper.ShowQuestionAsync(
                 _ownerWindow as MetroWindow,
-                ManageNotificationsWindow.ResetConfirmation_Message);
+                FlowBloxResourceUtil.GetLocalizedString("ResetConfirmation_Message", typeof(ManageNotificationsWindow)));
 
             if (confirmed != true)
                 return;

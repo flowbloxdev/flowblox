@@ -40,6 +40,7 @@ namespace FlowBlox.UICore.Views
             InitializeComponent();
             ViewModel = new ProjectPanelWpfViewModel();
             DataContext = ViewModel;
+            InitializeSearch();
             ViewModel.PropertyChanged += ViewModel_ConnectionStateChanged;
             ProjectCanvas.LostMouseCapture += ProjectCanvas_LostMouseCapture;
             CanvasScrollViewer.ScrollChanged += CanvasScrollViewer_ScrollChanged;
@@ -149,6 +150,11 @@ namespace FlowBlox.UICore.Views
 
         public bool ExecuteEscapeShortcut()
         {
+            if (Search.IsOpen)
+            {
+                Search.Close();
+                return true;
+            }
             if (_isConnectingNodes)
             {
                 EndConnectionPreview();

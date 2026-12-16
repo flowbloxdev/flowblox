@@ -10992,6 +10992,16 @@ Local working - Project Space: {1}
   <data name="Portable_OnnxUnavailable" xml:space="preserve">
     <value>ONNX functionality is unavailable in the portable edition. Use the installed FlowBlox edition for local ONNX features.</value>
   </data>
+  <data name="OnnxTextClassificationFlowBlock_DisplayName" xml:space="preserve"><value>ONNX text classification</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Description" xml:space="preserve"><value>Classifies text using configurable NLI hypotheses and the global ONNX execution provider without generating text.</value></data>
+  <data name="OnnxTextClassificationFlowBlock_ModelFolder" xml:space="preserve"><value>Model folder</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="OnnxTextClassificationFlowBlock_Categories_Tooltip" xml:space="preserve"><value>JSON object mapping at least two output labels to full hypothesis sentences. Example: {"positive":"This text expresses a positive opinion.","negative":"This text expresses a negative opinion."}. The label with the highest entailment score wins; ties use the first label. Requires an NLI model whose config.json identifies entailment in id2label.</value></data>
+  <data name="OnnxTextClassificationFlowBlock_MaximumTokens" xml:space="preserve"><value>Maximum input tokens</value></data>
+  <data name="OnnxTextClassificationFlowBlock_MaximumTokens_Tooltip" xml:space="preserve"><value>Total token budget for text, hypothesis and special tokens, limited by the model window. Oversized input fails explicitly instead of silently truncating the question.</value></data>
+  <data name="OnnxGenAIFlowBlock_PreloadModel" xml:space="preserve"><value>Preload model</value></data>
+  <data name="OnnxGenAIFlowBlock_PreloadModel_Tooltip" xml:space="preserve"><value>Load the model when the runtime starts. Disable to load it only when this block actually executes, for example in optional calculation branches.</value></data>
 </root>
 
 

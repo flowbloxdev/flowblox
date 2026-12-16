@@ -16,6 +16,11 @@ namespace FlowBlox.Core.Constants
         public const string AIOnnxGenAIModelRootDirectory = "AI.Onnx.GenAI.ModelRootDirectory";
         public const string AIOnnxProviderInitialized = "AI.Onnx.ProviderInitialized";
         public const string AIOnnxProvider = "AI.Onnx.Provider";
+        public const string AIOnnxMaxResidentModels = "AI.Onnx.MaxResidentModels";
+        public const string AIOnnxCpuPrefillChunkSize = "AI.Onnx.CpuPrefillChunkSize";
+        public const string AIOnnxDirectMlPrefillChunkSize = "AI.Onnx.DirectMlPrefillChunkSize";
+        public const string AIOnnxCudaPrefillChunkSize = "AI.Onnx.CudaPrefillChunkSize";
+        public const string AIOnnxOpenVinoPrefillChunkSize = "AI.Onnx.OpenVinoPrefillChunkSize";
         public const string AIOnnxQAModelRootDirectory = "AI.Onnx.QA.ModelRootDirectory";
 
         public const string AccountLicenseToken = "Account.LicenseToken";

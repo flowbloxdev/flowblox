@@ -16,8 +16,14 @@ namespace FlowBlox.UICore.Utilities
     {
         public sealed class Item : SelectionDropDown.Item
         {
-            public Item(string display, Enum? value, string? group, UIIconDefinition groupIcon = default)
-                : base(display, value, group, groupIcon)
+            public Item(
+                string display,
+                Enum? value,
+                string? group,
+                UIIconDefinition groupIcon = default,
+                UIIconDefinition icon = default,
+                string? toolTip = null)
+                : base(display, value, group, groupIcon, icon, toolTip)
             {
             }
         }

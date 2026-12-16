@@ -69,9 +69,9 @@ def parse_args():
     parser.add_argument(
         "--provider",
         type=normalize_provider,
-        choices=("cpu", "cuda", "directml"),
+        choices=("cpu", "cuda", "directml", "openvino"),
         default="cpu",
-        help="Intended runtime provider (Default/CPU, CUDA, DirectML). Export is portable; GPU runtimes are managed by FlowBlox.",
+        help="Intended runtime provider. The same portable ONNX export is used for every provider.",
     )
     parser.add_argument(
         "--model-id",

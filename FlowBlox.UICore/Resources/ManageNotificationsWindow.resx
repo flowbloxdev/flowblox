@@ -149,4 +149,8 @@
   <value>Do you really want to reset all custom notification settings for this flow block?</value>
 </data>
 
+  <data name="GridColumn_DefaultNotificationType" xml:space="preserve"><value>Default</value></data>
+  <data name="Choice_Default" xml:space="preserve"><value>{0} (default)</value></data>
+  <data name="State_Default" xml:space="preserve"><value>Default value: {0}</value></data>
+  <data name="State_Overridden" xml:space="preserve"><value>Overridden - default value: {0}</value></data>
 </root>

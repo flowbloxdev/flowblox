@@ -70,17 +70,6 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Save ähnelt.
-        /// </summary>
-        public static string Button_Save
-        {
-            get
-            {
-                return ResourceManager.GetString("Button_Save", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Back ähnelt.
         /// </summary>
         public static string Button_Back
@@ -103,6 +92,28 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Save ähnelt.
+        /// </summary>
+        public static string Button_Save
+        {
+            get
+            {
+                return ResourceManager.GetString("Button_Save", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} (default) ähnelt.
+        /// </summary>
+        public static string Choice_Default
+        {
+            get
+            {
+                return ResourceManager.GetString("Choice_Default", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Manage ähnelt.
         /// </summary>
         public static string Description
@@ -113,6 +124,17 @@ namespace FlowBlox.UICore.Resources
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Default ähnelt.
+        /// </summary>
+        public static string GridColumn_DefaultNotificationType
+        {
+            get
+            {
+                return ResourceManager.GetString("GridColumn_DefaultNotificationType", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Message ähnelt.
         /// </summary>
@@ -157,6 +179,28 @@ namespace FlowBlox.UICore.Resources
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Default value: {0} ähnelt.
+        /// </summary>
+        public static string State_Default
+        {
+            get
+            {
+                return ResourceManager.GetString("State_Default", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Overridden - default value: {0} ähnelt.
+        /// </summary>
+        public static string State_Overridden
+        {
+            get
+            {
+                return ResourceManager.GetString("State_Overridden", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Manage notifications ähnelt.
         /// </summary>

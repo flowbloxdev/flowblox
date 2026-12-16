@@ -157,6 +157,12 @@
     <value>Iterationskontext</value>
   </data>
   <data name="Toolbar_ConnectIterationContext_Tooltip" xml:space="preserve">
-    <value>Iterationskontext verbinden: vom Block, der den Kontext ben?tigt, zu einem verf?gbaren vorgelagerten Block ziehen. Unzul?ssige Ziele werden abgeblendet.</value>
+    <value>Iterationskontext verbinden: vom Block, der den Kontext benötigt, zu einem verfügbaren vorgelagerten Block ziehen. Unzulässige Ziele werden abgeblendet.</value>
   </data>
+  <data name="Search_Query" xml:space="preserve"><value>Angezeigte Werte im Projekt durchsuchen (Strg+F)</value></data>
+  <data name="Search_Find" xml:space="preserve"><value>Suchen</value></data>
+  <data name="Search_Previous" xml:space="preserve"><value>Vorheriger Treffer (Umschalt+Enter)</value></data>
+  <data name="Search_Next" xml:space="preserve"><value>Nächster Treffer (Enter)</value></data>
+  <data name="Search_Close" xml:space="preserve"><value>Suche schließen (Esc)</value></data>
+  <data name="Search_ResultCount" xml:space="preserve"><value>{0} / {1}</value></data>
 </root>

@@ -123,6 +123,25 @@
                 </Style.Triggers>
             </Style>
 
+            <Style x:Key="ProjectPanel.SearchButton" TargetType="{x:Type Button}"
+                   BasedOn="{StaticResource ProjectPanel.LegendButton}">
+                <Setter Property="Foreground" Value="#E3EDF0" />
+                <Setter Property="Padding" Value="7,2" />
+                <Setter Property="Margin" Value="2,0" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#303D46" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#60818D" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#354750" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <Style x:Key="ProjectPanel.ToolbarToggleButton" TargetType="{x:Type ToggleButton}">
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="#E3EDF0"/>
@@ -267,6 +286,10 @@
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsReference}" Value="True">
                         <Setter Property="BorderBrush" Value="#B09AD8"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsSearchResult}" Value="True">
+                        <Setter Property="BorderBrush" Value="#DAA520"/>
                         <Setter Property="BorderThickness" Value="2"/>
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsRuntimeFocused}" Value="True">
@@ -731,6 +754,9 @@
                                                                                 <DataTrigger Binding="{Binding Kind}" Value="header">
                                                                                     <Setter Property="Background" Value="#3A505E"/>
                                                                                 </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsCurrentSearchResult}" Value="True">
+                                                                                    <Setter Property="Background" Value="#735A25"/>
+                                                                                </DataTrigger>
                                                                             </Style.Triggers>
                                                                         </Style>
                                                                     </Grid.Style>
@@ -759,7 +785,7 @@
                                                                             </Style>
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
-                                                                    <TextBlock Grid.Column="2" Text="{Binding Value}" Foreground="#FFFFFF" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                                    <projectPanelViews:SearchHighlightTextBlock Grid.Column="2" Value="{Binding Value}" SearchTerm="{Binding SearchTerm}" Foreground="#FFFFFF" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                                 </Grid>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
@@ -899,6 +925,66 @@
             </Grid>
         </ScrollViewer>
 
+        <Border x:Name="SearchBar" Grid.Row="2" Panel.ZIndex="10" VerticalAlignment="Top"
+                Margin="20,12,20,0" MaxWidth="520" Padding="8,6" CornerRadius="10"
+                Background="#252F38" BorderThickness="1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="BorderBrush" Value="#45606B" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="#89B9C8" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchQuery" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                         MinWidth="80" Padding="6,2" Background="Transparent" Foreground="#E3EDF0"
+                         BorderThickness="0" CaretBrush="#E3EDF0"
+                         Cursor="/FlowBlox.UICore;component/Resources/Images/SearchIBeam.cur" ForceCursor="True"
+                         ToolTip="{x:Static resources:ProjectPanel.Search_Query}" AutomationProperties.Name="{x:Static resources:ProjectPanel.Search_Query}">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                                              Focusable="False" />
+                            </Border>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <Button Grid.Column="1" Command="{Binding SearchCommand}" Style="{StaticResource ProjectPanel.SearchButton}"
+                        ToolTip="{x:Static resources:ProjectPanel.Search_Find}" AutomationProperties.Name="{x:Static resources:ProjectPanel.Search_Find}">
+                    <iconPacks:PackIconMaterial Kind="Magnify" Width="16" Height="16" />
+                </Button>
+                <Button Grid.Column="2" Command="{Binding PreviousCommand}" Style="{StaticResource ProjectPanel.SearchButton}"
+                        ToolTip="{x:Static resources:ProjectPanel.Search_Previous}" AutomationProperties.Name="{x:Static resources:ProjectPanel.Search_Previous}">
+                    <iconPacks:PackIconMaterial Kind="ChevronLeft" Width="16" Height="16" />
+                </Button>
+                <Button Grid.Column="3" Command="{Binding NextCommand}" Style="{StaticResource ProjectPanel.SearchButton}"
+                        ToolTip="{x:Static resources:ProjectPanel.Search_Next}" AutomationProperties.Name="{x:Static resources:ProjectPanel.Search_Next}">
+                    <iconPacks:PackIconMaterial Kind="ChevronRight" Width="16" Height="16" />
+                </Button>
+                <TextBlock Grid.Column="4" Text="{Binding ResultText}" Foreground="#BCCDD4" VerticalAlignment="Center" Margin="8,0" />
+                <Button Grid.Column="5" Command="{Binding CloseCommand}" Style="{StaticResource ProjectPanel.SearchButton}"
+                        ToolTip="{x:Static resources:ProjectPanel.Search_Close}" AutomationProperties.Name="{x:Static resources:ProjectPanel.Search_Close}">
+                    <iconPacks:PackIconMaterial Kind="Close" Width="16" Height="16" />
+                </Button>
+            </Grid>
+        </Border>
         <Border Grid.Row="3" Background="{StaticResource ProjectPanel.ChromeSurface}"
                 BorderBrush="#45606B" BorderThickness="0,1,0,0"
                 UseLayoutRounding="True" SnapsToDevicePixels="True" ToolTip="{Binding SaveStateDetails}">

@@ -521,4 +521,8 @@
     <value>Resources\text-box-minus-outline.svg;System.Byte[], mscorlib</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/text-box-minus-outline/ (Apache-2.0).</comment>
   </data>
+  <data name="tag_text_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\tag-text-outline.svg;System.Byte[], mscorlib</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/tag-text-outline/ (Apache-2.0).</comment>
+  </data>
 </root>

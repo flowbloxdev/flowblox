@@ -290,12 +290,10 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 var request = BuildRunnerRequest(runtime);
 
-                using (var modelChannel = new FlowBlox.Core.Models.FlowBlocks.AI.OnnxModelLoadChannel(runtime))
-                {
-                    request.ParentModelPipeName = modelChannel.PipeName;
-                    WriteJson(requestFile, request);
-                    _ = StartRunnerHost(cmd, requestFile, responseFile, runtime, modelChannel);
-                }
+                var onnxMaster = FlowBlox.Core.Util.LocalAI.Master.OnnxInferenceClient.GetConnection(runtime);
+                request.OnnxMasterEndpoint = onnxMaster.Endpoint;
+                WriteJson(requestFile, request);
+                _ = StartRunnerHost(cmd, requestFile, responseFile, runtime, onnxMaster.AccessToken);
 
                 if (!File.Exists(responseFile))
                     throw new InvalidOperationException($"RunnerHost did not create a response file: {responseFile}");
@@ -406,7 +404,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
             string requestFile,
             string responseFile,
             BaseRuntime runtime,
-            FlowBlox.Core.Models.FlowBlocks.AI.OnnxModelLoadChannel modelChannel)
+            string onnxMasterRegistration)
         {
             var psi = new ProcessStartInfo
             {
@@ -416,9 +414,9 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 CreateNoWindow = true
             };
 
+            psi.Environment[Runner.Contracts.RunnerRequest.OnnxMasterRegistrationVariable] = onnxMasterRegistration;
             using var proc = Process.Start(psi)
                 ?? throw new InvalidOperationException("The child RunnerHost could not be started.");
-            modelChannel.BindChildProcess(proc.Id);
             using var cancellation = runtime.GetCancellationToken().Register(() => RequestRunnerShutdown(runtime, proc));
             proc.WaitForExit();
             return proc.ExitCode;

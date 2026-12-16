@@ -138,6 +138,67 @@ namespace FlowBloxTest.FlowBlocks.CollectionOperations
         }
 
         [TestMethod]
+        [DataRow(0)]
+        [DataRow(1)]
+        [DataRow(8)]
+        public void ChainedJoinsAtTheSameIterationEndWaitForAllBranchesAndKeepGroupsSeparate(int intermediateCount)
+        {
+            var project = FlowBloxProjectManager.Instance.ActiveProject;
+            var start = CreateFlowBlock<StartFlowBlock>();
+            var configuration = CreateSource(start, ["one"], ["two"]);
+            var firstSource = CreateSource(configuration, ["alpha"], ["beta"]);
+            var first = CreateFlowBlock<JoinCollectorFlowBlock>(firstSource);
+            first.AssociatedIterationContext = configuration;
+            first.Separator = " ";
+            first.JoinedParameters.Add(firstSource.ResultFields.Single());
+            var secondSource = CreateSource(configuration, ["gamma"]);
+            var second = CreateFlowBlock<JoinCollectorFlowBlock>(secondSource);
+            second.AssociatedIterationContext = configuration;
+            second.Separator = " ";
+            second.JoinedParameters.Add(secondSource.ResultFields.Single());
+            var firstJoin = CreateFlowBlock<JoinFlowBlock>(first);
+            firstJoin.ReferencedFlowBlocks.Add(second);
+            firstJoin.Separator = " / ";
+            firstJoin.JoinedParameters.Add(first.ResultField);
+            firstJoin.JoinedParameters.Add(second.ResultField);
+            BaseSingleResultFlowBlock continuation = firstJoin;
+            for (var index = 0; index < intermediateCount; index++)
+            {
+                var intermediate = CreateFlowBlock<FormatFlowBlock>(continuation);
+                intermediate.FormatExpression = continuation.ResultField.FullyQualifiedName;
+                Assert.IsNull(intermediate.IterationContext);
+                continuation = intermediate;
+            }
+            var thirdSource = CreateSource(configuration, ["delta"], ["epsilon"]);
+            var third = CreateFlowBlock<JoinCollectorFlowBlock>(thirdSource);
+            third.AssociatedIterationContext = configuration;
+            third.Separator = " ";
+            third.JoinedParameters.Add(thirdSource.ResultFields.Single());
+            var finalJoin = CreateFlowBlock<JoinFlowBlock>(continuation);
+            finalJoin.ReferencedFlowBlocks.Add(third);
+            finalJoin.Separator = " / ";
+            finalJoin.JoinedParameters.Add(continuation.ResultField);
+            finalJoin.JoinedParameters.Add(third.ResultField);
+            var format = CreateFlowBlock<FormatFlowBlock>(finalJoin);
+            format.FormatExpression = configuration.ResultFields.Single().FullyQualifiedName
+                + ": " + finalJoin.ResultField.FullyQualifiedName;
+            var collected = CreateFlowBlock<JoinCollectorFlowBlock>(format);
+            collected.AssociatedIterationContext = start;
+            collected.Separator = ";";
+            collected.JoinedParameters.Add(format.ResultField);
+
+            var execution = CreateRuntimeExecuteAndCaptureInvocationOrder(project);
+
+            Assert.AreSame(configuration, firstJoin.IterationContext);
+            Assert.AreSame(configuration, finalJoin.IterationContext);
+            Assert.AreEqual(
+                "one: alpha beta / gamma / delta epsilon;two: alpha beta / gamma / delta epsilon",
+                collected.ResultField.StringValue);
+            Assert.HasCount(2, execution.InvocationOrder.Where(name => name == finalJoin.Name).ToList());
+            Assert.HasCount(2, execution.InvocationOrder.Where(name => name == format.Name).ToList());
+        }
+
+        [TestMethod]
         public void JoinCollector_SharedIterationEndKeepsConsecutiveOuterGroupsSeparate()
         {
             var project = FlowBloxProjectManager.Instance.ActiveProject;

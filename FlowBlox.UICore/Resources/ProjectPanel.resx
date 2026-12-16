@@ -158,4 +158,10 @@
   <data name="Toolbar_ConnectIterationContext_Tooltip" xml:space="preserve">
     <value>Link an iteration context: drag from the block that needs the context to an available upstream block. Unavailable targets are dimmed.</value>
   </data>
+  <data name="Search_Query" xml:space="preserve"><value>Search displayed values in the project (Ctrl+F)</value></data>
+  <data name="Search_Find" xml:space="preserve"><value>Find</value></data>
+  <data name="Search_Previous" xml:space="preserve"><value>Previous result (Shift+Enter)</value></data>
+  <data name="Search_Next" xml:space="preserve"><value>Next result (Enter)</value></data>
+  <data name="Search_Close" xml:space="preserve"><value>Close search (Esc)</value></data>
+  <data name="Search_ResultCount" xml:space="preserve"><value>{0} / {1}</value></data>
 </root>
