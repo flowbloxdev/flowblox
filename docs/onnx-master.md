@@ -25,7 +25,7 @@ The existing model download scripts still provision weights and tokenizer files.
 - A request reuses the resident instance for the same model kind, execution provider, resolved
   model directory and package metadata. Directory aliases such as junctions are resolved before
   lookup. Each GenAI request still uses a fresh generator.
-- `AI.Onnx.MaxResidentModels` applies to the whole execution tree. It defaults to `1`. Higher
+- `AI.Onnx.MaxResidentModels` applies to the whole execution tree. It defaults to `2`. Higher
   values keep more models loaded, and `0` means unlimited. At capacity, the master disposes
   the least recently used model before loading another. This is a count, not a memory budget.
 - Inference runs one request at a time regardless of the residency limit. Finishing a child

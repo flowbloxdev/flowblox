@@ -326,26 +326,49 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 if (!response.Success)
                 {
-                    var failureMessage = !string.IsNullOrWhiteSpace(response.AbortMessage)
-                        ? response.AbortMessage
-                        : !string.IsNullOrWhiteSpace(response.ErrorMessage)
-                            ? response.ErrorMessage
-                            : $"Execution failed (ExitCode={response.ExitCode}).";
-                    runtime.Report($"{projectContext}: {failureMessage}", FlowBloxLogLevel.Error);
-                    foreach (var error in new[] { response.ErrorMessage, response.AbortMessage, response.Exception, response.AbortException }
-                        .Where(message => !string.IsNullOrWhiteSpace(message))
-                        .Where(message => !string.Equals(message, failureMessage, StringComparison.Ordinal))
-                        .Distinct(StringComparer.Ordinal))
-                        runtime.Report($"{projectContext}: {error}", FlowBloxLogLevel.Error);
-
-                    runtime.CancelExecution(
-                        RuntimeCancellationKind.Unknown,
-                        failureMessage);
+                    ReportChildFailure(runtime, projectContext, response);
                     return;
                 }
 
                 GenerateResult(runtime, responseJson);
             });
+        }
+
+        internal static void ReportChildFailure(
+            BaseRuntime runtime,
+            string projectContext,
+            Runner.Contracts.RunnerResponse response)
+        {
+            var failureMessage = !string.IsNullOrWhiteSpace(response.AbortMessage)
+                ? response.AbortMessage
+                : !string.IsNullOrWhiteSpace(response.ErrorMessage)
+                    ? response.ErrorMessage
+                    : $"Execution failed (ExitCode={response.ExitCode}).";
+
+            // Keep the first abort message and its exception together, even when it has no exception.
+            // Use the runner-level exception only when no abort diagnostic was recorded.
+            var exceptionDetails = response.AbortException;
+            
+            if (string.IsNullOrWhiteSpace(response.AbortMessage) && string.IsNullOrWhiteSpace(exceptionDetails))
+                exceptionDetails = response.Exception;
+
+            ChildProjectExecutionException? exception = null;
+            
+            if (!string.IsNullOrWhiteSpace(exceptionDetails))
+                exception = new ChildProjectExecutionException(failureMessage, exceptionDetails);
+
+            // Attach the exception to the first error so each parent can forward it once.
+            runtime.Report($"{projectContext}: {failureMessage}", FlowBloxLogLevel.Error, exception);
+
+            // Log each distinct child error detail that the first report did not include.
+            foreach (var error in new[] { response.ErrorMessage, response.AbortMessage, response.Exception, response.AbortException }
+                .Where(message => !string.IsNullOrWhiteSpace(message))
+                .Where(message => !string.Equals(message, failureMessage, StringComparison.Ordinal))
+                .Where(message => !string.Equals(message, exceptionDetails, StringComparison.Ordinal))
+                .Distinct(StringComparer.Ordinal))
+                runtime.Report($"{projectContext}: {error}", FlowBloxLogLevel.Error);
+
+            runtime.CancelExecution(RuntimeCancellationKind.Unknown, failureMessage);
         }
 
         private static string CreateWorkingDirectory()

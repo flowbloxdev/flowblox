@@ -39,7 +39,9 @@ internal static class OnnxInferenceClient
             if (Connections.TryGetValue(runtime, out var existing))
                 return existing;
             var configured = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxMaxResidentModels)?.Value;
-            var maximum = int.TryParse(configured, out var value) && value >= 0 ? value : 1;
+            var maximum = int.TryParse(configured, out var value) && value >= 0
+                ? value
+                : FlowBloxOptions.DefaultOnnxMaxResidentModels;
             var server = new OnnxMasterServer(runtime, maximum, backend);
             var connection = new OnnxMasterConnection
             {

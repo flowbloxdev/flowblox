@@ -89,6 +89,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 if (Path.GetFullPath(file).Equals(Path.GetFullPath(ortPath), StringComparison.OrdinalIgnoreCase))
                     continue;
 
+                // ONNX Runtime initializes the OpenVINO provider when a session requests it.
+                // Loading this DLL directly before provider initialization can crash the process.
+                if (Path.GetFileName(file).Equals("onnxruntime_providers_openvino.dll", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
                 try
                 {
                     NativeLibrary.Load(file);

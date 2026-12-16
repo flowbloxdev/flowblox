@@ -115,14 +115,14 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Find in project.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Find in project ähnelt.
         /// </summary>
         internal static string AppWindow_FindProjectPanel {
             get {
                 return ResourceManager.GetString("AppWindow_FindProjectPanel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Open GitHub repository ähnelt.
         /// </summary>

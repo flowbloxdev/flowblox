@@ -8,8 +8,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser
         public ChromeWebBrowser(string serializedSettings): base()
         {
             var settings = DeserializeToSettings<ChromeWebBrowserSettingsDto>(serializedSettings);
-            var driverPath = FindRequiredDriver("chromedriver", "SE_CHROMEDRIVER");
-            var chromeDriverService = ChromeDriverService.CreateDefaultService(Path.GetDirectoryName(driverPath), Path.GetFileName(driverPath));
+            var chromeDriverService = ChromeDriverService.CreateDefaultService();
             chromeDriverService.HideCommandPromptWindow = settings.HideCommandPromptWindow;
 
             var chromeOptions = new ChromeOptions();

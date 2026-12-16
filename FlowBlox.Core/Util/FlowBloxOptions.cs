@@ -15,6 +15,7 @@ namespace FlowBlox.Core.Util
 {
     public class FlowBloxOptions
     {
+        internal const int DefaultOnnxMaxResidentModels = 2;
         internal const int DefaultOnnxPrefillChunkSize = 512;
 
         private static FlowBloxOptions _instance = null;
@@ -90,6 +91,7 @@ namespace FlowBlox.Core.Util
                 new OptionElement("UI.Dashboard.Layout", "", "Dashboard box layout as JSON: shared Height, Widths keyed by technical section name, and HiddenSections.", OptionElement.OptionType.Text) { IsPlaceholderEnabled = false, SystemOption = true },
                 new OptionElement("Projects.SubFlows.MaxProjects", "50", "Maximum number of subflows loaded for a subflow diagram, excluding the root project.", OptionElement.OptionType.Integer),
                 new OptionElement("Projects.SubFlows.MaxDepth", "5", "Maximum dependency depth loaded in a subflow diagram.", OptionElement.OptionType.Integer),
+                new OptionElement(OptionsConstants.ProjectsExcludedFolders, "bak, _bak, backups, _backups, agent_work, temp, _temp", "Folder names excluded with their subfolders from local project lists (including the dashboard) and the search for local working copies of Project Space projects. Separate names with commas, semicolons, or whitespace. Names are matched case-insensitively. Leave empty to include all folder names.", OptionElement.OptionType.Text, "Projects: Excluded folders"),
                 new OptionElement(OptionsConstants.WebServerConfiguration, "", FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_Description"), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("WebServerConfiguration_DisplayName")) { IsPlaceholderEnabled = false, SystemOption = true },
                 new OptionElement("Vault.Values", "", FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_Description", typeof(FlowBloxTexts)), OptionElement.OptionType.Password, FlowBloxResourceUtil.GetLocalizedString("FlowBloxOptions_VaultValues_DisplayName", typeof(FlowBloxTexts))),
                 new OptionElement("Account.LoginData", "", "The encrypted login data for the user account. This option stores the login token securely using encryption.", OptionElement.OptionType.Password),
@@ -158,7 +160,7 @@ namespace FlowBlox.Core.Util
                 new OptionElement("AI.Onnx.DirectMlPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native DirectML GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: DirectML prefill chunk size"),
                 new OptionElement("AI.Onnx.CudaPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native CUDA GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: CUDA prefill chunk size"),
                 new OptionElement("AI.Onnx.OpenVinoPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native OpenVINO GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: OpenVINO prefill chunk size"),
-                new OptionElement("AI.Onnx.MaxResidentModels", "1", "Maximum ONNX model instances retained by the root flow for its entire execution tree. 1 keeps one model; 0 means unlimited. At capacity, the master evicts the least recently used model. Inference is sequential. Changes apply to new masters.", OptionElement.OptionType.Integer, "ONNX: Maximum resident models")
+                new OptionElement("AI.Onnx.MaxResidentModels", DefaultOnnxMaxResidentModels.ToString(CultureInfo.InvariantCulture), "Maximum ONNX model instances retained by the root flow for its entire execution tree. Default: 2. A value of 0 keeps all loaded models. At capacity, the master evicts the least recently used model. Inference is sequential. Changes apply to new masters.", OptionElement.OptionType.Integer, "ONNX: Maximum resident models")
             };
 
             var optionsRegistrations = FlowBloxServiceLocator.Instance.GetServices<IOptionsRegistration>().ToList();
@@ -191,7 +193,7 @@ namespace FlowBlox.Core.Util
 
                     bool hasOptionValue = false;
                     if (OptionCollection.TryGetValue(option.Name, out OptionElement resolvedOption))
-                        hasOptionValue = resolvedOption.HasStoredValue;
+                        hasOptionValue = resolvedOption.HasStoredValue || option.Name == OptionsConstants.ProjectsExcludedFolders;
 
                     if (!hasOptionValue || overwrite)
                         OptionCollection[option.Name] = option;

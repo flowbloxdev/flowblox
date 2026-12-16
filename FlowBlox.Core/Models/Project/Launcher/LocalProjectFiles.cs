@@ -1,5 +1,6 @@
 using System.IO.Enumeration;
-using FlowBlox.Core.Extensions;
+using FlowBlox.Core.Constants;
+using FlowBlox.Core.Util;
 
 namespace FlowBlox.Core.Models.Project.Launcher;
 
@@ -9,6 +10,10 @@ public static class LocalProjectFiles
     {
         if (!Directory.Exists(directory))
             return Array.Empty<string>();
+
+        var excludedFolders = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ProjectsExcludedFolders)
+            .PersistentValue.Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         return new FileSystemEnumerable<string>(
             directory,
@@ -23,7 +28,7 @@ public static class LocalProjectFiles
             ShouldIncludePredicate = (ref FileSystemEntry entry) =>
                 !entry.IsDirectory && entry.FileName.EndsWith(".fbprj", StringComparison.OrdinalIgnoreCase),
             ShouldRecursePredicate = (ref FileSystemEntry entry) =>
-                !entry.FileName.ToString().IsBackupFolder()
+                !excludedFolders.Contains(entry.FileName.ToString())
         };
     }
 }

@@ -163,8 +163,8 @@ on a configured target instance. A provider implementing the interface directly 
 - With no explicit Deno path, yt-dlp remains responsible for runtime/source detection. Its JavaScript-runtime failure diagnostics
   are converted into a setup failure, including for redirects and extractors not recognizable from the original URL.
 - FFmpeg validates its binaries before processing, after checking whether an existing output can be reused.
-- Browser automation uses a local ChromeDriver or geckodriver from PATH, the application directory, or the corresponding
-  `SE_CHROMEDRIVER` or `SE_GECKODRIVER` path. Missing drivers and browser construction failures open the WebBrowser guide.
+- Browser automation uses Selenium's default driver discovery for Chrome and Firefox. Driver resolution and browser
+  startup failures open the WebBrowser guide.
 - ONNX model flow blocks share the **Local AI (ONNX)** Quick Start, which directs users to **Set up local AI** in the
   block properties. Embedding failures link to the vector-store guide.
 - Managed input-file startup commands that directly invoke a missing Python interpreter report the Python Quick Start.

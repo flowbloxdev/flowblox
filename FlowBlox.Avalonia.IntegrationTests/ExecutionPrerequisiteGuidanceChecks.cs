@@ -18,7 +18,6 @@ using FlowBlox.Core.Models.FlowBlocks.IO;
 using FlowBlox.Core.Models.FlowBlocks.Media;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.FlowBlocks.Web;
-using FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser;
 using FlowBlox.Core.Models.FlowBlocks.WebBrowser;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Project.Launcher;
@@ -56,19 +55,10 @@ internal sealed partial class WorkspaceIntegrationChecks
             && onnxBlocks.All(block => quickStarts.Get(block)?.TargetType == typeof(OnnxModelFlowBlock)),
             "All ONNX model blocks share one Local AI Quick Start");
 
-        var chromeFailure = new WebDriverException("Cannot find Chrome binary", new InvalidOperationException("Browser discovery failed"));
-        PrerequisiteTestBrowser.Failure = chromeFailure;
-        try
-        {
-            await CheckBrowserSetupAsync(check, directory, "Chrome binary missing",
-                nameof(PrerequisiteTestBrowser), chromeFailure.GetBaseException().Message);
-        }
-        finally
-        {
-            PrerequisiteTestBrowser.Failure = null;
-        }
-        await CheckMissingDriverAsync(check, directory, "ChromeDriver missing", nameof(ChromeWebBrowser), "SE_CHROMEDRIVER");
-        await CheckMissingDriverAsync(check, directory, "Firefox WebDriver missing", nameof(FirefoxWebBrowser), "SE_GECKODRIVER");
+        await CheckBrowserSetupAsync(check, directory, "Chrome binary missing",
+            new WebDriverException("Cannot find Chrome binary", new InvalidOperationException("Browser discovery failed")));
+        await CheckBrowserSetupAsync(check, directory, "ChromeDriver missing",
+            new NoSuchDriverException("Unable to obtain driver for chrome", new InvalidOperationException("ChromeDriver was not found")));
         await CheckMissingOcrLanguageAsync(check, directory);
 
         var python = CreatePrerequisiteProject("Python setup check");
@@ -168,24 +158,8 @@ internal sealed partial class WorkspaceIntegrationChecks
             () => RunPrerequisiteProjectInDebuggerAsync(project, typeof(PDF2TextFlowBlock), "missing_language.traineddata", check));
     }
 
-    private async Task CheckMissingDriverAsync(
-        Action<bool, string> check, string directory, string scenario, string serviceName, string environmentVariable)
-    {
-        var previousPath = Environment.GetEnvironmentVariable(environmentVariable);
-        var missingPath = Path.Combine(directory, "Absent drivers", environmentVariable + ".exe");
-        try
-        {
-            Environment.SetEnvironmentVariable(environmentVariable, missingPath);
-            await CheckBrowserSetupAsync(check, directory, scenario, serviceName, missingPath);
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable(environmentVariable, previousPath);
-        }
-    }
-
     private async Task CheckBrowserSetupAsync(
-        Action<bool, string> check, string directory, string scenario, string serviceName, string diagnostic)
+        Action<bool, string> check, string directory, string scenario, WebDriverException failure)
     {
         var project = CreatePrerequisiteProject(scenario);
         using (FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry))
@@ -204,13 +178,15 @@ internal sealed partial class WorkspaceIntegrationChecks
         var previousSettings = settings.Value;
         try
         {
-            service.Value = serviceName;
+            PrerequisiteTestBrowser.Failure = failure;
+            service.Value = nameof(PrerequisiteTestBrowser);
             settings.Value = "{}";
             await ExpectSetupGuidanceAsync(check, directory, scenario, typeof(WebBrowserFlowBlock),
-                () => RunPrerequisiteProjectInDebuggerAsync(project, typeof(WebBrowserFlowBlock), diagnostic, check));
+                () => RunPrerequisiteProjectInDebuggerAsync(project, typeof(WebBrowserFlowBlock), failure.GetBaseException().Message, check));
         }
         finally
         {
+            PrerequisiteTestBrowser.Failure = null;
             service.Value = previousService;
             settings.Value = previousSettings;
         }

@@ -1,7 +1,6 @@
 using FlowBlox.Core.Util.Downloads;
 using FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser;
 using FlowBlox.Core.Models.FlowBlocks.Web;
-using FlowBlox.Core.Util.Execution;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -23,16 +22,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
         {
             var timeout = TimeSpan.FromSeconds(WebBrowserConstants.DefaultTimeout);
             this.webDriverWait = new WebDriverWait(driver, timeout);
-        }
-
-        protected static string FindRequiredDriver(string executable, string environmentVariable)
-        {
-            var configuredPath = Environment.GetEnvironmentVariable(environmentVariable);
-            var driverPath = string.IsNullOrWhiteSpace(configuredPath) ? executable : configuredPath;
-            return ExecutionEnvironmentPrerequisites.FindExecutable(driverPath)
-                ?? throw new FileNotFoundException(
-                    $"WebDriver '{driverPath}' is unavailable. Set {environmentVariable} or add the driver to PATH.",
-                    driverPath);
         }
 
         /// <summary>

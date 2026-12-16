@@ -125,6 +125,7 @@ namespace FlowBlox.Core.Constants
         public const string WebBrowserServiceName = "WebBrowser.ServiceName";
         public const string WebServerConfirmOnApplicationExit = "WebServer.ConfirmOnApplicationExit";
         public const string WebServerConfiguration = "WebServer.Configuration";
+        public const string ProjectsExcludedFolders = "Projects.ExcludedFolders";
         public const string ProjectsReadNotices = "Projects.ReadNotices";
         public const string WebBrowserServiceSettings = "WebBrowser.ServiceSettings";
 
