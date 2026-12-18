@@ -1,11 +1,10 @@
-using FlowBlox.Core.Models.Components.Text;
 using FlowBlox.Core.Util.TextCompression;
 
 namespace FlowBloxTest.FlowBlocks.TextOperations;
 
 [TestClass]
 [TestCategory(FlowBloxTestCategories.UnitTest)]
-public sealed class LineDeduplicationStrategyTests
+public sealed class LineTextDeduplicatorTests
 {
     [TestMethod]
     [DataRow("")]
@@ -14,10 +13,9 @@ public sealed class LineDeduplicationStrategyTests
     [DataRow("Case\ncase\nCASE\n")]
     public void LeavesUnprofitableOrDifferentTextUnchanged(string text)
     {
-        var strategy = new LineDeduplicationStrategy();
 
-        Assert.AreEqual(text, strategy.Compress(text));
-        Assert.AreEqual(text, strategy.Decompress(text));
+        Assert.AreEqual(text, Compress(text));
+        Assert.AreEqual(text, Decompress(text));
     }
 
     [TestMethod]
@@ -31,12 +29,11 @@ public sealed class LineDeduplicationStrategyTests
         var text = "Source A: 17.50" + newline + shared
             + "Source B: 21.25" + newline + shared
             + "Source C: 8.00" + newline + shared + "Trailing text without newline";
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         Assert.IsLessThan(text.Length, compressed.Length);
-        Assert.AreEqual(text, new LineDeduplicationStrategy().Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
@@ -49,12 +46,11 @@ public sealed class LineDeduplicationStrategyTests
             + "Source B\n" + first + second + "Different continuation\n"
             + "Source C\n" + second + third + "Another continuation\n"
             + "Source D\n" + first + second + third;
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         Assert.IsLessThan(text.Length, compressed.Length);
-        Assert.AreEqual(text, strategy.Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
@@ -63,21 +59,19 @@ public sealed class LineDeduplicationStrategyTests
         var shared = "Shared [[ref:1]] literal and Unicode: \u00e4\u00df\U0001F680\r\n"
             + new string('z', 220) + "\r";
         var text = "First\n" + shared + "Second\r\n" + shared + "Third\r" + shared;
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         Assert.IsLessThan(text.Length, compressed.Length);
-        Assert.AreEqual(text, strategy.Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
     public void EscapesInputThatAlreadyLooksLikeACompressedEnvelope()
     {
-        var strategy = new LineDeduplicationStrategy();
         var text = ReferencedTextFormat.Magic + "Literal: 4\ntext";
 
-        Assert.AreEqual(text, strategy.Decompress(strategy.Compress(text)));
+        Assert.AreEqual(text, Decompress(Compress(text)));
     }
 
     [TestMethod]
@@ -85,13 +79,12 @@ public sealed class LineDeduplicationStrategyTests
     {
         var shared = new string('p', 600) + "\n";
         var text = "Source A\n" + shared + "Source B\n" + shared;
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         Assert.IsLessThan(text.Length, compressed.Length);
         Assert.AreEqual(1, compressed.Split(shared, StringSplitOptions.None).Length - 1);
-        Assert.AreEqual(text, strategy.Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
@@ -99,12 +92,11 @@ public sealed class LineDeduplicationStrategyTests
     {
         var shared = new string('a', 120) + "\n" + new string('b', 170) + "\n";
         var text = "Source A\n" + shared + "Source B\n" + shared;
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         Assert.IsLessThan(text.Length, compressed.Length);
-        Assert.AreEqual(text, strategy.Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
@@ -113,14 +105,13 @@ public sealed class LineDeduplicationStrategyTests
         var shared = "Shared instructions\n" + new string('k', 230) + "\n";
         var text = "Source A: 10.00\n" + shared + "Source B: 10.01\n" + shared
             + "Source C: 10.00\n" + shared + "Different CASE\nDifferent case\n";
-        var strategy = new LineDeduplicationStrategy();
 
-        var compressed = strategy.Compress(text);
+        var compressed = Compress(text);
 
         StringAssert.Contains(compressed, "Source A: 10.00");
         StringAssert.Contains(compressed, "Source B: 10.01");
         StringAssert.Contains(compressed, "Source C: 10.00");
-        Assert.AreEqual(text, strategy.Decompress(compressed));
+        Assert.AreEqual(text, Decompress(compressed));
     }
 
     [TestMethod]
@@ -128,23 +119,21 @@ public sealed class LineDeduplicationStrategyTests
     {
         var shared = new string('t', 240) + "\n";
         var text = "A\n" + shared + "B\n" + shared + "C\n" + shared;
-        var strategy = new LineDeduplicationStrategy();
-        var once = strategy.Compress(text);
-        var twice = strategy.Compress(once);
+        var once = Compress(text);
+        var twice = Compress(once);
 
-        Assert.AreEqual(once, strategy.Decompress(twice));
-        Assert.AreEqual(text, strategy.Decompress(strategy.Decompress(twice)));
+        Assert.AreEqual(once, Decompress(twice));
+        Assert.AreEqual(text, Decompress(Decompress(twice)));
     }
 
     [TestMethod]
     public void RejectsTruncatedAndUnknownReferencesInsteadOfReturningPartialText()
     {
-        var strategy = new LineDeduplicationStrategy();
         var encoded = ReferencedTextFormat.Encode("[[ref:2]]", "[[ref:", ["Known text"]);
 
-        Assert.ThrowsExactly<InvalidDataException>(() => strategy.Decompress(encoded));
-        Assert.ThrowsExactly<InvalidDataException>(() => strategy.Decompress(encoded[..^1]));
-        Assert.ThrowsExactly<InvalidDataException>(() => strategy.Decompress(ReferencedTextFormat.Magic));
+        Assert.ThrowsExactly<InvalidDataException>(() => Decompress(encoded));
+        Assert.ThrowsExactly<InvalidDataException>(() => Decompress(encoded[..^1]));
+        Assert.ThrowsExactly<InvalidDataException>(() => Decompress(ReferencedTextFormat.Magic));
     }
 
     [TestMethod]
@@ -152,17 +141,15 @@ public sealed class LineDeduplicationStrategyTests
     {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var strategy = new LineDeduplicationStrategy();
 
-        Assert.ThrowsExactly<OperationCanceledException>(() => strategy.Compress("Text", cancellation.Token));
-        Assert.ThrowsExactly<OperationCanceledException>(() => strategy.Decompress("Text", cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => Compress("Text", cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => Decompress("Text", cancellation.Token));
     }
 
     [TestMethod]
     public void RoundTripsDeterministicMixedContentWithOverlapsAndSmallDifferences()
     {
         var random = new Random(743);
-        var strategy = new LineDeduplicationStrategy { MinimumMatchCharacters = 40 };
         var lines = Enumerable.Range(0, 12)
             .Select(index => "Line " + index + ": " + new string((char)('a' + index), 45) + (index % 2 == 0 ? "\r\n" : "\n"))
             .ToArray();
@@ -171,7 +158,19 @@ public sealed class LineDeduplicationStrategyTests
             var text = string.Concat(Enumerable.Range(0, random.Next(5, 65))
                 .Select(index => lines[random.Next(lines.Length)]));
 
-            Assert.AreEqual(text, strategy.Decompress(strategy.Compress(text)), "Round trip failed for sample " + sample);
+            Assert.AreEqual(text, Decompress(Compress(text, minimumMatchCharacters: 40)), "Round trip failed for sample " + sample);
         }
+    }
+    private static string Compress(
+        string text,
+        CancellationToken cancellationToken = default,
+        int minimumMatchCharacters = LineTextDeduplicator.DefaultMinimumMatchCharacters)
+    {
+        return LineTextDeduplicator.Compress(text, minimumMatchCharacters, cancellationToken);
+    }
+
+    private static string Decompress(string text, CancellationToken cancellationToken = default)
+    {
+        return ReferencedTextFormat.Decompress(text, cancellationToken);
     }
 }

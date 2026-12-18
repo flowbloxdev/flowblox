@@ -6,6 +6,5 @@ internal enum OnnxModelKind
     QuestionAnswering,
     Embedding,
     ContextSelection,
-    ContextCompression,
-    TextClassification
+    TextClassification = 5
 }

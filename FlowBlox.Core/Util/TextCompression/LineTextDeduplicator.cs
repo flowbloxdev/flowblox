@@ -1,10 +1,20 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FlowBlox.Core.Util.TextCompression;
 
 internal static class LineTextDeduplicator
 {
-    internal static string Compress(string text, int minimumMatchCharacters, CancellationToken cancellationToken)
+    internal const int DefaultMinimumMatchCharacters = 160;
+    private static readonly Regex LineBreaks = new(@"\r\n|[\r\n\v\f\u0085\u2028\u2029]");
+    private static readonly Regex HorizontalWhitespace = new(@"[^\S\r\n\v\f\u0085\u2028\u2029]+");
+    private static readonly Regex SourceDelimiter = new(@"(?m)((?:\r?\n)?^--- SOURCE ---\r?\n)");
+
+    internal static string Compress(
+        string text,
+        int minimumMatchCharacters,
+        CancellationToken cancellationToken,
+        TextCompressionOutputOptions? outputOptions = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumMatchCharacters);
@@ -61,22 +71,54 @@ internal static class LineTextDeduplicator
                 replacements.Add((occurrence, candidate.Length, marker));
         }
 
+        if (outputOptions != null && !outputOptions.CollapseWhitespace && !outputOptions.ReplaceLineBreaks)
+            outputOptions = null;
+
+        var normalizedText = outputOptions == null ? text : NormalizeOutputText(text, outputOptions);
         if (blocks.Count == 0)
-            return ReferencedTextFormat.KeepOriginal(text);
+            return ReferencedTextFormat.KeepOriginal(normalizedText);
 
         var content = new StringBuilder();
         var cursor = 0;
         foreach (var replacement in replacements.OrderBy(value => value.Start))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            content.Append(text, cursor, replacement.Start - cursor);
+            AppendContent(cursor, replacement.Start - cursor);
             content.Append(replacement.Marker);
             cursor = replacement.Start + replacement.Length;
         }
-        content.Append(text, cursor, text.Length - cursor);
+        AppendContent(cursor, text.Length - cursor);
 
-        var compressed = ReferencedTextFormat.Encode(content.ToString(), prefix, blocks);
-        return compressed.Length < text.Length ? compressed : ReferencedTextFormat.KeepOriginal(text);
+        // Normalize the payloads before writing reference lengths. Header and reference syntax retain their formatting.
+        IReadOnlyList<string> payloads = outputOptions == null
+            ? blocks
+            : blocks.Select(block => NormalizeOutputText(block, outputOptions)).ToArray();
+        var compressed = ReferencedTextFormat.Encode(content.ToString(), prefix, payloads);
+        return compressed.Length < normalizedText.Length ? compressed : ReferencedTextFormat.KeepOriginal(normalizedText);
+
+        void AppendContent(int start, int length)
+        {
+            if (outputOptions != null)
+                content.Append(NormalizeOutputText(text.Substring(start, length), outputOptions));
+            else
+                content.Append(text, start, length);
+        }
+    }
+
+    private static string NormalizeOutputText(string text, TextCompressionOutputOptions options)
+    {
+        if (!options.ReplaceLineBreaks)
+            return options.CollapseWhitespace ? HorizontalWhitespace.Replace(text, " ") : text;
+
+        // Keep source markers on their own lines when flattening the payload.
+        var sections = SourceDelimiter.Split(text);
+        for (var index = 0; index < sections.Length; index += 2)
+        {
+            var section = LineBreaks.Replace(sections[index], " ");
+            sections[index] = options.CollapseWhitespace ? HorizontalWhitespace.Replace(section, " ") : section;
+        }
+
+        return string.Concat(sections);
     }
 
     private static List<(int Start, int Length)> SplitLines(string text)

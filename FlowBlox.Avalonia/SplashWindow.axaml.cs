@@ -9,10 +9,13 @@ public partial class SplashWindow : Window
     public SplashWindow()
     {
         InitializeComponent();
-        Status.Text = UICore.Resources.SplashWindow.Tagline;
+        RefreshTagline();
         Closing += (_, args) => args.Cancel = !_finished;
         Quit.Click += (_, _) => Complete();
     }
+
+    internal void RefreshTagline() => Status.Text = UICore.Resources.SplashWindow.Tagline;
+
     public void Complete() { _finished = true; Close(); }
     public void ShowError(Exception error)
     {

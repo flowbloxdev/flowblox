@@ -111,7 +111,8 @@ internal static class ReferencedTextFormat
                 throw new InvalidDataException("Invalid text block reference.");
             }
 
-            result.Append(blocks[identifier - 1]);
+            var block = blocks[identifier - 1];
+            result.Append(block);
             cursor = referenceEnd + 2;
             if (cursor >= text.Length || text[cursor] != '\n')
                 throw new InvalidDataException("Missing text reference line ending.");

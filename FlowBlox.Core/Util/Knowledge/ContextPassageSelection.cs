@@ -1,28 +1,17 @@
 using System.Text;
+using FlowBlox.Core.Enums;
 
 namespace FlowBlox.Core.Util.Knowledge;
 
 internal static class ContextPassageSelection
 {
-    internal static string Select(string context, int targetCharacters, IReadOnlyList<ContextPassage> passages)
+    internal static string Select(
+        string context,
+        int targetCharacters,
+        IReadOnlyList<ContextPassage> passages,
+        ContextSelectionStrategy strategy = ContextSelectionStrategy.SourceCoverage)
     {
-        if (targetCharacters <= 0)
-            throw new ArgumentOutOfRangeException(nameof(targetCharacters));
-
-        var selected = new List<ContextPassage>();
-        foreach (var passage in passages.OrderByDescending(item => item.Score).ThenBy(item => item.Start))
-        {
-            if (CoveredLength(Ranges(selected)) >= targetCharacters)
-                break;
-
-            if (passage.Start < 0 || passage.Length <= 0 || passage.Start > context.Length - passage.Length)
-                throw new InvalidDataException("Context passage is outside the original text.");
-
-            selected.Add(passage);
-            if (passage.HeaderLength < 0 || passage.HeaderStart < 0 || passage.HeaderStart > context.Length - passage.HeaderLength)
-                throw new InvalidDataException("Source header is outside the original text.");
-        }
-
+        var selected = Pick(context.Length, targetCharacters, passages, strategy);
         var result = new StringBuilder();
         var end = -1;
         foreach (var passage in Ranges(selected).OrderBy(item => item.Start))
@@ -40,6 +29,33 @@ internal static class ContextPassageSelection
         }
 
         return result.ToString().Trim();
+    }
+
+    private static IReadOnlyList<ContextPassage> Pick(
+        int contextLength,
+        int targetCharacters,
+        IReadOnlyList<ContextPassage> passages,
+        ContextSelectionStrategy strategy)
+    {
+        if (targetCharacters <= 0)
+            throw new ArgumentOutOfRangeException(nameof(targetCharacters));
+
+        var selected = new List<ContextPassage>();
+        var selectionStrategy = ContextPassageSelectionStrategyFactory.Create(strategy);
+        foreach (var passage in selectionStrategy.Order(passages))
+        {
+            if (CoveredLength(Ranges(selected)) >= targetCharacters)
+                break;
+
+            if (passage.Start < 0 || passage.Length <= 0 || passage.Start > contextLength - passage.Length)
+                throw new InvalidDataException("Context passage is outside the original text.");
+
+            selected.Add(passage);
+            if (passage.HeaderLength < 0 || passage.HeaderStart < 0 || passage.HeaderStart > contextLength - passage.HeaderLength)
+                throw new InvalidDataException("Source header is outside the original text.");
+        }
+
+        return selected;
     }
 
     private static IEnumerable<ContextPassage> Ranges(IEnumerable<ContextPassage> passages)

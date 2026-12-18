@@ -131,8 +131,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                 BaseFlowBlock[] blocks =
                 [
                     new OnnxQAFlowBlock { ModelFolder = "" },
-                    new OnnxGenAIFlowBlock { ModelFolder = "" },
-                    new OnnxContextCompressionFlowBlock { ModelFolder = "" }
+                    new OnnxGenAIFlowBlock { ModelFolder = "", PreloadModel = true }
                 ];
                 foreach (var block in blocks)
                 {

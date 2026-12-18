@@ -122,13 +122,13 @@ namespace FlowBlox.Core.Runner
                 if (project == null)
                     throw new InvalidOperationException("Project could not be loaded.");
 
-                FlowBloxProjectManager.Instance.ActiveProject = project;
-                response.ProjectName = project.ProjectName;
-
                 // Ensure options are initialized, then apply overrides.
                 var flowBloxOptions = FlowBloxOptions.GetOptionInstance();
-                flowBloxOptions.InitDefaults(false);
+                flowBloxOptions.InitDefaults(overwrite: false, project);
                 ApplyOptionOverrides(flowBloxOptions, request.OptionOverrides);
+
+                FlowBloxProjectManager.Instance.ActiveProject = project;
+                response.ProjectName = project.ProjectName;
 
                 // Apply user field overrides (inputs).
                 ApplyUserFieldOverrides(request.UserFields);

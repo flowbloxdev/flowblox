@@ -86,53 +86,56 @@
             </StackPanel>
         </Border>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding ErrorText}" Foreground="{DynamicResource MahApps.Brushes.ValidationError}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Assertive" />
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,4">
-            <StackPanel Margin="0,0,8,0">
-                <Label Content="{x:Static texts:CreateEditProjectWindow.ProjectName}" Target="{Binding ElementName=ProjectNameInput}" />
-                <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}" />
-                <Label Content="{x:Static texts:CreateEditProjectWindow.InputDirectory}" Target="{Binding ElementName=InputPath}"
-                       ToolTip="{x:Static texts:CreateEditProjectWindow.InputDirectoryTooltip}" />
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Command="{Binding OpenInputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderOpenOutline" Width="18" Height="18" /></Button>
-                    <Button DockPanel.Dock="Right" Command="{Binding CreateInputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderPlusOutline" Width="18" Height="18" /></Button>
-                    <TextBox x:Name="InputPath" Text="{Binding InputDirectory, Mode=OneWay}" IsReadOnly="True" />
-                </DockPanel>
-                <Label Content="{x:Static texts:CreateEditProjectWindow.OutputDirectory}" Target="{Binding ElementName=OutputPath}"
-                       ToolTip="{x:Static texts:CreateEditProjectWindow.OutputDirectoryTooltip}" />
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Command="{Binding OpenOutputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderOpenOutline" Width="18" Height="18" /></Button>
-                    <Button DockPanel.Dock="Right" Command="{Binding CreateOutputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderPlusOutline" Width="18" Height="18" /></Button>
-                    <TextBox x:Name="OutputPath" Text="{Binding OutputDirectory, Mode=OneWay}" IsReadOnly="True" />
-                </DockPanel>
-                <Label Content="{x:Static texts:CreateEditProjectWindow.Author}" Target="{Binding ElementName=AuthorInput}" />
-                <TextBox x:Name="AuthorInput" Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}" />
-                <Expander Header="{x:Static texts:CreateEditProjectWindow.AssistantMetadataHeader}"
-                          Margin="0,12,0,0" IsExpanded="False"
-                          BorderBrush="{DynamicResource FlowBlox.Brush.Border}"
-                          mah:HeaderedControlHelper.HeaderBackground="{DynamicResource FlowBlox.Brush.InformationHeader}"
-                          mah:HeaderedControlHelper.HeaderForeground="{DynamicResource FlowBlox.Brush.InformationHeaderText}">
-                    <StackPanel Margin="8">
-                        <Label Content="{x:Static texts:CreateEditProjectWindow.ShortDescription}" Target="{Binding ElementName=ShortDescriptionInput}" />
-                        <TextBox x:Name="ShortDescriptionInput" Text="{Binding ShortDescription, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-                </Expander>
-                <Label x:Name="DescriptionLabel" Content="{x:Static texts:CreateEditProjectWindow.Description}" Target="{Binding ElementName=DescriptionInput}"
-                       ToolTip="{x:Static texts:CreateEditProjectWindow.DescriptionTooltip}" />
-                <avalonedit:TextEditor x:Name="DescriptionInput" Document="{Binding DescriptionDocument}" Height="90"
-                                       AutomationProperties.LabeledBy="{Binding ElementName=DescriptionLabel}">
-                    <avalonedit:TextEditor.Options>
-                        <avalonedit:TextEditorOptions WordWrapIndentation="14" InheritWordWrapIndentation="False" ShowEndOfLine="False" />
-                    </avalonedit:TextEditor.Options>
-                </avalonedit:TextEditor>
-                <Label x:Name="NoticeLabel" Content="{x:Static texts:CreateEditProjectWindow.Notice}" Target="{Binding ElementName=NoticeInput}"
-                       ToolTip="{x:Static texts:CreateEditProjectWindow.NoticeTooltip}" />
-                <avalonedit:TextEditor x:Name="NoticeInput" Document="{Binding NoticeDocument}" Height="75"
+        <ScrollViewer x:Name="ProjectFormScrollViewer" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,4">
+            <DockPanel Margin="0,0,8,0" MinHeight="{Binding ViewportHeight, ElementName=ProjectFormScrollViewer}">
+                <StackPanel DockPanel.Dock="Top">
+                    <Label Content="{x:Static texts:CreateEditProjectWindow.ProjectName}" Target="{Binding ElementName=ProjectNameInput}" />
+                    <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Content="{x:Static texts:CreateEditProjectWindow.InputDirectory}" Target="{Binding ElementName=InputPath}"
+                           ToolTip="{x:Static texts:CreateEditProjectWindow.InputDirectoryTooltip}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding OpenInputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderOpenOutline" Width="18" Height="18" /></Button>
+                        <Button DockPanel.Dock="Right" Command="{Binding CreateInputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderPlusOutline" Width="18" Height="18" /></Button>
+                        <TextBox x:Name="InputPath" Text="{Binding InputDirectory, Mode=OneWay}" IsReadOnly="True" />
+                    </DockPanel>
+                    <Label Content="{x:Static texts:CreateEditProjectWindow.OutputDirectory}" Target="{Binding ElementName=OutputPath}"
+                           ToolTip="{x:Static texts:CreateEditProjectWindow.OutputDirectoryTooltip}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding OpenOutputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.OpenDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderOpenOutline" Width="18" Height="18" /></Button>
+                        <Button DockPanel.Dock="Right" Command="{Binding CreateOutputDirectoryCommand}" ToolTip="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" AutomationProperties.Name="{x:Static texts:CreateEditProjectWindow.CreateDirectory}" Margin="6,0,0,0" Width="36"><icons:PackIconMaterial Kind="FolderPlusOutline" Width="18" Height="18" /></Button>
+                        <TextBox x:Name="OutputPath" Text="{Binding OutputDirectory, Mode=OneWay}" IsReadOnly="True" />
+                    </DockPanel>
+                    <Label Content="{x:Static texts:CreateEditProjectWindow.Author}" Target="{Binding ElementName=AuthorInput}" />
+                    <TextBox x:Name="AuthorInput" Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}" />
+                    <Expander Header="{x:Static texts:CreateEditProjectWindow.AssistantMetadataHeader}"
+                              Margin="0,12,0,0" IsExpanded="False"
+                              BorderBrush="{DynamicResource FlowBlox.Brush.Border}"
+                              mah:HeaderedControlHelper.HeaderBackground="{DynamicResource FlowBlox.Brush.InformationHeader}"
+                              mah:HeaderedControlHelper.HeaderForeground="{DynamicResource FlowBlox.Brush.InformationHeaderText}">
+                        <StackPanel Margin="8">
+                            <Label Content="{x:Static texts:CreateEditProjectWindow.ShortDescription}" Target="{Binding ElementName=ShortDescriptionInput}" />
+                            <TextBox x:Name="ShortDescriptionInput" Text="{Binding ShortDescription, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Expander>
+                    <Label x:Name="DescriptionLabel" Content="{x:Static texts:CreateEditProjectWindow.Description}" Target="{Binding ElementName=DescriptionInput}"
+                           ToolTip="{x:Static texts:CreateEditProjectWindow.DescriptionTooltip}" />
+                    <avalonedit:TextEditor x:Name="DescriptionInput" Document="{Binding DescriptionDocument}" Height="90"
+                                           AutomationProperties.LabeledBy="{Binding ElementName=DescriptionLabel}">
+                        <avalonedit:TextEditor.Options>
+                            <avalonedit:TextEditorOptions WordWrapIndentation="14" InheritWordWrapIndentation="False" ShowEndOfLine="False" />
+                        </avalonedit:TextEditor.Options>
+                    </avalonedit:TextEditor>
+                    <Label x:Name="NoticeLabel" Content="{x:Static texts:CreateEditProjectWindow.Notice}" Target="{Binding ElementName=NoticeInput}"
+                           ToolTip="{x:Static texts:CreateEditProjectWindow.NoticeTooltip}" />
+                </StackPanel>
+                <avalonedit:TextEditor x:Name="NoticeInput" Document="{Binding NoticeDocument}" MinHeight="75"
                                        AutomationProperties.LabeledBy="{Binding ElementName=NoticeLabel}">
                     <avalonedit:TextEditor.Options>
                         <avalonedit:TextEditorOptions WordWrapIndentation="14" InheritWordWrapIndentation="False" ShowEndOfLine="False" />
                     </avalonedit:TextEditor.Options>
                 </avalonedit:TextEditor>
-            </StackPanel>
+            </DockPanel>
         </ScrollViewer>
     </DockPanel>
 </mah:MetroWindow>

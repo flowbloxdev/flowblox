@@ -348,9 +348,9 @@ public sealed class ProjectStateTests
         var project = BoundProject();
         var registry = project.FlowBloxRegistry;
         using var scope = FlowBlox.Core.Provider.FlowBloxRegistryProvider.BeginScopedRegistry(registry);
-        registry.RegisterManagedObject(new FlowBlox.Core.Models.Components.Text.LineDeduplicationStrategy
+        registry.RegisterManagedObject(new FlowBlox.Core.Models.Components.Knowledge.OnnxTextEmbeddingProvider
         {
-            Name = "Packing"
+            Name = "Embedding"
         });
         var start = registry.CreateFlowBlockUnregistered<FlowBlox.Core.Models.FlowBlocks.SequenceFlow.StartFlowBlock>();
         registry.PostProcessFlowBlockCreated(start);

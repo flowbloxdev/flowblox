@@ -594,6 +594,13 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type projectPanel:FlowBlockNodeViewModel}">
                             <StackPanel Orientation="Horizontal" Height="{Binding Height}">
+                            <Canvas Width="0" Height="26" VerticalAlignment="Top">
+                                <projectPanelViews:IterationProgressBadge Canvas.Right="2" Margin="0,1,0,0" IsInput="True"
+                                    HasProgress="{Binding HasInputIterationProgress}"
+                                    IsCompleted="{Binding IsInputIterationCompleted}"
+                                    ProgressText="{Binding InputIterationProgressText}"
+                                    ToolTip="{Binding InputIterationProgressToolTip}" />
+                            </Canvas>
                             <Border Width="{Binding Width}"
                                     Height="{Binding Height}"
                                     Padding="1"
@@ -908,7 +915,11 @@
                                     </Border>
                                 </Grid>
                             </Border>
-                                <projectPanelViews:IterationProgressBadge/>
+                                <projectPanelViews:IterationProgressBadge
+                                    HasProgress="{Binding HasIterationProgress}"
+                                    IsCompleted="{Binding IsIterationCompleted}"
+                                    ProgressText="{Binding IterationProgressText}"
+                                    ToolTip="{Binding IterationProgressToolTip}" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

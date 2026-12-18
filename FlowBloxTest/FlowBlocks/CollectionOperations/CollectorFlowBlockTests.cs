@@ -233,6 +233,55 @@ namespace FlowBloxTest.FlowBlocks.CollectionOperations
             Assert.HasCount(1, outerCollector.GridElementResult.Results);
         }
 
+        [TestMethod]
+        [DataRow(0)]
+        [DataRow(2)]
+        public void JoinCollector_MergesMailAndAttachmentInputsOnceAndReportsIncomingProgress(int attachmentCount)
+        {
+            var project = FlowBloxProjectManager.Instance.ActiveProject;
+            var start = CreateFlowBlock<StartFlowBlock>();
+            var settings = CreateSource(start, ["ready"]);
+            var mails = Enumerable.Range(1, 67).Select(index => $"--- SOURCE ---\nEmail {index}").ToArray();
+            var attachments = Enumerable.Range(1, attachmentCount)
+                .Select(index => $"--- SOURCE ---\nAttachment {index}").ToArray();
+            var mailSource = CreateSource(settings, mails.Select(mail => new[] { mail }).ToArray());
+            var attachmentSource = CreateFlowBlock<DatasetSourceFlowBlock>(settings);
+            attachmentSource.ResultFields.Add(Registry.CreateField(attachmentSource));
+            attachmentSource.Rows.AddRange(attachments.Select(attachment => new[] { attachment }));
+            if (attachmentCount == 0)
+            {
+                attachmentSource.ActivationConditions.Add(new FieldLogicalComparisonCondition
+                {
+                    FieldElement = settings.ResultFields.Single(),
+                    Operator = ComparisonOperator.Equals,
+                    Value = "attachments enabled"
+                });
+            }
+            var collector = CreateFlowBlock<JoinCollectorFlowBlock>(mailSource);
+            collector.ReferencedFlowBlocks.Add(attachmentSource);
+            collector.AssociatedIterationContext = settings;
+            collector.AutomaticInputBehaviorAssignment = false;
+            foreach (var assignment in collector.InputBehaviorAssignments)
+                assignment.Behavior = InputBehavior.Sequential;
+            collector.Separator = "\n";
+            collector.JoinedParameters.Add(mailSource.ResultFields.Single());
+            collector.JoinedParameters.Add(attachmentSource.ResultFields.Single());
+
+            var progress = new List<(int Current, int Total, bool Completed)>();
+            collector.InputDatasetProcessingChanged += _ => progress.Add(
+                (collector.InputDataset_CurrentlyProcessingIndex, collector.InputDatasets_Count, collector.InputDatasetProcessingCompleted));
+
+            CreateRuntimeAndExecute(project);
+
+            Assert.AreEqual(string.Join("\n", mails.Concat(attachments)), collector.ResultField.StringValue);
+            Assert.HasCount(1, collector.GridElementResult.Results);
+            // The runtime supplies one empty dataset for a branch with no result.
+            var total = mails.Length + Math.Max(1, attachments.Length);
+            CollectionAssert.AreEqual(
+                Enumerable.Range(1, total).Select(index => (index, total, false)).Append((total, total, true)).ToArray(),
+                progress.ToArray());
+        }
+
         private DatasetSourceFlowBlock CreateSource(
             BaseFlowBlock predecessor,
             params string[][] rows)

@@ -7,4 +7,5 @@ public interface IOnnxHardwareProbe
 {
     bool SupportsCuda();
     bool SupportsOpenVino();
+    bool SupportsDirectMl();
 }

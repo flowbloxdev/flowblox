@@ -53,6 +53,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             flowBlock.OnError += FlowBlock_OnError;
             flowBlock.OnUndoWarn += FlowBlock_OnUndoWarn;
             flowBlock.OnUndoError += FlowBlock_OnUndoError;
+            flowBlock.InputDatasetProcessingChanged += FlowBlock_InputDatasetProcessingChanged;
             if (flowBlock is BaseResultFlowBlock resultFlowBlock)
                 resultFlowBlock.OutputDatasetProcessingChanged += ResultFlowBlock_OutputDatasetProcessingChanged;
             _definedManagedObjectsChangeSubscription = new FlowBloxDefinedManagedObjectsChangeSubscription(
@@ -128,6 +129,16 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
                                              resultFlowBlock.OutputDatasetProcessingCompleted);
         public bool IsIterationCompleted => InternalFlowBlock is BaseResultFlowBlock resultFlowBlock &&
                                             resultFlowBlock.OutputDatasetProcessingCompleted;
+
+        public bool HasInputIterationProgress => InternalFlowBlock.HasIterationContext &&
+                                                 InternalFlowBlock.InputDataset_CurrentlyProcessingIndex > 0;
+        public bool IsInputIterationCompleted => InternalFlowBlock.InputDatasetProcessingCompleted;
+        public string InputIterationProgressText =>
+            $"{InternalFlowBlock.InputDataset_CurrentlyProcessingIndex}/{InternalFlowBlock.InputDatasets_Count}";
+        public string InputIterationProgressToolTip => string.Format(
+            FlowBloxResourceUtil.GetLocalizedString("Tooltip_InputIterationProgress", typeof(Resources.ProjectPanel)),
+            InternalFlowBlock.InputDataset_CurrentlyProcessingIndex,
+            InternalFlowBlock.InputDatasets_Count);
         public string IterationProgressText
         {
             get
@@ -360,6 +371,20 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             OnPropertyChanged(nameof(IterationProgressToolTip));
         }
 
+        private void FlowBlock_InputDatasetProcessingChanged(BaseRuntime runtime)
+        {
+            if (runtime?.ExecutionFlowEnabled == false)
+                return;
+
+            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            {
+                OnPropertyChanged(nameof(HasInputIterationProgress));
+                OnPropertyChanged(nameof(IsInputIterationCompleted));
+                OnPropertyChanged(nameof(InputIterationProgressText));
+                OnPropertyChanged(nameof(InputIterationProgressToolTip));
+            });
+        }
+
         private void FlowBlock_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             SynchronizationContextHelper.PostToUi(_uiContext, () => HandleFlowBlockPropertyChanged(e));
@@ -461,6 +486,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             InternalFlowBlock.OnError -= FlowBlock_OnError;
             InternalFlowBlock.OnUndoWarn -= FlowBlock_OnUndoWarn;
             InternalFlowBlock.OnUndoError -= FlowBlock_OnUndoError;
+            InternalFlowBlock.InputDatasetProcessingChanged -= FlowBlock_InputDatasetProcessingChanged;
             if (InternalFlowBlock is BaseResultFlowBlock resultFlowBlock)
                 resultFlowBlock.OutputDatasetProcessingChanged -= ResultFlowBlock_OutputDatasetProcessingChanged;
             _definedManagedObjectsChangeSubscription.Dispose();

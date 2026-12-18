@@ -121,7 +121,6 @@ class LocalAIDownloadTests(unittest.TestCase):
             "download_embedding_model.py",
             "download_bge_reranker_model.py",
             "download_context_selection_model.py",
-            "download_knowledge_compression_model.py",
             "download_text_classification_model.py",
         )
         for filename in scripts:

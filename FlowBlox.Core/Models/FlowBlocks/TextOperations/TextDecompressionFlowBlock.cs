@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Util.Resources;
+using FlowBlox.Core.Util.TextCompression;
 using SkiaSharp;
 
 namespace FlowBlox.Core.Models.FlowBlocks.TextOperations;
@@ -14,6 +15,6 @@ public sealed class TextDecompressionFlowBlock : TextCompressionPipeFlowBlockBas
 
     protected override string Transform(string text, CancellationToken cancellationToken)
     {
-        return Strategy.Decompress(text, cancellationToken);
+        return ReferencedTextFormat.Decompress(text, cancellationToken);
     }
 }

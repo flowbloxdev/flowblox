@@ -117,16 +117,32 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-	<data name="InsightWindow_Title" xml:space="preserve">
-  <value>Einblicksfenster</value>
-</data>
-
 	<data name="DataGrid_Column_Status" xml:space="preserve">
   <value>Status</value>
 </data>
 
-	<data name="ToolTip_Status" xml:space="preserve">
-  <value>Status</value>
-</data>
-
+  <data name="Input_Title" xml:space="preserve">
+    <value>Eingangsdatensätze</value>
+  </data>
+  <data name="Input_Description" xml:space="preserve">
+    <value>Hier sehen Sie die Feldwerte, die dieser Flow-Block als Eingabe erhält. Das blaue Zahnrad markiert den Datensatz, der gerade verarbeitet wird.</value>
+  </data>
+  <data name="Output_Title" xml:space="preserve">
+    <value>Ausgabedatensätze</value>
+  </data>
+  <data name="Output_Description" xml:space="preserve">
+    <value>Hier sehen Sie die Feldwerte, die dieser Flow-Block ausgibt. Das blaue Zahnrad markiert den Datensatz, der gerade an nachfolgende Blöcke weitergegeben wird.</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="ToolTip_Current" xml:space="preserve">
+    <value>Aktueller Datensatz</value>
+  </data>
+  <data name="ToolTip_Processed" xml:space="preserve">
+    <value>Verarbeitet</value>
+  </data>
+  <data name="ToolTip_Pending" xml:space="preserve">
+    <value>Ausstehend</value>
+  </data>
 </root>

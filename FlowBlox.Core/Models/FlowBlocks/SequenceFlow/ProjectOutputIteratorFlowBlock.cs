@@ -101,6 +101,19 @@ namespace FlowBlox.Core.Models.FlowBlocks
             }
         }
 
+        /// <summary>
+        /// Excludes the serialized runner response from the unresolved field reference check.
+        /// </summary>
+        /// <param name="field">The associated field to consider.</param>
+        /// <returns><see langword="false"/> for <see cref="InputField"/> and <see langword="true"/> for other fields.</returns>
+        /// <remarks>
+        /// The iterator reads <see cref="InputField"/> as JSON. Its diagnostics may contain literal field references from the child project.
+        /// </remarks>
+        protected override bool ShouldCheckForUnresolvedFieldReferences(FieldElement field)
+        {
+            return !ReferenceEquals(field, InputField);
+        }    
+
         public override bool Execute(BaseRuntime runtime, object data)
         {
             return this.Invoke(runtime, data, () =>

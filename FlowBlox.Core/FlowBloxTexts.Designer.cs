@@ -2848,6 +2848,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Highest relevance first ähnelt.
+        /// </summary>
+        public static string ContextSelectionStrategy_HighestRelevance {
+            get {
+                return ResourceManager.GetString("ContextSelectionStrategy_HighestRelevance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Prefer source coverage ähnelt.
+        /// </summary>
+        public static string ContextSelectionStrategy_SourceCoverage {
+            get {
+                return ResourceManager.GetString("ContextSelectionStrategy_SourceCoverage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Copies or moves files and directories and returns the resolved destination path. ähnelt.
         /// </summary>
         public static string CopyMoveFlowBlock_Description {
@@ -9471,51 +9489,6 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Replaces repeated exact line sequences with readable references. Preserves every occurrence and supports exact decompression. ähnelt.
-        /// </summary>
-        public static string LineDeduplicationStrategy_Description {
-            get {
-                return ResourceManager.GetString("LineDeduplicationStrategy_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Line deduplication strategy ähnelt.
-        /// </summary>
-        public static string LineDeduplicationStrategy_DisplayName {
-            get {
-                return ResourceManager.GetString("LineDeduplicationStrategy_DisplayName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Line deduplication strategies ähnelt.
-        /// </summary>
-        public static string LineDeduplicationStrategy_DisplayName_Plural {
-            get {
-                return ResourceManager.GetString("LineDeduplicationStrategy_DisplayName_Plural", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum match length ähnelt.
-        /// </summary>
-        public static string LineDeduplicationStrategy_MinimumMatchCharacters {
-            get {
-                return ResourceManager.GetString("LineDeduplicationStrategy_MinimumMatchCharacters", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum number of characters in an identical line sequence. Short values remain inline. Compression is used only when the complete representation is smaller. ähnelt.
-        /// </summary>
-        public static string LineDeduplicationStrategy_MinimumMatchCharacters_Tooltip {
-            get {
-                return ResourceManager.GetString("LineDeduplicationStrategy_MinimumMatchCharacters_Tooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Extract lines (Auto adjustment) ähnelt.
         /// </summary>
         public static string LineExtractorModifier_DisplayName {
@@ -10605,7 +10578,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Groups multiple incoming paths into a single execution point. Use it to structure your flow and apply shared activation conditions to all following blocks. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die The node provides a shared connection point for predecessors, successors, or both. It performs no processing of its own and passes control to its successors. ähnelt.
         /// </summary>
         public static string NodeFlowBlock_Description {
             get {
@@ -10622,6 +10595,24 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Merge paths. Connect the ends of the incoming paths to one node, then connect the node to the shared continuation. The input behavior and iteration context determine which datasets are combined and when the continuation runs. ähnelt.
+        /// </summary>
+        public static string NodeFlowBlock_SpecialExplanation_MergePaths {
+            get {
+                return ResourceManager.GetString("NodeFlowBlock_SpecialExplanation_MergePaths", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Shared activation conditions. Place a node before the split and define the shared conditions on it. Keep inheritance of unmet requirements enabled on the successors that should be skipped when a condition fails. ähnelt.
+        /// </summary>
+        public static string NodeFlowBlock_SpecialExplanation_SharedActivationConditions {
+            get {
+                return ResourceManager.GetString("NodeFlowBlock_SpecialExplanation_SharedActivationConditions", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Keep original content ähnelt.
         /// </summary>
@@ -11167,7 +11158,7 @@ namespace FlowBlox.Core {
         ///
         ///The value is read from the global option AI.Onnx.Provider.
         ///
-        ///Supported values: Default (CPU), CUDA, DirectML, OpenVINO.
+        ///Supported values: CPU, CUDA, DirectML, OpenVINO.
         ///
         ///Note: Once a provider is loaded, switching providers within the same process is not supported. Restart the application after changing this option. ähnelt.
         /// </summary>
@@ -11232,60 +11223,6 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Source excerpt ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_Context {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_Context", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Reduces context using LLMLingua-2 token importance without a query or domain-specific rules. ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_Description {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Compress context (ONNX) ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_DisplayName {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_DisplayName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Compression model folder ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_ModelFolder {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_ModelFolder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Target characters ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_TargetCharacters {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_TargetCharacters", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Soft character budget. Whole source lines are selected solely by model importance and returned in source order. ähnelt.
-        /// </summary>
-        public static string OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip {
-            get {
-                return ResourceManager.GetString("OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Source context ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_Context {
@@ -11340,7 +11277,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optional threshold (0 to 1) for normalized model scores. Empty selects by budget only. Calibrate for the model and representative queries; the score does not guarantee complete evidence. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional score threshold (0 to 1). Setting it makes the model score the text even when it fits the budget. ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_MinimumScore_Tooltip {
             get {
@@ -11375,6 +11312,24 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selection strategy ähnelt.
+        /// </summary>
+        public static string OnnxContextSelectionFlowBlock_SelectionStrategy {
+            get {
+                return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SelectionStrategy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Prefer source coverage selects the strongest window from each source first, then favors direct neighbors within the same source. Highest relevance first ranks all windows together. ähnelt.
+        /// </summary>
+        public static string OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip {
+            get {
+                return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Header lines per source ähnelt.
         /// </summary>
@@ -11412,6 +11367,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compress text after selection can reduce input tokens for the next model. ähnelt.
+        /// </summary>
+        public static string OnnxContextSelectionFlowBlock_SpecialExplanation_TextCompression {
+            get {
+                return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SpecialExplanation_TextCompression", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Target characters ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_TargetCharacters {
@@ -11421,7 +11385,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Soft character budget. Whole original passages remain in source order and may exceed the budget. Selection does not guarantee complete evidence for totals or counts. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Soft character budget. Input within budget passes through without scoring when Minimum score is empty. Whole passages may exceed the budget. ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip {
             get {
@@ -11556,6 +11520,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Choose an ONNX provider in the application options or open the ONNX provider benchmark from Tools. ähnelt.
+        /// </summary>
+        public static string OnnxProvider_NotConfigured {
+            get {
+                return ResourceManager.GetString("OnnxProvider_NotConfigured", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI execution provider ähnelt.
         /// </summary>
         public static string OnnxQAFlowBlock_AiExecutionProvider {
@@ -11565,7 +11538,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Read-only execution provider from AI.Onnx.Provider in the application options. Restart the application after changing the provider. ähnelt.
         /// </summary>
         public static string OnnxQAFlowBlock_AiExecutionProvider_Tooltip {
             get {
@@ -11781,7 +11754,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Read-only execution provider from AI.Onnx.Provider in the application options. Restart the application after changing the provider. ähnelt.
         /// </summary>
         public static string OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip {
             get {
@@ -16614,7 +16587,16 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Compresses the input text using the selected strategy. Reference definitions remain in the output for downstream models. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Collapse whitespace ähnelt.
+        /// </summary>
+        public static string TextCompressionFlowBlock_CollapseWhitespace {
+            get {
+                return ResourceManager.GetString("TextCompressionFlowBlock_CollapseWhitespace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Replaces repeated identical line sequences with references. The output includes their shared text blocks. ähnelt.
         /// </summary>
         public static string TextCompressionFlowBlock_Description {
             get {
@@ -16632,43 +16614,43 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Strategy ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum match length ähnelt.
         /// </summary>
-        public static string TextCompressionPipeFlowBlockBase_Strategy {
+        public static string TextCompressionFlowBlock_MinimumMatchCharacters {
             get {
-                return ResourceManager.GetString("TextCompressionPipeFlowBlockBase_Strategy", resourceCulture);
+                return ResourceManager.GetString("TextCompressionFlowBlock_MinimumMatchCharacters", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Managed text compression strategy. Use the same strategy for compression and decompression. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum number of characters in an identical line sequence. Short values remain inline. Compression is used only when the complete representation is smaller. ähnelt.
         /// </summary>
-        public static string TextCompressionPipeFlowBlockBase_Strategy_Tooltip {
+        public static string TextCompressionFlowBlock_MinimumMatchCharacters_Tooltip {
             get {
-                return ResourceManager.GetString("TextCompressionPipeFlowBlockBase_Strategy_Tooltip", resourceCulture);
+                return ResourceManager.GetString("TextCompressionFlowBlock_MinimumMatchCharacters_Tooltip", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Text compression strategy ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Replace line breaks with spaces ähnelt.
         /// </summary>
-        public static string TextCompressionStrategyBase_DisplayName {
+        public static string TextCompressionFlowBlock_ReplaceLineBreaks {
             get {
-                return ResourceManager.GetString("TextCompressionStrategyBase_DisplayName", resourceCulture);
+                return ResourceManager.GetString("TextCompressionFlowBlock_ReplaceLineBreaks", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Text compression strategies ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Keeps source separator lines. Disable both whitespace options to restore the original formatting after decompression. ähnelt.
         /// </summary>
-        public static string TextCompressionStrategyBase_DisplayName_Plural {
+        public static string TextCompressionFlowBlock_ReplaceLineBreaks_Tooltip {
             get {
-                return ResourceManager.GetString("TextCompressionStrategyBase_DisplayName_Plural", resourceCulture);
+                return ResourceManager.GetString("TextCompressionFlowBlock_ReplaceLineBreaks_Tooltip", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Restores compressed text using the selected strategy. For line deduplication, restores the exact original content. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Expands text references and restores the text with the whitespace formatting selected during compression. ähnelt.
         /// </summary>
         public static string TextDecompressionFlowBlock_Description {
             get {

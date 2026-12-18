@@ -10,8 +10,7 @@ public enum LocalAIModel
     ExtractiveQA,
     Phi4,
     Qwen3LargeInstruct,
-    ContextCompression,
-    ContextSelection,
+    ContextSelection = 6,
     ContextSelectionBgeM3,
     TextClassification
 }

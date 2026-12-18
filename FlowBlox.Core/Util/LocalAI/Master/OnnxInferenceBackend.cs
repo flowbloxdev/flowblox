@@ -22,7 +22,6 @@ internal sealed class OnnxInferenceBackend : IOnnxInferenceBackend
             OnnxModelKind.QuestionAnswering => new OnnxQuestionAnsweringModel(request.ModelFolder, request.Provider),
             OnnxModelKind.Embedding => new OnnxEmbeddingModel(request.ModelFolder, request.Provider),
             OnnxModelKind.ContextSelection => new OnnxContextSelector(request.ModelFolder, request.Provider),
-            OnnxModelKind.ContextCompression => new OnnxKnowledgeCompressor(request.ModelFolder, request.Provider),
             OnnxModelKind.TextClassification => new OnnxTextClassifier(request.ModelFolder, request.Provider),
             _ => throw new InvalidDataException("Unsupported ONNX model kind.")
         };
@@ -58,12 +57,7 @@ internal sealed class OnnxInferenceBackend : IOnnxInferenceBackend
             case OnnxOperation.SelectContext:
                 return new OnnxInferenceResult
                 {
-                    Selection = ((OnnxContextSelector)model).Select(request.Text, request.Prompt, request.Selection, context.CancellationToken)
-                };
-            case OnnxOperation.CompressContext:
-                return new OnnxInferenceResult
-                {
-                    Text = ((OnnxKnowledgeCompressor)model).Compress(request.Text, request.TargetCharacters, context.CancellationToken)
+                    Selection = ((OnnxContextSelector)model).Select(request.Text, request.Prompt, request.Selection, context)
                 };
             case OnnxOperation.Classify:
                 return new OnnxInferenceResult

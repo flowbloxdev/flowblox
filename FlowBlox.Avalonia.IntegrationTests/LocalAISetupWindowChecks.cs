@@ -27,19 +27,19 @@ internal sealed partial class WorkspaceIntegrationChecks
         foreach (var culture in new[] { "en-US", "de-DE" })
         {
             CheckLocalAISetupInPropertyWindow(check, directory, culture);
-            CheckLocalAISetupInPropertyWindow(check, directory, culture, compression: true);
+            CheckLocalAISetupInPropertyWindow(check, directory, culture, selection: true);
         }
     }
 
-    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture, bool compression = false)
+    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture, bool selection = false)
     {
         var previousCulture = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
         var project = new FlowBloxProject();
         FlowBloxProjectManager.Instance.ActiveProject = project;
-        BaseFlowBlock block = compression
-            ? new OnnxContextCompressionFlowBlock { Name = "SyntheticCompression" }
+        BaseFlowBlock block = selection
+            ? new OnnxContextSelectionFlowBlock { Name = "SyntheticSelection" }
             : new OnnxGenAIFlowBlock { Name = "SyntheticLocalAI" };
         project.FlowBloxRegistry.PostProcessFlowBlockCreated(block);
         project.FlowBloxRegistry.RegisterFlowBlock(block);
@@ -71,10 +71,11 @@ internal sealed partial class WorkspaceIntegrationChecks
                     check(model.Steps.Count == 4 && !model.Steps[1].CanOverwrite && !model.Steps[2].OverwriteExisting &&
                         model.Steps[3].OverwriteExisting,
                         "Setup displays the global provider without an override and keeps script/model overwrite choices");
-                    if (compression)
+                    if (selection)
                     {
-                        check(model.Models.Count == 1 && model.SelectedModel?.Model == LocalAIModel.ContextCompression,
-                            "Compression reuses the setup window with only its compatible model preset");
+                        check(model.Models.Select(card => card.Model).SequenceEqual(
+                            new[] { LocalAIModel.ContextSelectionBgeM3, LocalAIModel.ContextSelection }),
+                            "Context selection offers its two compatible model presets");
                     }
                     else
                     {
@@ -86,7 +87,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                     }
                     setup.UpdateLayout();
                     ((Panel)setup.Content).Background = System.Windows.Media.Brushes.White;
-                    var suffix = compression ? "-compression" : string.Empty;
+                    var suffix = selection ? "-selection" : string.Empty;
                     SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-model-cards{suffix}-{culture}.png");
                     var steps = MenuVisuals<ListView>(setup).Single();
                     steps.ScrollIntoView(model.Steps.Last());

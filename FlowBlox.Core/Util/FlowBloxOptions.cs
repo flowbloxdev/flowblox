@@ -6,6 +6,7 @@ using FlowBlox.Core.Factories;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util.Resources;
 using System.Globalization;
@@ -76,6 +77,11 @@ namespace FlowBlox.Core.Util
 
         public void InitDefaults(bool overwrite)
         {
+            InitDefaults(overwrite, FlowBloxProjectManager.Instance.ActiveProject);
+        }
+
+        internal void InitDefaults(bool overwrite, FlowBloxProject? project)
+        {
             // Parsing formats are owned by field and column type definitions.
             lock (_saveLock)
             {
@@ -84,6 +90,7 @@ namespace FlowBlox.Core.Util
                 OptionCollection.Remove(OptionsConstants.ParsingGroupSeparator);
                 // Legacy: password fields now always start masked and expose a local reveal toggle.
                 OptionCollection.Remove("UI.PropertyView.MaskPasswordValues");
+                OptionCollection.Remove("AI.Onnx.ProviderInitialized");
             }
 
             var defaultOptions = new List<OptionElement>
@@ -127,6 +134,7 @@ namespace FlowBlox.Core.Util
                 new OptionElement("Paths.ScheduledTasksDir", @"$Options::Paths.LocalAppDataDir\tasks", "Base directory for scheduled FlowBlox task request, response, and log files.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.DeepCopierProtocolDir", @"$Options::Paths.LocalAppDataDir\copy_protocols", "Deep copier protocol directory.", OptionElement.OptionType.Text),
                 new OptionElement("Paths.ToolboxCacheDir", @"$Options::Paths.LocalAppDataDir\toolbox", "Global toolbox cache directory path.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.OpenVinoCacheDir", @"$Options::Paths.LocalAppDataDir\onnx\openvino-cache", "Directory for compiled OpenVINO models and GPU kernels.", OptionElement.OptionType.Text, "ONNX: OpenVINO cache directory", isPlaceholderEnabled: true),
 
                 new OptionElement("Api.ExtensionServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the extension management system.", OptionElement.OptionType.Text),
                 new OptionElement("Api.ProjectServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the project space.", OptionElement.OptionType.Text),
@@ -154,12 +162,13 @@ namespace FlowBlox.Core.Util
 
                 new OptionElement("Modifier.DefaultSeparator", ",", "If a modifier returns multiple result values, these values are separated by this delimiter.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
 
-                new OptionElement("AI.Onnx.ProviderInitialized", "False", "Whether initial ONNX provider detection has completed. Subsequent application starts preserve the selected provider.", OptionElement.OptionType.Boolean),
-                new OptionElement("AI.Onnx.Provider", "Default", "Global ONNX execution provider used by the application. Allowed values: Default (CPU), CUDA, DirectML, OpenVINO. Changing this requires restarting the application.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement(OptionsConstants.AIOnnxProviderBenchmarkStatus, "", "Records Completed after a successful ONNX provider benchmark or Skipped after dismissing the reminder. Leave empty to show the reminder on startup.", OptionElement.OptionType.Text, "ONNX: Provider benchmark status"),
+                new OptionElement(OptionsConstants.AIOnnxProvider, "", "Global ONNX execution provider. Supported values are CPU, CUDA, DirectML and OpenVINO. Restart FlowBlox after changing this option.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("AI.Onnx.CpuPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per CPU GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: CPU prefill chunk size"),
                 new OptionElement("AI.Onnx.DirectMlPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native DirectML GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: DirectML prefill chunk size"),
                 new OptionElement("AI.Onnx.CudaPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native CUDA GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: CUDA prefill chunk size"),
                 new OptionElement("AI.Onnx.OpenVinoPrefillChunkSize", DefaultOnnxPrefillChunkSize.ToString(CultureInfo.InvariantCulture), "Number of tokens per native OpenVINO GenAI prompt-processing chunk. 0 processes the whole prompt in one pass. Invalid or negative values use the default.", OptionElement.OptionType.Integer, "ONNX: OpenVINO prefill chunk size"),
+                new OptionElement("AI.Onnx.OpenVinoCacheEnabled", "true", "Cache compiled OpenVINO models and GPU kernels on disk for reuse by new sessions. The cache can use several gigabytes per model.", OptionElement.OptionType.Boolean, "ONNX: Enable OpenVINO compilation cache"),
                 new OptionElement("AI.Onnx.MaxResidentModels", DefaultOnnxMaxResidentModels.ToString(CultureInfo.InvariantCulture), "Maximum ONNX model instances retained by the root flow for its entire execution tree. Default: 2. A value of 0 keeps all loaded models. At capacity, the master evicts the least recently used model. Inference is sequential. Changes apply to new masters.", OptionElement.OptionType.Integer, "ONNX: Maximum resident models")
             };
 
@@ -169,8 +178,7 @@ namespace FlowBlox.Core.Util
                 optionsRegistration.OptionsInit(defaultOptions, [.. OptionCollection.Values]);
             }
 
-            foreach (var component in
-                FlowBloxProjectManager.Instance.ActiveProject?.CreateInstances<IFlowBloxComponent>() ??
+            foreach (var component in project?.CreateInstances<IFlowBloxComponent>() ??
                 AppDomainInstanceFactory.CreateInstances<IFlowBloxComponent>())
             {
                 component.OptionsInit(defaultOptions, [.. OptionCollection.Values]);
@@ -297,7 +305,9 @@ namespace FlowBlox.Core.Util
         private static string NormalizeResolvedOptionValue(OptionElement option, string value)
         {
             if (option.Name == OptionsConstants.AIOnnxProvider)
-                return LocalAI.OnnxExecutionProviderSettings.Parse(value).ToString();
+                return LocalAI.OnnxExecutionProviderSettings.TryParse(value, out var provider)
+                    ? provider.ToString()
+                    : string.Empty;
 
             if (option.Name?.StartsWith("Paths.", StringComparison.Ordinal) == true)
                 return Services.ApplicationStateService.Current.ResolveDataPath(value);

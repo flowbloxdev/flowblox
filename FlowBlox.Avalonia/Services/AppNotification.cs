@@ -17,6 +17,8 @@ namespace FlowBlox.AvaloniaDesktop.Services
 
         public string Message { get; set; }
 
+        public AppNotificationPriority Priority { get; set; }
+
         public NotificationType NotificationType
         {
             get => _notificationType;

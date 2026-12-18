@@ -932,4 +932,39 @@ Wenn Sie den Server beenden, ist die Web App nicht mehr erreichbar.</value>
     <value>GitHub-Release öffnen</value>
   </data>
   <data name="AppWindow_FindProjectPanel" xml:space="preserve"><value>Im Projekt suchen</value></data>
+<data name="OnnxBenchmark_Title" xml:space="preserve"><value>ONNX-Provider-Benchmark</value></data>
+<data name="OnnxBenchmark_Notification" xml:space="preserve"><value>Arbeiten Sie mit lokaler KI? Ermitteln Sie per Benchmark den schnellsten ONNX-Provider für diesen Rechner.</value></data>
+<data name="OnnxBenchmark_Open" xml:space="preserve"><value>Benchmark öffnen</value></data>
+<data name="OnnxBenchmark_Skip" xml:space="preserve"><value>Überspringen</value></data>
+<data name="OnnxBenchmark_Description" xml:space="preserve"><value>Vergleichen Sie Klassifikation und GenAI-Textgenerierung auf diesem Rechner. Die niedrigste Gesamtzeit bestimmt die Empfehlung für diese Testmodelle.</value></data>
+<data name="OnnxBenchmark_Start" xml:space="preserve"><value>Starten</value></data>
+<data name="OnnxBenchmark_Apply" xml:space="preserve"><value>Anwenden</value></data>
+<data name="OnnxBenchmark_Close" xml:space="preserve"><value>Schließen</value></data>
+<data name="OnnxBenchmark_Detecting" xml:space="preserve"><value>Grafikhardware und installierte Provider werden geprüft…</value></data>
+<data name="OnnxBenchmark_Waiting" xml:space="preserve"><value>Ausstehend</value></data>
+<data name="OnnxBenchmark_Running" xml:space="preserve"><value>Laufend</value></data>
+<data name="OnnxBenchmark_Testing" xml:space="preserve"><value>{2} wird gemessen ({0} von {1})</value></data>
+<data name="OnnxBenchmark_Complete" xml:space="preserve"><value>Benchmark abgeschlossen</value></data>
+<data name="OnnxBenchmark_NoResult" xml:space="preserve"><value>Kein Provider hat beide Aufgaben abgeschlossen.</value></data>
+<data name="OnnxBenchmark_Cancelled" xml:space="preserve"><value>Benchmark abgebrochen</value></data>
+<data name="OnnxBenchmark_Cancelling" xml:space="preserve"><value>Die laufende Messung wird beendet…</value></data>
+<data name="OnnxBenchmark_Failed" xml:space="preserve"><value>Der Benchmark konnte nicht abgeschlossen werden.</value></data>
+<data name="OnnxBenchmark_Timeout" xml:space="preserve"><value>Das Zeitlimit für die Messung wurde überschritten.</value></data>
+<data name="OnnxBenchmark_ProviderFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+<data name="OnnxBenchmark_ProviderElapsed" xml:space="preserve"><value>Klassifikation {0:N3} s
+GenAI {1:N3} s
+Gesamt {2:N3} s</value></data>
+<data name="OnnxBenchmark_Restart" xml:space="preserve"><value>Starten Sie FlowBlox neu, damit der ausgewählte ONNX-Provider verwendet wird.</value></data>
+<data name="OnnxBenchmark_SaveFailed" xml:space="preserve"><value>Die Optionen für den ONNX-Benchmark konnten nicht gespeichert werden.</value></data>
+<data name="OnnxBenchmark_Stop" xml:space="preserve"><value>Stoppen</value></data>
+<data name="OnnxBenchmark_ProviderStopped" xml:space="preserve"><value>Gestoppt</value></data>
+<data name="OnnxBenchmark_ApplyRestart" xml:space="preserve"><value>Anwenden und neu starten</value></data>
+<data name="OnnxBenchmark_Steps" xml:space="preserve"><value>Benchmark-Schritte</value></data>
+<data name="OnnxBenchmark_Incompatible" xml:space="preserve"><value>Nicht kompatibel</value></data>
+<data name="OnnxBenchmark_Measured" xml:space="preserve"><value>Abgeschlossen</value></data>
+<data name="OnnxBenchmark_RecommendedBadge" xml:space="preserve"><value>Empfohlen</value></data>
+<data name="OnnxBenchmark_NotWorkingBadge" xml:space="preserve"><value>Funktioniert nicht</value></data>
+<data name="OnnxBenchmark_ErrorDetails" xml:space="preserve"><value>Fehlerprotokoll öffnen</value></data>
+<data name="OnnxBenchmark_ErrorLogTitle" xml:space="preserve"><value>Benchmark-Fehlerprotokoll</value></data>
+<data name="OnnxBenchmark_OpenErrorLogFailed" xml:space="preserve"><value>Das Fehlerprotokoll konnte nicht geöffnet werden.&#10;&#10;{0}</value></data>
 </root>

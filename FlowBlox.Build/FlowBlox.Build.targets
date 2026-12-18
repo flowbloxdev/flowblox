@@ -7,6 +7,8 @@
              Link="data\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
+    <Content Remove="$(FlowBloxBuildDirectory)data\utility_project\OnnxBenchmark.fbprj;$(FlowBloxBuildDirectory)data\onnx_benchmark\**\*"
+             Condition="'$(FlowBloxPortable)' == 'true'" />
   </ItemGroup>
   <Target Name="CopyFlowBloxOnnxRuntimes" AfterTargets="Build" Condition="'$(SkipFlowBloxAppDir)' != 'true' and '$(FlowBloxPortable)' != 'true'">
     <Exec Command="&quot;$(FlowBloxBuildDirectory)postbuild.bat&quot; &quot;$(TargetDir)&quot; &quot;$(RuntimeIdentifier)&quot;" />

@@ -1,4 +1,5 @@
-﻿using FlowBlox.Core.Enums;
+﻿using FlowBlox.Core.Attributes;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Util.Resources;
@@ -8,6 +9,8 @@ using System.ComponentModel.DataAnnotations;
 namespace FlowBlox.Core.Models.FlowBlocks.SequenceFlow
 {
     [Display(Name = "NodeFlowBlock_DisplayName", Description = "NodeFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
+    [FlowBloxSpecialExplanation("NodeFlowBlock_SpecialExplanation_SharedActivationConditions", Icon = SpecialExplanationIcon.Hint)]
+    [FlowBloxSpecialExplanation("NodeFlowBlock_SpecialExplanation_MergePaths", Icon = SpecialExplanationIcon.Hint)]
     public class NodeFlowBlock : BaseFlowBlock
     {
         public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.vector_polyline, 16, SKColors.SteelBlue);

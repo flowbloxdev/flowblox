@@ -53,7 +53,7 @@ public sealed class LocalAISetupTransactionTests
 
             Assert.AreEqual("Before", original.ModelFolder);
             Assert.AreEqual(setup.ModelFolder, working.ModelFolder);
-            Assert.AreEqual(AiExecutionProviders.Default, working.Resolve(block => block.AiExecutionProvider));
+            Assert.AreEqual(AiExecutionProviders.CPU, working.Resolve(block => block.AiExecutionProvider));
             Assert.IsEmpty(opened.Registry.GetUserFields().ToList());
             Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
             providerOption.PersistentValue = "DirectML";

@@ -55,6 +55,37 @@ public sealed class OnnxHardwareProbe : IOnnxHardwareProbe
             || !File.Exists(Path.Combine(dataDirectory, "onnxruntimesgenai", providerPath)))
             return false;
 
+        return HasGraphicsAdapter((name, deviceId) =>
+            deviceId.StartsWith(@"PCI\VEN_8086&", StringComparison.OrdinalIgnoreCase)
+            && name.Contains(" Arc", StringComparison.OrdinalIgnoreCase));
+    }
+
+    public bool SupportsDirectMl() =>
+        OperatingSystem.IsWindows() && HasGraphicsAdapter((_, deviceId) =>
+            deviceId.StartsWith(@"PCI\VEN_1002&", StringComparison.OrdinalIgnoreCase)
+            || deviceId.StartsWith(@"PCI\VEN_8086&", StringComparison.OrdinalIgnoreCase)
+            || deviceId.StartsWith(@"PCI\VEN_10DE&", StringComparison.OrdinalIgnoreCase)
+            || deviceId.StartsWith(@"PCI\VEN_5143&", StringComparison.OrdinalIgnoreCase));
+
+    private static bool HasGraphicsAdapter(Func<string, string, bool> matches)
+    {
+        var adapterSize = Marshal.SizeOf<DisplayDevice>();
+        for (uint index = 0; ; index++)
+        {
+            var adapter = new DisplayDevice { Size = adapterSize };
+            if (!EnumDisplayDevices(null, index, ref adapter, 0))
+                break;
+
+            if (matches(adapter.Description, adapter.DeviceId))
+                return true;
+        }
+
+        // WMI can also find a render adapter that is absent from the current display session.
+        return HasWmiGraphicsAdapter(matches);
+    }
+
+    private static bool HasWmiGraphicsAdapter(Func<string, string, bool> matches)
+    {
         using var searcher = new ManagementObjectSearcher(
             "SELECT Name, PNPDeviceID FROM Win32_VideoController WHERE ConfigManagerErrorCode = 0");
         using var adapters = searcher.Get();
@@ -64,8 +95,7 @@ public sealed class OnnxHardwareProbe : IOnnxHardwareProbe
             {
                 var name = adapter["Name"] as string;
                 var deviceId = adapter["PNPDeviceID"] as string;
-                if (deviceId?.StartsWith(@"PCI\VEN_8086&", StringComparison.OrdinalIgnoreCase) == true
-                    && name?.Contains(" Arc", StringComparison.OrdinalIgnoreCase) == true)
+                if (name != null && deviceId != null && matches(name, deviceId))
                     return true;
             }
         }
@@ -88,4 +118,22 @@ public sealed class OnnxHardwareProbe : IOnnxHardwareProbe
     [UnmanagedFunctionPointer(CallingConvention.Winapi)]
     private delegate int CudaGetInt(out int value);
 
+    [DllImport("user32.dll", EntryPoint = "EnumDisplayDevicesW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumDisplayDevices(string? device, uint index, ref DisplayDevice adapter, uint flags);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DisplayDevice
+    {
+        public int Size;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string Name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string Description;
+        public uint StateFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string DeviceId;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string RegistryKey;
+    }
 }

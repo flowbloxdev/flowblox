@@ -124,11 +124,14 @@ for exact duplicates; it does not change the selected text budget or replace ref
 Windows preserve neighboring content and never cross a configured literal `SourceSeparator`.
 `SourceHeaderLines` repeats each source's leading metadata lines when scoring its windows and retains those
 headers in the selected output. Configure these boundaries to match the upstream source-record format.
-The highest scoring windows fill a soft character budget; overlapping ranges are merged and emitted in source order.
+The selection strategy orders windows for the soft character budget. **Prefer source coverage** considers the
+best window per eligible source first and then neighboring windows. **Highest relevance first** orders windows
+by score across sources. Overlapping ranges are merged and emitted in source order.
 No keywords, language word lists, schema patterns or domain-specific score adjustments are added.
 `MinimumScore` optionally filters model relevance probabilities before applying the output budget. Its scale is
 model-dependent and separate from the embedding similarity threshold. Without a minimum score, short inputs
 within the output budget pass through unchanged without loading the selection model.
+See the [selection diagram and model measurements](onnx-context-selection.md).
 
 Join source records before selection to allocate one shared answer-context budget. Keep complete source content
 in the index: a later question may need different passages. Selection is lossy and does not guarantee complete
@@ -139,16 +142,10 @@ Neighbor expansion remains available across supported backends; there is no SQLi
 Raw `Matches` outputs remain available separately from the globally selected `Evidence` output. Callers that
 only need file matches can disable `IncludeEvidence` to skip model loading and body selection.
 
-`OnnxContextCompressionFlowBlock` is separate, query-independent LLMLingua-2 compression.
-It accepts context and a soft character budget, scores token importance and selects original complete lines.
-There is no question, preserve mode or technical-section extraction. Existing compression blocks are never
-automatically migrated to selection blocks; changing a project pipeline requires an explicit project edit.
-Inference failures retain the original input with a warning; downstream model limits must account for that fallback.
-
-After selection, use the generic **Compress text** pipe with a **Line deduplication** managed strategy
-to factor repeated exact line sequences into self-contained reference definitions. Keep the complete result
-for answer generation; relevance scoring itself still requires expanded text. The companion **Decompress text**
-pipe restores the exact original selection. See [reversible text compression](text-compression.md).
+After selection, use the generic **Compress text** pipe to factor repeated exact line sequences into
+self-contained reference definitions. Keep the complete result for answer generation. Relevance scoring
+uses expanded text. The companion **Decompress text** pipe restores the original selection with the
+whitespace formatting chosen during compression. See [reversible text compression](text-compression.md).
 
 Use the **HTML to text** modifier (`HtmlToTextModifier`) at HTML source boundaries, before text is mixed with
 converted PDF, Office or other plain-text sources. Mail bodies and Confluence HTML are suitable boundaries.
@@ -180,12 +177,12 @@ ambiguous leading markup still requires source-type information for a reliable d
 
 Use the block's local AI setup action, or package its bootstrap under `FlowBlox.Build/data/python`:
 `download_bge_reranker_model.py` or
-`download_context_selection_model.py` for selection, and `download_knowledge_compression_model.py` for compression.
+`download_context_selection_model.py` for selection.
 Pass the resolved global `AI.Onnx.Provider` via `--provider` and set `--model-directory-link` to the block's model folder.
 The scripts pin model revisions and SHA-256 hashes, validate cached files and replace downloads atomically.
 CPU uses a quantized INT8 export; GPU providers use portable FP16 or FP32
 weights according to the profile. Both exports coexist in a shared cache.
 GPU execution rejects CPU-only exports. Tokenizer and license information are provisioned with the selected weights.
 
-The selection, compression and answer models participate in the runtime's shared ONNX residency policy; see
+The selection and answer models participate in the runtime's shared ONNX residency policy; see
 [execution environment prerequisites](execution-environment-prerequisites.md#onnx-model-residency).

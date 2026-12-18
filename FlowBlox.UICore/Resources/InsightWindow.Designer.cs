@@ -8,8 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace FlowBlox.UICore.Resources
-{
+namespace FlowBlox.UICore.Resources {
     using System;
     
     
@@ -20,31 +19,26 @@ namespace FlowBlox.UICore.Resources
     // -Klasse über ein Tool wie ResGen oder Visual Studio automatisch generiert.
     // Um einen Member hinzuzufügen oder zu entfernen, bearbeiten Sie die .ResX-Datei und führen dann ResGen
     // mit der /str-Option erneut aus, oder Sie erstellen Ihr VS-Projekt neu.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class InsightWindow
-    {
+    public class InsightWindow {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal InsightWindow()
-        {
+        internal InsightWindow() {
         }
         
         /// <summary>
         ///   Gibt die zwischengespeicherte ResourceManager-Instanz zurück, die von dieser Klasse verwendet wird.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Resources.ResourceManager ResourceManager
-        {
-            get
-            {
-                if (object.ReferenceEquals(resourceMan, null))
-                {
+        public static global::System.Resources.ResourceManager ResourceManager {
+            get {
+                if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("FlowBlox.UICore.Resources.InsightWindow", typeof(InsightWindow).Assembly);
                     resourceMan = temp;
                 }
@@ -57,48 +51,93 @@ namespace FlowBlox.UICore.Resources
         ///   Ressourcenzuordnungen, die diese stark typisierte Ressourcenklasse verwenden.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Globalization.CultureInfo Culture
-        {
-            get
-            {
+        public static global::System.Globalization.CultureInfo Culture {
+            get {
                 return resourceCulture;
             }
-            set
-            {
+            set {
                 resourceCulture = value;
             }
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Close ähnelt.
+        /// </summary>
+        public static string Button_Close {
+            get {
+                return ResourceManager.GetString("Button_Close", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Status ähnelt.
         /// </summary>
-        public static string DataGrid_Column_Status
-        {
-            get
-            {
+        public static string DataGrid_Column_Status {
+            get {
                 return ResourceManager.GetString("DataGrid_Column_Status", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Insight Window ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inspect the field values passed to this flow block. The blue gear marks the dataset currently being processed. ähnelt.
         /// </summary>
-        public static string InsightWindow_Title
-        {
-            get
-            {
-                return ResourceManager.GetString("InsightWindow_Title", resourceCulture);
+        public static string Input_Description {
+            get {
+                return ResourceManager.GetString("Input_Description", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Status ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Input datasets ähnelt.
         /// </summary>
-        public static string ToolTip_Status
-        {
-            get
-            {
-                return ResourceManager.GetString("ToolTip_Status", resourceCulture);
+        public static string Input_Title {
+            get {
+                return ResourceManager.GetString("Input_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inspect the field values produced by this flow block. The blue gear marks the dataset currently being passed to subsequent blocks. ähnelt.
+        /// </summary>
+        public static string Output_Description {
+            get {
+                return ResourceManager.GetString("Output_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Output datasets ähnelt.
+        /// </summary>
+        public static string Output_Title {
+            get {
+                return ResourceManager.GetString("Output_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Current dataset ähnelt.
+        /// </summary>
+        public static string ToolTip_Current {
+            get {
+                return ResourceManager.GetString("ToolTip_Current", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pending ähnelt.
+        /// </summary>
+        public static string ToolTip_Pending {
+            get {
+                return ResourceManager.GetString("ToolTip_Pending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Processed ähnelt.
+        /// </summary>
+        public static string ToolTip_Processed {
+            get {
+                return ResourceManager.GetString("ToolTip_Processed", resourceCulture);
             }
         }
     }

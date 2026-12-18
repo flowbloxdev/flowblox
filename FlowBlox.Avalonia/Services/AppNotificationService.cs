@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FlowBlox.Core.Attributes;
 
 namespace FlowBlox.AvaloniaDesktop.Services
 {
@@ -27,9 +28,13 @@ namespace FlowBlox.AvaloniaDesktop.Services
             {
                 RemoveExpiredNotificationsInternal();
                 ScheduleExpirationCheckLocked();
+                var latest = _notifications.MaxBy(x => x.CreatedUtc);
+                if (latest?.NotificationType is NotificationType.Error or NotificationType.Loading)
+                    return latest;
+
                 return _notifications
-                    .OrderByDescending(x => x.CreatedUtc)
-                    .FirstOrDefault();
+                    .Where(x => x.Priority == AppNotificationPriority.Important)
+                    .MaxBy(x => x.CreatedUtc) ?? latest;
             }
         }
 

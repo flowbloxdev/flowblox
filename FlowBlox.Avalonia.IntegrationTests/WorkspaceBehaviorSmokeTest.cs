@@ -11,6 +11,7 @@ using Dock.Serializer;
 using FlowBlox.AppWindow.Contents;
 using FlowBlox.AvaloniaDesktop.Docking;
 using FlowBlox.Core.Provider.Project;
+using FlowBlox.Core.Models.Project;
 using Avalonia.Controls;
 using Avalonia;
 using System.Runtime.InteropServices;
@@ -54,17 +55,29 @@ internal sealed partial class WorkspaceIntegrationChecks
         try
         {
             _window.Activate();
+            var savedDescription = project.ProjectDescription;
+            project.ProjectDescription = savedDescription + " (pending close test)";
+            project.State.NotifyChange();
+            check(project.State.LocalSaveState == ProjectSaveState.Unsaved, "Close test has a pending local edit");
+            _window.itmCloseProject.Execute(null);
+            var confirmation = _window.OwnedWindows.OfType<MessageBoxWindow>().Single();
+            confirmation.FindControl<Button>("Negative").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Task.Delay(150);
+            check(ReferenceEquals(project, FlowBloxProjectManager.Instance.ActiveProject) && !teardownObserved,
+                "Canceling close preserves the locally modified project");
+
+            project.ProjectDescription = savedDescription;
+            project.State.NotifyChange();
+            check(project.State.LocalSaveState == ProjectSaveState.Saved, "Reverting the edit restores the local save checkpoint");
             await Task.Delay(300);
             var samplePoint = Workspace.PointToScreen(new global::Avalonia.Point(10, 10));
             using var beforeClose = CaptureDesktopWindow();
             beforeClose.Save(Path.Combine(directory, "before-project-close.png"));
             _window.itmCloseProject.Execute(null);
-            var confirmation = _window.OwnedWindows.OfType<MessageBoxWindow>().Single();
-            await Task.Delay(150);
-            confirmation.FindControl<Button>("Affirmative").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(500);
-            check(FlowBloxProjectManager.Instance.ActiveProject == null,
-                "Project closes through its menu and confirmation dialog");
+            check(FlowBloxProjectManager.Instance.ActiveProject == null &&
+                !_window.OwnedWindows.OfType<MessageBoxWindow>().Any(dialog => dialog.IsVisible),
+                "The saved project closes through its menu without a confirmation dialog");
             check(teardownObserved, "Project close exercises the teardown visibility check");
             check(FlowBloxProjectManager.Instance.ActiveProject == null && !Workspace.IsVisible && welcome.IsVisible,
                 "Project close leaves only the welcome view visible");

@@ -17,6 +17,7 @@ using SkiaSharp;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AI;
 
+[FlowBloxSpecialExplanation("OnnxContextSelectionFlowBlock_SpecialExplanation_TextCompression", Icon = SpecialExplanationIcon.Hint)]
 [Display(Name = "OnnxContextSelectionFlowBlock_DisplayName", Description = "OnnxContextSelectionFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
 public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
 {
@@ -61,6 +62,9 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
     [Display(Name = "OnnxRuntimeGenAIFlowBlock_AiExecutionProvider", ResourceType = typeof(FlowBloxTexts), Order = 8)]
     public AiExecutionProviders AiExecutionProvider => OnnxExecutionProviderSettings.Current;
 
+    [Display(Name = "OnnxContextSelectionFlowBlock_SelectionStrategy", Description = "OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 9)]
+    public ContextSelectionStrategy SelectionStrategy { get; set; } = ContextSelectionStrategy.SourceCoverage;
+
     public override string DefaultResultFieldName => "Text";
     public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
     public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.Many;
@@ -70,7 +74,7 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
 
     public override List<string> GetDisplayableProperties()
     {
-        return [.. base.GetDisplayableProperties(), nameof(ModelFolder)];
+        return [.. base.GetDisplayableProperties(), nameof(ModelFolder), nameof(TargetCharacters), nameof(SelectionStrategy)];
     }
 
 
@@ -90,6 +94,7 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                 var timer = Stopwatch.StartNew();
                 var options = new ContextSelectionOptions
                 {
+                    Strategy = this.Resolve(block => block.SelectionStrategy),
                     TargetCharacters = this.Resolve(block => block.TargetCharacters),
                     ContextWindowTokens = this.Resolve(block => block.ContextWindowTokens),
                     SourceSeparator = this.Resolve(block => block.SourceSeparator),
@@ -116,7 +121,7 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                 }).Selection ?? throw new InvalidDataException("The ONNX master returned no context selection.");
                 runtime.Report($"ONNX context selection: {context.Length} -> {selection.Text.Length} characters; "
                     + $"{selection.PassingCandidateCount}/{selection.CandidateCount} windows passed the score filter "
-                    + $"with {selection.EvaluatedWindowCount} model evaluations and {selection.CandidateCount - selection.EvaluatedWindowCount} reused scores "
+                    + $"with {selection.EvaluatedWindowCount} model evaluations and {selection.ReusedScoreCount} reused scores "
                     + $"in {timer.Elapsed.TotalMilliseconds:F0} ms.");
                 GenerateResult(runtime, selection.Text);
             }

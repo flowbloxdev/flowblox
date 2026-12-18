@@ -1,7 +1,11 @@
 using FlowBlox.Core.Enums;
+using FlowBlox.Core.Models.FlowBlocks;
+using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Runner.Contracts;
+using System.Text.Json;
 
 namespace FlowBloxTest.Runtime;
 
@@ -116,6 +120,35 @@ public sealed class UnresolvedFieldDebuggingTests
         Assert.IsTrue(executed);
         Assert.HasCount(1, warnings);
         StringAssert.Contains(warnings.Single(), "$Missing::Second");
+    }
+
+    [TestMethod]
+    public void ProjectOutputIterator_DoesNotTreatChildWarningsAsFieldReferences()
+    {
+        var project = new FlowBloxProject();
+        var registry = project.FlowBloxRegistry;
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(registry);
+        var response = new RunnerResponse
+        {
+            Success = true,
+            Warnings = ["Preconditions not met: $User::Provider equals OpenAI"]
+        };
+        response.Outputs["Output"] = [new ProjectOutputDatasetDto()];
+        var field = registry.CreateUserField(UserFieldTypes.Memory, FieldTypes.Text, "Response");
+        field.StringValue = JsonSerializer.Serialize(response);
+        var block = new ProjectOutputIteratorFlowBlock
+        {
+            Name = "ReadImapSearch",
+            InputField = field,
+            OutputName = "Output"
+        };
+        registry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
+        registry.RegisterFlowBlock(block);
+        var runtime = new TransientRuntime(project);
+        var warnings = CaptureWarnings(runtime);
+
+        Assert.IsTrue(block.Execute(runtime, null!));
+        Assert.IsEmpty(warnings);
     }
 
     private static List<string> CaptureWarnings(BaseRuntime runtime)

@@ -14,13 +14,14 @@ namespace FlowBlox.Core.Constants
         public const string AIAssistantHistoryDirectory = "AI.AssistantHistoryDirectory";
         public const string AICommuncationProtocolDir = "AI.CommuncationProtocolDir";
         public const string AIOnnxGenAIModelRootDirectory = "AI.Onnx.GenAI.ModelRootDirectory";
-        public const string AIOnnxProviderInitialized = "AI.Onnx.ProviderInitialized";
+        public const string AIOnnxProviderBenchmarkStatus = "AI.Onnx.ProviderBenchmarkStatus";
         public const string AIOnnxProvider = "AI.Onnx.Provider";
         public const string AIOnnxMaxResidentModels = "AI.Onnx.MaxResidentModels";
         public const string AIOnnxCpuPrefillChunkSize = "AI.Onnx.CpuPrefillChunkSize";
         public const string AIOnnxDirectMlPrefillChunkSize = "AI.Onnx.DirectMlPrefillChunkSize";
         public const string AIOnnxCudaPrefillChunkSize = "AI.Onnx.CudaPrefillChunkSize";
         public const string AIOnnxOpenVinoPrefillChunkSize = "AI.Onnx.OpenVinoPrefillChunkSize";
+        public const string AIOnnxOpenVinoCacheEnabled = "AI.Onnx.OpenVinoCacheEnabled";
         public const string AIOnnxQAModelRootDirectory = "AI.Onnx.QA.ModelRootDirectory";
 
         public const string AccountLicenseToken = "Account.LicenseToken";
@@ -68,6 +69,7 @@ namespace FlowBlox.Core.Constants
         public const string PathsGlobalDataDir = "Paths.GlobalDataDir";
         public const string PathsInputDir = "Paths.InputDir";
         public const string PathsLocalAppDataDir = "Paths.LocalAppDataDir";
+        public const string PathsOpenVinoCacheDir = "Paths.OpenVinoCacheDir";
         public const string PathsOutputDir = "Paths.OutputDir";
         public const string PathsProblemTraceDir = "Paths.ProblemTraceDir";
         public const string PathsProjectDir = "Paths.ProjectDir";

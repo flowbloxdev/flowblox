@@ -18,6 +18,9 @@ internal static class OnnxInferenceClient
     private static readonly ConditionalWeakTable<BaseRuntime, OnnxMasterConnection> Connections = new();
     private static readonly object ConnectionGate = new();
 
+    internal static bool ShouldHandleOperationFailure(Exception exception) =>
+        exception is not OperationCanceledException and not ExecutionEnvironmentPrerequisiteException;
+
     internal static void Attach(BaseRuntime runtime, string? endpoint, string? accessToken)
     {
         if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(accessToken))
@@ -57,8 +60,20 @@ internal static class OnnxInferenceClient
 
     internal static OnnxInferenceResult Invoke(BaseRuntime runtime, OnnxInferenceRequest request)
     {
+        OnnxAvailability.EnsureAvailable();
+        EnsureProviderConfigured(request.ModelKind);
         request.ModelFolder = Path.GetFullPath(request.ModelFolder);
         return InvokeAsync(GetConnection(runtime), runtime, request, runtime.GetCancellationToken()).GetAwaiter().GetResult();
+    }
+
+    internal static void EnsureProviderConfigured(OnnxModelKind modelKind)
+    {
+        if (OnnxExecutionProviderSettings.Configured == null)
+        {
+            throw new ExecutionEnvironmentPrerequisiteException(
+                "ONNX execution provider", GetSetupTarget(modelKind), OptionsConstants.AIOnnxProvider,
+                new InvalidOperationException(Util.Resources.FlowBloxResourceUtil.GetLocalizedString("OnnxProvider_NotConfigured", typeof(FlowBloxTexts))));
+        }
     }
 
     internal static void Preload(BaseRuntime runtime, BaseFlowBlock block, OnnxInferenceRequest request, Enum setupNotification)

@@ -21,7 +21,6 @@ internal sealed class OnnxEmbeddingModel : IDisposable
         Profile = GetProfile(folder, modelPath);
         using var options = OnnxSessionOptionsFactory.Create(provider);
         options.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL;
-        options.IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         _session = new InferenceSession(modelPath, options);
         if (!_session.InputMetadata.ContainsKey("input_ids")
             || !_session.InputMetadata.ContainsKey("attention_mask")
@@ -97,7 +96,7 @@ internal sealed class OnnxEmbeddingModel : IDisposable
     internal static string ResolveModelPath(string folder, AiExecutionProviders provider)
     {
         // FP32 exports are portable between CUDA, DirectML and CPU. The bundled AVX2 INT8 export is CPU-only.
-        var candidates = provider == AiExecutionProviders.Default
+        var candidates = provider == AiExecutionProviders.CPU
             ? new[] { "onnx/model_quint8_avx2.onnx", "onnx/model.onnx", "model.onnx" }
             : new[] { "onnx/model.onnx", "model.onnx" };
         foreach (var relativePath in candidates)

@@ -1,12 +1,12 @@
 # Reversible text compression
 
-`TextCompressionFlowBlock` and `TextDecompressionFlowBlock` are text pipes. Both reference a
-`TextCompressionStrategyBase` managed object through `Strategy`. Implementations provide `Compress`
-and `Decompress`; there is no automatic conversion of existing compression or selection blocks.
+`TextCompressionFlowBlock` and `TextDecompressionFlowBlock` are text pipes that use the same
+reference format. Configure the minimum match length and whitespace output options directly on the
+compression block.
 
 ## Line deduplication
 
-`LineDeduplicationStrategy` replaces repeated exact line sequences with readable references.
+Compression replaces repeated exact line sequences with readable references.
 It indexes original line positions, extends matching sequences and conservatively selects non-overlapping
 occurrences. Definitions contain original text, never other references. Source ordering and every occurrence
 remain represented, including when identical values occur in different source records.
@@ -21,12 +21,16 @@ The self-contained `TEXT-COMPRESSION/1` envelope carries its reference prefix, e
 interpretation instructions and text body. A prefix absent from the source avoids collisions with literal
 reference-like text. Input starting with the reserved envelope header is escaped when necessary.
 Decompression validates lengths and reference identifiers and rejects truncated or nested references.
-It restores the exact original .NET string, including mixed line endings and trailing whitespace.
+With both whitespace options disabled, decompression restores the exact original .NET string,
+including mixed line endings and trailing whitespace. Output whitespace normalization runs after matching.
 
 ## Placement in a retrieval flow
 
-Use selection first, then text compression, then answer generation. Relevance models must receive ordinary,
-expanded text. Pass the complete compressed result, including definitions and instructions, to the answer
+**Select context (ONNX)** scores windows from the original source text and returns the selected
+excerpts in source order.
+
+To compact selected evidence before answer generation, add **Compress text** downstream.
+Pass its complete result, including definitions and instructions, to the answer
 model. Do not truncate or separately filter the reference dictionary. Keep raw search matches separately
 when other consumers need them.
 
@@ -34,6 +38,6 @@ The encoding is reversible, but correct interpretation by a language model is a 
 source attribution and calculations with the actual answer model. Measure its tokenizer, including the
 envelope and instructions; character savings do not imply the same token savings.
 
-For deterministic verification, connect both pipes in sequence using the same managed strategy and compare
+For deterministic verification, connect both pipes in sequence, disable the whitespace options and compare
 the decompressed result with the original input. Unit tests cover compact synthetic data, source-specific
 values, partial matches, Unicode, mixed line endings, marker collisions, cancellation and malformed input.

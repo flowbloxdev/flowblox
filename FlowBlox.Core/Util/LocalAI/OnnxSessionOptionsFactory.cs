@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using Microsoft.ML.OnnxRuntime;
 
@@ -25,7 +26,7 @@ internal static class OnnxSessionOptionsFactory
                     options.AppendExecutionProvider_DML();
                     break;
                 case AiExecutionProviders.OpenVINO:
-                    options.AppendExecutionProvider_OpenVINO("GPU");
+                    AppendOpenVino(options);
                     break;
             }
             return options;
@@ -35,5 +36,27 @@ internal static class OnnxSessionOptionsFactory
             options.Dispose();
             throw;
         }
+    }
+
+    private static void AppendOpenVino(SessionOptions options)
+    {
+        var cacheDirectory = OpenVinoCacheSettings.GetDirectory();
+        if (cacheDirectory == null)
+        {
+            options.AppendExecutionProvider_OpenVINO("GPU");
+            return;
+        }
+
+        options.AppendExecutionProvider("OpenVINO", new Dictionary<string, string>
+        {
+            ["device_type"] = "GPU",
+            ["load_config"] = JsonSerializer.Serialize(new
+                {
+                    GPU = new
+                    {
+                        CACHE_DIR = cacheDirectory
+                    }
+                })
+        });
     }
 }

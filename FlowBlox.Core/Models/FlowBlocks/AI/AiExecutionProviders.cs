@@ -4,8 +4,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 {
     public enum AiExecutionProviders
     {
-        [Display(Name = "Default (CPU)")]
-        Default,
+        [Display(Name = "CPU")]
+        CPU,
 
         [Display(Name = "OpenVINO (Intel GPU/CPU)")]
         OpenVINO,

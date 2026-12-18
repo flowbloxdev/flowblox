@@ -132,6 +132,9 @@
   <data name="Toolbar_TransactionMonitor" xml:space="preserve">
     <value>Transaction monitor</value>
   </data>
+  <data name="Tooltip_InputIterationProgress" xml:space="preserve">
+    <value>Input dataset {0} of {1} in this iteration context.</value>
+  </data>
   <data name="Tooltip_IterationProgress" xml:space="preserve">
     <value>Current dataset: {0} of {1} total datasets. A check mark indicates that all iterations are complete.</value>
   </data>

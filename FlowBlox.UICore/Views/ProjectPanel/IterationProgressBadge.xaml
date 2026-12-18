@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             x:Name="Badge"
              Height="26"
              MaxWidth="70"
              Margin="2,1,0,0"
@@ -22,7 +23,7 @@
         <Style TargetType="{x:Type UserControl}">
             <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding HasIterationProgress}" Value="True">
+                <DataTrigger Binding="{Binding HasProgress, RelativeSource={RelativeSource Self}}" Value="True">
                     <Setter Property="Visibility" Value="Visible"/>
                 </DataTrigger>
             </Style.Triggers>
@@ -32,18 +33,22 @@
     <Border Padding="5,0"
             Height="26"
             MaxWidth="70"
-            CornerRadius="0,4,4,0"
-            SnapsToDevicePixels="True"
-            ToolTip="{Binding IterationProgressToolTip}">
+            SnapsToDevicePixels="True">
         <Border.Style>
             <Style TargetType="{x:Type Border}">
+                <Setter Property="CornerRadius" Value="0,4,4,0"/>
                 <Setter Property="Background" Value="#59636B"/>
                 <Setter Property="BorderBrush" Value="#9ED7E6"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsIterationCompleted}" Value="True">
+                    <DataTrigger Binding="{Binding IsCompleted, ElementName=Badge}" Value="True">
                         <Setter Property="Background" Value="#315D4B"/>
                         <Setter Property="BorderBrush" Value="#39D98A"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsInput, ElementName=Badge}" Value="True">
+                        <Setter Property="CornerRadius" Value="4,0,0,4"/>
+                        <Setter Property="Background" Value="#514368"/>
+                        <Setter Property="BorderBrush" Value="#C4AFE6"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -53,40 +58,25 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Grid Width="12" Height="12" VerticalAlignment="Center">
-                <iconPacks:PackIconMaterial Kind="Sync"
-                                            Width="12"
-                                            Height="12"
-                                            Foreground="#CDEFF7">
-                    <iconPacks:PackIconMaterial.Style>
-                        <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsIterationCompleted}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </iconPacks:PackIconMaterial.Style>
-                </iconPacks:PackIconMaterial>
-                <iconPacks:PackIconMaterial Kind="Check"
-                                            Width="12"
-                                            Height="12"
-                                            Foreground="#39D98A">
-                    <iconPacks:PackIconMaterial.Style>
-                        <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsIterationCompleted}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </iconPacks:PackIconMaterial.Style>
-                </iconPacks:PackIconMaterial>
-            </Grid>
+            <iconPacks:PackIconMaterial Width="12" Height="12" VerticalAlignment="Center">
+                <iconPacks:PackIconMaterial.Style>
+                    <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
+                        <Setter Property="Kind" Value="Sync"/>
+                        <Setter Property="Foreground" Value="#CDEFF7"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCompleted, ElementName=Badge}" Value="True">
+                                <Setter Property="Kind" Value="Check"/>
+                                <Setter Property="Foreground" Value="#39D98A"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsInput, ElementName=Badge}" Value="True">
+                                <Setter Property="Foreground" Value="#E3D5F9"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </iconPacks:PackIconMaterial.Style>
+            </iconPacks:PackIconMaterial>
             <TextBlock Grid.Column="1"
-                       Text="{Binding IterationProgressText}"
+                       Text="{Binding ProgressText, ElementName=Badge}"
                        Foreground="#FFFFFF"
                        FontSize="10"
                        Margin="4,0,0,0"

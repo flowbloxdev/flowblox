@@ -1,5 +1,7 @@
 # ONNX master and inference clients
 
+See the [ONNX Runtime and GenAI update concept](concepts/onnx-runtime-update.md) for the planned provider and packaging changes.
+
 The root FlowBlox runtime owns one ONNX master for its execution tree. The root and every
 descendant use the same `OnnxInferenceClient` to submit typed requests to the master over a local
 named pipe. The master runs independently of the flow scheduler, so it can serve a child
@@ -16,7 +18,7 @@ flowchart LR
 The calling flow resolves fields, prompts and model paths. The master owns the native model
 instances and runs the inference. The client delivers the result to the calling flow, which
 updates its fields and continues execution. Adapters cover GenAI, extractive question
-answering, embeddings, context selection, context compression and text classification.
+answering, embeddings, context selection and text classification.
 The existing model download scripts still provision weights and tokenizer files.
 
 ## Model lifetime
@@ -30,17 +32,60 @@ The existing model download scripts still provision weights and tokenizer files.
   the least recently used model before loading another. This is a count, not a memory budget.
 - Inference runs one request at a time regardless of the residency limit. Finishing a child
   disconnects its client. Finishing the root stops the master and disposes its retained models.
-- Existing GenAI preloads use the same client. Disable `PreloadModel` on a GenAI block to load
-  its model on first execution. If a child is the first caller, the model still opens at the root.
+- GenAI models load on first execution by default. Enable `PreloadModel` on a block to load
+  its model at runtime startup through the same client. If a child is the first caller, the model still opens at the root.
 
 ## Provider selection and prompt prefill
 
-- On the first provider initialization, FlowBlox prefers a usable CUDA installation. On Windows x64,
-  it selects OpenVINO for an enabled Intel Arc adapter when the OpenVINO provider is bundled.
-  Otherwise it uses CPU. Saved selections apply on subsequent starts.
+- New installations leave `AI.Onnx.Provider` empty. Local ONNX execution requires an explicit selection.
+  A saved `Default` option from an earlier release resolves to `CPU`.
+- Standard installations offer the ONNX provider benchmark at startup and under Tools. Opening the dialog
+  starts the benchmark. Stop requests a cooperative shutdown of the current Runner Host, and Start runs the
+  comparison again. The dialog displays all four providers, including unavailable candidates, and marks the one
+  with the lowest total time. Users can select any provider that completed both workloads and apply it with or
+  without an immediate restart. `AI.Onnx.ProviderBenchmarkStatus` records a completed benchmark or a skipped
+  reminder. A provider change takes effect after a restart.
+- The benchmark passes the provider as a runner option override and opens a fresh Runner Host for each
+  candidate. Each candidate runs the same utility project with the bundled classification and GenAI workloads.
+  Runner Host passes the model location from the distributed data directory as a project input field.
+  Each branch measures its workload, including the initial model load, with UTC timestamps and a date-time
+  difference in fractional seconds. The project output contains both durations and the recommendation uses
+  their sum. Small synthetic models can rank providers differently from production models.
+
+The original synthetic classifier exposed a null read in the OpenVINO 1.23.0 execution provider
+while creating its session. The failing graph included a separate attention-mask branch that cast
+and expanded an all-ones mask. The fixture uses unpadded input and omits that redundant branch.
+An isolated `Unsqueeze` test initialized successfully with the same provider.
 - CPU, DirectML, CUDA and OpenVINO each have a separate GenAI prefill chunk size in application
   options. The default is 512 tokens, and 0 disables chunking for that provider. CPU appends chunks
   from managed code. GPU providers pass the chunk size to native GenAI.
+- `AI.Onnx.OpenVinoCacheEnabled` defaults to `true` and stores compiled OpenVINO models and GPU kernels for
+  reuse by new sessions, including GenAI, embeddings, QA and classification. Cache files can use several
+  gigabytes per model. Set the option to `false` to disable caching. `Paths.OpenVinoCacheDir` defaults to
+  `$Options::Paths.LocalAppDataDir\onnx\openvino-cache`. The cache can reduce compilation time on later
+  model loads. Its contents can be removed between runs and OpenVINO will recreate them as needed.
+
+## Context selection strategies
+
+**Select context (ONNX)** uses **Prefer source coverage** by default. When several sources supply
+eligible windows, the block considers the highest-scoring window from each source first, ordered
+by relevance. It then considers windows directly adjacent to those first choices within the same
+source, followed by any remaining windows in score order. With only one eligible source, it sorts
+all windows by relevance. **Highest relevance first** sorts all windows together across sources.
+
+Configure **Source separator** to identify boundaries such as a marker between emails or attachments.
+Both strategies honor the minimum score and the soft character budget, retain the configured source
+headers, and return selected text in its original order. A character budget can still omit sources
+or passages, so selection cannot guarantee complete evidence for totals and counts.
+
+The reranker scores overlapping windows from the original text. Add **Compress text** downstream
+if the next consumer needs compact output or whitespace normalization.
+
+See the [context selection diagram](onnx-context-selection.md)
+for scoring, source boundaries and benchmark results.
+
+FlowBlox leaves ONNX Runtime session thread counts at their runtime defaults. GenAI model
+packages can also declare session settings in their own configuration.
 
 ## Requests, logs and errors
 

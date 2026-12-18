@@ -52,14 +52,6 @@ public static class LocalAIScriptCatalog
         },
         new LocalAIScriptMetadata
         {
-            Model = LocalAIModel.ContextCompression,
-            FlowBlockType = typeof(OnnxContextCompressionFlowBlock),
-            ScriptName = "download_knowledge_compression_model.py",
-            ModelFolder = "$Project::InputDirectory/compression-model",
-            ModelRootDirectory = "$Options::Paths.GlobalDataDir/onnx/compression"
-        },
-        new LocalAIScriptMetadata
-        {
             Model = LocalAIModel.ContextSelectionBgeM3,
             FlowBlockType = typeof(OnnxContextSelectionFlowBlock),
             ScriptName = "download_bge_reranker_model.py",

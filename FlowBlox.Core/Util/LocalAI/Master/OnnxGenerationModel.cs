@@ -30,7 +30,15 @@ internal sealed class OnnxGenerationModel : IDisposable
             config.ClearProviders();
             config.AppendProvider(nativeProvider);
             if (provider == AiExecutionProviders.OpenVINO)
+            {
                 config.SetProviderOption(nativeProvider, "device_type", "GPU");
+                var cacheDirectory = OpenVinoCacheSettings.GetDirectory();
+                if (cacheDirectory != null)
+                {
+                    // The bundled GenAI binding passes simple provider values through its JSON config.
+                    config.SetProviderOption(nativeProvider, "cache_dir", cacheDirectory.Replace('\\', '/'));
+                }
+            }
 
             _model = new Model(config);
         }
@@ -58,7 +66,7 @@ internal sealed class OnnxGenerationModel : IDisposable
     private void AppendPromptTokens(OnnxInferenceContext context, Generator generator, Sequences sequences)
     {
         var cancellationToken = context.CancellationToken;
-        if (_provider != AiExecutionProviders.Default || sequences.NumSequences != 1)
+        if (_provider != AiExecutionProviders.CPU || sequences.NumSequences != 1)
         {
             generator.AppendTokenSequences(sequences);
             return;

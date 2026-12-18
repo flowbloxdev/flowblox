@@ -3916,7 +3916,7 @@
 
 The value is read from the global option AI.Onnx.Provider.
 
-Supported values: Default (CPU), CUDA, DirectML, OpenVINO.
+Supported values: CPU, CUDA, DirectML, OpenVINO.
 
 Note: Once a provider is loaded, switching providers within the same process is not supported. Restart the application after changing this option.</value>
 
@@ -4860,7 +4860,7 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 	<data name="OnnxRuntimeGenAIFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve">
 
-		<value>Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider.</value>
+		<value>Read-only execution provider from AI.Onnx.Provider in the application options. Restart the application after changing the provider.</value>
 
 	</data>
 
@@ -4944,8 +4944,14 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 	<data name="NodeFlowBlock_Description" xml:space="preserve">
 
-		<value>Groups multiple incoming paths into a single execution point. Use it to structure your flow and apply shared activation conditions to all following blocks.</value>
+		<value>The node provides a shared connection point for predecessors, successors, or both. It performs no processing of its own and passes control to its successors.</value>
 
+	</data>
+	<data name="NodeFlowBlock_SpecialExplanation_SharedActivationConditions" xml:space="preserve">
+		<value>Shared activation conditions. Place a node before the split and define the shared conditions on it. Keep inheritance of unmet requirements enabled on the successors that should be skipped when a condition fails.</value>
+	</data>
+	<data name="NodeFlowBlock_SpecialExplanation_MergePaths" xml:space="preserve">
+		<value>Merge paths. Connect the ends of the incoming paths to one node, then connect the node to the shared continuation. The input behavior and iteration context determine which datasets are combined and when the continuation runs.</value>
 	</data>
 
 	<!-- FlowBloxTexts.resx (en) -->
@@ -8789,7 +8795,7 @@ If a Join collector should aggregate links across all page iterations:
 
   <data name="OnnxQAFlowBlock_AiExecutionProvider" xml:space="preserve"><value>AI execution provider</value></data>
 
-  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Read-only execution provider from AI.Onnx.Provider in the application options. Default means CPU. Restart the application after changing the provider.</value></data>
+  <data name="OnnxQAFlowBlock_AiExecutionProvider_Tooltip" xml:space="preserve"><value>Read-only execution provider from AI.Onnx.Provider in the application options. Restart the application after changing the provider.</value></data>
 
   <data name="OnnxQAFlowBlock_MaxSequenceLength" xml:space="preserve"><value>Maximum sequence length</value></data>
 
@@ -10777,12 +10783,6 @@ Make sure the directory is available and writable, there is enough free disk spa
   <data name="VectorTable_MinimumRelativeSourceScore" xml:space="preserve"><value>Minimum relative source score</value></data>
   <data name="VectorTable_MinimumRelativeSourceScore_Tooltip" xml:space="preserve"><value>Minimum fraction of the best hybrid score a source must reach in expanded context mode (0 to 1). Default: 0.75. Use 0 to disable this cutoff.</value></data>
   <data name="VectorTable_MaxContextCharacters_Tooltip" xml:space="preserve"><value>Total text budget for expanded passages, excluding citation headers. Retrieval stops before the next passage exceeds this budget; passages are never cut midway through a table or schema. TopK remains an upper limit. Default: 16,000 characters.</value></data>
-  <data name="OnnxContextCompressionFlowBlock_DisplayName" xml:space="preserve"><value>Compress context (ONNX)</value></data>
-  <data name="OnnxContextCompressionFlowBlock_Description" xml:space="preserve"><value>Reduces context using LLMLingua-2 token importance without a query or domain-specific rules.</value></data>
-  <data name="OnnxContextCompressionFlowBlock_ModelFolder" xml:space="preserve"><value>Compression model folder</value></data>
-  <data name="OnnxContextCompressionFlowBlock_Context" xml:space="preserve"><value>Source excerpt</value></data>
-  <data name="OnnxContextCompressionFlowBlock_TargetCharacters" xml:space="preserve"><value>Target characters</value></data>
-  <data name="OnnxContextCompressionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Soft character budget. Whole source lines are selected solely by model importance and returned in source order.</value></data>
   <data name="HtmlToTextModifier_DisplayName" xml:space="preserve"><value>HTML to text</value></data>
   <data name="HtmlToTextModifier_ContentType" xml:space="preserve"><value>Content type</value></data>
   <data name="HtmlToTextModifier_ContentType_Tooltip" xml:space="preserve"><value>Optional source MIME type, for example text/html or text/plain. A valid known type takes precedence over detection. Empty or application/octet-stream uses HTML signature and fragment detection.</value></data>
@@ -10871,8 +10871,9 @@ Local working - Project Space: {1}
   <data name="OnnxContextSelectionFlowBlock_Prompt" xml:space="preserve"><value>Prompt</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt_Tooltip" xml:space="preserve"><value>Question or retrieval task used to score each passage. The complete prompt must fit in the model window.</value></data>
   <data name="OnnxContextSelectionFlowBlock_Context" xml:space="preserve"><value>Source context</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SpecialExplanation_TextCompression" xml:space="preserve"><value>Compress text after selection can reduce input tokens for the next model.</value></data>
   <data name="OnnxContextSelectionFlowBlock_TargetCharacters" xml:space="preserve"><value>Target characters</value></data>
-  <data name="OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Soft character budget. Whole original passages remain in source order and may exceed the budget. Selection does not guarantee complete evidence for totals or counts.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip" xml:space="preserve"><value>Soft character budget. Input within budget passes through without scoring when Minimum score is empty. Whole passages may exceed the budget.</value></data>
   <data name="VectorTable_TopK_Tooltip" xml:space="preserve">
 
     <value>Returns the most similar document chunks in descending cosine similarity order.</value>
@@ -10888,46 +10889,38 @@ Local working - Project Space: {1}
   <data name="OnnxContextSelectionFlowBlock_SourceSeparator_Tooltip" xml:space="preserve"><value>Optional literal separator between sources in the joined context, for example --- SOURCE ---. Scoring windows never cross this boundary. Empty treats the context as one source.</value></data>
   <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines" xml:space="preserve"><value>Header lines per source</value></data>
   <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines_Tooltip" xml:space="preserve"><value>This number of leading lines supplies context to every window and remains attached to selected evidence. Overlapping headers are emitted only once.</value></data>
+  <data name="ContextSelectionStrategy_SourceCoverage" xml:space="preserve"><value>Prefer source coverage</value></data>
+  <data name="ContextSelectionStrategy_HighestRelevance" xml:space="preserve"><value>Highest relevance first</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy" xml:space="preserve"><value>Selection strategy</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip" xml:space="preserve"><value>Prefer source coverage selects the strongest window from each source first, then favors direct neighbors within the same source. Highest relevance first ranks all windows together.</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore" xml:space="preserve"><value>Minimum relevance score</value></data>
-  <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optional threshold (0 to 1) for normalized model scores. Empty selects by budget only. Calibrate for the model and representative queries; the score does not guarantee complete evidence.</value></data>
-  <data name="TextCompressionStrategyBase_DisplayName" xml:space="preserve">
-    <value>Text compression strategy</value>
-  </data>
-  <data name="LineDeduplicationStrategy_DisplayName" xml:space="preserve">
-    <value>Line deduplication strategy</value>
-  </data>
-  <data name="LineDeduplicationStrategy_Description" xml:space="preserve">
-    <value>Replaces repeated exact line sequences with readable references. Preserves every occurrence and supports exact decompression.</value>
-  </data>
-  <data name="LineDeduplicationStrategy_MinimumMatchCharacters" xml:space="preserve">
+  <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optional score threshold (0 to 1). Setting it makes the model score the text even when it fits the budget.</value></data>
+  <data name="TextCompressionFlowBlock_MinimumMatchCharacters" xml:space="preserve">
     <value>Minimum match length</value>
   </data>
-  <data name="LineDeduplicationStrategy_MinimumMatchCharacters_Tooltip" xml:space="preserve">
+  <data name="TextCompressionFlowBlock_MinimumMatchCharacters_Tooltip" xml:space="preserve">
     <value>Minimum number of characters in an identical line sequence. Short values remain inline. Compression is used only when the complete representation is smaller.</value>
-  </data>
-  <data name="TextCompressionPipeFlowBlockBase_Strategy" xml:space="preserve">
-    <value>Strategy</value>
-  </data>
-  <data name="TextCompressionPipeFlowBlockBase_Strategy_Tooltip" xml:space="preserve">
-    <value>Managed text compression strategy. Use the same strategy for compression and decompression.</value>
   </data>
   <data name="TextCompressionFlowBlock_DisplayName" xml:space="preserve">
     <value>Compress text</value>
   </data>
   <data name="TextCompressionFlowBlock_Description" xml:space="preserve">
-    <value>Compresses the input text using the selected strategy. Reference definitions remain in the output for downstream models.</value>
+    <value>Replaces repeated identical line sequences with references. The output includes their shared text blocks.</value>
+  </data>
+  <data name="TextCompressionFlowBlock_CollapseWhitespace" xml:space="preserve">
+    <value>Collapse whitespace</value>
+  </data>
+  <data name="TextCompressionFlowBlock_ReplaceLineBreaks" xml:space="preserve">
+    <value>Replace line breaks with spaces</value>
+  </data>
+  <data name="TextCompressionFlowBlock_ReplaceLineBreaks_Tooltip" xml:space="preserve">
+    <value>Keeps source separator lines. Disable both whitespace options to restore the original formatting after decompression.</value>
   </data>
   <data name="TextDecompressionFlowBlock_DisplayName" xml:space="preserve">
     <value>Decompress text</value>
   </data>
   <data name="TextDecompressionFlowBlock_Description" xml:space="preserve">
-    <value>Restores compressed text using the selected strategy. For line deduplication, restores the exact original content.</value>
-  </data>
-  <data name="TextCompressionStrategyBase_DisplayName_Plural" xml:space="preserve">
-    <value>Text compression strategies</value>
-  </data>
-  <data name="LineDeduplicationStrategy_DisplayName_Plural" xml:space="preserve">
-    <value>Line deduplication strategies</value>
+    <value>Expands text references and restores the text with the whitespace formatting selected during compression.</value>
   </data>
   <data name="DataTableBase_UseHeader" xml:space="preserve">
 
@@ -11006,6 +10999,7 @@ Local working - Project Space: {1}
   <data name="OnnxGenAIFlowBlock_PreloadModel_Tooltip" xml:space="preserve"><value>Load the model when the runtime starts. Disable to load it only when this block actually executes, for example in optional calculation branches.</value></data>
   <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
   <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Local AI (ONNX)</value></data>
+  <data name="OnnxProvider_NotConfigured" xml:space="preserve"><value>Choose an ONNX provider in the application options or open the ONNX provider benchmark from Tools.</value></data>
 </root>
 
 

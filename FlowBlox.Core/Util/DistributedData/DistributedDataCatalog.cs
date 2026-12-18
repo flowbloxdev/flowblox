@@ -8,6 +8,7 @@ namespace FlowBlox.Core.Util.DistributedData
         public const string SkillProjectType = "skill_project";
         public const string DemoPromptType = "demo_prompts";
         public const string ExampleProjectType = "example_project";
+        public const string UtilityProjectType = "utility_project";
 
         private static readonly IReadOnlyDictionary<string, string> SupportedTypes =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -15,7 +16,8 @@ namespace FlowBlox.Core.Util.DistributedData
                 [PythonType] = ".py",
                 [SkillProjectType] = ".fbprj",
                 [DemoPromptType] = ".txt",
-                [ExampleProjectType] = ".fbprj"
+                [ExampleProjectType] = ".fbprj",
+                [UtilityProjectType] = ".fbprj"
             };
 
         public static IReadOnlyList<DistributedDataType> GetDataTypes() =>

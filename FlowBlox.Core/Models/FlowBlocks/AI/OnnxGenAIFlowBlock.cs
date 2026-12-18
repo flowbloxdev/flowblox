@@ -78,7 +78,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         [Display(Name = "OnnxGenAIFlowBlock_PreloadModel", Description = "OnnxGenAIFlowBlock_PreloadModel_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 9)]
-        public bool PreloadModel { get; set; } = true;
+        public bool PreloadModel { get; set; }
 
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_Temperature", Description = "OnnxRuntimeGenAIFlowBlock_Temperature_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 3)]
@@ -183,7 +183,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 {
                     result = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Generate, finalPrompt)).Text;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException && ex is not ExecutionEnvironmentPrerequisiteException)
+                catch (Exception ex) when (OnnxInferenceClient.ShouldHandleOperationFailure(ex))
                 {
                     var isNativeFailure = ex is OnnxRuntimeGenAIException
                         || ex is OnnxRemoteException remote && remote.OriginalType == typeof(OnnxRuntimeGenAIException).FullName;

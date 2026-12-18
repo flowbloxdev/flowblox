@@ -5,8 +5,10 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using FlowBlox.AppWindow.Contents;
+using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
+using FlowBlox.Core.Util;
 using FlowBlox.UICore.Views;
 using FlowBlox.Core.Util.Json;
 using Newtonsoft.Json.Linq;
@@ -18,8 +20,11 @@ internal sealed partial class WorkspaceIntegrationChecks
     public async Task<bool> LayoutAndSaveAsync(string directory, string projectPath, bool autoLayout = true)
     {
         string error = null;
+        var inputDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsInputDir);
+        var originalInputDirectory = inputDirectory.PersistentValue;
         try
         {
+            inputDirectory.PersistentValue = Path.Combine(directory, "input");
             var original = File.ReadAllBytes(projectPath);
             var workingPath = Path.Combine(directory, Path.GetFileName(projectPath));
             File.Copy(projectPath, workingPath, true);
@@ -107,6 +112,7 @@ internal sealed partial class WorkspaceIntegrationChecks
         }
         finally
         {
+            inputDirectory.PersistentValue = originalInputDirectory;
             File.WriteAllText(Path.Combine(directory, "layout-save-result.json"), JsonSerializer.Serialize(
                 new { Passed = error == null, Project = projectPath, AutoLayout = autoLayout, Error = error },
                 new JsonSerializerOptions { WriteIndented = true }));

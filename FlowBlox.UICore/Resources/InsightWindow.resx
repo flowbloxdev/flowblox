@@ -98,13 +98,31 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="InsightWindow_Title" xml:space="preserve">
-    <value>Insight Window</value>
-  </data>
   <data name="DataGrid_Column_Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="ToolTip_Status" xml:space="preserve">
-    <value>Status</value>
+  <data name="Input_Title" xml:space="preserve">
+    <value>Input datasets</value>
+  </data>
+  <data name="Input_Description" xml:space="preserve">
+    <value>Inspect the field values passed to this flow block. The blue gear marks the dataset currently being processed.</value>
+  </data>
+  <data name="Output_Title" xml:space="preserve">
+    <value>Output datasets</value>
+  </data>
+  <data name="Output_Description" xml:space="preserve">
+    <value>Inspect the field values produced by this flow block. The blue gear marks the dataset currently being passed to subsequent blocks.</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ToolTip_Current" xml:space="preserve">
+    <value>Current dataset</value>
+  </data>
+  <data name="ToolTip_Processed" xml:space="preserve">
+    <value>Processed</value>
+  </data>
+  <data name="ToolTip_Pending" xml:space="preserve">
+    <value>Pending</value>
   </data>
 </root>

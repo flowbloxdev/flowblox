@@ -28,7 +28,7 @@ public sealed class ExecutionEnvironmentClassificationTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         using var runtime = new TransientRuntime(project);
         BaseFlowBlock block = genAi
-            ? new OnnxGenAIFlowBlock { ModelFolder = "" }
+            ? new OnnxGenAIFlowBlock { ModelFolder = "", PreloadModel = true }
             : new OnnxQAFlowBlock { ModelFolder = "" };
         var failures = new List<ExecutionEnvironmentPrerequisiteFailure>();
         runtime.ExecutionEnvironmentPrerequisiteFailed += (_, failure) => failures.Add(failure);
@@ -48,7 +48,7 @@ public sealed class ExecutionEnvironmentClassificationTests
         using var runtime = new TransientRuntime(project);
         var missingFolder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         BaseFlowBlock block = genAi
-            ? new OnnxGenAIFlowBlock { ModelFolder = missingFolder }
+            ? new OnnxGenAIFlowBlock { ModelFolder = missingFolder, PreloadModel = true }
             : new OnnxQAFlowBlock { ModelFolder = missingFolder };
         var failures = new List<ExecutionEnvironmentPrerequisiteFailure>();
         runtime.ExecutionEnvironmentPrerequisiteFailed += (_, failure) => failures.Add(failure);
@@ -58,6 +58,25 @@ public sealed class ExecutionEnvironmentClassificationTests
         Assert.AreEqual(missingFolder, exception.Location);
         Assert.HasCount(1, failures);
         Assert.AreEqual(typeof(OnnxModelFlowBlock).FullName, failures[0].QuickStartTargetTypeName);
+    }
+
+    [TestMethod]
+    public void OnDemandGenAiLeavesMissingModelUncheckedAtStartup()
+    {
+        var project = new FlowBloxProject();
+        project.FlowBloxRegistry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        using var runtime = new TransientRuntime(project);
+        var block = new OnnxGenAIFlowBlock
+        {
+            ModelFolder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))
+        };
+        var failures = new List<ExecutionEnvironmentPrerequisiteFailure>();
+        runtime.ExecutionEnvironmentPrerequisiteFailed += (_, failure) => failures.Add(failure);
+
+        block.RuntimeStarted(runtime);
+
+        Assert.IsEmpty(failures);
     }
 
     [TestMethod]

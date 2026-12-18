@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.Components;
 ﻿using FlowBlox.Core.Models.FlowBlocks.Additions;
 using System.Globalization;
 using System.Windows.Data;
@@ -6,21 +7,21 @@ namespace FlowBlox.UICore.Converters
 {
     public class FlowBlockOutDatasetToValueConverter : IValueConverter
     {
-        private const int MaxFieldValueLength = 500;
-
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is FlowBlockOutDataset dataset && parameter is string fieldName)
+            if (value is not FlowBlockOutDataset dataset || dataset.FieldValueMappings == null)
+                return null;
+
+            var mapping = parameter switch
             {
-                var fieldMapping = dataset.FieldValueMappings.FirstOrDefault(fvm => fvm.Field.Name == fieldName);
+                FieldElement field => dataset.FieldValueMappings.FirstOrDefault(entry => ReferenceEquals(entry.Field, field)),
+                string fieldName => dataset.FieldValueMappings.FirstOrDefault(entry => entry.Field.Name == fieldName),
+                _ => null
+            };
 
-                var withoutLinebreaks = fieldMapping?.Value?
-                    .Replace("\r\n", " ")
-                    .Replace("\n", " ");
-
-                return withoutLinebreaks;
-            }
-            return null;
+            return mapping?.Value?
+                .Replace("\r\n", " ")
+                .Replace("\n", " ");
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

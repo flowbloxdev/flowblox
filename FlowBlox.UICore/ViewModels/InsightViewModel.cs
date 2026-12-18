@@ -1,3 +1,4 @@
+using FlowBlox.Core.Models.Components;
 ﻿using FlowBlox.Core.Models.FlowBlocks.Additions;
 using System.Collections.ObjectModel;
 
@@ -7,26 +8,18 @@ namespace FlowBlox.UICore.ViewModels
     {
         public ObservableCollection<FlowBlockOutDataset> FlowBlockOutDatasets { get; set; }
         public FlowBlockOutDataset CurrentDataset { get; private set; }
-        public List<string> ColumnNames { get; private set; }
+        public IReadOnlyList<FieldElement> ColumnFields { get; }
         public int CurrentDatasetIndex => FlowBlockOutDatasets.IndexOf(CurrentDataset);
 
         public InsightViewModel(List<FlowBlockOutDataset> flowBlockOutDatasets, FlowBlockOutDataset currentDataset)
         {
             FlowBlockOutDatasets = new ObservableCollection<FlowBlockOutDataset>(flowBlockOutDatasets);
             CurrentDataset = currentDataset;
-            InitializeColumnNames();
-        }
-
-        public InsightViewModel()
-        {
-        }
-
-        private void InitializeColumnNames()
-        {
-            if (FlowBlockOutDatasets.Any())
-            {
-                ColumnNames = FlowBlockOutDatasets.First().FieldValueMappings.Select(fvm => fvm.Field.Name).ToList();
-            }
+            ColumnFields = FlowBlockOutDatasets
+                .SelectMany(dataset => dataset.FieldValueMappings ?? [])
+                .Select(mapping => mapping.Field)
+                .Distinct<FieldElement>(ReferenceEqualityComparer.Instance)
+                .ToList();
         }
     }
 }

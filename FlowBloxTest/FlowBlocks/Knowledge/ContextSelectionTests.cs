@@ -1,4 +1,5 @@
-﻿using FlowBlox.Core.Util.Knowledge;
+﻿using FlowBlox.Core.Enums;
+using FlowBlox.Core.Util.Knowledge;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 
@@ -70,6 +71,54 @@ public sealed class ContextSelectionTests
         ]);
 
         Assert.AreEqual("first" + Environment.NewLine + Environment.NewLine + "last", result);
+    }
+
+    [TestMethod]
+    public void SourceCoverageUsesDistinctSourcesBeforeAnotherWindowFromTheSameSource()
+    {
+        const string text = "alphabravo|deltaomega";
+        ContextPassage[] passages =
+        [
+            new() { Start = 0, Length = 5, Score = 0.9 },
+            new() { Start = 5, Length = 5, WindowIndex = 1, Score = 0.8 },
+            new() { SourceStart = 11, Start = 11, Length = 5, Score = 0.7 },
+            new() { SourceStart = 11, Start = 16, Length = 5, WindowIndex = 1, Score = 0.6 }
+        ];
+
+        var sourceCoverage = ContextPassageSelection.Select(text, 10, passages);
+        var highestRelevance = ContextPassageSelection.Select(text, 10, passages, ContextSelectionStrategy.HighestRelevance);
+
+        Assert.AreEqual("alpha" + Environment.NewLine + Environment.NewLine + "delta", sourceCoverage);
+        Assert.AreEqual("alphabravo", highestRelevance);
+    }
+
+    [TestMethod]
+    public void SourceCoverageFillsTheRemainingBudgetWithDirectNeighborsBeforeDistantWindows()
+    {
+        const string text = "best next far!|other";
+        var result = ContextPassageSelection.Select(text, 14,
+        [
+            new() { Start = 0, Length = 5, Score = 0.9 },
+            new() { Start = 5, Length = 5, WindowIndex = 1, Score = 0.1 },
+            new() { Start = 10, Length = 4, WindowIndex = 2, Score = 0.8 },
+            new() { SourceStart = 15, Start = 15, Length = 5, Score = 0.7 }
+        ]);
+
+        Assert.AreEqual("best next " + Environment.NewLine + Environment.NewLine + "other", result);
+    }
+
+    [TestMethod]
+    public void SourceCoverageKeepsScoreOrderWhenOnlyOneSourceHasPassingWindows()
+    {
+        const string text = "best next far!";
+        var result = ContextPassageSelection.Select(text, 9,
+        [
+            new() { Start = 0, Length = 5, Score = 0.9 },
+            new() { Start = 5, Length = 5, WindowIndex = 1, Score = 0.1 },
+            new() { Start = 10, Length = 4, WindowIndex = 2, Score = 0.8 }
+        ]);
+
+        Assert.AreEqual("best " + Environment.NewLine + Environment.NewLine + "far!", result);
     }
 
     [TestMethod]

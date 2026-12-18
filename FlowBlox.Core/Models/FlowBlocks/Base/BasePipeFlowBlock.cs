@@ -24,18 +24,17 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         public override void OnAfterOpen()
         {
-            if (InputField != null || ReferencedFlowBlocks.Count != 1)
-                return;
+            if (InputField == null && ReferencedFlowBlocks.Count == 1)
+            {
+                var sourceFields = (ReferencedFlowBlocks[0] as BaseResultFlowBlock)?.Fields;
+                if (sourceFields?.Count == 1 && sourceFields[0] != null)
+                {
+                    InputField = sourceFields[0];
+                    OnPropertyChanged(nameof(InputField));
+                }
+            }
 
-            var sourceFields = ReferencedFlowBlocks[0] is BaseResultFlowBlock sourceFlowBlock
-                ? sourceFlowBlock.Fields
-                : null;
-
-            if (sourceFields?.Count != 1 || sourceFields[0] == null)
-                return;
-
-            InputField = sourceFields[0];
-            OnPropertyChanged(nameof(InputField));
+            base.OnAfterOpen();
         }
 
         public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.One;

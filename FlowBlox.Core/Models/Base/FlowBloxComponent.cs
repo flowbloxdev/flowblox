@@ -23,6 +23,7 @@ namespace FlowBlox.Core.Models.Base
     public abstract class FlowBloxComponent : FlowBloxReactiveObject, IFlowBloxComponent
     {
         private string _name;
+        private HashSet<string> _usedFieldNamesAtOpen;
 
         public event EventHandler ComponentChanged;
 
@@ -295,33 +296,28 @@ namespace FlowBlox.Core.Models.Base
         /// </summary>
         public virtual void OnAfterOpen()
         {
+            _usedFieldNamesAtOpen = GetUsedFieldNames();
         }
 
         public virtual void OnBeforeSave()
         {
-            // Intentionally left blank.
-            // Cleanup of unused required fields is handled by the UI save workflow,
-            // where users can review and select references before removal.
+            if (_usedFieldNamesAtOpen is not { Count: > 0 } || RequiredFields is not { Count: > 0 })
+                return;
+
+            var usedFieldNames = GetUsedFieldNames();
+            RemoveRequiredFields(RequiredFields.Where(field => field != null &&
+                _usedFieldNamesAtOpen.Contains(field.FullyQualifiedName) &&
+                !usedFieldNames.Contains(field.FullyQualifiedName)));
         }
 
-        public bool HasUnusedFieldElements(out List<FieldElement> unusedFieldElements)
-        {
-            unusedFieldElements = GetUnusedRequiredFieldElements();
-            return unusedFieldElements.Count > 0;
-        }
-
-        public List<FieldElement> GetUnusedRequiredFieldElements()
-        {
-            var associatedFields = new HashSet<FieldElement>(GetAssociatedFields().ExceptNull());
-            return RequiredFields
-                .Where(required => required != null && !associatedFields.Contains(required))
-                .Distinct()
-                .ToList();
-        }
+        private HashSet<string> GetUsedFieldNames() =>
+            GetAssociatedFields()
+                .Select(field => field.FullyQualifiedName)
+                .ToHashSet(StringComparer.Ordinal);
 
         public void RemoveRequiredFields(IEnumerable<FieldElement> fieldsToRemove)
         {
-            if (fieldsToRemove == null)
+            if (fieldsToRemove == null || RequiredFields == null)
                 return;
 
             var toRemoveSet = new HashSet<FieldElement>(fieldsToRemove.Where(x => x != null));

@@ -657,6 +657,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             foreach (var flowBlock in _registry.GetFlowBlocks().OfType<BaseFlowBlock>())
             {
                 flowBlock.ResetNotifications(runtime);
+                flowBlock.ResetInputDatasetProcessing(runtime);
                 if (flowBlock is BaseResultFlowBlock resultFlowBlock)
                     resultFlowBlock.ResetOutputDatasetProcessing(runtime);
             }
@@ -1612,7 +1613,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (results == null || currentResult == null)
                 return;
 
-            ShowDialog(new InsightWindow(results, currentResult));
+            ShowDialog(new InsightWindow(results, currentResult, isInput: true));
         }
 
         private void ShowOutputInsight()
@@ -1625,7 +1626,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (results == null || currentResult == null)
                 return;
 
-            ShowDialog(new InsightWindow(results, currentResult));
+            ShowDialog(new InsightWindow(results, currentResult, isInput: false));
         }
 
         private void ManageNotifications()

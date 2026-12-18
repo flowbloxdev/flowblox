@@ -49,7 +49,7 @@ internal sealed partial class WorkspaceIntegrationChecks
         var onnxBlocks = new[]
         {
             typeof(OnnxGenAIFlowBlock), typeof(OnnxQAFlowBlock), typeof(OnnxContextSelectionFlowBlock),
-            typeof(OnnxContextCompressionFlowBlock), typeof(OnnxTextClassificationFlowBlock)
+            typeof(OnnxTextClassificationFlowBlock)
         };
         check(quickStarts.GetTargetTypes().Where(typeof(OnnxModelFlowBlock).IsAssignableFrom).Count() == 1
             && onnxBlocks.All(block => quickStarts.Get(block)?.TargetType == typeof(OnnxModelFlowBlock)),

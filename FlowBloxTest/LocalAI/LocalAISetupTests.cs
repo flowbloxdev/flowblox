@@ -44,7 +44,6 @@ public sealed class LocalAISetupTests
     [DataRow(LocalAIModel.Phi4)]
     [DataRow(LocalAIModel.Qwen3LargeInstruct)]
     [DataRow(LocalAIModel.ExtractiveQA)]
-    [DataRow(LocalAIModel.ContextCompression)]
     [DataRow(LocalAIModel.ContextSelection)]
     [DataRow(LocalAIModel.ContextSelectionBgeM3)]
     [DataRow(LocalAIModel.TextClassification)]
@@ -55,7 +54,6 @@ public sealed class LocalAISetupTests
         BaseFlowBlock block = model switch
         {
             LocalAIModel.ExtractiveQA => new OnnxQAFlowBlock(),
-            LocalAIModel.ContextCompression => new OnnxContextCompressionFlowBlock(),
             LocalAIModel.ContextSelection or LocalAIModel.ContextSelectionBgeM3 => new OnnxContextSelectionFlowBlock(),
             LocalAIModel.TextClassification => new OnnxTextClassificationFlowBlock(),
             _ => new OnnxGenAIFlowBlock()
@@ -74,52 +72,12 @@ public sealed class LocalAISetupTests
             {
                 OnnxGenAIFlowBlock genAI => genAI.AiExecutionProvider,
                 OnnxQAFlowBlock qa => qa.AiExecutionProvider,
-                OnnxContextCompressionFlowBlock compression => compression.AiExecutionProvider,
                 OnnxContextSelectionFlowBlock selection => selection.AiExecutionProvider,
                 OnnxTextClassificationFlowBlock classification => classification.AiExecutionProvider,
                 _ => throw new AssertFailedException("Unexpected block type.")
             };
             Assert.AreEqual(provider, actualProvider);
         }
-    }
-
-    [TestMethod]
-    public void CompressionSetup_ReusesBootstrapAndKeepsEvidenceSettingsAcrossBlocks()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var first = new OnnxContextCompressionFlowBlock
-        {
-            Context = "Source text",
-            TargetCharacters = 6000
-        };
-        var second = new OnnxContextCompressionFlowBlock();
-        project.FlowBloxRegistry.RegisterFlowBlock(first);
-        project.FlowBloxRegistry.RegisterFlowBlock(second);
-
-        Configure(project, first, LocalAIModel.ContextCompression, ReadDistributedScript);
-        var setup = Configure(project, second, LocalAIModel.ContextCompression, ReadDistributedScript);
-
-        Assert.HasCount(1, project.InputFiles);
-        Assert.IsTrue(setup.ConfigureInputFile());
-        StringAssert.Contains(project.InputFiles.Single().Command, "--model-root-directory \"$Options::Paths.GlobalDataDir/onnx/compression\"");
-        StringAssert.Contains(project.InputFiles.Single().Command, $"--model-directory-link \"{first.ModelFolder}\"");
-        Assert.AreEqual("Source text", first.Context);
-        Assert.AreEqual(6000, first.TargetCharacters);
-    }
-
-    [TestMethod]
-    public void CompressionSetup_RejectsQAPresetBeforeChangingProject()
-    {
-        var project = new FlowBloxProject();
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        var block = new OnnxContextCompressionFlowBlock { ModelFolder = "selected-compressor" };
-        project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var setup = new LocalAISetup(project, block, LocalAIModel.ExtractiveQA, _ => "script");
-
-        Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
-        Assert.IsEmpty(project.InputFiles);
-        Assert.AreEqual("selected-compressor", block.ModelFolder);
     }
 
     [TestMethod]
@@ -158,7 +116,7 @@ public sealed class LocalAISetupTests
         block.PropertySelectedFieldMap[nameof(block.AiExecutionProvider)] = legacy.FullyQualifiedName;
         Configure(project, block, LocalAIModel.Phi4Mini);
         Assert.AreEqual("CUDA", legacy.DefaultValue);
-        Assert.AreEqual(AiExecutionProviders.Default, block.AiExecutionProvider);
+        Assert.AreEqual(AiExecutionProviders.CPU, block.AiExecutionProvider);
         Assert.IsFalse(block.PropertySelectedFieldMap.ContainsKey(nameof(block.AiExecutionProvider)));
         StringAssert.Contains(project.InputFiles.Single().Command, "--provider \"$Options::AI.Onnx.Provider\"");
     }

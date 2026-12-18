@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 using FlowBlox.Core.Util.LocalAI;
+using FlowBlox.Core.Util.LocalAI.Master;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
@@ -18,7 +20,6 @@ internal sealed class OnnxContextSelector : IDisposable
         var modelPath = ResolveModelPath(modelFolder, provider);
         _scoreModelIdentity = provider + ":" + Path.GetFullPath(modelPath);
         using var options = OnnxSessionOptionsFactory.Create(provider);
-        options.IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         _session = new InferenceSession(modelPath, options);
         if (!_session.OutputMetadata.ContainsKey("logits"))
         {
@@ -29,7 +30,7 @@ internal sealed class OnnxContextSelector : IDisposable
 
     internal static string ResolveModelPath(string folder, AiExecutionProviders provider)
     {
-        if (provider == AiExecutionProviders.Default)
+        if (provider == AiExecutionProviders.CPU)
         {
             foreach (var name in new[] { "model_quint8_avx2.onnx", "model_int8.onnx", "model_q4.onnx" })
             {
@@ -56,20 +57,29 @@ internal sealed class OnnxContextSelector : IDisposable
         string context,
         string prompt,
         ContextSelectionOptions options,
-        CancellationToken cancellationToken)
+        OnnxInferenceContext inference)
     {
+        var cancellationToken = inference.CancellationToken;
         cancellationToken.ThrowIfCancellationRequested();
         if (context.Length <= options.TargetCharacters && !options.MinimumScore.HasValue)
             return new ContextSelectionResult { Text = context };
 
+        inference.Report("ONNX context selection: Preparing sources and prompt.");
+        var sources = ContextSourceRanges.Split(context, options.SourceSeparator, options.SourceHeaderLines);
         var promptTokens = EncodeTokens(prompt);
         var maximumContextTokens = _tokenizer.GetAvailableContextTokenCount(promptTokens.Count, options.ContextWindowTokens);
         var passages = new List<ContextPassage>();
         var scoreCache = new ContextWindowScoreCache();
         var evaluatedWindows = 0;
-        foreach (var source in ContextSourceRanges.Split(context, options.SourceSeparator, options.SourceHeaderLines))
+        var reusedScores = 0;
+        inference.Report($"ONNX context selection: Scoring relevance across {sources.Count} sources.");
+        var progressTimer = Stopwatch.StartNew();
+
+        for (var sourceIndex = 0; sourceIndex < sources.Count; sourceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ReportScoringProgress(inference, progressTimer, sourceIndex + 1, sources.Count, passages.Count);
+            var source = sources[sourceIndex];
             var header = context.Substring(source.Start, source.HeaderLength);
             var bodyStart = source.Start + source.HeaderLength;
             var body = context.Substring(bodyStart, source.Length - source.HeaderLength);
@@ -78,17 +88,11 @@ internal sealed class OnnxContextSelector : IDisposable
             {
                 if (header.Length > 0)
                 {
-                    passages.Add(new ContextPassage
+                    AddPassage(new ContextPassage
                     {
+                        SourceStart = source.Start,
                         Start = source.Start,
                         Length = source.HeaderLength,
-                        Score = ScoreCached(
-                            prompt,
-                            header,
-                            options.ContextWindowTokens,
-                            scoreCache,
-                            ref evaluatedWindows,
-                            cancellationToken)
                     });
                 }
                 continue;
@@ -98,9 +102,11 @@ internal sealed class OnnxContextSelector : IDisposable
             if (availableTokens < 32)
                 throw new InvalidDataException("Prompt and source header leave fewer than 32 tokens for context; increase the window or shorten the prompt.");
 
-            for (var offset = 0; offset < tokens.Count;)
+            var offset = 0;
+            for (var windowIndex = 0; offset < tokens.Count; windowIndex++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                ReportScoringProgress(inference, progressTimer, sourceIndex + 1, sources.Count, passages.Count);
                 var count = Math.Min(availableTokens, tokens.Count - offset);
                 var start = offset == 0 ? 0 : tokens[offset].Offset.Start.Value;
                 var end = offset + count == tokens.Count
@@ -108,19 +114,14 @@ internal sealed class OnnxContextSelector : IDisposable
                     : tokens[offset + count].Offset.Start.Value;
                 if (end > start)
                 {
-                    passages.Add(new ContextPassage
+                    AddPassage(new ContextPassage
                     {
+                        SourceStart = source.Start,
+                        WindowIndex = windowIndex,
                         Start = bodyStart + start,
                         Length = end - start,
                         HeaderStart = source.Start,
                         HeaderLength = source.HeaderLength,
-                        Score = ScoreCached(
-                            prompt,
-                            header + body[start..end],
-                            options.ContextWindowTokens,
-                            scoreCache,
-                            ref evaluatedWindows,
-                            cancellationToken)
                     });
                 }
                 if (offset + count >= tokens.Count)
@@ -131,16 +132,47 @@ internal sealed class OnnxContextSelector : IDisposable
             }
         }
 
+        inference.Report($"ONNX context selection: Selecting passages from {passages.Count} scored windows using {options.Strategy}.");
+
         var passing = passages
             .Where(passage => !options.MinimumScore.HasValue || passage.Score >= options.MinimumScore.Value)
             .ToArray();
         return new ContextSelectionResult
         {
-            Text = ContextPassageSelection.Select(context, options.TargetCharacters, passing),
+            Text = ContextPassageSelection.Select(context, options.TargetCharacters, passing, options.Strategy),
             CandidateCount = passages.Count,
             EvaluatedWindowCount = evaluatedWindows,
-            PassingCandidateCount = passing.Length
+            PassingCandidateCount = passing.Length,
+            ReusedScoreCount = reusedScores
         };
+        void AddPassage(ContextPassage passage)
+        {
+            var window = context.Substring(passage.HeaderStart, passage.HeaderLength)
+                + context.Substring(passage.Start, passage.Length);
+            passage.Score = ScoreCached(
+                prompt,
+                window,
+                options.ContextWindowTokens,
+                scoreCache,
+                ref evaluatedWindows,
+                ref reusedScores,
+                cancellationToken);
+            passages.Add(passage);
+        }
+    }
+
+    private static void ReportScoringProgress(
+        OnnxInferenceContext inference,
+        Stopwatch progressTimer,
+        int sourceNumber,
+        int sourceCount,
+        int scoredWindows)
+    {
+        if (progressTimer.Elapsed < TimeSpan.FromSeconds(2))
+            return;
+
+        inference.Report($"ONNX context selection progress: Source {sourceNumber}/{sourceCount}, {scoredWindows} windows scored.");
+        progressTimer.Restart();
     }
 
     private double ScoreCached(
@@ -149,6 +181,7 @@ internal sealed class OnnxContextSelector : IDisposable
         int maximumTokens,
         ContextWindowScoreCache cache,
         ref int evaluatedWindows,
+        ref int reusedScores,
         CancellationToken cancellationToken)
     {
         var evaluated = false;
@@ -165,6 +198,8 @@ internal sealed class OnnxContextSelector : IDisposable
             cancellationToken);
         if (evaluated)
             evaluatedWindows++;
+        else
+            reusedScores++;
 
         return score;
     }

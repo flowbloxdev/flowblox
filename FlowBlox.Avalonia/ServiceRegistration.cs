@@ -20,8 +20,7 @@ namespace FlowBlox.AvaloniaDesktop
         public void RegisterServices(IServiceCollection serviceCollection)
         {
             serviceCollection.AddSingleton<IOnnxHardwareProbe, OnnxHardwareProbe>();
-            serviceCollection.AddSingleton<IOnnxProviderDetector, OnnxProviderDetector>();
-            serviceCollection.AddSingleton<IOptionsRegistration, OnnxProviderOptionsRegistration>();
+            serviceCollection.AddSingleton<OnnxProviderBenchmark>();
             serviceCollection.AddTransient<IRuntimeInterceptor, RuntimeBacktraceInterceptor>();
             var componentProvider = new FlowBloxProjectComponentProvider();
             serviceCollection.AddSingleton(componentProvider);

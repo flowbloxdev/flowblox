@@ -2,7 +2,6 @@ using FlowBlox.Core.Util.LocalAI.Master;
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Enums;
-using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Base;
@@ -73,7 +72,7 @@ public sealed class OnnxTextClassificationFlowBlock : OnnxModelFlowBlock
                 }).Text;
                 GenerateResult(runtime, label);
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (Exception exception) when (OnnxInferenceClient.ShouldHandleOperationFailure(exception))
             {
                 runtime.GetCancellationToken().ThrowIfCancellationRequested();
                 CreateNotification(runtime, ClassificationNotifications.ClassificationFailed, exception, report: false);

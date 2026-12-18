@@ -22,7 +22,6 @@ internal sealed class OnnxTextClassifier : IDisposable
         var model = ResolveModelPath(folder, provider);
 
         using var options = OnnxSessionOptionsFactory.Create(provider);
-        options.IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         _session = new InferenceSession(model, options);
         if (!_session.OutputMetadata.ContainsKey("logits"))
         {
@@ -33,7 +32,7 @@ internal sealed class OnnxTextClassifier : IDisposable
 
     internal static string ResolveModelPath(string folder, AiExecutionProviders provider)
     {
-        if (provider == AiExecutionProviders.Default)
+        if (provider == AiExecutionProviders.CPU)
         {
             foreach (var name in new[] { "model_int8.onnx", "model_quantized.onnx" })
             {

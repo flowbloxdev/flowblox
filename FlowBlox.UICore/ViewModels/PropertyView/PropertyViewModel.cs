@@ -328,21 +328,6 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
                 return false;
             }
 
-            if (_transientTarget is FlowBloxComponent transientFlowBloxComponent &&
-                transientFlowBloxComponent.HasUnusedFieldElements(out var unusedFieldElements))
-            {
-                var unusedFieldsWindow = new UnusedRequiredFieldsWindow(unusedFieldElements)
-                {
-                    Owner = window
-                };
-
-                if (unusedFieldsWindow.ShowDialog() != true)
-                    return false;
-
-                var selectedFieldElements = unusedFieldsWindow.GetSelectedFieldElements();
-                transientFlowBloxComponent.RemoveRequiredFields(selectedFieldElements);
-            }
-
             return true;
         }
 

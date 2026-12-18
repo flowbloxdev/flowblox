@@ -11,7 +11,7 @@ def main() -> None:
     executable = shutil.which("nvidia-smi")
     if not executable:
         print(json.dumps({
-            "recommendedProvider": "Default",
+            "recommendedProvider": "CPU",
             "cudaAvailable": False,
             "reason": "nvidia-smi was not found; no usable NVIDIA CUDA installation was detected.",
             "gpus": [],
@@ -26,7 +26,7 @@ def main() -> None:
     result = subprocess.run(command, capture_output=True, text=True, timeout=15)
     if result.returncode != 0:
         print(json.dumps({
-            "recommendedProvider": "Default",
+            "recommendedProvider": "CPU",
             "cudaAvailable": False,
             "reason": result.stderr.strip() or "nvidia-smi failed.",
             "gpus": [],
@@ -54,7 +54,7 @@ def main() -> None:
             pass
     capability_ok = bool(capabilities) and max(capabilities) >= 7.0
     print(json.dumps({
-        "recommendedProvider": "CUDA" if gpus else "Default",
+        "recommendedProvider": "CUDA" if gpus else "CPU",
         "cudaAvailable": bool(gpus),
         "reason": "NVIDIA CUDA hardware and driver detected." if gpus else "No NVIDIA GPU was reported.",
         "gpus": gpus,

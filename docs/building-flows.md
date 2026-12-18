@@ -10,6 +10,12 @@ Prefer existing FlowBlocks and managed objects. Give blocks names that describe 
 Use branches for alternative processing paths and a common continuation for shared work.
 Introduce modes only when they represent necessary behavior; remove obsolete planning and routing steps.
 
+Give independent operations their own branches from the same upstream block. This applies when every branch
+runs, for example when a benchmark runs separate ONNX workloads or several selectors read the same JSON.
+Use a sequential connection when a later operation consumes an earlier result or requires its completion.
+When the branches share a continuation, connect them to the block that performs the shared operation.
+A Node can provide a common connection point when the flow has no block that already serves that purpose.
+
 ## Guard each branch once
 
 Place the activation condition on the first block of a branch. A `NodeFlowBlock` can make that

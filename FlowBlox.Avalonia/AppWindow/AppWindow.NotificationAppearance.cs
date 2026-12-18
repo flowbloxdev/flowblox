@@ -14,10 +14,11 @@ public partial class AppWindow
 
     private void ApplyNotificationAppearance(AppNotification notification)
     {
-        var (background, accent, foreground, icon) = notification?.NotificationType switch
+        var (background, accent, foreground, icon) = (notification?.NotificationType, notification?.Priority) switch
         {
-            NotificationType.Error => ("#492B2E", "#E48383", "#FFE8E8", NotificationErrorGeometry),
-            NotificationType.Warning => ("#463D26", "#E4BC68", "#FFF2D3", NotificationWarningGeometry),
+            (NotificationType.Error, _) => ("#492B2E", "#E48383", "#FFE8E8", NotificationErrorGeometry),
+            (_, AppNotificationPriority.Important) => ("#513918", "#FFB547", "#FFF4DD", NotificationInfoGeometry),
+            (NotificationType.Warning, _) => ("#463D26", "#E4BC68", "#FFF2D3", NotificationWarningGeometry),
             _ => ("#263B46", "#568FA5", "#EDF5F8", NotificationInfoGeometry)
         };
 

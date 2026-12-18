@@ -186,7 +186,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                     runtime.Report($"ONNX QA result: {result}");
                     GenerateResult(runtime, result);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (OnnxInferenceClient.ShouldHandleOperationFailure(ex))
                 {
                     CreateNotification(runtime, OnnxQANotifications.ExecutionFailed, ex);
                     GenerateResult(runtime);

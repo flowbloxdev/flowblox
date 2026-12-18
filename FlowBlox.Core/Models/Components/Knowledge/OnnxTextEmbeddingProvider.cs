@@ -96,6 +96,7 @@ public sealed class OnnxTextEmbeddingProvider : TextEmbeddingProviderBase
     private OnnxInferenceRequest CreateRequest(OnnxOperation operation)
     {
         OnnxAvailability.EnsureAvailable();
+        OnnxInferenceClient.EnsureProviderConfigured(OnnxModelKind.Embedding);
         return new OnnxInferenceRequest
         {
             ModelKind = OnnxModelKind.Embedding,

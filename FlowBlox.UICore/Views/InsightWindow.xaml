@@ -5,16 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:viewModel="clr-namespace:FlowBlox.UICore.ViewModels"
     xmlns:converters="clr-namespace:FlowBlox.UICore.Converters.Insight"
-    xmlns:iconPacks="clr-namespace:MahApps.Metro.IconPacks;assembly=MahApps.Metro.IconPacks"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
     xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
-    Title="{x:Static resources:InsightWindow.InsightWindow_Title}" Height="450" Width="800"
-    mc:Ignorable="d">
-
-    <Window.DataContext>
-        <viewModel:InsightViewModel />
-    </Window.DataContext>
+    Height="450" Width="800" MinHeight="300" MinWidth="420"
+    ShowInTaskbar="False" WindowStartupLocation="CenterOwner" mc:Ignorable="d">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -26,26 +21,60 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
+    <DockPanel Margin="10" Background="{DynamicResource FlowBlox.Brush.WindowBackground}">
+        <Border DockPanel.Dock="Top" Style="{DynamicResource FlowBlox.DialogHeader}">
+            <StackPanel Orientation="Horizontal">
+                <iconPacks:PackIconMaterial Kind="Magnify" Width="28" Height="28" Margin="0,0,10,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource FlowBlox.Brush.Accent}" />
+                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                           Style="{DynamicResource FlowBlox.DialogHeaderTitle}" />
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Style="{DynamicResource FlowBlox.DialogDescription}">
+            <TextBlock x:Name="DescriptionTextBlock" Style="{DynamicResource FlowBlox.DialogDescriptionText}" />
+        </Border>
+
+        <Button DockPanel.Dock="Bottom" Content="{x:Static resources:InsightWindow.Button_Close}"
+                IsCancel="True" HorizontalAlignment="Right"
+                Style="{StaticResource FlowBlox.WindowActionButton}" />
+
         <DataGrid x:Name="dataGrid" AutoGenerateColumns="False" ItemsSource="{Binding FlowBlockOutDatasets}"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0"
-                  IsReadOnly="True" SelectionMode="Extended" SelectionUnit="CellOrRowHeader">
+                  Margin="0,8,0,4" IsReadOnly="True" SelectionMode="Extended" SelectionUnit="CellOrRowHeader">
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="{x:Static resources:InsightWindow.DataGrid_Column_Status}" Width="100">
+                <DataGridTemplateColumn Header="{x:Static resources:InsightWindow.DataGrid_Column_Status}"
+                                        Width="70" CanUserSort="False">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <iconPacks:PackIconControl ToolTip="{x:Static resources:InsightWindow.ToolTip_Status}" Width="20" Height="20" VerticalAlignment="Center">
-                                <iconPacks:PackIconControl.Kind>
+                            <iconPacks:PackIconMaterial Width="16" Height="16"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial.Kind>
                                     <MultiBinding Converter="{StaticResource DatasetStatusIconMultiConverter}">
                                         <Binding />
                                         <Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType={x:Type DataGrid}}" />
                                     </MultiBinding>
-                                </iconPacks:PackIconControl.Kind>
-                            </iconPacks:PackIconControl>
+                                </iconPacks:PackIconMaterial.Kind>
+                                <iconPacks:PackIconMaterial.Style>
+                                    <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
+                                        <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.MutedText}" />
+                                        <Setter Property="ToolTip" Value="{x:Static resources:InsightWindow.ToolTip_Pending}" />
+                                        <Style.Triggers>
+                                            <Trigger Property="Kind" Value="Cog">
+                                                <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Accent}" />
+                                                <Setter Property="ToolTip" Value="{x:Static resources:InsightWindow.ToolTip_Current}" />
+                                            </Trigger>
+                                            <Trigger Property="Kind" Value="Check">
+                                                <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Notification.Success.Text}" />
+                                                <Setter Property="ToolTip" Value="{x:Static resources:InsightWindow.ToolTip_Processed}" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </iconPacks:PackIconMaterial.Style>
+                            </iconPacks:PackIconMaterial>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
-    </Grid>
+    </DockPanel>
 </mah:MetroWindow>

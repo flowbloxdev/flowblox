@@ -73,13 +73,58 @@ public sealed class GlobalOnnxProviderTests
     [DataRow("")]
     [DataRow("not-a-provider")]
     [DataRow("999")]
-    public void InvalidGlobalValue_FallsBackToCpuForEveryConsumer(string value)
+    public void InvalidGlobalValue_LeavesExecutionUnconfigured(string value)
     {
         ProviderOption.PersistentValue = value;
-        Assert.AreEqual("python model.py --provider \"Default\"", FlowBloxFieldHelper.ReplaceFieldsInString("python model.py --provider \"$Options::AI.Onnx.Provider\""));
-        Assert.AreEqual(AiExecutionProviders.Default, new OnnxGenAIFlowBlock().GetResolvedExecutionProvider());
-        Assert.AreEqual(AiExecutionProviders.Default, new OnnxQAFlowBlock().GetResolvedExecutionProvider());
-        Assert.AreEqual(AiExecutionProviders.Default, new OnnxTextEmbeddingProvider().AiExecutionProvider);
+        Assert.IsNull(FlowBlox.Core.Util.LocalAI.OnnxExecutionProviderSettings.Configured);
+        Assert.AreEqual("python model.py --provider \"\"", FlowBloxFieldHelper.ReplaceFieldsInString("python model.py --provider \"$Options::AI.Onnx.Provider\""));
+        Assert.AreEqual(AiExecutionProviders.CPU, new OnnxGenAIFlowBlock().GetResolvedExecutionProvider());
+        Assert.AreEqual(AiExecutionProviders.CPU, new OnnxQAFlowBlock().GetResolvedExecutionProvider());
+        Assert.AreEqual(AiExecutionProviders.CPU, new OnnxTextEmbeddingProvider().AiExecutionProvider);
+    }
+
+    [TestMethod]
+    public void LegacyDefaultOption_ResolvesToCpuWithoutReplacingTheStoredValue()
+    {
+        ProviderOption.PersistentValue = "Default";
+
+        Assert.AreEqual("CPU", ProviderOption.Value);
+        Assert.AreEqual("Default", ProviderOption.PersistentValue);
+        Assert.AreEqual(AiExecutionProviders.CPU, GetProvider(new OnnxGenAIFlowBlock()));
+    }
+
+    [TestMethod]
+    public void LegacyProviderInitialization_LeavesBenchmarkPendingAndKeepsProvider()
+    {
+        const string legacyName = "AI.Onnx.ProviderInitialized";
+        const string benchmarkName = OptionsConstants.AIOnnxProviderBenchmarkStatus;
+        var options = FlowBloxOptions.GetOptionInstance();
+        var previousBenchmark = options.GetOption(benchmarkName);
+        var previousLegacy = options.GetOption(legacyName);
+
+        try
+        {
+            options.OptionCollection.Remove(benchmarkName);
+            options.OptionCollection[legacyName] = new OptionElement(
+                legacyName, bool.TrueString, string.Empty, OptionElement.OptionType.Boolean);
+            ProviderOption.PersistentValue = "DirectML";
+
+            options.InitDefaults(false);
+
+            Assert.IsFalse(options.HasOption(legacyName));
+            Assert.AreEqual(string.Empty, options.GetOption(benchmarkName).Value);
+            Assert.AreEqual("DirectML", ProviderOption.Value);
+        }
+        finally
+        {
+            if (previousBenchmark != null)
+                options.OptionCollection[benchmarkName] = previousBenchmark;
+            else
+                options.OptionCollection.Remove(benchmarkName);
+
+            if (previousLegacy != null)
+                options.OptionCollection[legacyName] = previousLegacy;
+        }
     }
 
     private static OptionElement ProviderOption =>

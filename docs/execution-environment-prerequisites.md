@@ -17,14 +17,12 @@ Existing media output can still be reused without starting or requiring FFmpeg.
 
 ONNX GenAI, extractive QA and local embeddings read `AI.Onnx.Provider` through
 `OnnxExecutionProviderSettings`. Their provider property is displayed read-only and is not serialized.
-Legacy block values and provider field selections cannot override the application setting. Invalid option values
-resolve to `Default` (CPU), including when expanded in an input-file command.
+Legacy block values and provider field selections cannot override the application setting. The legacy option
+value `Default` resolves to `CPU`, including when expanded in an input-file command.
 
-The desktop initializes the provider once through its options registration and persists
-`AI.Onnx.ProviderInitialized`. On Windows and Linux it selects CUDA when the CUDA driver and required
-runtime libraries are usable, and otherwise CPU. DirectML is never selected automatically.
-Existing saved selections remain unchanged; DirectML and OpenVINO remain explicit manual choices.
-Native provider changes require an application restart.
+The desktop offers a benchmark to recommend a provider from the available runtime bundles and hardware.
+Users can apply the recommendation or set a provider in the application options. Native provider changes require
+an application restart. See [Provider selection](onnx-master.md#provider-selection-and-prompt-prefill).
 
 Local AI setup creates no provider input. Model commands pass `--provider "$Options::AI.Onnx.Provider"`
 directly; GenAI model bootstraps cache separate CPU/GPU packages under the configured global model root.

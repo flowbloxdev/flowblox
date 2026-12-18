@@ -27,10 +27,10 @@ public sealed class OnnxEmbeddingModelSelectionTests
         File.WriteAllText(cpu, "CPU quantized export");
         File.WriteAllText(gpu, "Portable FP32 export");
 
-        Assert.AreEqual(cpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.Default));
+        Assert.AreEqual(cpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.CPU));
         Assert.AreEqual(gpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.CUDA));
         Assert.AreEqual(gpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.DirectML));
-        Assert.AreEqual(cpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.Default));
+        Assert.AreEqual(cpu, OnnxEmbeddingModel.ResolveModelPath(_directory, AiExecutionProviders.CPU));
         Assert.AreEqual("CPU quantized export", File.ReadAllText(cpu));
         Assert.AreEqual("Portable FP32 export", File.ReadAllText(gpu));
     }
@@ -56,7 +56,7 @@ public sealed class OnnxEmbeddingModelSelectionTests
     }
 
     [TestMethod]
-    [DataRow(AiExecutionProviders.Default)]
+    [DataRow(AiExecutionProviders.CPU)]
     [DataRow(AiExecutionProviders.CUDA)]
     [DataRow(AiExecutionProviders.DirectML)]
     public void ExistingCustomPortableModelRemainsUsable(AiExecutionProviders provider)

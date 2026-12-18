@@ -1559,6 +1559,307 @@ namespace FlowBlox.AvaloniaDesktop.Resources {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Apply ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Apply {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Apply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Apply and restart ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ApplyRestart {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ApplyRestart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Benchmark cancelled ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Cancelled {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stopping the current benchmark… ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Cancelling {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Cancelling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Close ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Close {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Benchmark complete ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Complete {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compare classification and GenAI generation on this computer. The lowest total time earns the recommendation for these test models. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Description {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Checking graphics hardware and installed providers… ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Detecting {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Detecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open error log ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ErrorDetails {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ErrorDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Benchmark error log ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ErrorLogTitle {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ErrorLogTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The benchmark could not be completed. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Failed {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Not compatible ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Incompatible {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Incompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Complete ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Measured {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Measured", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die No provider completed both workloads. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_NoResult {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_NoResult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Do you use local AI? Run the benchmark to find the fastest ONNX provider for this computer. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Notification {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Notification", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Not working ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_NotWorkingBadge {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_NotWorkingBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open benchmark ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Open {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The error log could not be opened.
+        ///
+        ///{0} ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_OpenErrorLogFailed {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_OpenErrorLogFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Classification {0:N3} s
+        ///GenAI {1:N3} s
+        ///Total {2:N3} s ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ProviderElapsed {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ProviderElapsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Failed ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ProviderFailed {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ProviderFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stopped ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_ProviderStopped {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_ProviderStopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Recommended ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_RecommendedBadge {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_RecommendedBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Restart FlowBlox to use the selected ONNX provider. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Restart {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Restart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Running ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Running {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The ONNX benchmark options could not be saved. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_SaveFailed {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_SaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Skip ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Skip {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Skip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Start ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Start {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Benchmark steps ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Steps {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Steps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stop ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Stop {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Testing {2} ({0} of {1}) ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Testing {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Testing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The benchmark exceeded its time limit. ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Timeout {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Timeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die ONNX provider benchmark ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Title {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pending ähnelt.
+        /// </summary>
+        internal static string OnnxBenchmark_Waiting {
+            get {
+                return ResourceManager.GetString("OnnxBenchmark_Waiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die &amp;Add ähnelt.
         /// </summary>
         internal static string OptionsWindow_btAdd_Text {

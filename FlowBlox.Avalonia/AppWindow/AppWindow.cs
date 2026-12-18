@@ -113,6 +113,8 @@ namespace FlowBlox.AppWindow
         private bool _installUpdateOnClose;
         private bool _skipUpdateInstallation;
         private bool _shutdownForUpdatePending;
+        private bool _restartOnClose;
+        internal static bool RestartAfterExit { get; private set; }
 
         internal bool IsUpdateInstallationPending => _installUpdateOnClose;
 
@@ -166,6 +168,7 @@ namespace FlowBlox.AppWindow
             DisposePanels();
             if (_installUpdateOnClose)
                 LaunchInstaller(_downloadedInstallerPath);
+            RestartAfterExit = _restartOnClose;
             base.OnClosed(e);
         }
 
@@ -203,7 +206,7 @@ namespace FlowBlox.AppWindow
             switch (key)
             {
                 case Key.C: CopyProjectPanelWpfSelection(); return true;
-                case Key.V: panel.PasteSelection(); return true;
+                case Key.V: itmPaste.Execute(null); return true;
                 case Key.Left: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Left);
                 case Key.Right: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Right);
                 case Key.Up: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Up);
@@ -336,6 +339,8 @@ namespace FlowBlox.AppWindow
             itmManageInputFiles.Enabled = isProjectActive;
 
             itmEditProject.Enabled = isProjectActive && (!isRuntimeActive);
+            itmPaste.Enabled = isProjectActive && !isRuntimeActive;
+            itmOnnxBenchmark.Enabled = !isRuntimeActive;
             var isDistributedDataProject = IsActiveProjectFromDistributedData();
             itmSaveProject.Enabled = isProjectActive && !isRuntimeActive && !isDistributedDataProject;
             itmSaveAs.Enabled = isProjectActive
@@ -685,7 +690,7 @@ namespace FlowBlox.AppWindow
             await CloseApplicationControlledAsync();
         }
 
-        private async Task CloseApplicationControlledAsync()
+        private async Task CloseApplicationControlledAsync(bool restart = false)
         {
             if (FlowBloxProjectManager.Instance.ActiveProject != null)
             {
@@ -716,6 +721,7 @@ namespace FlowBlox.AppWindow
                 }
             }
 
+            _restartOnClose = restart;
             this.Close();
         }
 
@@ -776,22 +782,31 @@ namespace FlowBlox.AppWindow
 
         private async void itmCloseProject_Click(object sender, EventArgs e)
         {
-            if (FlowBloxProjectManager.Instance.ActiveProject == null)
+            var project = FlowBloxProjectManager.Instance.ActiveProject;
+            if (project == null)
                 return;
 
-            MessageBoxResult Result = await DesktopDialogs.Messages.ShowAsync(string.Format(FlowBloxResourceUtil.GetLocalizedString("AppWindow_CloseProjectConfirm_Message", typeof(FlowBloxMainUITexts)), FlowBloxProjectManager.Instance.ActiveProject.ProjectName) + "\r\n" +
-                    "\r\n" +
-                    ":::box info alert\r\n" +
-                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_SaveReminder_Message", typeof(FlowBloxMainUITexts)) + "\r\n:::",
-                    FlowBloxResourceUtil.GetLocalizedString("AppWindow_CloseProjectConfirm_Title", typeof(FlowBloxMainUITexts)), MessageBoxButtons.YesNo, MessageBoxIcon.Question
-                );
-
-            if (Result == MessageBoxResult.Yes)
+            var state = project.State;
+            var hasUnsavedChanges = state.LocalSaveState == ProjectSaveState.Unsaved ||
+                (state.LocalSaveState == ProjectSaveState.NotApplicable && state.IsDirty);
+            if (hasUnsavedChanges)
             {
-                this.CloseProject();
+                var message = string.Format(FlowBloxMainUITexts.AppWindow_CloseProjectConfirm_Message, project.ProjectName) +
+                    "\r\n\r\n" +
+                    ":::box info alert\r\n" +
+                    FlowBloxMainUITexts.AppWindow_SaveReminder_Message + "\r\n:::";
+                var result = await DesktopDialogs.Messages.ShowAsync(
+                    message,
+                    FlowBloxMainUITexts.AppWindow_CloseProjectConfirm_Title,
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (result != MessageBoxResult.Yes)
+                    return;
             }
 
-            UpdateUI();
+            if (ReferenceEquals(project, FlowBloxProjectManager.Instance.ActiveProject))
+                CloseProject();
         }
 
         private void itmRefresh_Click(object sender, EventArgs e)
@@ -960,6 +975,7 @@ namespace FlowBlox.AppWindow
             if (IsProjectEditingReadOnly)
             {
                 _installUpdateNow = false;
+                _restartOnClose = false;
                 e.Cancel = true;
                 return;
             }
@@ -980,6 +996,7 @@ namespace FlowBlox.AppWindow
                     else
                     {
                         _installUpdateNow = false;
+                        _restartOnClose = false;
                     }
                 }
                 finally
@@ -1017,6 +1034,7 @@ namespace FlowBlox.AppWindow
             RefreshNotificationBar();
             RefreshRecentProjectsMenu();
             await InitPreconfiguredProjectAsync();
+            PublishOnnxBenchmarkNotification();
             await InitializeNotificationsAsync();
         }
 
@@ -1332,7 +1350,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         internal async Task<bool> ConfirmApplicationExitAsync()
         {
-            _installUpdateOnClose = !_skipUpdateInstallation && !string.IsNullOrWhiteSpace(_downloadedInstallerPath)
+            _installUpdateOnClose = !_restartOnClose && !_skipUpdateInstallation && !string.IsNullOrWhiteSpace(_downloadedInstallerPath)
                 && (_installUpdateNow || InstallUpdatesOnExit);
             if (_skipUpdateInstallation)
                 return true;

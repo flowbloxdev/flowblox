@@ -9,6 +9,5 @@ internal enum OnnxOperation
     SplitText,
     Embed,
     SelectContext,
-    CompressContext,
-    Classify
+    Classify = 8
 }

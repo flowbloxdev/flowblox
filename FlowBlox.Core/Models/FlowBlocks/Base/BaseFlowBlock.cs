@@ -69,6 +69,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         public event IterationStartHandler IterationStart;
         public event IterationEndHandler IterationEnd;
         public event OnBeforeInputProcessingEventHandler OnBeforeInputProcessing;
+        public event Action<BaseRuntime> InputDatasetProcessingChanged;
 
         internal void RaiseIterationStart(BaseRuntime runtime) => IterationStart?.Invoke(runtime);
         private static readonly ThreadLocal<List<IRuntimeWorkItem>> IterationEndWorkItemCache = new(() => null);
@@ -1104,6 +1105,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         public override void RuntimeStarted(BaseRuntime runtime)
         {
+            ResetInputDatasetProcessing(runtime);
             if (this.HasIterationContext)
                 runtime.Report($"FlowBlock \"{Name}\": Iteration context is \"{IterationContext.Name}\". Inputs will be collected until iteration end, then this block will execute.");
 
@@ -1415,13 +1417,20 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             {
                 if (!_associatedFieldsByRuntime.TryGetValue(runtime, out var fields))
                 {
-                    fields = GetAssociatedFields().ToArray();
+                    fields = GetAssociatedFields().Where(ShouldCheckForUnresolvedFieldReferences).ToArray();
                     _associatedFieldsByRuntime.Add(runtime, fields);
                 }
 
                 return fields;
             }
         }
+
+        /// <summary>
+        /// Determines whether the runtime checks an associated field's value for unresolved references.
+        /// </summary>
+        /// <param name="field">The associated field to consider.</param>
+        /// <returns><see langword="true"/> if the runtime should check the field's value.</returns>
+        protected virtual bool ShouldCheckForUnresolvedFieldReferences(FieldElement field) => true;
 
         private void ReportUnresolvedFields(BaseRuntime runtime)
         {
@@ -1449,7 +1458,15 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         [JsonIgnore()]
         [DeepCopierIgnore()]
-        protected int InputDatasets_Count { get; private set; }
+        public int InputDatasets_Count { get; private set; }
+
+        [JsonIgnore]
+        [DeepCopierIgnore]
+        public int InputDataset_CurrentlyProcessingIndex { get; private set; }
+
+        [JsonIgnore]
+        [DeepCopierIgnore]
+        public bool InputDatasetProcessingCompleted { get; private set; }
 
         [JsonIgnore()]
         [DeepCopierIgnore()]
@@ -1458,6 +1475,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         [JsonIgnore()]
         [DeepCopierIgnore()]
         public FlowBlockOutDataset InputDataset_CurrentlyProcessing { get; private set; }
+
+        public void ResetInputDatasetProcessing(BaseRuntime runtime)
+        {
+            if (InputDataset_CurrentlyProcessingIndex == 0)
+                return;
+
+            InputDataset_CurrentlyProcessingIndex = 0;
+            InputDatasetProcessingCompleted = false;
+            InputDatasetProcessingChanged?.Invoke(runtime);
+        }
 
         [JsonIgnore()]
         [DeepCopierIgnore()]
@@ -1479,6 +1506,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             InputDatasets = results;
             InputDatasets_CurrentIndex = 0;
             InputDatasets_Count = results.Count;
+            ResetInputDatasetProcessing(runtime);
 
             OnBeforeInputProcessing?.Invoke();
 
@@ -1497,6 +1525,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                     applyDatasetAndExecute: (rt, blk, dataset) =>
                     {
                         blk.InputDataset_CurrentlyProcessing = dataset;
+                        blk.InputDataset_CurrentlyProcessingIndex = blk.InputDatasets_CurrentIndex + 1;
+                        blk.InputDatasetProcessingChanged?.Invoke(rt);
 
                         foreach (var fieldValueMapping in dataset.FieldValueMappings)
                         {
@@ -1505,6 +1535,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                         }
                         blk.InvokeExecutor(rt, blk._storedExecutor);
                         blk.InputDatasets_CurrentIndex++;
+                        if (!rt.Aborted && blk.InputDatasets_CurrentIndex == blk.InputDatasets_Count)
+                        {
+                            blk.InputDatasetProcessingCompleted = true;
+                            blk.InputDatasetProcessingChanged?.Invoke(rt);
+                        }
                     }
                 ));
             }

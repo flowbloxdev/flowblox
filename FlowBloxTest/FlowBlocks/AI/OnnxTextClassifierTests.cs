@@ -9,7 +9,7 @@ namespace FlowBloxTest.FlowBlocks.AI;
 public sealed class OnnxTextClassifierTests
 {
     [TestMethod]
-    [DataRow(AiExecutionProviders.Default, "model_int8.onnx")]
+    [DataRow(AiExecutionProviders.CPU, "model_int8.onnx")]
     [DataRow(AiExecutionProviders.CUDA, "model.onnx")]
     [DataRow(AiExecutionProviders.DirectML, "model.onnx")]
     [DataRow(AiExecutionProviders.OpenVINO, "model.onnx")]

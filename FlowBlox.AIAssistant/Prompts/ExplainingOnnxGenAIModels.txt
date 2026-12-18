@@ -3,7 +3,7 @@ ONNX Runtime GenAI model setup
 Use only for `OnnxGenAIFlowBlock` setup or troubleshooting.
 
 Global provider contract:
-- GenAI, QA, local embeddings and context compression use application option `AI.Onnx.Provider`. `AiExecutionProvider` is read-only; never set it with `UpdateFlowBlock` or
+- GenAI, QA, local embeddings and context selection use application option `AI.Onnx.Provider`. `AiExecutionProvider` is read-only; never set it with `UpdateFlowBlock` or
   create a provider input/field mapping.
 - Keep the existing global choice. Initial desktop setup detects it once; invalid values resolve to `Default` (CPU). Change the option with `SetOptionValue`
   only when explicitly requested, explain its application-wide effect, and restart FlowBlox after a native-provider change.
