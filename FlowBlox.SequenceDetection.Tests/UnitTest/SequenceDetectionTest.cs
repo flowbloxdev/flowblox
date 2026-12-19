@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Reflection;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FlowBlox.SequenceDetection.Util;
 using FlowBlox.SequenceDetection;
 using FlowBlox.SequenceDetection.Model;
@@ -10,116 +9,50 @@ namespace FlowBlox.SequenceDetectionTests.UnitTest
     [TestCategory(FlowBloxTestCategories.UnitTest)]
     public class SequenceDetectionTest
     {
-        public SequenceDetectionTest()
-        {
-        }
-
         [TestMethod]
-        public void FindPatternForMockup_Data_Complex()
+        [DataRow("Complex_Data", "Salon vegan", 1, "Haartechnik Klang", 1, DisplayName = "Business name across different pages")]
+        [DataRow("MultipleMatches_Test", "#1", 10, "#1", 10, DisplayName = "Repeated values")]
+        [DataRow("Complex_MultipleMatches",
+            "https://www.gelbeseiten.de/gsbiz/168d03a5-77f4-4ba1-bf7a-05812519a5be", 50,
+            "https://www.gelbeseiten.de/gsbiz/aaa1e245-35ec-4232-aa3b-8e72d4fe8b9a", 11,
+            DisplayName = "Links across pages with different match counts")]
+        [DataRow("Complex_MultipleMatches2",
+            "https://www.gelbeseiten.de/gsbiz/c837f483-243b-4663-b5cf-f68df0b43818", 15,
+            "https://www.gelbeseiten.de/gsbiz/aaa1e245-35ec-4232-aa3b-8e72d4fe8b9a", 11,
+            DisplayName = "Links across pages with changed surrounding markup")]
+        public void Detect_FindsAReusablePatternAcrossExamples(
+            string fixture,
+            string firstValue,
+            int firstMatchCount,
+            string secondValue,
+            int secondMatchCount)
         {
-            var c1 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_Data_C1.html");
-            var c2 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_Data_C2.html");
-            var sequenceDetection = SequenceDetectionService.Instance;
-            var patternName = sequenceDetection.Detect(new SequenceDetectionInputData()
+            var first = ReadFixture($"{fixture}_C1");
+            var second = ReadFixture($"{fixture}_C2");
+
+            var pattern = SequenceDetectionService.Instance.Detect(new SequenceDetectionInputData
             {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "Salon vegan", 1),
-                    new SequenceDetectionInputEntry(c2, "Haartechnik Klang", 1)
-                }
+                Entries =
+                [
+                    new SequenceDetectionInputEntry(first, firstValue, firstMatchCount),
+                    new SequenceDetectionInputEntry(second, secondValue, secondMatchCount)
+                ]
             });
 
-            var patternStrasse = sequenceDetection.Detect(new SequenceDetectionInputData()
-            {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "Saarlandstr. 98", 1),
-                    new SequenceDetectionInputEntry(c2, "Ruhrallee 69", 1)
-                }
-            });
-
-            var patternPLZ = sequenceDetection.Detect(new SequenceDetectionInputData()
-            {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "44139", 1),
-                    new SequenceDetectionInputEntry(c2, "44139", 1)
-                }
-            });
-
-            Assert.IsNotNull(patternName);
-            Assert.IsNotNull(patternStrasse);
-            Assert.IsNotNull(patternPLZ);
-
-            List<string> result = new List<string>();
-
-            SequenceSearch.Instance.SearchFor(c1, patternName!, ref result);
-            SequenceSearch.Instance.SearchFor(c1, patternStrasse!, ref result);
-            SequenceSearch.Instance.SearchFor(c1, patternPLZ!, ref result);
+            Assert.IsNotNull(pattern);
+            var firstResults = new List<string>();
+            var secondResults = new List<string>();
+            SequenceSearch.Instance.SearchFor(first, pattern, ref firstResults);
+            SequenceSearch.Instance.SearchFor(second, pattern, ref secondResults);
+            Assert.HasCount(firstMatchCount, firstResults, "First example");
+            Assert.HasCount(secondMatchCount, secondResults, "Second example");
+            CollectionAssert.Contains(firstResults, firstValue);
+            CollectionAssert.Contains(secondResults, secondValue);
         }
 
-        [TestMethod]
-        public void FindPatternForMockup_Links_Complex()
-        {
-            var c1 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_MultipleMatches_C1.html");
-            var c2 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_MultipleMatches_C2.html");
-            var sequenceDetection = SequenceDetectionService.Instance;
-            var patternDescription = sequenceDetection.Detect(new SequenceDetectionInputData()
-            {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "https://www.gelbeseiten.de/gsbiz/168d03a5-77f4-4ba1-bf7a-05812519a5be", 50),
-                    new SequenceDetectionInputEntry(c2, "https://www.gelbeseiten.de/gsbiz/aaa1e245-35ec-4232-aa3b-8e72d4fe8b9a", 11)
-                }
-            });
-
-            Assert.IsNotNull(patternDescription);
-
-            List<string> result = new List<string>();
-            SequenceSearch.Instance.SearchFor(c2, patternDescription!, ref result);
-        }
-
-        [TestMethod]
-        public void FindPatternForMockup_Links_Complex2()
-        {
-            var c1 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_MultipleMatches2_C1.html");
-            var c2 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_Complex_MultipleMatches2_C2.html");
-            var sequenceDetection = SequenceDetectionService.Instance;
-            var patternDescription = sequenceDetection.Detect(new SequenceDetectionInputData()
-            {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "https://www.gelbeseiten.de/gsbiz/c837f483-243b-4663-b5cf-f68df0b43818", 15),
-                    new SequenceDetectionInputEntry(c2, "https://www.gelbeseiten.de/gsbiz/aaa1e245-35ec-4232-aa3b-8e72d4fe8b9a", 11)
-                }
-            });
-
-            Assert.IsNotNull(patternDescription);
-
-            List<string> result = new List<string>();
-            SequenceSearch.Instance.SearchFor(c2, patternDescription!, ref result);
-        }
-
-        [TestMethod]
-        public void FindPatternForMockup_Basic_MultipleMatches_Test()
-        {
-            var c1 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_MultipleMatches_Test_C1.html");
-            var c2 = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(Assembly.GetExecutingAssembly(), "Mockup.HTMLContent_MultipleMatches_Test_C2.html");
-            var sequenceDetection = SequenceDetectionService.Instance;
-            var patternDescription = sequenceDetection.Detect(new SequenceDetectionInputData()
-            {
-                Entries = new List<SequenceDetectionInputEntry>()
-                {
-                    new SequenceDetectionInputEntry(c1, "#1", 10),
-                    new SequenceDetectionInputEntry(c2, "#1", 10)
-                }
-            });
-
-            Assert.IsNotNull(patternDescription);
-
-            List<string> result = new List<string>();
-            SequenceSearch.Instance.SearchFor(c1, patternDescription!, ref result);
-        }
+        private static string ReadFixture(string name) =>
+            ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(
+                typeof(SequenceDetectionTest).Assembly, $"Mockup.HTMLContent_{name}.html");
 
         [TestMethod]
         public void FindPatternForLargeDocuments_WithOneExpectedResult()
@@ -151,9 +84,7 @@ namespace FlowBlox.SequenceDetectionTests.UnitTest
         [TestMethod]
         public void FindPatternForBooksToScrape_ProductRatingWithDuplicateRating()
         {
-            var content = ResourceUtil.GetResourceAsStringRelatedTo<SequenceDetectionTest>(
-                Assembly.GetExecutingAssembly(),
-                "Mockup.HTMLContent_DuplicateMatch_MultilineTermination.html");
+            var content = ReadFixture("DuplicateMatch_MultilineTermination");
             var pattern = SequenceDetectionService.Instance.Detect(new SequenceDetectionInputData
             {
                 Entries =

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Exceptions;
+using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
@@ -19,6 +20,7 @@ public sealed class OnnxMasterTests
 {
     private string _directory = string.Empty;
     private string? _previousMaximum;
+    private string? _previousProvider;
     private FlowBloxProject? _previousProject;
     private readonly List<FlowBloxUnitTestRuntime> _runtimes = [];
 
@@ -32,6 +34,9 @@ public sealed class OnnxMasterTests
         options.InitDefaults(false);
         _previousMaximum = options.GetOption(OptionsConstants.AIOnnxMaxResidentModels).Value;
         options.GetOption(OptionsConstants.AIOnnxMaxResidentModels).Value = "2";
+        var provider = options.GetOption(OptionsConstants.AIOnnxProvider);
+        _previousProvider = provider.PersistentValue;
+        provider.PersistentValue = nameof(AiExecutionProviders.CPU);
     }
 
     [TestCleanup]
@@ -39,7 +44,9 @@ public sealed class OnnxMasterTests
     {
         foreach (var runtime in _runtimes.AsEnumerable().Reverse())
             runtime.Dispose();
-        FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxMaxResidentModels).Value = _previousMaximum;
+        var options = FlowBloxOptions.GetOptionInstance();
+        options.GetOption(OptionsConstants.AIOnnxMaxResidentModels).Value = _previousMaximum;
+        options.GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = _previousProvider;
         FlowBloxProjectManager.Instance.ActiveProject = _previousProject;
         Directory.Delete(_directory, recursive: true);
     }

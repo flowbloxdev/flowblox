@@ -1,9 +1,13 @@
-﻿Managed Input Files
+Managed Input Files
 
 Purpose:
 - Use managed input files when a flow expects input files in a defined format (for example CSV, XLSX, JSON, XML).
 - Managed input files are synchronized to $Project::InputDirectory after AI Assistant actions and on project load.
-- Use `generatedTemplate` for authored text or `copyFromDistributedData` for an application-provided file.
+- Use `distributedScript` for a bundled Python script reference. By default the target filename matches the source and AlwaysOverwrite refreshes it.
+- For ONNX, call `GetDistributedData(dataType="python",onnxComponentType=<component type name>)`. Pass the preset's `distributedScript` and
+  `command` to `CreateOrUpdateInputFile` with `executeBeforeRuntime=true`. Set the ONNX component's `ModelFolder` to the preset's `modelFolder`.
+  Keep the command's global provider option. See `explaining_onnx_selection_models` for context selection setup and tuning.
+- Use `generatedTemplate` for authored text or `copyFromDistributedData` when an independent snapshot is needed.
 - Supported converters: Csv2XlsxConverter (CSV text -> XLSX file), Csv2XlsConverter (CSV text -> XLS file).
 - FlowBlox v{{FLOWBLOX_VERSION}} note: direct binary-content authoring via AI Assistant managed-input-file calls is not supported; provide textContent and optional converter instead.
 - For content inspection, use GetInputFileContent for a specific key (returns mimeType, key, textContent, converter, message).
@@ -71,11 +75,11 @@ syncMode decision quick guide:
 - Template structure must be changed -> temporary AlwaysOverwrite (migration), then revert to CreateIfNotExists.
 
 Tool hint (`CreateOrUpdateInputFile`):
-- Provide exactly one source: `generatedTemplate` or `copyFromDistributedData={dataType,fileName}`.
+- Provide exactly one source: `distributedScript`, `generatedTemplate`, `copyFromDistributedData={dataType,fileName}` or `inheritFrom`.
 - Warning: AlwaysOverwrite can destroy user-entered data.
 - Use AlwaysOverwrite only for system-generated files or explicit temporary migration/debug use.
 - For user-editable templates, CreateIfNotExists is the default.
-- For runnable scripts, include both `textContent` and `command` in the same `CreateOrUpdateInputFile` call whenever possible.
+- For runnable scripts, include `command` with the selected source.
 
 - Prefer inheriting shared templates over duplicating their content. GetInputFiles lists reusableInputFiles with keys and sizes from configured ExecuteProject blocks.
   CreateOrUpdateInputFile accepts inheritFrom: { executeProject: "block name", inputFile: "relative path" } as its sole content source.

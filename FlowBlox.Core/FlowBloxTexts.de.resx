@@ -10869,6 +10869,16 @@ Lokales Working - Project Space: {1}
   <data name="ProjectState_ConflictHint" xml:space="preserve">
     <value>Sowohl dieser lokale Stand als auch Project Space wurden seit dem geladenen Ausgangsstand geändert.</value>
   </data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Mindestzahl gemeinsamer Quellen</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>Eine Passage muss in mindestens so vielen verschiedenen Quellen vorkommen. Für die Filterung ist ein Quelltrenner erforderlich.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Mindestanteil gemeinsamer Quellen</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Anteil der verschiedenen Quellen mit dieser Passage, von 0 bis 1. Die Mindestzahl gemeinsamer Quellen gilt ebenfalls.</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare" xml:space="preserve"><value>Mindestanteil am Budget pro Quelle</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Mindestlänge der Passage als Anteil der Zielzeichen pro Quelle. 0,5 entspricht der Hälfte des durchschnittlichen Budgets pro Quelle.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore" xml:space="preserve"><value>Maximaler Relevanzscore zum Weglassen</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>Die Passage und ihre stichprobenartig geprüften Quellkontexte müssen unter diesem Relevanzwert liegen.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare" xml:space="preserve"><value>Maximaler Budgetanteil für die Gesamtkürzung</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Begrenzt die insgesamt entfernten Zeichen als Anteil der Zielzeichen. 0,25 erlaubt bei 32.000 Zielzeichen höchstens 8.000 Zeichen.</value></data>
   <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext auswählen (ONNX)</value></data>
   <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Wählt anhand eines Prompts relevante Originalabschnitte mit einem mehrsprachigen Cross-Encoder aus.</value></data>
   <data name="OnnxContextSelectionFlowBlock_ModelFolder" xml:space="preserve"><value>Selection-Modellordner</value></data>
@@ -11001,6 +11011,11 @@ Lokales Working - Project Space: {1}
   <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
   <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Lokale KI (ONNX)</value></data>
   <data name="OnnxProvider_NotConfigured" xml:space="preserve"><value>Wählen Sie in den Anwendungsoptionen einen ONNX-Provider oder öffnen Sie den ONNX-Provider-Benchmark unter Extras.</value></data>
+  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Reduzierer für wiederholte Passagen</value></data>
+  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Legt fest, welche wiederholten Passagen die ONNX-Kontextauswahl vor der Auswahl relevanter Ausschnitte weglassen kann.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Der Selektor sucht nach identischen Passagen in den Textkörpern verschiedener Quellen. Sind die Schwellen für Häufigkeit und Länge erreicht, bewertet er die Passage einzeln und in bis zu drei Quellkontexten anhand der Frage. Er entfernt sie nur, wenn alle Bewertungen unter dem Grenzwert liegen und alle Vorkommen zusammen ins Kürzungsbudget passen.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passagenreduzierer</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Entfernt bei Bedarf wiederholte Passagen mit geringer Relevanz vor der Auswahl. Dafür ist ein Quelltrenner erforderlich. Der Reduzierer nutzt die Frage, das Modell und die Ziellänge dieses Blocks.</value></data>
 </root>
 
 

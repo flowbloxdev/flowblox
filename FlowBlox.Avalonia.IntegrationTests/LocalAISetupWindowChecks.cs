@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using FlowBlox.Core.Models.Base;
+using FlowBlox.Core.Models.Components.Knowledge;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.DependencyInjection;
@@ -26,25 +28,35 @@ internal sealed partial class WorkspaceIntegrationChecks
     {
         foreach (var culture in new[] { "en-US", "de-DE" })
         {
-            CheckLocalAISetupInPropertyWindow(check, directory, culture);
-            CheckLocalAISetupInPropertyWindow(check, directory, culture, selection: true);
+            CheckLocalAISetupInPropertyWindow(check, directory, culture, LocalAIModel.Qwen3Instruct);
+            CheckLocalAISetupInPropertyWindow(check, directory, culture, LocalAIModel.ContextSelection);
+            CheckLocalAISetupInPropertyWindow(check, directory, culture, LocalAIModel.TextEmbedding);
         }
     }
 
-    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture, bool selection = false)
+    private static void CheckLocalAISetupInPropertyWindow(Action<bool, string> check, string directory, string culture, LocalAIModel preset)
     {
         var previousCulture = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
         var project = new FlowBloxProject();
         FlowBloxProjectManager.Instance.ActiveProject = project;
-        BaseFlowBlock block = selection
-            ? new OnnxContextSelectionFlowBlock { Name = "SyntheticSelection" }
-            : new OnnxGenAIFlowBlock { Name = "SyntheticLocalAI" };
-        project.FlowBloxRegistry.PostProcessFlowBlockCreated(block);
-        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        FlowBloxComponent block = preset switch
+        {
+            LocalAIModel.ContextSelection => new OnnxContextSelectionFlowBlock { Name = "SyntheticSelection" },
+            LocalAIModel.TextEmbedding => new OnnxTextEmbeddingProvider { Name = "SyntheticEmbedding" },
+            _ => new OnnxGenAIFlowBlock { Name = "SyntheticLocalAI" }
+        };
+        if (block is BaseFlowBlock flowBlock)
+        {
+            project.FlowBloxRegistry.PostProcessFlowBlockCreated(flowBlock);
+            project.FlowBloxRegistry.RegisterFlowBlock(flowBlock);
+        }
+        else
+            project.FlowBloxRegistry.RegisterManagedObject((OnnxTextEmbeddingProvider)block);
         var quickStarts = FlowBloxServiceLocator.Instance.GetService<IQuickStartService>();
-        var quickStart = quickStarts.GetTargetTypes().Contains(block.GetType()) ? quickStarts.Get(block.GetType()) : null;
+        var quickStart = quickStarts.Get(block.GetType());
+        check(quickStart?.Steps.Count == 1, $"{block.GetType().Name} points to its ONNX Setup in a single Quick Start step");
         var previousMetadata = quickStart?.Metadata;
         if (quickStart != null)
             quickStarts.UpdateMetadata(block.GetType(), new QuickStartMetadata { Visible = false });
@@ -71,11 +83,18 @@ internal sealed partial class WorkspaceIntegrationChecks
                     check(model.Steps.Count == 4 && !model.Steps[1].CanOverwrite && !model.Steps[2].OverwriteExisting &&
                         model.Steps[3].OverwriteExisting,
                         "Setup displays the global provider without an override and keeps script/model overwrite choices");
-                    if (selection)
+                    if (preset == LocalAIModel.ContextSelection)
                     {
                         check(model.Models.Select(card => card.Model).SequenceEqual(
                             new[] { LocalAIModel.ContextSelectionBgeM3, LocalAIModel.ContextSelection }),
                             "Context selection offers its two compatible model presets");
+                        check(model.SelectedModel?.Model == LocalAIModel.ContextSelection,
+                            "Context selection initially selects the MiniLM preset");
+                    }
+                    else if (preset == LocalAIModel.TextEmbedding)
+                    {
+                        check(model.Models.Single().Model == LocalAIModel.TextEmbedding,
+                            "Embedding provider offers its compatible model preset");
                     }
                     else
                     {
@@ -87,7 +106,12 @@ internal sealed partial class WorkspaceIntegrationChecks
                     }
                     setup.UpdateLayout();
                     ((Panel)setup.Content).Background = System.Windows.Media.Brushes.White;
-                    var suffix = selection ? "-selection" : string.Empty;
+                    var suffix = preset switch
+                    {
+                        LocalAIModel.ContextSelection => "-selection",
+                        LocalAIModel.TextEmbedding => "-embedding",
+                        _ => string.Empty
+                    };
                     SaveMenuImage(directory, (FrameworkElement)setup.Content, $"local-ai-model-cards{suffix}-{culture}.png");
                     var steps = MenuVisuals<ListView>(setup).Single();
                     steps.ScrollIntoView(model.Steps.Last());

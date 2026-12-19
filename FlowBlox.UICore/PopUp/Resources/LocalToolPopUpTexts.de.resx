@@ -11,7 +11,7 @@
 Starten Sie FlowBlox nach der Installation oder einer Änderung von PATH neu. Führen Sie dann das Projekt erneut aus.</value></data>
   <data name="Onnx_Title" xml:space="preserve"><value>Lokale KI einrichten</value></data>
   <data name="Onnx_Headline" xml:space="preserve"><value>Das Modell in FlowBlox konfigurieren</value></data>
-  <data name="Onnx_Description" xml:space="preserve"><value>Öffnen Sie die Eigenschaften des FlowBlocks und wählen Sie **{0}**. Wählen Sie ein Modell für Ihren eingestellten ONNX-Provider und übernehmen Sie die Einrichtung. FlowBlox fügt das Downloadskript als Eingabedatei hinzu und verknüpft den Modellordner mit dem FlowBlock.
+  <data name="Onnx_Description" xml:space="preserve"><value>Öffnen Sie die Eigenschaften des FlowBlocks und wählen Sie **{0}**. Wählen Sie ein Modell für Ihren eingestellten ONNX-Provider und übernehmen Sie die Einrichtung. FlowBlox konfiguriert den Modellordner und bereitet das Projekt für die Bereitstellung vor.
 
 Führen Sie das Projekt aus, um das Modell herunterzuladen. Falls der Startbefehl Python benötigt, folgen Sie dem Python-Quick-Start.</value></data>
   <data name="Ocr_Title" xml:space="preserve"><value>Texterkennung für PDF einrichten</value></data>

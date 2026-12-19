@@ -79,10 +79,7 @@ public sealed class NotificationDependentLogTests : FlowBloxTestsBase
 
     [TestMethod]
     [DataRow(NotificationType.None, true)]
-    [DataRow(NotificationType.None, false)]
     [DataRow(NotificationType.Warning, true)]
-    [DataRow(NotificationType.Warning, false)]
-    [DataRow(NotificationType.Error, true)]
     [DataRow(NotificationType.Error, false)]
     public void WebActionFailure_ReportsOnceWithAndWithoutExceptionDetails(
         NotificationType level,

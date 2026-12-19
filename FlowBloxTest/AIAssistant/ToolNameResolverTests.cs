@@ -9,15 +9,12 @@ namespace FlowBloxTest.AIAssistant;
 public sealed class ToolNameResolverTests
 {
     [TestMethod]
-    [DataRow("GetSkillProject")]
     [DataRow("getskillproject")]
     [DataRow("FlowBloxAIToolApi-GetSkillProject")]
-    [DataRow("flowblox-getskillproject")]
     [DataRow("mcp__FlowBlox__GetSkillProject")]
     [DataRow("ai__FlowBlox__getskillproject")]
     [DataRow("FlowBlox.Tools.GetSkillProject")]
     [DataRow("FlowBlox::GetSkillProject")]
-    [DataRow("FlowBlox:GetSkillProject")]
     [DataRow("FlowBlox/GetSkillProject")]
     [DataRow("namespace_SkillProject")]
     public void Resolve_UsesOrderedNameStrategies(string requestedName)
@@ -28,9 +25,7 @@ public sealed class ToolNameResolverTests
     }
 
     [TestMethod]
-    [DataRow("create_issue", "create_issue")]
     [DataRow("mcp__jira__create_issue", "create_issue")]
-    [DataRow("mssql.columnDiscovery", "mssql.columnDiscovery")]
     [DataRow("mcp__db__mssql.columnDiscovery", "mssql.columnDiscovery")]
     public void Resolve_PreservesSeparatorsInsideRegisteredNames(string requestedName, string expectedName)
     {

@@ -67,9 +67,9 @@ namespace FlowBlox.AIAssistant.Tools.Handler
         private static JObject ToTemplateObject(FlowBloxInputFile inputFile)
         {
             var normalizedKey = NormalizeKey(inputFile.RelativePath);
-            var bytes = inputFile.ContentBytes ?? Array.Empty<byte>();
+            var size = inputFile.SizeBytes;
 
-            return new JObject
+            var result = new JObject
             {
                 ["inheritFrom"] = inputFile.InheritFromExecuteProject == null ? null : new JObject
                 {
@@ -81,9 +81,12 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 ["syncMode"] = inputFile.SyncMode.ToString(),
                 ["command"] = inputFile.Command ?? string.Empty,
                 ["executeBeforeRuntime"] = inputFile.ExecuteBeforeRuntime,
-                ["sizeBytes"] = bytes.LongLength,
-                ["hasContent"] = bytes.LongLength > 0
+                ["sizeBytes"] = size,
+                ["hasContent"] = size > 0
             };
+            if (inputFile.IsDistributedScript)
+                result["distributedScript"] = inputFile.DistributedScriptFileName;
+            return result;
         }
 
         private static string NormalizeKey(string key)

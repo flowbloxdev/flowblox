@@ -11295,6 +11295,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Passage reducer ähnelt.
+        /// </summary>
+        public static string OnnxContextSelectionFlowBlock_PassageReducer {
+            get {
+                return ResourceManager.GetString("OnnxContextSelectionFlowBlock_PassageReducer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optionally remove repeated, low-relevance passages before selection. Set a source separator to use this option. The reducer uses this block’s question, model and target length. ähnelt.
+        /// </summary>
+        public static string OnnxContextSelectionFlowBlock_PassageReducer_Tooltip {
+            get {
+                return ResourceManager.GetString("OnnxContextSelectionFlowBlock_PassageReducer_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Prompt ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_Prompt {
@@ -14003,6 +14021,123 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Configures which repeated passages Select context (ONNX) can remove before selecting excerpts for a question. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_Description {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Repeated passage reducer ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_DisplayName {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum relevance for removal ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MaximumRemovalScore {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovalScore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Removal requires scores below this value for the passage and its sampled source contexts. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MaximumRemovalScore_Tooltip {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovalScore_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum total removal budget share ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MaximumRemovedBudgetShare {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovedBudgetShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Caps the total characters removed from all sources as a share of the target characters. 0.25 permits at most 8,000 characters for a target of 32,000. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum passage budget share ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumPassageBudgetShare {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumPassageBudgetShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum passage length as a share of the target characters per source. 0.5 means half the average budget per source. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum repeated source count ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumSourceCount {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die A passage must occur in at least this many distinct sources. Set a source separator to enable filtering. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumSourceCount_Tooltip {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceCount_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum repeated source share ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumSourceShare {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceShare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Share of distinct sources containing the passage, from 0 to 1. The minimum source count also applies. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_MinimumSourceShare_Tooltip {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceShare_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The selector finds identical passages across distinct source bodies. It checks passages that meet the frequency and length limits against the question, both on their own and in up to three source contexts. A passage is removed only if every check scores below the removal threshold and all occurrences fit within the removal budget. ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_SpecialExplanation {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_SpecialExplanation", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Replace (auto adjustment) ähnelt.
         /// </summary>

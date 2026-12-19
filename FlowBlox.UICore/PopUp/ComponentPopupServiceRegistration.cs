@@ -69,6 +69,7 @@ namespace FlowBlox.UICore.PopUp
             serviceCollection.AddSingleton<IComponentPopupProvider, PythonPopUpProvider>();
             serviceCollection.AddSingleton<IComponentPopupProvider, PdfOcrPopUpProvider>();
             serviceCollection.AddSingleton<IComponentPopupProvider, OnnxSetupPopUpProvider>();
+            serviceCollection.AddSingleton<IComponentPopupProvider, OnnxEmbeddingSetupPopUpProvider>();
             serviceCollection.AddSingleton<IQuickStartService, QuickStartService>();
             serviceCollection.AddSingleton<IQuickStartViewService, QuickStartViewService>();
         }

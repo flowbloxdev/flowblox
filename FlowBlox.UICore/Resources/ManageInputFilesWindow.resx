@@ -204,4 +204,9 @@
   <data name="Error_InheritInputFileFailed" xml:space="preserve"><value>Failed to inherit the input file.</value></data>
   <data name="Header_ContentSource" xml:space="preserve"><value>Content source</value></data>
   <data name="Header_Inherited" xml:space="preserve"><value>Inherited</value></data>
+  <data name="Title_AddDistributedScript" xml:space="preserve"><value>Add distributed script</value></data>
+  <data name="Description_AddDistributedScript" xml:space="preserve"><value>Select a bundled Python script. The project stores a reference and uses the installed script when synchronizing the input file.</value></data>
+  <data name="Header_DistributedScript" xml:space="preserve"><value>Distributed script</value></data>
+  <data name="Message_NoDistributedScripts" xml:space="preserve"><value>No bundled Python scripts are available.</value></data>
+  <data name="Message_DistributedScriptPathInUse" xml:space="preserve"><value>An input file already uses this path. Rename or remove that entry before adding the script.</value></data>
 </root>

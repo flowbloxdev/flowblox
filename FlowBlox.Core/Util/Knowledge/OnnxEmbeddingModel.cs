@@ -108,7 +108,7 @@ internal sealed class OnnxEmbeddingModel : IDisposable
 
         var expectedPath = Path.Combine(folder, candidates[0].Replace('/', Path.DirectorySeparatorChar));
         throw new FileNotFoundException(
-            $"ONNX embedding model for {provider} is missing. Run download_embedding_model.py --provider {provider} " +
+            $"ONNX embedding model for {provider} is missing. Run download_paraphrase_multilingual_minilm_l12_v2_onnx.py --provider {provider} " +
             $"--output-directory \"{folder}\" to provision the matching variant. GPU providers never use the AVX2 CPU export.",
             expectedPath);
     }

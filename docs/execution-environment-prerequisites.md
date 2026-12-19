@@ -30,7 +30,7 @@ Each project uses a stable directory link to its selected central package; the l
 Projects reuse the same download, and changing the global provider repoints the link to the matching cached variant.
 Other cached variants remain available for reuse.
 QA uses portable ONNX weights. Embedding provisioning passes the same global option through
-`download_embedding_model.py --provider "$Options::AI.Onnx.Provider" --output-directory "<model folder>"`.
+`download_paraphrase_multilingual_minilm_l12_v2_onnx.py --provider "$Options::AI.Onnx.Provider" --output-directory "<model folder>"`.
 The stable embedding folder retains `onnx/model_quint8_avx2.onnx` for CPU and `onnx/model.onnx` (FP32)
 for CUDA, DirectML and OpenVINO. GPU sessions never fall back to the bundled AVX2 export; a missing compatible
 export is a setup failure. Custom portable `model.onnx` packages remain supported. The distributed bootstrap

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Windows;
 using FlowBlox.Core;
 using FlowBlox.Core.DependencyInjection;
-using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util.LocalAI;
@@ -14,9 +14,9 @@ using SkiaSharp;
 
 namespace FlowBlox.UICore.Operations;
 
-public sealed class OnnxFlowBlockUIActions : ComponentUIActions<BaseFlowBlock>
+public sealed class OnnxFlowBlockUIActions : ComponentUIActions<FlowBloxComponent>
 {
-    public OnnxFlowBlockUIActions(BaseFlowBlock component) : base(component)
+    public OnnxFlowBlockUIActions(FlowBloxComponent component) : base(component)
     {
     }
 

@@ -98,7 +98,7 @@ API references: [Qdrant query/filtering](https://qdrant.tech/documentation/searc
 ## Local ONNX model variants
 
 `OnnxTextEmbeddingProvider` reads the global `AI.Onnx.Provider` option. Its distributed bootstrap
-`download_embedding_model.py` requires the same resolved value through `--provider`. CPU uses the pinned
+`download_paraphrase_multilingual_minilm_l12_v2_onnx.py` requires the same resolved value through `--provider`. CPU uses the pinned
 AVX2 INT8 export; CUDA and DirectML share the portable FP32 export. Both exports coexist under a stable
 model folder. GPU model selection rejects a cache containing only the AVX2 export. The bootstrap verifies
 pinned SHA-256 checksums before reusing a file and publishes a replacement only after download validation.
@@ -176,8 +176,8 @@ a complete MIME sniffer. A literal tag mentioned in the middle of plain text doe
 ambiguous leading markup still requires source-type information for a reliable distinction.
 
 Use the block's local AI setup action, or package its bootstrap under `FlowBlox.Build/data/python`:
-`download_bge_reranker_model.py` or
-`download_context_selection_model.py` for selection.
+`download_bge_reranker_v2_m3_onnx.py` or
+`download_mmarco_minilmv2_onnx.py` for selection.
 Pass the resolved global `AI.Onnx.Provider` via `--provider` and set `--model-directory-link` to the block's model folder.
 The scripts pin model revisions and SHA-256 hashes, validate cached files and replace downloads atomically.
 CPU uses a quantized INT8 export; GPU providers use portable FP16 or FP32

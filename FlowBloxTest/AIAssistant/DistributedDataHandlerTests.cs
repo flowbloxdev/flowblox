@@ -29,9 +29,29 @@ public sealed class DistributedDataHandlerTests
     }
 
     [TestMethod]
+    [DataRow("OnnxContextSelectionFlowBlock")]
+    [DataRow("FlowBlox.Core.Models.FlowBlocks.AI.OnnxContextSelectionFlowBlock")]
+    public async Task PythonList_ReturnsSetupCommandsFromTheOnnxCatalog(string componentType)
+    {
+        var response = await Execute("GetDistributedData", new JObject
+        {
+            ["dataType"] = "python",
+            ["onnxComponentType"] = componentType
+        });
+
+        Assert.IsTrue(response.Ok, response.Error);
+        var presets = response.Result["onnxPresets"]!.ToArray();
+        Assert.HasCount(2, presets);
+        var miniLm = presets.Single(preset =>
+            preset.Value<string>("distributedScript") == "download_mmarco_minilmv2_onnx.py");
+        StringAssert.Contains(miniLm.Value<string>("command")!, "--provider \"$Options::AI.Onnx.Provider\"");
+        StringAssert.Contains(miniLm.Value<string>("command")!, "--model-directory-link");
+    }
+
+    [TestMethod]
     public async Task Read_ReturnsContentsOfRequestedFile()
     {
-        const string fileName = "export_onnx_qa_model.py";
+        const string fileName = "export_mdeberta_v3_base_squad2_onnx.py";
         var response = await Execute("GetDistributedDataContent", new JObject
         {
             ["dataType"] = "python",
@@ -45,8 +65,8 @@ public sealed class DistributedDataHandlerTests
     }
 
     [TestMethod]
-    [DataRow("../export_onnx_qa_model.py")]
-    [DataRow("..\\export_onnx_qa_model.py")]
+    [DataRow("../export_mdeberta_v3_base_squad2_onnx.py")]
+    [DataRow("..\\export_mdeberta_v3_base_squad2_onnx.py")]
     public async Task Read_RejectsPathTraversal(string fileName)
     {
         var response = await Execute("GetDistributedDataContent", new JObject

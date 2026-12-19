@@ -24,4 +24,5 @@
   <ItemGroup>
     <ProjectReference Include="..\FlowBlox.Core\FlowBlox.Core.csproj" />
   </ItemGroup>
+  <Import Project="..\FlowBlox.Build\DistributedPython.targets" />
 </Project>

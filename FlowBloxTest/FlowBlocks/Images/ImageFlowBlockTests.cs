@@ -24,30 +24,42 @@ public class ImageFlowBlockTests : FlowBloxTestsBase
     }
 
     [TestMethod]
-    [DataRow(ImageOutputFormat.Png)]
-    [DataRow(ImageOutputFormat.Jpeg)]
-    [DataRow(ImageOutputFormat.Webp)]
-    [DataRow(ImageOutputFormat.Bmp)]
-    public void Convert_ProducesRequestedEncodingAndCanBeReadAgain(ImageOutputFormat format)
+    [DataRow(ImageOutputFormat.Png, SKEncodedImageFormat.Png, true)]
+    [DataRow(ImageOutputFormat.Webp, SKEncodedImageFormat.Webp, true)]
+    [DataRow(ImageOutputFormat.Jpeg, SKEncodedImageFormat.Jpeg, false)]
+    [DataRow(ImageOutputFormat.Bmp, SKEncodedImageFormat.Bmp, false)]
+    public void Convert_RoundTripsEachEncodingAndAppliesItsTransparencyPolicy(
+        ImageOutputFormat format,
+        SKEncodedImageFormat expectedFormat,
+        bool retainsAlpha)
     {
-        var convert = CreatePipe<ImageConvertFlowBlock>(CreateQuadrants(7, 5));
+        using var source = SKSurface.Create(new SKImageInfo(16, 12));
+        source.Canvas.Clear(SKColors.Transparent);
+        using var original = source.Snapshot();
+        using var png = original.Encode(SKEncodedImageFormat.Png, 100);
+        var convert = CreatePipe<ImageConvertFlowBlock>(png.ToArray());
         convert.OutputFormat = format;
+        convert.BackgroundColor = "#2266AA";
+
         var bytes = Execute(convert);
         using var data = SKData.CreateCopy(bytes);
         using var codec = SKCodec.Create(data);
-        var expectedFormat = format switch
-        {
-            ImageOutputFormat.Jpeg => SKEncodedImageFormat.Jpeg,
-            ImageOutputFormat.Webp => SKEncodedImageFormat.Webp,
-            ImageOutputFormat.Bmp => SKEncodedImageFormat.Bmp,
-            _ => SKEncodedImageFormat.Png
-        };
         Assert.AreEqual(expectedFormat, codec.EncodedFormat);
 
         var roundTrip = CreatePipe<ImageConvertFlowBlock>(bytes);
-        using var image = SKImage.FromEncodedData(Execute(roundTrip));
-        Assert.AreEqual(7, image.Width);
-        Assert.AreEqual(5, image.Height);
+        using var restored = SKBitmap.Decode(Execute(roundTrip));
+        Assert.AreEqual(16, restored.Width);
+        Assert.AreEqual(12, restored.Height);
+
+        var pixel = restored.GetPixel(8, 6);
+        Assert.AreEqual(retainsAlpha ? 0 : 255, (int)pixel.Alpha);
+        if (!retainsAlpha)
+        {
+            // Lossy JPEG encoding can slightly change the background channels.
+            Assert.IsLessThanOrEqualTo(3, Math.Abs(pixel.Red - 0x22));
+            Assert.IsLessThanOrEqualTo(3, Math.Abs(pixel.Green - 0x66));
+            Assert.IsLessThanOrEqualTo(3, Math.Abs(pixel.Blue - 0xAA));
+        }
     }
 
     [TestMethod]
@@ -62,31 +74,6 @@ public class ImageFlowBlockTests : FlowBloxTestsBase
         {
             for (var x = 0; x < expected.Width; x++)
                 Assert.AreEqual(expected.GetPixel(x, y), actual.GetPixel(x, y), $"Pixel {x}, {y}");
-        }
-    }
-
-    [TestMethod]
-    [DataRow(ImageOutputFormat.Png, true)]
-    [DataRow(ImageOutputFormat.Webp, true)]
-    [DataRow(ImageOutputFormat.Jpeg, false)]
-    [DataRow(ImageOutputFormat.Bmp, false)]
-    public void Convert_HandlesTransparencyAccordingToTargetFormat(ImageOutputFormat format, bool retainsAlpha)
-    {
-        using var source = SKSurface.Create(new SKImageInfo(16, 16));
-        source.Canvas.Clear(SKColors.Transparent);
-        using var image = source.Snapshot();
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        var convert = CreatePipe<ImageConvertFlowBlock>(data.ToArray());
-        convert.OutputFormat = format;
-        convert.BackgroundColor = "#2266AA";
-        using var actual = SKBitmap.Decode(Execute(convert));
-        var color = actual.GetPixel(8, 8);
-        Assert.AreEqual(retainsAlpha ? 0 : 255, (int)color.Alpha);
-        if (!retainsAlpha)
-        {
-            Assert.IsLessThanOrEqualTo(3, Math.Abs(color.Red - 0x22));
-            Assert.IsLessThanOrEqualTo(3, Math.Abs(color.Green - 0x66));
-            Assert.IsLessThanOrEqualTo(3, Math.Abs(color.Blue - 0xAA));
         }
     }
 

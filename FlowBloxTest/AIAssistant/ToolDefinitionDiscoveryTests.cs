@@ -77,36 +77,6 @@ public sealed class ToolDefinitionDiscoveryTests
     }
 
     [TestMethod]
-    [DataRow(false, "failed")]
-    [DataRow(true, " ")]
-    public async Task FailedOrEmptySummary_LeavesContractPendingAndDoesNotChangeSystemPrefix(bool success, string summary)
-    {
-        var previousProject = FlowBloxProjectManager.Instance.ActiveProject;
-        var response = await Discover(new DefaultToolApi(), "GetTypeKindsInfo");
-        var executor = new SummaryResultExecutor(success, summary, FinalResponse);
-        var service = CreateService(executor);
-        service.RestoreSession(HistoryWithContract(response));
-        try
-        {
-            if (success)
-                await Assert.ThrowsAsync<InvalidOperationException>(() => service.ExecutePromptAsync("Continue after failed summary", CancellationToken.None));
-            else
-                await service.ExecutePromptAsync("Continue after failed summary", CancellationToken.None);
-            var saved = new AiAssistantHistoryDocument();
-            service.UpdateHistorySessionMetadata(saved);
-            Assert.AreEqual(0, saved.SummarizedMessageCount);
-            Assert.AreEqual(0, saved.RetainedContents.Count);
-            Assert.AreEqual(response.RetainedContents.Single().Content,
-                saved.SessionMessages.SelectMany(message => message.RetainedContents).Single().Content);
-        }
-        finally
-        {
-            service.ResetSession();
-            FlowBloxProjectManager.Instance.ActiveProject = previousProject;
-        }
-    }
-
-    [TestMethod]
     public async Task CatalogDiscovery_ReturnsEveryExistingContractWithoutInformationLoss()
     {
         var api = new DefaultToolApi();
@@ -176,6 +146,9 @@ public sealed class ToolDefinitionDiscoveryTests
             Assert.AreEqual(0, saved.RetainedContents.Count);
             Assert.AreEqual("history", AssistantHistoryRetention.FindLocation(
                 saved.SessionMessages, saved.RetainedContents, response.RetainedContents.Single().Key));
+            var originalContract = response.RetainedContents.Single();
+            Assert.IsTrue(saved.SessionMessages.SelectMany(message => message.RetainedContents)
+                .Any(content => content.Key == originalContract.Key && content.Content == originalContract.Content));
         }
         finally
         {

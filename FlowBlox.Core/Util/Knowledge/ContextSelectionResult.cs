@@ -6,5 +6,6 @@ internal sealed class ContextSelectionResult
     public int CandidateCount { get; init; }
     public int ReusedScoreCount { get; init; }
     public int EvaluatedWindowCount { get; init; }
+    public int RepeatedPassageEvaluationCount { get; init; }
     public int PassingCandidateCount { get; init; }
 }

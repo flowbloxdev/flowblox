@@ -46,7 +46,7 @@ public sealed class LocalAISetupTransactionTests
             Assert.IsTrue(new OnnxFlowBlockUIActions(working).CanConfigureLocalAI());
             Assert.IsTrue(new OnnxFlowBlockUIActions(original).CanConfigureLocalAI());
 
-            var setup = new LocalAISetup(project, original, LocalAIModel.Qwen3Instruct, _ => "synthetic script");
+            var setup = new LocalAISetup(project, original, LocalAIModel.Qwen3Instruct);
             setup.Prepare();
             setup.ConfigureInputFile();
             setup.ConfigureBlock();

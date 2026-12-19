@@ -3,6 +3,7 @@ using FlowBlox.Core.Enums;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.FlowBlocks;
+using FlowBlox.Core.Util.DistributedData;
 using Newtonsoft.Json.Linq;
 using System.Text;
 
@@ -24,19 +25,20 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,
-            "Creates or updates a managed input file from text, distributed data or a linked ExecuteProject input file.",
+            "Creates or updates a managed input file from text, distributed data, a bundled Python script reference or an ExecuteProject input file.",
             new JObject
             {
-                ["key"] = "string (relative path under $Project::InputDirectory)",
+                ["key"] = "string (relative input path; defaults to distributedScript when omitted)",
                 ["generatedTemplate"] = "object? ({ textContent: string, converter?: string })",
                 ["copyFromDistributedData"] = "object? ({ dataType: string, fileName: string })",
+                ["distributedScript"] = "string? (bundled Python filename; stores a reference)",
                 ["inheritFrom"] = "object? ({ executeProject: string (block name), inputFile: string (relative path) }); exactly one content source",
                 ["supportedConverters"] = new JArray(SupportedConverters),
-                ["syncMode"] = "string? (CreateIfNotExists|AlwaysOverwrite, default: CreateIfNotExists)",
+                ["syncMode"] = "string? (CreateIfNotExists|AlwaysOverwrite; defaults to AlwaysOverwrite for distributedScript, otherwise CreateIfNotExists)",
                 ["command"] = "string? (optional command; can use $InputFile::Path)",
                 ["executeBeforeRuntime"] = "bool? (optional; execute command before runtime start)",
                 ["usageHint"] =
-                    "Use exactly one of generatedTemplate, copyFromDistributedData or inheritFrom as the content source. " +
+                    "Use exactly one content source. For bundled Python scripts prefer distributedScript. " +
                     "Set generatedTemplate.converter='Csv2XlsxConverter' or 'Csv2XlsConverter' to convert CSV text to Excel. " +
                     "Set command for on-demand execution through ExecuteInputFileCommand; add executeBeforeRuntime only for automatic execution scenarios. No attachments."
             });
@@ -48,7 +50,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 var project = ToolHandlerUtilities.GetProject();
                 project.InputFiles ??= new List<FlowBloxInputFile>();
 
-                var key = (args.Value<string>("key") ?? string.Empty).Trim();
+                var distributedScript = args.Value<string>("distributedScript")?.Trim();
+                var key = (args.Value<string>("key") ?? distributedScript ?? string.Empty).Trim();
                 if (string.IsNullOrWhiteSpace(key))
                     return Task.FromResult(ToolHandlerUtilities.Fail("key is required."));
 
@@ -58,10 +61,11 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 var generatedTemplate = args["generatedTemplate"] as JObject;
                 var distributedData = args["copyFromDistributedData"] as JObject;
                 var inheritFrom = args["inheritFrom"] as JObject;
-                if (new[] { generatedTemplate, distributedData, inheritFrom }.Count(source => source != null) != 1)
+                if (new object[] { generatedTemplate, distributedData, inheritFrom, distributedScript }
+                    .Count(source => source != null) != 1)
                 {
                     return Task.FromResult(ToolHandlerUtilities.Fail(
-                        "Provide exactly one content source: generatedTemplate, copyFromDistributedData or inheritFrom."));
+                        "Provide exactly one content source: generatedTemplate, copyFromDistributedData, distributedScript or inheritFrom."));
                 }
 
                 var converter = (generatedTemplate?.Value<string>("converter") ?? string.Empty).Trim();
@@ -76,6 +80,12 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 {
                     contentSource = "inheritFrom";
                 }
+                else if (distributedScript != null)
+                {
+                    if (DistributedDataCatalog.ResolvePath(DistributedDataCatalog.PythonType, distributedScript) == null)
+                        return Task.FromResult(ToolHandlerUtilities.Fail($"Unknown bundled Python script '{distributedScript}'."));
+                    contentSource = "distributedScript";
+                }
                 else
                 {
                     var distributedDataCopy = DistributedDataCopyResolver.Resolve(distributedData!);
@@ -85,7 +95,9 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
                 var contentBytes = ConvertContent(textContent, converter);
 
-                var syncMode = ParseSyncMode(args.Value<string>("syncMode"));
+                var syncMode = ParseSyncMode(args.Value<string>("syncMode"), distributedScript != null
+                    ? FlowBloxInputFileSyncMode.AlwaysOverwrite
+                    : FlowBloxInputFileSyncMode.CreateIfNotExists);
                 var existing = project.InputFiles.FirstOrDefault(x =>
                     string.Equals(
                         FlowBloxInputFileHelper.NormalizeRelativePath(x?.RelativePath ?? string.Empty),
@@ -94,6 +106,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
                 var created = existing == null;
                 var inputFile = existing ?? new FlowBloxInputFile();
+                if (inputFile.IsDistributedScript && distributedScript == null)
+                    return Task.FromResult(ToolHandlerUtilities.Fail("Remove the bundled script reference before replacing it with uploaded or generated content."));
                 inputFile.RelativePath = normalizedKey;
                 if (inheritFrom != null)
                 {
@@ -102,6 +116,10 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                         .SingleOrDefault(candidate => string.Equals(candidate.Name, blockName, StringComparison.OrdinalIgnoreCase))
                         ?? throw new InvalidOperationException("inheritFrom.executeProject must name an ExecuteProject block in this project.");
                     FlowBloxInputFileInheritance.Inherit(project, inputFile, block, inheritFrom.Value<string>("inputFile"));
+                }
+                else if (distributedScript != null)
+                {
+                    inputFile.DistributedScriptFileName = distributedScript;
                 }
                 else
                 {
@@ -129,7 +147,8 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                     ["contentSource"] = contentSource,
                     ["converterUsed"] = string.IsNullOrWhiteSpace(converter) ? "None" : converter,
                     ["supportedConverters"] = new JArray(SupportedConverters),
-                    ["sizeBytes"] = inputFile.ContentBytes?.LongLength ?? 0,
+                    ["sizeBytes"] = inputFile.SizeBytes,
+                    ["distributedScript"] = inputFile.DistributedScriptFileName,
                     ["command"] = inputFile.Command ?? string.Empty,
                     ["executeBeforeRuntime"] = inputFile.ExecuteBeforeRuntime,
                     ["placeholderHint"] = FlowBloxSourceIds.GetPlaceholder(FlowBloxSourceId.InputFile, "Path"),
@@ -160,10 +179,10 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 $"Unsupported converter '{converter}'. Supported converters: {string.Join(", ", SupportedConverters)}.");
         }
 
-        private static FlowBloxInputFileSyncMode ParseSyncMode(string value)
+        private static FlowBloxInputFileSyncMode ParseSyncMode(string value, FlowBloxInputFileSyncMode defaultMode)
         {
             if (string.IsNullOrWhiteSpace(value))
-                return FlowBloxInputFileSyncMode.CreateIfNotExists;
+                return defaultMode;
 
             if (Enum.TryParse<FlowBloxInputFileSyncMode>(value.Trim(), true, out var parsed))
                 return parsed;

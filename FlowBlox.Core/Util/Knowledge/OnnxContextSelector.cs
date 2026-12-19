@@ -5,6 +5,7 @@ using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Util.LocalAI.Master;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
+using Microsoft.ML.Tokenizers;
 
 namespace FlowBlox.Core.Util.Knowledge;
 
@@ -49,7 +50,7 @@ internal sealed class OnnxContextSelector : IDisposable
             return portableHalf;
 
         throw new FileNotFoundException(
-            $"Compatible selection model for {provider} is missing. Run download_context_selection_model.py for this provider.",
+            $"Compatible selection model for {provider} is missing. Run download_mmarco_minilmv2_onnx.py for this provider.",
             portable);
     }
 
@@ -65,8 +66,29 @@ internal sealed class OnnxContextSelector : IDisposable
             return new ContextSelectionResult { Text = context };
 
         inference.Report("ONNX context selection: Preparing sources and prompt.");
-        var sources = ContextSourceRanges.Split(context, options.SourceSeparator, options.SourceHeaderLines);
         var promptTokens = EncodeTokens(prompt);
+        var repeatedPassageEvaluations = 0;
+        if (options.RepeatedPassages != null)
+        {
+            context = RepeatedPassageFilter.Apply(context, options, passage =>
+            {
+                var input = TryBuildInput(promptTokens, EncodeTokens(passage), options.ContextWindowTokens);
+                // An incomplete passage cannot be judged safely for removal.
+                if (input == null)
+                    return null;
+
+                repeatedPassageEvaluations++;
+                return Score(input, cancellationToken);
+            }, inference);
+            if (context.Length <= options.TargetCharacters && !options.MinimumScore.HasValue)
+                return new ContextSelectionResult
+                {
+                    Text = context,
+                    RepeatedPassageEvaluationCount = repeatedPassageEvaluations
+                };
+        }
+
+        var sources = ContextSourceRanges.Split(context, options.SourceSeparator, options.SourceHeaderLines);
         var maximumContextTokens = _tokenizer.GetAvailableContextTokenCount(promptTokens.Count, options.ContextWindowTokens);
         var passages = new List<ContextPassage>();
         var scoreCache = new ContextWindowScoreCache();
@@ -88,12 +110,16 @@ internal sealed class OnnxContextSelector : IDisposable
             {
                 if (header.Length > 0)
                 {
+                    var headerTokens = EncodeTokens(header);
+                    if (headerTokens.Count > maximumContextTokens)
+                        throw new InvalidDataException("The source header exceeds the model window.");
+
                     AddPassage(new ContextPassage
                     {
                         SourceStart = source.Start,
                         Start = source.Start,
                         Length = source.HeaderLength,
-                    });
+                    }, header, headerTokens);
                 }
                 continue;
             }
@@ -103,26 +129,61 @@ internal sealed class OnnxContextSelector : IDisposable
                 throw new InvalidDataException("Prompt and source header leave fewer than 32 tokens for context; increase the window or shorten the prompt.");
 
             var offset = 0;
-            for (var windowIndex = 0; offset < tokens.Count; windowIndex++)
+            var windowIndex = 0;
+            while (offset < tokens.Count)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 ReportScoringProgress(inference, progressTimer, sourceIndex + 1, sources.Count, passages.Count);
                 var count = Math.Min(availableTokens, tokens.Count - offset);
                 var start = offset == 0 ? 0 : tokens[offset].Offset.Start.Value;
-                var end = offset + count == tokens.Count
-                    ? body.Length
-                    : tokens[offset + count].Offset.Start.Value;
-                if (end > start)
+                while (count > 0)
                 {
+                    var end = offset + count == tokens.Count
+                        ? body.Length
+                        : tokens[offset + count].Offset.Start.Value;
+                    if (end <= start)
+                        break;
+
+                    // Tokenizing a sliced body together with its header can differ from counting them separately.
+                    // Shorten the actual excerpt so the scored text and the selectable text always match.
+                    var window = header + body[start..end];
+                    var windowTokens = EncodeTokens(window);
+                    var excess = windowTokens.Count - maximumContextTokens;
+                    if (excess > 0)
+                    {
+                        if (count == 1)
+                        {
+                            // Normalization can map a single token interval to a much larger original range.
+                            // Split that range by verified character boundaries so its text is still considered.
+                            foreach (var piece in SplitOversizedRange(header, body, start, end, maximumContextTokens, cancellationToken))
+                            {
+                                AddPassage(new ContextPassage
+                                {
+                                    SourceStart = source.Start,
+                                    WindowIndex = windowIndex++,
+                                    Start = bodyStart + piece.Start,
+                                    Length = piece.Length,
+                                    HeaderStart = source.Start,
+                                    HeaderLength = source.HeaderLength
+                                }, piece.Window, piece.Tokens);
+                            }
+                            break;
+                        }
+
+                        count -= Math.Min(excess, Math.Max(1, count / 2));
+                        continue;
+                    }
+
                     AddPassage(new ContextPassage
                     {
                         SourceStart = source.Start,
-                        WindowIndex = windowIndex,
+                        WindowIndex = windowIndex++,
                         Start = bodyStart + start,
                         Length = end - start,
                         HeaderStart = source.Start,
                         HeaderLength = source.HeaderLength,
-                    });
+                    }, window, windowTokens);
+                    break;
                 }
                 if (offset + count >= tokens.Count)
                     break;
@@ -142,22 +203,56 @@ internal sealed class OnnxContextSelector : IDisposable
             Text = ContextPassageSelection.Select(context, options.TargetCharacters, passing, options.Strategy),
             CandidateCount = passages.Count,
             EvaluatedWindowCount = evaluatedWindows,
+            RepeatedPassageEvaluationCount = repeatedPassageEvaluations,
             PassingCandidateCount = passing.Length,
             ReusedScoreCount = reusedScores
         };
-        void AddPassage(ContextPassage passage)
+        void AddPassage(ContextPassage passage, string window, IReadOnlyList<EncodedToken> windowTokens)
         {
-            var window = context.Substring(passage.HeaderStart, passage.HeaderLength)
-                + context.Substring(passage.Start, passage.Length);
             passage.Score = ScoreCached(
                 prompt,
                 window,
                 options.ContextWindowTokens,
                 scoreCache,
+                () => BuildInput(promptTokens, windowTokens),
                 ref evaluatedWindows,
                 ref reusedScores,
                 cancellationToken);
             passages.Add(passage);
+        }
+    }
+
+    private IEnumerable<(int Start, int Length, string Window, IReadOnlyList<EncodedToken> Tokens)> SplitOversizedRange(
+        string header,
+        string body,
+        int start,
+        int end,
+        int maximumContextTokens,
+        CancellationToken cancellationToken)
+    {
+        while (start < end)
+        {
+            var length = Math.Min(end - start, maximumContextTokens * 4);
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (length > 1 && start + length < end && char.IsSurrogatePair(body, start + length - 1))
+                    length--;
+
+                var window = header + body.Substring(start, length);
+                var tokens = EncodeTokens(window);
+                if (tokens.Count <= maximumContextTokens)
+                {
+                    yield return (start, length, window, tokens);
+                    break;
+                }
+
+                if (length <= 2)
+                    throw new InvalidDataException("The source header leaves no room for a complete context character.");
+
+                length /= 2;
+            }
+            start += length;
         }
     }
 
@@ -180,6 +275,7 @@ internal sealed class OnnxContextSelector : IDisposable
         string window,
         int maximumTokens,
         ContextWindowScoreCache cache,
+        Func<OnnxRerankerInput> buildInput,
         ref int evaluatedWindows,
         ref int reusedScores,
         CancellationToken cancellationToken)
@@ -193,7 +289,7 @@ internal sealed class OnnxContextSelector : IDisposable
             () =>
             {
                 evaluated = true;
-                return Score(BuildInput(prompt, window, maximumTokens), cancellationToken);
+                return Score(buildInput(), cancellationToken);
             },
             cancellationToken);
         if (evaluated)
@@ -204,19 +300,27 @@ internal sealed class OnnxContextSelector : IDisposable
         return score;
     }
 
-    private IReadOnlyList<Microsoft.ML.Tokenizers.EncodedToken> EncodeTokens(string text)
+    private IReadOnlyList<EncodedToken> EncodeTokens(string text)
     {
         return _tokenizer.EncodeTokens(text);
     }
 
-    private OnnxRerankerInput BuildInput(string prompt, string passage, int maximumTokens)
+    private OnnxRerankerInput? TryBuildInput(
+        IReadOnlyList<EncodedToken> promptTokens,
+        IReadOnlyList<EncodedToken> passageTokens,
+        int maximumTokens)
     {
-        var promptTokens = _tokenizer.EncodeTokens(prompt);
-        var passageTokens = _tokenizer.EncodeTokens(passage);
         var available = _tokenizer.GetAvailableContextTokenCount(promptTokens.Count, maximumTokens);
         if (passageTokens.Count > available)
-            throw new InvalidDataException("The complete relevance input exceeds the model window.");
+            return null;
 
+        return BuildInput(promptTokens, passageTokens);
+    }
+
+    private OnnxRerankerInput BuildInput(
+        IReadOnlyList<EncodedToken> promptTokens,
+        IReadOnlyList<EncodedToken> passageTokens)
+    {
         var window = _tokenizer.BuildWindow(promptTokens, passageTokens, 0, passageTokens.Count);
         return new OnnxRerankerInput
         {

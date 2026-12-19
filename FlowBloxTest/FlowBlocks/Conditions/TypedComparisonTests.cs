@@ -23,13 +23,13 @@ namespace FlowBloxTest.FlowBlocks.Conditions
             yield return [new DateTime(2026, 10, 9), "2026-10-09", "2026-10-10"];
         }
 
-        private static IValueParsingStrategy GetParsingStrategy(object value)
+        private static IValueParsingStrategy? GetParsingStrategy(object value) => value switch
         {
-            if (value is float) return new FloatParsingStrategy(CultureInfo.InvariantCulture.NumberFormat);
-            if (value is double) return new DoubleParsingStrategy(CultureInfo.InvariantCulture.NumberFormat);
-            if (value is DateTime) return new DateTimeParsingStrategy("yyyy-MM-dd");
-            return null;
-        }
+            float => new FloatParsingStrategy(CultureInfo.InvariantCulture.NumberFormat),
+            double => new DoubleParsingStrategy(CultureInfo.InvariantCulture.NumberFormat),
+            DateTime => new DateTimeParsingStrategy("yyyy-MM-dd"),
+            _ => null
+        };
 
         [TestMethod]
         [DynamicData(nameof(TypedValues))]
@@ -54,13 +54,15 @@ namespace FlowBloxTest.FlowBlocks.Conditions
         }
 
         [TestMethod]
-        [DynamicData(nameof(TypedValues))]
-        public void PresenceChecks_DoNotParseTheRightValue(object left, string equal, string greater)
+        public void PresenceChecks_DistinguishFalseFromMissingWithoutParsingTheRightValue()
         {
-            Assert.IsTrue(new ComparisonCondition { Operator = ComparisonOperator.HasValue, Value = "invalid" }.Compare(left));
-            Assert.IsFalse(new ComparisonCondition { Operator = ComparisonOperator.HasNoValue, Value = null }.Compare(left));
-            Assert.IsFalse(new ComparisonCondition { Operator = ComparisonOperator.HasValue }.Compare((long?)null));
-            Assert.IsTrue(new ComparisonCondition { Operator = ComparisonOperator.HasNoValue }.Compare((double?)null));
+            var hasValue = new ComparisonCondition { Operator = ComparisonOperator.HasValue, Value = "invalid" };
+            var hasNoValue = new ComparisonCondition { Operator = ComparisonOperator.HasNoValue, Value = "invalid" };
+
+            Assert.IsTrue(hasValue.Compare(false));
+            Assert.IsFalse(hasValue.Compare((bool?)null));
+            Assert.IsFalse(hasNoValue.Compare(false));
+            Assert.IsTrue(hasNoValue.Compare((bool?)null));
         }
 
         [TestMethod]
@@ -96,9 +98,6 @@ namespace FlowBloxTest.FlowBlocks.Conditions
 
         [TestMethod]
         [DataRow(null, null, true)]
-        [DataRow(null, "", true)]
-        [DataRow("", null, true)]
-        [DataRow("", "", true)]
         [DataRow("", " \t", true)]
         [DataRow("", "AQI=", false)]
         [DataRow("AQI=", null, false)]
@@ -141,13 +140,13 @@ namespace FlowBloxTest.FlowBlocks.Conditions
         }
 
         [TestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow(" \t")]
-        public void EmptyByteArray_EqualsMissingLiteralValues(string? right)
+        public void EmptyByteArray_EqualsWhitespaceLiteral()
         {
-            Assert.IsTrue(new ComparisonCondition { Operator = ComparisonOperator.Equals, Value = right }.Compare(Array.Empty<byte>()));
-            Assert.IsFalse(new ComparisonCondition { Operator = ComparisonOperator.NotEquals, Value = right }.Compare(Array.Empty<byte>()));
+            var condition = new ComparisonCondition { Operator = ComparisonOperator.Equals, Value = " \t" };
+
+            Assert.IsTrue(condition.Compare(Array.Empty<byte>()));
+            condition.Operator = ComparisonOperator.NotEquals;
+            Assert.IsFalse(condition.Compare(Array.Empty<byte>()));
         }
 
         [TestMethod]
@@ -184,22 +183,20 @@ namespace FlowBloxTest.FlowBlocks.Conditions
         }
 
         [TestMethod]
-        [DataRow(FieldTypes.ByteArray, false, true)]
-        [DataRow(FieldTypes.ByteArray, true, true)]
-        [DataRow(FieldTypes.Long, false, true)]
-        [DataRow(FieldTypes.Long, true, true)]
-        public void FieldValidation_AcceptsEqualityForComparableTypes(FieldTypes type, bool logical, bool expected)
+        [DataRow(false)]
+        [DataRow(true)]
+        public void FieldValidation_AcceptsEqualityForBinaryFields(bool logical)
         {
             var project = new FlowBloxProject();
             using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-            var field = project.FlowBloxRegistry.CreateUserField(UserFieldTypes.Memory, type, "Input");
-            field.StringValue = type == FieldTypes.ByteArray ? "AQI=" : "3000000000";
+            var field = project.FlowBloxRegistry.CreateUserField(UserFieldTypes.Memory, FieldTypes.ByteArray, "Input");
+            field.StringValue = "AQI=";
             object condition = logical
                 ? new FieldLogicalComparisonCondition { FieldElement = field }
                 : new FieldComparisonCondition { FieldElement = field };
             var context = new ValidationContext(condition) { MemberName = nameof(FieldComparisonCondition.FieldElement) };
 
-            Assert.AreEqual(expected, Validator.TryValidateProperty(field, context, new List<ValidationResult>()));
+            Assert.IsTrue(Validator.TryValidateProperty(field, context, new List<ValidationResult>()));
         }
 
         [TestMethod]

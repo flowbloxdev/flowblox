@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Resources;
 using FlowBlox.Core;
 using FlowBlox.Core.Constants;
+using FlowBlox.Core.Models.Components.Knowledge;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.IO;
 using FlowBlox.Core.Models.QuickStarts;
@@ -28,13 +29,17 @@ internal sealed class PythonPopUpProvider : ComponentPopupProviderBase<PythonRun
     ];
 }
 
-internal sealed class OnnxSetupPopUpProvider : ComponentPopupProviderBase<OnnxModelFlowBlock>
+internal sealed class OnnxSetupPopUpProvider : OnnxSetupPopUpProviderBase<OnnxModelFlowBlock>;
+
+internal sealed class OnnxEmbeddingSetupPopUpProvider : OnnxSetupPopUpProviderBase<OnnxTextEmbeddingProvider>;
+
+internal abstract class OnnxSetupPopUpProviderBase<TComponent> : ComponentPopupProviderBase<TComponent>
 {
     public override string OptionKey => string.Empty;
     public override QuickStartDisplayMode DisplayMode => QuickStartDisplayMode.OnDemand;
     protected override string WindowTitle => LocalToolQuickStarts.Text("Onnx_Title");
 
-    protected override IReadOnlyList<QuickStartStep> CreateItems(OnnxModelFlowBlock target) =>
+    protected override IReadOnlyList<QuickStartStep> CreateItems(TComponent target) =>
     [
         new QuickStartStep(
             LocalToolQuickStarts.Text("Onnx_Headline"),

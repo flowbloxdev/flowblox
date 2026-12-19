@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using FlowBlox.Core.DependencyInjection;
-using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.ViewModels.LocalAI;
@@ -14,7 +14,7 @@ public partial class LocalAISetupWindow : MetroWindow
 {
     private LocalAISetupViewModel ViewModel => (LocalAISetupViewModel)DataContext;
 
-    public LocalAISetupWindow(FlowBloxProject project, BaseFlowBlock block)
+    public LocalAISetupWindow(FlowBloxProject project, FlowBloxComponent block)
     {
         InitializeComponent();
         DataContext = new LocalAISetupViewModel(

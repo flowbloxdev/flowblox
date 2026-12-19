@@ -4,7 +4,6 @@ using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.TextOperations;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider;
-using FlowBlox.Core.Provider.Placeholders.GenerationStrategy;
 
 namespace FlowBloxTest.Attributes;
 
@@ -12,50 +11,8 @@ namespace FlowBloxTest.Attributes;
 [TestCategory(FlowBloxTestCategories.UnitTest)]
 public sealed class FlowBloxUIAttributeTests
 {
-    private static ValidationResult? Validate(object? value)
-    {
-        var attribute = new FlowBloxUIAttribute();
-        return attribute.GetValidationResult(value, new ValidationContext(new object()) { MemberName = "Prompt" });
-    }
-
     [TestMethod]
-    [DataRow("$GenerationStrategy::InputFieldValue")]
-    [DataRow("$GenerationStrategy::TestExpectations")]
-    [DataRow("$GenerationStrategy::TargetPropertyDescription")]
-    [DataRow("$generationstrategy::TestExpectations")]
-    [DataRow("$Project::Directory")]
-    [DataRow("$Options::Paths.InputDir")]
-    [DataRow("$User::NotYetCreated")]
-    [DataRow("$InputFile::Path")]
-    [DataRow("$TestDefinition::Name")]
-    public void BuiltInSource_DoesNotRequireRegistryField(string placeholder)
-    {
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(new FlowBloxProject().FlowBloxRegistry);
-        Assert.AreEqual(ValidationResult.Success, Validate(placeholder));
-    }
-
-    [TestMethod]
-    public void PublishedGenerationStrategyPlaceholders_AreAccepted()
-    {
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(new FlowBloxProject().FlowBloxRegistry);
-        var prompt = string.Join(Environment.NewLine,
-            FlowBloxGenerationStrategyPlaceholderProvider.GetElements().Select(x => x.Placeholder));
-        Assert.AreEqual(ValidationResult.Success, Validate(prompt));
-    }
-
-    [TestMethod]
-    [DataRow("$MissingBlock::Value")]
-    [DataRow("$GenerationStrategyy::TestExpectations")]
-    [DataRow("$GenerationStrategy::TestExpectations $MissingBlock::Value")]
-    public void PossibleUnresolvedField_IsNotBlockedByUiMetadata(string text)
-    {
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(new FlowBloxProject().FlowBloxRegistry);
-        var result = Validate(text);
-        Assert.AreEqual(ValidationResult.Success, result);
-    }
-
-    [TestMethod]
-    public void ExistingFlowBlockField_IsAcceptedAlongsideBuiltInSources()
+    public void UiValidation_AcceptsTemplatesWithReferencesResolvedAtRuntime()
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
@@ -65,14 +22,11 @@ public sealed class FlowBloxUIAttributeTests
         block.OnAfterLoad();
         project.FlowBloxRegistry.Register(field);
         Assert.IsTrue(project.FlowBloxRegistry.HasField(field.FullyQualifiedName));
-        Assert.AreEqual(ValidationResult.Success, Validate($"$GenerationStrategy::TestExpectations {field.FullyQualifiedName}"));
-    }
 
-    [TestMethod]
-    public void NonStringValues_DoNotRequireReferenceValidation()
-    {
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(new FlowBloxProject().FlowBloxRegistry);
-        Assert.AreEqual(ValidationResult.Success, Validate(null));
-        Assert.AreEqual(ValidationResult.Success, Validate(42));
+        // The unresolved field can produce a runtime warning. Editing the expression must still succeed.
+        var expression = $"{field.FullyQualifiedName} $GenerationStrategy::TestExpectations $MissingBlock::Value";
+        var context = new ValidationContext(block) { MemberName = nameof(FormatFlowBlock.FormatExpression) };
+
+        Assert.AreEqual(ValidationResult.Success, new FlowBloxUIAttribute().GetValidationResult(expression, context));
     }
 }

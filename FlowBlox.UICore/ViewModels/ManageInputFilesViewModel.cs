@@ -2,6 +2,8 @@
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Runtime;
+using FlowBlox.Core.Util.DistributedData;
+using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.Utilities;
@@ -32,6 +34,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public RelayCommand CreateInputFileCommand { get; }
         public RelayCommand UploadInputFileCommand { get; }
+        public RelayCommand AddDistributedScriptCommand { get; }
         public RelayCommand InheritInputFileCommand { get; }
         public RelayCommand DownloadInputFileCommand { get; }
         public RelayCommand OpenInputFileInExplorerCommand { get; }
@@ -94,8 +97,9 @@ namespace FlowBlox.UICore.ViewModels
             OpenInputDirectoryCommand = new RelayCommand(OpenInputDirectory);
 
             CreateInputFileCommand = new RelayCommand(CreateInputFile, () => !IsReadOnly);
+            AddDistributedScriptCommand = new RelayCommand(AddDistributedScript, () => !IsReadOnly);
             InheritInputFileCommand = new RelayCommand(InheritInputFile, () => !IsReadOnly);
-            UploadInputFileCommand = new RelayCommand(UploadInputFile, () => IsInputFileSelected && !IsReadOnly);
+            UploadInputFileCommand = new RelayCommand(UploadInputFile, CanUploadInputFile);
             DownloadInputFileCommand = new RelayCommand(DownloadInputFile, () => IsInputFileSelected);
             OpenInputFileInExplorerCommand = new RelayCommand(OpenInputFileInExplorer, () => IsInputFileSelected);
             RemoveInputFileCommand = new RelayCommand(RemoveInputFiles, _ => IsInputFileSelected && !IsReadOnly);
@@ -106,6 +110,8 @@ namespace FlowBlox.UICore.ViewModels
         {
             if (args.PropertyName == nameof(FlowBloxInputFile.IsInherited))
                 OnPropertyChanged(nameof(HasInheritedInputFiles));
+            if (ReferenceEquals(sender, SelectedInputFile) && args.PropertyName == nameof(FlowBloxInputFile.IsDistributedScript))
+                UploadInputFileCommand.Invalidate();
         }
 
         private void OpenInputDirectory()
@@ -141,13 +147,58 @@ namespace FlowBlox.UICore.ViewModels
                 ExecuteBeforeRuntime = false
             };
 
-            InputFiles.Add(tpl);
+            AddInputFile(tpl);
+        }
 
-            // Keep project list in sync (no explicit save button needed).
+        private void AddInputFile(FlowBloxInputFile file)
+        {
             _project.InputFiles ??= new System.Collections.Generic.List<FlowBloxInputFile>();
-            _project.InputFiles.Add(tpl);
+            _project.InputFiles.Add(file);
+            InputFiles.Add(file);
+            SelectedInputFile = file;
+        }
 
-            SelectedInputFile = tpl;
+        private void AddDistributedScript()
+        {
+            if (_project == null || IsReadOnly)
+                return;
+
+            var scripts = DistributedDataCatalog.GetPythonScriptNames();
+            if (scripts.Count == 0)
+            {
+                ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_NoDistributedScripts", typeof(Resources.ManageInputFilesWindow)));
+                return;
+            }
+
+            var selection = new GenericSelectionHandler<string>(scripts, name => name);
+            var dialog = new Views.MultiValueSelectionDialog(
+                FlowBloxResourceUtil.GetLocalizedString("Title_AddDistributedScript", typeof(Resources.ManageInputFilesWindow)),
+                FlowBloxResourceUtil.GetLocalizedString("Description_AddDistributedScript", typeof(Resources.ManageInputFilesWindow)),
+                selection)
+            {
+                Owner = _ownerWindow
+            };
+            if (dialog.ShowDialog() != true || dialog.SelectedItem?.Value is not string script)
+                return;
+
+            var existing = InputFiles.FirstOrDefault(file => string.Equals(
+                FlowBloxInputFileHelper.NormalizeRelativePath(file.RelativePath), script, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+            {
+                SelectedInputFile = existing;
+                ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_DistributedScriptPathInUse", typeof(Resources.ManageInputFilesWindow)));
+                return;
+            }
+
+            var preset = LocalAIScriptCatalog.Scripts.FirstOrDefault(metadata =>
+                string.Equals(metadata.ScriptName, script, StringComparison.OrdinalIgnoreCase));
+            AddInputFile(new FlowBloxInputFile
+            {
+                DistributedScriptFileName = script,
+                RelativePath = script,
+                SyncMode = FlowBloxInputFileSyncMode.AlwaysOverwrite,
+                Command = preset == null ? "python \"$InputFile::Path\"" : LocalAISetup.BuildScriptCommand(preset)
+            });
         }
 
         private void InheritInputFile()
@@ -183,12 +234,7 @@ namespace FlowBlox.UICore.ViewModels
                     || target.FileName.StartsWith(DefaultInputFileNamePrefix, StringComparison.OrdinalIgnoreCase))
                     target.RelativePath = source.InputFile.FileName;
                 if (created)
-                {
-                    _project.InputFiles ??= [];
-                    _project.InputFiles.Add(target);
-                    InputFiles.Add(target);
-                }
-                SelectedInputFile = target;
+                    AddInputFile(target);
             }
             catch (Exception ex)
             {
@@ -197,9 +243,11 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
+        private bool CanUploadInputFile() => SelectedInputFile != null && !SelectedInputFile.IsDistributedScript && !IsReadOnly;
+
         private void UploadInputFile()
         {
-            if (SelectedInputFile == null || IsReadOnly)
+            if (!CanUploadInputFile())
                 return;
 
             var ofd = new OpenFileDialog
@@ -407,6 +455,7 @@ namespace FlowBlox.UICore.ViewModels
         private void InvalidateCommands()
         {
             CreateInputFileCommand?.Invalidate();
+            AddDistributedScriptCommand?.Invalidate();
             UploadInputFileCommand?.Invalidate();
             InheritInputFileCommand?.Invalidate();
             DownloadInputFileCommand?.Invalidate();

@@ -224,4 +224,9 @@
   <data name="Error_InheritInputFileFailed" xml:space="preserve"><value>Die Eingabedatei konnte nicht übernommen werden.</value></data>
   <data name="Header_ContentSource" xml:space="preserve"><value>Inhaltsquelle</value></data>
   <data name="Header_Inherited" xml:space="preserve"><value>Vererbt</value></data>
+  <data name="Title_AddDistributedScript" xml:space="preserve"><value>Mitgeliefertes Skript hinzufügen</value></data>
+  <data name="Description_AddDistributedScript" xml:space="preserve"><value>Wählen Sie ein mitgeliefertes Python-Skript. Das Projekt speichert eine Referenz und verwendet beim Synchronisieren der Eingabedatei das installierte Skript.</value></data>
+  <data name="Header_DistributedScript" xml:space="preserve"><value>Mitgeliefertes Skript</value></data>
+  <data name="Message_NoDistributedScripts" xml:space="preserve"><value>Es sind keine mitgelieferten Python-Skripte verfügbar.</value></data>
+  <data name="Message_DistributedScriptPathInUse" xml:space="preserve"><value>Eine Eingabedatei verwendet diesen Pfad bereits. Benennen Sie den vorhandenen Eintrag um oder entfernen Sie ihn, bevor Sie das Skript hinzufügen.</value></data>
 </root>

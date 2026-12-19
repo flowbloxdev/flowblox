@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.FlowBlocks.AI;
-using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Util.LocalAI;
@@ -20,7 +20,7 @@ namespace FlowBlox.UICore.ViewModels.LocalAI;
 public sealed class LocalAISetupViewModel : INotifyPropertyChanged
 {
     private readonly FlowBloxProject _project;
-    private readonly BaseFlowBlock _block;
+    private readonly FlowBloxComponent _block;
     private readonly IFlowBloxMessageBoxService _messages;
     private readonly bool _requiresBlockSave;
     private LocalAIModelCard? _selectedModel;
@@ -47,16 +47,17 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
 
     public LocalAISetupViewModel(
         FlowBloxProject project,
-        BaseFlowBlock block,
+        FlowBloxComponent block,
         IFlowBloxMessageBoxService messages)
     {
         _project = project;
         _block = FlowBloxRegistryProvider.GetRegistry().Reload(block);
-        _requiresBlockSave = !project.FlowBloxRegistry.GetFlowBlocks().Contains(_block);
+        _requiresBlockSave = !ReferenceEquals(
+            FlowBloxRegistryProvider.GetRegistry().GetOriginalRef(_block), _block);
         _messages = messages;
         foreach (var metadata in LocalAIScriptCatalog.ForBlock(block))
             AddModel(metadata);
-        SelectedModel = Models[0];
+        SelectedModel = Models.FirstOrDefault(card => card.Model == LocalAIModel.ContextSelection) ?? Models[0];
         foreach (var index in new[] { 1, 2, 3, 5 })
             Steps.Add(new LocalAISetupStepViewModel
             {

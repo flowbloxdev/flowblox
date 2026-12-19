@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[2] / "FlowBlox.Build/data/python/download_embedding_model.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "FlowBlox.Build/data/python/download_paraphrase_multilingual_minilm_l12_v2_onnx.py"
 sys.dont_write_bytecode = True
 
 

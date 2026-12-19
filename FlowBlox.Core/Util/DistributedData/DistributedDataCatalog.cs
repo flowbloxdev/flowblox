@@ -10,6 +10,18 @@ namespace FlowBlox.Core.Util.DistributedData
         public const string ExampleProjectType = "example_project";
         public const string UtilityProjectType = "utility_project";
 
+        private static readonly IReadOnlyDictionary<string, string> FormerPythonScriptNames =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["download_qwen3_instruct_onnx.py"] = "download_qwen3_4b_instruct_2507_onnx.py",
+                ["download_phi4_onnx.py"] = "download_phi4_14b_onnx.py",
+                ["download_bge_reranker_model.py"] = "download_bge_reranker_v2_m3_onnx.py",
+                ["download_context_selection_model.py"] = "download_mmarco_minilmv2_onnx.py",
+                ["download_embedding_model.py"] = "download_paraphrase_multilingual_minilm_l12_v2_onnx.py",
+                ["download_text_classification_model.py"] = "download_multilingual_minilmv2_l6_nli_onnx.py",
+                ["export_onnx_qa_model.py"] = "export_mdeberta_v3_base_squad2_onnx.py"
+            };
+
         private static readonly IReadOnlyDictionary<string, string> SupportedTypes =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -25,6 +37,15 @@ namespace FlowBlox.Core.Util.DistributedData
                 .Select(x => new DistributedDataType(x.Key, FindFiles(x.Key, x.Value)))
                 .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+
+        public static IReadOnlyList<string> GetPythonScriptNames() => FindFiles(PythonType, SupportedTypes[PythonType]);
+
+        internal static string CanonicalPythonScriptName(string fileName) =>
+            fileName != null && FormerPythonScriptNames.TryGetValue(fileName, out var currentName) ? currentName : fileName;
+
+        internal static string RequirePythonScript(string fileName) =>
+            ResolvePath(PythonType, fileName) ??
+            throw new FileNotFoundException($"Distributed Python script '{fileName}' was not found.", fileName);
 
         public static string ReadContent(string dataType, string fileName)
         {
@@ -45,6 +66,8 @@ namespace FlowBlox.Core.Util.DistributedData
             if (!string.Equals(Path.GetExtension(fileName), type.Value, StringComparison.OrdinalIgnoreCase))
                 return null;
 
+            if (string.Equals(type.Key, PythonType, StringComparison.OrdinalIgnoreCase))
+                fileName = CanonicalPythonScriptName(fileName);
             return GetApplicationDataDirectories()
                 .Select(x => Path.Combine(x, type.Key, fileName))
                 .FirstOrDefault(File.Exists);
@@ -81,6 +104,7 @@ namespace FlowBlox.Core.Util.DistributedData
                 .SelectMany(x => Directory.EnumerateFiles(x, $"*{extension}", SearchOption.TopDirectoryOnly))
                 .Select(Path.GetFileName)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Where(x => dataType != PythonType || !FormerPythonScriptNames.ContainsKey(x!))
                 .Where(x => !string.Equals(dataType, DemoPromptType, StringComparison.OrdinalIgnoreCase) ||
                             !IsLocalizedPromptFileName(x!))
                 .Distinct(StringComparer.OrdinalIgnoreCase)

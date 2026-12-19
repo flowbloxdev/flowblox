@@ -47,7 +47,7 @@ internal sealed class OnnxTextClassifier : IDisposable
             return portable;
 
         throw new FileNotFoundException(
-            $"Compatible NLI model for {provider} is missing. Run download_text_classification_model.py for this provider.",
+            $"Compatible NLI model for {provider} is missing. Run download_multilingual_minilmv2_l6_nli_onnx.py for this provider.",
             portable);
     }
 

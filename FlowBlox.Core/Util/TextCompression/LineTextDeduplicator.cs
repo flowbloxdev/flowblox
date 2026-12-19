@@ -20,40 +20,8 @@ internal static class LineTextDeduplicator
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumMatchCharacters);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var lines = SplitLines(text);
-        var positions = new Dictionary<string, List<int>>(StringComparer.Ordinal);
-        var candidates = new HashSet<string>(StringComparer.Ordinal);
-        var index = 0;
-        while (index < lines.Count)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var matchLines = FindMatch(text, lines, index, positions, cancellationToken);
-            var end = index + Math.Max(1, matchLines);
-            var matchLength = lines[end - 1].Start + lines[end - 1].Length - lines[index].Start;
-            if (matchLines > 0 && matchLength >= minimumMatchCharacters)
-                candidates.Add(text.Substring(lines[index].Start, matchLength));
-            else
-                end = index + 1;
-
-            for (; index < end; index++)
-            {
-                var line = lines[index];
-                var value = text.Substring(line.Start, line.Length);
-                if (string.IsNullOrWhiteSpace(value))
-                    continue;
-
-                if (!positions.TryGetValue(value, out var previous))
-                {
-                    previous = new List<int>();
-                    positions.Add(value, previous);
-                }
-                previous.Add(index);
-            }
-        }
-
-        var prefix = "[[ref:";
-        while (text.Contains(prefix, StringComparison.Ordinal))
-            prefix += "_";
+        var candidates = FindRepeatedPassages(text, minimumMatchCharacters, cancellationToken);
+        var prefix = ReferencedTextFormat.FindUnusedPrefix(text);
 
         var blocks = new List<string>();
         var replacements = new List<(int Start, int Length, string Marker)>();
@@ -104,6 +72,62 @@ internal static class LineTextDeduplicator
                 content.Append(text, start, length);
         }
     }
+
+    internal static IReadOnlyCollection<string> FindRepeatedPassages(
+        string text,
+        int minimumMatchCharacters,
+        CancellationToken cancellationToken,
+        bool includeIndividualLines = false)
+    {
+        var lines = SplitLines(text);
+        var positions = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        var candidates = new HashSet<string>(StringComparer.Ordinal);
+        var index = 0;
+        while (index < lines.Count)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var matchLines = FindMatch(text, lines, index, positions, cancellationToken);
+            var end = index + Math.Max(1, matchLines);
+            var matchLength = lines[end - 1].Start + lines[end - 1].Length - lines[index].Start;
+            if (matchLines > 0 && matchLength >= minimumMatchCharacters)
+                candidates.Add(text.Substring(lines[index].Start, matchLength));
+            else
+                end = index + 1;
+
+            for (; index < end; index++)
+            {
+                var line = lines[index];
+                var value = text.Substring(line.Start, line.Length);
+                if (string.IsNullOrWhiteSpace(value))
+                    continue;
+
+                if (!positions.TryGetValue(value, out var previous))
+                {
+                    previous = new List<int>();
+                    positions.Add(value, previous);
+                }
+                previous.Add(index);
+            }
+        }
+
+        if (includeIndividualLines)
+        {
+            // Long local matches can hide a line that also occurs in many unrelated sources.
+            foreach (var (line, occurrences) in positions)
+            {
+                if (line.Length >= minimumMatchCharacters && occurrences.Count > 1)
+                    candidates.Add(line);
+            }
+        }
+
+        return candidates;
+    }
+
+    internal static IReadOnlyList<int> FindOccurrences(
+        string text,
+        string candidate,
+        CancellationToken cancellationToken) =>
+        FindOccurrences(text, candidate, [], cancellationToken);
 
     private static string NormalizeOutputText(string text, TextCompressionOutputOptions options)
     {

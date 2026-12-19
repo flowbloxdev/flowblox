@@ -160,6 +160,14 @@ This file summarizes core project conventions for AI/coding agents working in th
 
 ## Unit-Test Scope
 
+- During feature development, use focused tests to pin down new behavior. At feature completion and before
+  preparing a commit or a requested Git diff comment, review the affected tests as a suite.
+- Consolidate repeated setup and cases that exercise the same behavior. Use a short data table for distinct
+  equivalence classes or a readable scenario for closely related steps in one workflow. Keep separate cases for
+  materially different failure, compatibility and boundary behavior. Avoid a test-count target.
+- Prefer descriptive names, explicit setup and readable assertions. Add a short comment when the reason for
+  a fixture or a representative case is easy to miss. Keep complex suites intact when consolidation would
+  obscure their guarantees. Run the affected tests and compare coverage when practical.
 - Keep tests and developer documentation independent of specific external or Project Space flows.
   Use synthetic projects, identifiers and local fixtures/mock servers. Do not add flow-completion reports,
   deployment inventories, real PS GUIDs, user-specific live-run details or dependencies on published flow contents.

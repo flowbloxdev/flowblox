@@ -17,7 +17,7 @@ namespace FlowBloxTest.FlowBlocks.AI
     [TestCategory(FlowBloxTestCategories.IntegrationTests)]
     public class OnnxQAExecutionTests : FlowBloxTestsBase
     {
-        private const string PublishedExportScriptName = "export_onnx_qa_model.py";
+        private const string PublishedExportScriptName = "export_mdeberta_v3_base_squad2_onnx.py";
         private static string ModelRoot => FlowBloxOptions.GetOptionInstance()
             .GetOption(OptionsConstants.AIOnnxQAModelRootDirectory)?.Value
             ?? throw new InvalidOperationException("The ONNX QA model root option is unavailable.");

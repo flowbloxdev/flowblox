@@ -1,6 +1,7 @@
 # ONNX master and inference clients
 
 See the [ONNX Runtime and GenAI update concept](concepts/onnx-runtime-update.md) for the planned provider and packaging changes.
+The [ONNX model benchmark record](onnx-genai-model-benchmarks.md) documents the measured basis for the Qwen and MiniLM presets used in Project Space flows.
 
 The root FlowBlox runtime owns one ONNX master for its execution tree. The root and every
 descendant use the same `OnnxInferenceClient` to submit typed requests to the master over a local
@@ -19,7 +20,10 @@ The calling flow resolves fields, prompts and model paths. The master owns the n
 instances and runs the inference. The client delivers the result to the calling flow, which
 updates its fields and continues execution. Adapters cover GenAI, extractive question
 answering, embeddings, context selection and text classification.
-The existing model download scripts still provision weights and tokenizer files.
+Open **Set up local AI** in the properties of an ONNX block or the local embedding provider. Setup creates a
+managed reference to the bundled Python script, sets the model folder and provisions the model at the next
+run using the global ONNX provider. To add a script independently, use **Add distributed script** in
+**Manage input files**. The project keeps the source script name separately from its editable local path.
 
 ## Model lifetime
 

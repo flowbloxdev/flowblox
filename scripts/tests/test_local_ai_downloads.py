@@ -14,8 +14,8 @@ from unittest.mock import patch
 sys.dont_write_bytecode = True
 
 DATA = Path(__file__).resolve().parents[2] / "FlowBlox.Build" / "data" / "python"
-SCRIPTS = ("download_phi4_onnx.py", "download_qwen3_14b_instruct_onnx.py")
-GENAI_SCRIPTS = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_instruct_onnx.py")
+SCRIPTS = ("download_phi4_14b_onnx.py", "download_qwen3_14b_instruct_onnx.py")
+GENAI_SCRIPTS = (*SCRIPTS, "download_phi4_mini_instruct_onnx.py", "download_qwen3_4b_instruct_2507_onnx.py")
 
 
 class LocalAIDownloadTests(unittest.TestCase):
@@ -117,11 +117,11 @@ class LocalAIDownloadTests(unittest.TestCase):
     def test_all_setup_scripts_accept_the_same_provider_parameters(self):
         scripts = (
             *GENAI_SCRIPTS,
-            "export_onnx_qa_model.py",
-            "download_embedding_model.py",
-            "download_bge_reranker_model.py",
-            "download_context_selection_model.py",
-            "download_text_classification_model.py",
+            "export_mdeberta_v3_base_squad2_onnx.py",
+            "download_paraphrase_multilingual_minilm_l12_v2_onnx.py",
+            "download_bge_reranker_v2_m3_onnx.py",
+            "download_mmarco_minilmv2_onnx.py",
+            "download_multilingual_minilmv2_l6_nli_onnx.py",
         )
         for filename in scripts:
             module = self.load_script(filename)

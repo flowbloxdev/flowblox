@@ -28,6 +28,7 @@ namespace FlowBlox.AIAssistant.Services
         public const string SpecialModifiersAndFieldValidatorsKey = "explaining_modifiers_and_field_validators";
         public const string SpecialOnnxGenAIModelsKey = "explaining_onnx_genai_models";
         public const string SpecialOnnxQAModelsKey = "explaining_onnx_qa_models";
+        public const string SpecialOnnxSelectionModelsKey = "explaining_onnx_selection_models";
         public const string SpecialFlowRecursionKey = "explaining_flow_recursion";
         public const string SpecialExtensionsKey = "explaining_extensions";
         public const string SpecialProjectSpaceKey = "explaining_project_space";
@@ -120,7 +121,7 @@ namespace FlowBlox.AIAssistant.Services
                     InputFilesKey,
                     "Explaining Managed Input Files",
                     "FlowBlox.AIAssistant.Prompts.ExplainingInputFiles.txt",
-                    "Managed input files, schemas, mock data, helper scripts, or file commands",
+                    "Managed input files, schemas, mock data, helper scripts, file commands, or ONNX model setup",
                     false,
                     AssistantScope.Project),
                 [SpecialTestDefinitionsKey] = new PromptEntryDefinition(
@@ -164,6 +165,12 @@ namespace FlowBlox.AIAssistant.Services
                     "Explaining ONNX Question Answering Models",
                     "FlowBlox.AIAssistant.Prompts.ExplainingOnnxQAModels.txt",
                     "Selecting, exporting, or configuring ONNX question-answering models",
+                    false),
+                [SpecialOnnxSelectionModelsKey] = new PromptEntryDefinition(
+                    SpecialOnnxSelectionModelsKey,
+                    "Explaining ONNX Context Selection Models",
+                    "FlowBlox.AIAssistant.Prompts.ExplainingOnnxSelectionModels.txt",
+                    "Choosing an ONNX reranker or configuring source boundaries, context windows, or the repeated passage reducer",
                     false),
                 [SpecialFlowRecursionKey] = new PromptEntryDefinition(
                     SpecialFlowRecursionKey,

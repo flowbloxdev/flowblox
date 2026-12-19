@@ -1,7 +1,8 @@
-using System.Text;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Enums;
+using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.Components.Knowledge;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Project;
@@ -9,6 +10,7 @@ using FlowBlox.Core.Provider;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.LocalAI;
+using FlowBlox.Core.Util.DistributedData;
 
 namespace FlowBloxTest.LocalAI;
 
@@ -47,23 +49,34 @@ public sealed class LocalAISetupTests
     [DataRow(LocalAIModel.ContextSelection)]
     [DataRow(LocalAIModel.ContextSelectionBgeM3)]
     [DataRow(LocalAIModel.TextClassification)]
+    [DataRow(LocalAIModel.TextEmbedding)]
     public void PortableProject_FollowsGlobalProviderWithoutCreatingInputs(LocalAIModel model)
     {
         var project = new FlowBloxProject();
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        BaseFlowBlock block = model switch
+        FlowBloxComponent block = model switch
         {
             LocalAIModel.ExtractiveQA => new OnnxQAFlowBlock(),
             LocalAIModel.ContextSelection or LocalAIModel.ContextSelectionBgeM3 => new OnnxContextSelectionFlowBlock(),
             LocalAIModel.TextClassification => new OnnxTextClassificationFlowBlock(),
+            LocalAIModel.TextEmbedding => new OnnxTextEmbeddingProvider(),
             _ => new OnnxGenAIFlowBlock()
         };
-        project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var setup = Configure(project, block, model, ReadDistributedScript);
+        if (block is OnnxTextEmbeddingProvider embedding)
+            project.FlowBloxRegistry.RegisterManagedObject(embedding);
+        else
+            project.FlowBloxRegistry.RegisterFlowBlock((BaseFlowBlock)block);
+        var setup = Configure(project, block, model);
         var file = project.InputFiles.Single();
-        Assert.AreEqual(ReadDistributedScript(setup.ScriptName).TrimStart('\uFEFF'), Encoding.UTF8.GetString(file.ContentBytes));
+        Assert.AreEqual(setup.ScriptName, file.DistributedScriptFileName);
+        Assert.IsNull(file.ContentBase64);
+        var source = DistributedDataCatalog.ResolvePath(DistributedDataCatalog.PythonType, setup.ScriptName);
+        Assert.IsNotNull(source);
+        CollectionAssert.AreEqual(File.ReadAllBytes(source), file.ContentBytes);
         Assert.IsEmpty(project.FlowBloxRegistry.GetUserFields().ToList());
         Assert.IsFalse(block.PropertySelectedFieldMap.ContainsKey(nameof(OnnxGenAIFlowBlock.AiExecutionProvider)));
+        if (block is OnnxTextEmbeddingProvider)
+            StringAssert.Contains(file.Command, $"--output-directory \"{setup.ModelFolder}\"");
         foreach (var provider in Enum.GetValues<AiExecutionProviders>())
         {
             FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = provider.ToString();
@@ -74,6 +87,7 @@ public sealed class LocalAISetupTests
                 OnnxQAFlowBlock qa => qa.AiExecutionProvider,
                 OnnxContextSelectionFlowBlock selection => selection.AiExecutionProvider,
                 OnnxTextClassificationFlowBlock classification => classification.AiExecutionProvider,
+                OnnxTextEmbeddingProvider embeddingProvider => embeddingProvider.AiExecutionProvider,
                 _ => throw new AssertFailedException("Unexpected block type.")
             };
             Assert.AreEqual(provider, actualProvider);
@@ -128,7 +142,7 @@ public sealed class LocalAISetupTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var block = new OnnxQAFlowBlock();
         project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var setup = new LocalAISetup(project, block, LocalAIModel.ExtractiveQA, _ => " ");
+        var setup = new LocalAISetup(project, block, LocalAIModel.ExtractiveQA, _ => false);
         Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
         Assert.ThrowsExactly<InvalidOperationException>(() => setup.ConfigureInputFile());
         Assert.IsEmpty(project.InputFiles);
@@ -142,9 +156,28 @@ public sealed class LocalAISetupTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var block = new OnnxQAFlowBlock();
         project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Phi4Mini, _ => "script");
+        var setup = new LocalAISetup(project, block, LocalAIModel.Phi4Mini);
         Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
         Assert.IsEmpty(project.InputFiles);
+    }
+
+    [TestMethod]
+    public void Setup_ConvertsAnUnmodifiedEmbeddedScriptToAReference()
+    {
+        var project = new FlowBloxProject();
+        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
+        var block = new OnnxGenAIFlowBlock();
+        project.FlowBloxRegistry.RegisterFlowBlock(block);
+        var setup = Configure(project, block, LocalAIModel.Qwen3Instruct);
+        var inputFile = project.InputFiles.Single();
+        inputFile.ContentBytes = inputFile.ContentBytes;
+        Assert.IsFalse(inputFile.IsDistributedScript);
+
+        setup.Prepare();
+
+        Assert.IsFalse(setup.ConfigureInputFile());
+        Assert.AreEqual(setup.ScriptName, inputFile.DistributedScriptFileName);
+        Assert.HasCount(1, project.InputFiles);
     }
 
     [TestMethod]
@@ -156,9 +189,9 @@ public sealed class LocalAISetupTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var block = new OnnxGenAIFlowBlock { ModelFolder = "Before" };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var file = new FlowBloxInputFile { RelativePath = "download_qwen3_instruct_onnx.py", Command = "custom command", ContentBytes = Encoding.UTF8.GetBytes("custom script") };
+        var file = new FlowBloxInputFile { RelativePath = "download_qwen3_instruct_onnx.py", Command = "custom command", ContentBase64 = "Y3VzdG9t" };
         project.InputFiles.Add(file);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "bundled script", new LocalAISetupOptions { OverwriteScript = overwrite });
+        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, options: new LocalAISetupOptions { OverwriteScript = overwrite });
         if (!overwrite)
         {
             Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
@@ -170,7 +203,9 @@ public sealed class LocalAISetupTests
         setup.ConfigureInputFile();
         setup.ConfigureBlock();
         Assert.AreSame(file, project.InputFiles.Single());
-        Assert.AreEqual("bundled script", Encoding.UTF8.GetString(file.ContentBytes));
+        Assert.AreEqual(setup.ScriptName, file.DistributedScriptFileName);
+        Assert.AreEqual("download_qwen3_instruct_onnx.py", file.RelativePath);
+        Assert.IsNull(file.ContentBase64);
         Assert.AreEqual(FlowBloxInputFileSyncMode.AlwaysOverwrite, file.SyncMode);
         StringAssert.Contains(file.Command, "--provider \"$Options::AI.Onnx.Provider\"");
     }
@@ -182,29 +217,19 @@ public sealed class LocalAISetupTests
         using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
         var block = new OnnxGenAIFlowBlock { ModelFolder = "selected-model" };
         project.FlowBloxRegistry.RegisterFlowBlock(block);
-        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, _ => "script", new LocalAISetupOptions { OverwriteBlockModel = false });
+        var setup = new LocalAISetup(project, block, LocalAIModel.Qwen3Instruct, options: new LocalAISetupOptions { OverwriteBlockModel = false });
         Assert.ThrowsExactly<InvalidOperationException>(() => setup.Prepare());
         Assert.IsEmpty(project.InputFiles);
         Assert.AreEqual("selected-model", block.ModelFolder);
     }
 
-    private static LocalAISetup Configure(FlowBloxProject project, BaseFlowBlock block, LocalAIModel model, Func<string, string>? script = null)
+    private static LocalAISetup Configure(FlowBloxProject project, FlowBloxComponent block, LocalAIModel model)
     {
-        var setup = new LocalAISetup(project, block, model, script ?? (_ => "bundled script"));
+        var setup = new LocalAISetup(project, block, model);
         setup.Prepare();
         setup.ConfigureInputFile();
         setup.ConfigureBlock();
         return setup;
     }
 
-    private static string ReadDistributedScript(string name)
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-        {
-            var path = Path.Combine(directory.FullName, "FlowBlox.Build", "data", "python", name);
-            if (File.Exists(path))
-                return File.ReadAllText(path);
-        }
-        throw new FileNotFoundException("Distributed Python script not found.", name);
-    }
 }

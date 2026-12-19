@@ -21,6 +21,17 @@ public sealed class ContextSelectionTests
     }
 
     [TestMethod]
+    public void NewlineTerminatedSeparatorRecognizesEitherLineEnding()
+    {
+        const string text = "--- SOURCE ---\r\nTitle A\r\nBody A\r\n--- SOURCE ---\nTitle B\nBody B";
+        var sources = ContextSourceRanges.Split(text, "--- SOURCE ---\n", 1);
+
+        Assert.HasCount(2, sources);
+        Assert.AreEqual("Title A\r\n", text.Substring(sources[0].Start, sources[0].HeaderLength));
+        Assert.AreEqual("Title B\n", text.Substring(sources[1].Start, sources[1].HeaderLength));
+    }
+
+    [TestMethod]
     public void SharedSourceHeaderCountsOnceTowardsBudgetAndRemainsAttachedToSelectedContext()
     {
         const string text = "HEAD\nabcdefghi unrelated";

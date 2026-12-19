@@ -15,8 +15,8 @@
       notice: '<strong>Before you start:</strong> checkpoints and their ONNX exports may require several GB. Ensure that Python and enough free disk space are available.',
       description: 'The default is multilingual mDeBERTa-v3 SQuAD2. Use <span class="path">--model-id</span> for another QA checkpoint, <span class="path">--model-root-directory &lt;folder&gt;</span> for a custom model root, or <span class="path">--output-directory &lt;folder&gt;</span> for an exact model folder. By default, models are stored below <span class="path">%USERPROFILE%\\.flowblox\\onnx\\qa</span>. A complete existing model is reused immediately.',
       specialHint: '<strong>Tip:</strong> Add this script under <strong>Tools &gt; Manage input files</strong>, set <strong>Command</strong> to <span class="path">python &quot;$InputFile::Path&quot; --model-root-directory &quot;$Options::AI.Onnx.QA.ModelRootDirectory&quot;</span>, and enable <strong>Execute before runtime start</strong>. Without <span class="path">--model-id</span>, the script prepares the default multilingual mDeBERTa-v3 SQuAD2 model.<br><br><strong>Supported and tested model IDs:</strong><br><span class="path">timpal0l/mdeberta-v3-base-squad2</span> (default)<br><span class="path">deepset/deberta-v3-base-squad2</span><br><span class="path">deepset/xlm-roberta-base-squad2</span><br><span class="path">deepset/gelectra-base-germanquad</span><br><br>Each runtime checks the shared model root and returns immediately when the model is complete.<br><br><strong>Provider note:</strong> The exported model must be compatible with the ONNX Runtime provider selected in FlowBlox. Selecting a different provider does not convert the model.',
-      filename: 'export_onnx_qa_model.py',
-      scriptUrl: '../python/export_onnx_qa_model.py'
+      filename: 'export_mdeberta_v3_base_squad2_onnx.py',
+      scriptUrl: '../python/export_mdeberta_v3_base_squad2_onnx.py'
     };
     const frame = document.getElementById('page');
     const send = () => frame.contentWindow.postMessage({ type: 'flowblox-export-script', page }, '*');

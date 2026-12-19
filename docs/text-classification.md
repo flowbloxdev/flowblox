@@ -23,7 +23,7 @@ categories against representative questions before depending on automatic routin
 ## Model setup
 
 Use the existing Local AI setup action to add the bundled
-`download_text_classification_model.py` startup script. It downloads pinned, SHA-256-verified
+`download_multilingual_minilmv2_l6_nli_onnx.py` startup script. It downloads pinned, SHA-256-verified
 [multilingual MiniLMv2 L6 NLI](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli)
 weights from the [ONNX conversion](https://huggingface.co/onnx-community/multilingual-MiniLMv2-L6-mnli-xnli-ONNX),
 plus the original SentencePiece model. The six-layer encoder uses about 107 MB of CPU INT8

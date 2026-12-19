@@ -10,4 +10,5 @@ public static class TraceSettings
     public static readonly bool ProjectPanelLayoutEnabled = false;
     public static readonly bool PropertyViewEnabled = false;
     public static readonly bool AssemblyPreloadingEnabled = false;
+    public static readonly bool OnnxContextSelectionEnabled = false;
 }

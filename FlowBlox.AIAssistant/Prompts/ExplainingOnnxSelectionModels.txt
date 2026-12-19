@@ -1,0 +1,17 @@
+ONNX context selection model setup
+
+- Use for `OnnxContextSelectionFlowBlock`. Prefer the mMARCO MiniLMv2 reranker for fast multilingual ranking. It was faster than BGE in
+  FlowBlox CPU benchmarks. Compare BGE reranker v2 M3 on representative sources when retrieval quality warrants a comparison.
+- Get model presets with `GetDistributedData(dataType="python",onnxComponentType="OnnxContextSelectionFlowBlock")`.
+  Use the preset's `distributedScript`, `command`, and `modelFolder`. In project scope, follow `explaining_input_files`
+  for automatic provisioning or explicitly requested installation. Keep the existing global `AI.Onnx.Provider`.
+- Use the user's exact question as `Prompt` and the joined source text as `Context`. Match `SourceSeparator` to the literal delimiter.
+  Set `SourceHeaderLines` to keep source metadata with the excerpts. Prefer `SourceCoverage` when multiple sources should contribute.
+- For local GenAI on CPU, start with 32,000 `TargetCharacters` and 256 `ContextWindowTokens`. In the email benchmarks this recovered more
+  order amounts than 384 tokens at the same budget, while the smaller context budget limited local prefill time.
+  For Cloud AI, start with the defaults of 92,000 characters and 384 tokens. It avoids local GenAI prefill.
+  Validate each workload and check that key facts remain paired with their source identifiers.
+  Leave `MinimumScore` empty unless explicit relevance filtering is needed. Text within budget then passes through without scoring.
+- For recurring boilerplate across sources, use `RepeatedPassageReducer` with its defaults and the configured `SourceSeparator`.
+  It shares the selector's model. In project scope, create it with `CreateManagedObject`, then use `UpdateFlowBlock` at
+  `/PassageReducer/Link` with `{"resolveManagedObjectByName":"<object name>"}`.

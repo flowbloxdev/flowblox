@@ -7,6 +7,7 @@ using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.Components.Knowledge;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Util.Knowledge;
@@ -39,11 +40,11 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
 
     [Range(256, 100000)]
     [Display(Name = "OnnxContextSelectionFlowBlock_TargetCharacters", Description = "OnnxContextSelectionFlowBlock_TargetCharacters_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
-    public int TargetCharacters { get; set; } = 16000;
+    public int TargetCharacters { get; set; } = ContextSelectionOptions.DefaultTargetCharacters;
 
     [Range(256, 8192)]
     [Display(Name = "OnnxContextSelectionFlowBlock_ContextWindowTokens", Description = "OnnxContextSelectionFlowBlock_ContextWindowTokens_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
-    public int ContextWindowTokens { get; set; } = 1024;
+    public int ContextWindowTokens { get; set; } = ContextSelectionOptions.DefaultContextWindowTokens;
 
     [Display(Name = "OnnxContextSelectionFlowBlock_SourceSeparator", Description = "OnnxContextSelectionFlowBlock_SourceSeparator_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 5)]
     [FlowBloxTextBox(MultiLine = true)]
@@ -64,6 +65,14 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
 
     [Display(Name = "OnnxContextSelectionFlowBlock_SelectionStrategy", Description = "OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 9)]
     public ContextSelectionStrategy SelectionStrategy { get; set; } = ContextSelectionStrategy.SourceCoverage;
+
+    [Display(Name = "OnnxContextSelectionFlowBlock_PassageReducer", Description = "OnnxContextSelectionFlowBlock_PassageReducer_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 10)]
+    [FlowBloxAssociation]
+    [FlowBloxItemsSource(Method = nameof(GetPassageReducers), DisplayMember = nameof(Name))]
+    public RepeatedPassageReducer? PassageReducer { get; set; }
+
+    public IEnumerable<RepeatedPassageReducer> GetPassageReducers() =>
+        FlowBloxRegistryProvider.GetRegistry().GetManagedObjects<RepeatedPassageReducer>();
 
     public override string DefaultResultFieldName => "Text";
     public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
@@ -99,7 +108,8 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                     ContextWindowTokens = this.Resolve(block => block.ContextWindowTokens),
                     SourceSeparator = this.Resolve(block => block.SourceSeparator),
                     SourceHeaderLines = this.Resolve(block => block.SourceHeaderLines),
-                    MinimumScore = this.Resolve(block => block.MinimumScore)
+                    MinimumScore = this.Resolve(block => block.MinimumScore),
+                    RepeatedPassages = PassageReducer?.ResolveOptions()
                 };
                 if (context.Length <= options.TargetCharacters && !options.MinimumScore.HasValue)
                 {
@@ -121,7 +131,8 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                 }).Selection ?? throw new InvalidDataException("The ONNX master returned no context selection.");
                 runtime.Report($"ONNX context selection: {context.Length} -> {selection.Text.Length} characters; "
                     + $"{selection.PassingCandidateCount}/{selection.CandidateCount} windows passed the score filter "
-                    + $"with {selection.EvaluatedWindowCount} model evaluations and {selection.ReusedScoreCount} reused scores "
+                    + $"with {selection.EvaluatedWindowCount + selection.RepeatedPassageEvaluationCount} model evaluations "
+                    + $"and {selection.ReusedScoreCount} reused scores "
                     + $"in {timer.Elapsed.TotalMilliseconds:F0} ms.");
                 GenerateResult(runtime, selection.Text);
             }

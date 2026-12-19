@@ -105,29 +105,31 @@ namespace FlowBloxTest.AIAssistant
         }
 
         [TestMethod]
-        public async Task CreateInputFile_CopiesDistributedPythonData()
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task CreateInputFile_MaterializesDistributedPythonData(bool reference)
         {
+            const string script = "export_mdeberta_v3_base_squad2_onnx.py";
             var project = new FlowBloxProject { ProjectName = "Distributed input file test" };
             FlowBloxProjectManager.Instance.ActiveProject = project;
+            var arguments = new JObject { ["key"] = "scripts/provision.py" };
+            if (reference)
+                arguments["distributedScript"] = script;
+            else
+                arguments["copyFromDistributedData"] = new JObject { ["dataType"] = "python", ["fileName"] = script };
             var response = await new DefaultToolApi().ExecuteAsync(
                 new ToolRequest
                 {
                     ToolName = "CreateOrUpdateInputFile",
-                    Arguments = new JObject
-                    {
-                        ["key"] = "scripts/export_onnx_qa_model.py",
-                        ["copyFromDistributedData"] = new JObject
-                        {
-                            ["dataType"] = "python",
-                            ["fileName"] = "export_onnx_qa_model.py"
-                        }
-                    }
+                    Arguments = arguments
                 },
                 CancellationToken.None);
 
             Assert.IsTrue(response.Ok, response.Error);
-            Assert.AreEqual(1, project.InputFiles.Count);
-            StringAssert.Contains(Encoding.UTF8.GetString(project.InputFiles[0].ContentBytes), "DEFAULT_MODEL_ROOT");
+            var input = project.InputFiles.Single();
+            Assert.AreEqual(reference ? script : null, input.DistributedScriptFileName);
+            Assert.AreEqual(reference, input.ContentBase64 == null);
+            StringAssert.Contains(File.ReadAllText(Path.Combine(project.ProjectInputDirectory, "scripts", "provision.py")), "DEFAULT_MODEL_ROOT");
         }
 
         [TestMethod]

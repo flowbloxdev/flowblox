@@ -8,6 +8,15 @@ internal static class ReferencedTextFormat
     internal const string Magic = "TEXT-COMPRESSION/1\n";
     private const string Instructions = "References insert their block at that position. Each occurrence applies to its own surrounding source.";
 
+    internal static string FindUnusedPrefix(string text)
+    {
+        var prefix = "[[ref:";
+        while (text.Contains(prefix, StringComparison.Ordinal))
+            prefix += "_";
+
+        return prefix;
+    }
+
     internal static string Marker(string prefix, int identifier)
     {
         return prefix + identifier.ToString(CultureInfo.InvariantCulture) + "]]\n";

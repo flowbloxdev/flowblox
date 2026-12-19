@@ -10865,6 +10865,16 @@ Local working - Project Space: {1}
   <data name="ProjectState_ConflictHint" xml:space="preserve">
     <value>Both this local working and Project Space have changed since the loaded baseline.</value>
   </data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Minimum repeated source count</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>A passage must occur in at least this many distinct sources. Set a source separator to enable filtering.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Minimum repeated source share</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Share of distinct sources containing the passage, from 0 to 1. The minimum source count also applies.</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare" xml:space="preserve"><value>Minimum passage budget share</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Minimum passage length as a share of the target characters per source. 0.5 means half the average budget per source.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore" xml:space="preserve"><value>Maximum relevance for removal</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>Removal requires scores below this value for the passage and its sampled source contexts.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare" xml:space="preserve"><value>Maximum total removal budget share</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Caps the total characters removed from all sources as a share of the target characters. 0.25 permits at most 8,000 characters for a target of 32,000.</value></data>
   <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Select context (ONNX)</value></data>
   <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Selects relevant original passages for a prompt using a multilingual cross-encoder.</value></data>
   <data name="OnnxContextSelectionFlowBlock_ModelFolder" xml:space="preserve"><value>Selection model folder</value></data>
@@ -11000,6 +11010,11 @@ Local working - Project Space: {1}
   <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
   <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Local AI (ONNX)</value></data>
   <data name="OnnxProvider_NotConfigured" xml:space="preserve"><value>Choose an ONNX provider in the application options or open the ONNX provider benchmark from Tools.</value></data>
+  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Repeated passage reducer</value></data>
+  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Configures which repeated passages Select context (ONNX) can remove before selecting excerpts for a question.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>The selector finds identical passages across distinct source bodies. It checks passages that meet the frequency and length limits against the question, both on their own and in up to three source contexts. A passage is removed only if every check scores below the removal threshold and all occurrences fit within the removal budget.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passage reducer</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optionally remove repeated, low-relevance passages before selection. Set a source separator to use this option. The reducer uses this block’s question, model and target length.</value></data>
 </root>
 
 

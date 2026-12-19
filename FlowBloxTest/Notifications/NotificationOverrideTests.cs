@@ -5,9 +5,7 @@ using FlowBlox.Core.Models.FlowBlocks.Calculation;
 using FlowBlox.Core.Models.FlowBlocks.AIRemote;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
-using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Models.Runtime.Debugging;
-using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Util.DistributedData;
 using FlowBlox.Test.Runtime;
@@ -33,121 +31,55 @@ namespace FlowBloxTest.Notifications
         }
 
         [TestMethod]
-        public void CreateNotification_UsesErrorOverrideForWarningNotification()
-        {
-            var (flowBlock, runtime) = CreateTestContext();
-            using (runtime)
-            {
-                var warningRaised = false;
-                var errorRaised = false;
-                flowBlock.OnWarn += (_, _) => warningRaised = true;
-                flowBlock.OnError += (_, _) => errorRaised = true;
-                flowBlock.OverrideNotificationType(
-                    MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty,
-                    NotificationType.Error);
-
-                flowBlock.CreateNotification(runtime, MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty);
-
-                Assert.IsFalse(warningRaised);
-                Assert.IsTrue(errorRaised);
-            }
-        }
-
-        [TestMethod]
-        public void CreateNotification_UsesWarningOverrideForErrorNotification()
-        {
-            var (flowBlock, runtime) = CreateTestContext();
-            using (runtime)
-            {
-                var warningRaised = false;
-                var errorRaised = false;
-                flowBlock.OnWarn += (_, _) => warningRaised = true;
-                flowBlock.OnError += (_, _) => errorRaised = true;
-                flowBlock.OverrideNotificationType(
-                    MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed,
-                    NotificationType.Warning);
-
-                flowBlock.CreateNotification(runtime, MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed);
-
-                Assert.IsTrue(warningRaised);
-                Assert.IsFalse(errorRaised);
-            }
-        }
-
-        [TestMethod]
-        public void CreateNotification_DoesNotRaiseSuppressedNotification()
-        {
-            var (flowBlock, runtime) = CreateTestContext();
-            using (runtime)
-            {
-                var notificationRaised = false;
-                flowBlock.OnWarn += (_, _) => notificationRaised = true;
-                flowBlock.OnError += (_, _) => notificationRaised = true;
-                flowBlock.OverrideNotificationType(
-                    MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty,
-                    NotificationType.None);
-
-                flowBlock.CreateNotification(runtime, MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty);
-
-                Assert.IsFalse(notificationRaised);
-            }
-        }
-
-        [TestMethod]
-        [DataRow(NotificationType.Warning, true)]
-        [DataRow(NotificationType.Warning, false)]
-        [DataRow(NotificationType.Error, true)]
-        [DataRow(NotificationType.Error, false)]
-        public void CreateNotification_UsesEnumDisplayNameAndRetainsExceptionDetails(
+        [DataRow(MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty, NotificationType.Error, true)]
+        [DataRow(MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed, NotificationType.Warning, true)]
+        [DataRow(MathFlowBlock.MathFlowBlockNotifications.ExpressionEmpty, NotificationType.None, true)]
+        [DataRow(MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed, NotificationType.Error, false)]
+        [DataRow(MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed, NotificationType.Warning, false)]
+        public void CreateNotification_AppliesOverrideToEventsDebuggerAndRuntime(
+            MathFlowBlock.MathFlowBlockNotifications notification,
             NotificationType notificationType,
             bool report)
         {
             var project = new FlowBloxProject();
             project.FlowBloxRegistry.RegisterFlowBlock(new StartFlowBlock { Name = "Start" });
             using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-            var flowBlock = new MathFlowBlock();
-            using (var runtime = new FlowBloxUnitTestRuntime(project))
+            using var runtime = new FlowBloxUnitTestRuntime(project);
+            runtime.StopOnWarning = true;
+            runtime.ExternalDebuggingInformation = new RuntimeExternalDebuggingInformation();
+
+            var block = new MathFlowBlock();
+            block.OverrideNotificationType(notification, notificationType);
+            var events = new List<(NotificationType Type, string Message)>();
+            block.OnWarn += (_, message) => events.Add((NotificationType.Warning, message));
+            block.OnError += (_, message) => events.Add((NotificationType.Error, message));
+
+            var debugger = runtime.Interceptors.OfType<RuntimeDebuggingInterceptor>().Single();
+            debugger.NotifyBeforeRuntimeStarted();
+            var reportCount = 0;
+            runtime.LogEntryCreated += (_, _, _, _) => reportCount++;
+            var exception = new InvalidOperationException("Detailed problem with the configured calculation.");
+
+            block.CreateNotification(runtime, notification, exception, report: report);
+
+            debugger.NotifyRuntimeFinished();
+            var result = runtime.GetDebuggingResult();
+            Assert.AreEqual(notificationType == NotificationType.Error, runtime.Aborted);
+            Assert.AreEqual(notificationType == NotificationType.Warning, runtime.Pause);
+            Assert.HasCount(notificationType == NotificationType.Error ? 1 : 0, result.ErrorNotifications);
+            Assert.HasCount(notificationType == NotificationType.Warning ? 1 : 0, result.WarningNotifications);
+            Assert.AreEqual(report && notificationType != NotificationType.None ? 1 : 0, reportCount);
+            if (notificationType == NotificationType.None)
             {
-                var notification = MathFlowBlock.MathFlowBlockNotifications.EvaluationFailed;
-                var expectedMessage = notification.GetDisplayName();
-                var exception = new InvalidOperationException("Detailed setup instructions and failed component path.");
-                string eventMessage = null;
-                flowBlock.OnWarn += (_, message) => eventMessage = message;
-                flowBlock.OnError += (_, message) => eventMessage = message;
-                flowBlock.OverrideNotificationType(notification, notificationType);
-                runtime.StopOnWarning = true;
-                runtime.ExternalDebuggingInformation = new RuntimeExternalDebuggingInformation();
-                var debugger = runtime.Interceptors.OfType<RuntimeDebuggingInterceptor>().Single();
-                debugger.NotifyBeforeRuntimeStarted();
-
-                var reportCount = 0;
-                runtime.LogEntryCreated += (_, _, _, _) => reportCount++;
-
-                flowBlock.CreateNotification(runtime, notification, exception, report: report);
-
-                debugger.NotifyRuntimeFinished();
-                var result = runtime.GetDebuggingResult();
-                var notifications = notificationType == NotificationType.Warning
-                    ? result.WarningNotifications
-                    : result.ErrorNotifications;
-                var capturedNotification = notifications.Single();
-                Assert.AreEqual(expectedMessage, eventMessage);
-                Assert.AreEqual(expectedMessage, capturedNotification.Message);
-                Assert.AreEqual(exception.ToString(), capturedNotification.Exception);
-                Assert.AreEqual(report ? 1 : 0, reportCount);
-                Assert.AreEqual(notificationType == NotificationType.Error, runtime.Aborted);
-                Assert.AreEqual(notificationType == NotificationType.Warning, runtime.Pause);
+                Assert.IsEmpty(events);
+                return;
             }
-        }
 
-        private static (MathFlowBlock FlowBlock, TransientRuntime Runtime) CreateTestContext()
-        {
-            var project = new FlowBloxProject();
-            FlowBloxProjectManager.Instance.ActiveProject = project;
-            var startFlowBlock = project.FlowBloxRegistry.CreateFlowBlockUnregistered<StartFlowBlock>();
-            project.FlowBloxRegistry.PostProcessFlowBlockCreated(startFlowBlock);
-            project.FlowBloxRegistry.Register(startFlowBlock);
-            return (new MathFlowBlock(), new TransientRuntime(project));
+            var expectedMessage = notification.GetDisplayName();
+            Assert.AreEqual((notificationType, expectedMessage), events.Single());
+            var captured = result.WarningNotifications.Concat(result.ErrorNotifications).Single();
+            Assert.AreEqual(expectedMessage, captured.Message);
+            Assert.AreEqual(exception.ToString(), captured.Exception);
         }
     }
 }

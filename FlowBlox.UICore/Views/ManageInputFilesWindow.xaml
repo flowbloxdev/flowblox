@@ -127,6 +127,14 @@
                                     Style="{StaticResource ManageInputFiles.Icon.Upload}"/>
                 </Button>
 
+                <Button Command="{Binding AddDistributedScriptCommand}"
+                        Margin="6,0,0,0"
+                        ToolTip="{x:Static resources:ManageInputFilesWindow.Title_AddDistributedScript}"
+                        AutomationProperties.Name="{x:Static resources:ManageInputFilesWindow.Title_AddDistributedScript}">
+                    <iconPacks:PackIconMaterial Kind="FileLinkOutline"
+                                               Style="{StaticResource ManageInputFiles.Icon.Download}"/>
+                </Button>
+
                 <Button Command="{Binding InheritInputFileCommand}"
                         Margin="6,0,0,0"
                         ToolTip="{x:Static resources:ManageInputFilesWindow.Tooltip_InheritInputFile}">
@@ -181,20 +189,49 @@
                       Margin="0,10,0,0">
                 <DataGrid.Columns>
 
-                    <!-- Read-only "InputDir" column to make the base directory explicit -->
-                    <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_InputDir}"
-                                        Binding="{Binding DataContext.ProjectInputDirectory, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        IsReadOnly="True"
-                                        Width="*"/>
-
                     <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_RelativePath}"
                                         Binding="{Binding RelativePath, UpdateSourceTrigger=PropertyChanged}"
                                         Width="2*"/>
 
-                    <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_FileName}"
-                                        Binding="{Binding FileName}"
-                                        IsReadOnly="True"
-                                        Width="*"/>
+                    <DataGridTemplateColumn Header="{x:Static resources:ManageInputFilesWindow.Header_FileName}"
+                                            SortMemberPath="FileName" IsReadOnly="True" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <iconPacks:PackIconMaterial Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial.Style>
+                                            <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
+                                                <Setter Property="Kind" Value="FileDocumentOutline"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDistributedScript}" Value="True">
+                                                        <Setter Property="Kind" Value="FileLinkOutline"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Accent}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </iconPacks:PackIconMaterial.Style>
+                                    </iconPacks:PackIconMaterial>
+                                    <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_DistributedScript}"
+                                        Binding="{Binding DistributedScriptFileName}" IsReadOnly="True" Width="1.9*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                <Setter Property="ToolTip" Value="{Binding DistributedScriptFileName}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDistributedScript}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.DialogHeader}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Accent}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
 
                     <DataGridCheckBoxColumn x:Name="InheritedColumn" Visibility="Collapsed" Header="{x:Static resources:ManageInputFilesWindow.Header_Inherited}"
                                             Binding="{Binding IsInherited, Mode=OneWay}" IsReadOnly="True" Width="70"/>
@@ -205,10 +242,10 @@
                     <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_Size}"
                                         Binding="{Binding SizeBytes}"
                                         IsReadOnly="True"
-                                        Width="120"/>
+                                        Width="106"/>
 
                     <DataGridTemplateColumn Header="{x:Static resources:ManageInputFilesWindow.Header_Command}"
-                                            Width="2.3*">
+                                            Width="2.8*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Command}" TextWrapping="Wrap"/>
@@ -238,10 +275,25 @@
 
                     <DataGridCheckBoxColumn Header="{x:Static resources:ManageInputFilesWindow.Header_ExecuteBeforeRuntime}"
                                             Binding="{Binding ExecuteBeforeRuntime, UpdateSourceTrigger=PropertyChanged}"
-                                            Width="180"/>
+                                            Width="44">
+                        <DataGridCheckBoxColumn.HeaderTemplate>
+                            <DataTemplate>
+                                <iconPacks:PackIconMaterial Kind="TimerPlayOutline"
+                                                            Style="{StaticResource ManageInputFiles.Icon.Create}"
+                                                            ToolTip="{Binding}"/>
+                            </DataTemplate>
+                        </DataGridCheckBoxColumn.HeaderTemplate>
+                    </DataGridCheckBoxColumn>
 
                     <DataGridTemplateColumn Header="{x:Static resources:ManageInputFilesWindow.Header_SyncMode}"
-                                            Width="190">
+                                            Width="184">
+                        <DataGridTemplateColumn.HeaderTemplate>
+                            <DataTemplate>
+                                <iconPacks:PackIconMaterial Kind="FileSyncOutline"
+                                                            Style="{StaticResource ManageInputFiles.Icon.Open}"
+                                                            ToolTip="{Binding}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.HeaderTemplate>
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding SyncMode, Converter={StaticResource EnumDisplayNameConverter}}"/>

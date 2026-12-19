@@ -27,4 +27,5 @@
       </ResolvedFileToPublish>
     </ItemGroup>
   </Target>
+  <Import Project="..\FlowBlox.Build\DistributedPython.targets" />
 </Project>

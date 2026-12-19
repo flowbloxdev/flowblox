@@ -15,8 +15,8 @@
       notice: '<strong>Before you start:</strong> plan for a powerful GPU with 16 GB VRAM or more, depending on context. Download: about 9 GB. Python, internet access and free disk space are required.',
       description: 'Download the pinned INT4 ONNX Runtime GenAI package. Pass --provider Default, CUDA or DirectML. Complete packages are reused from the shared model root; a project-local directory link avoids copying weights.',
       specialHint: 'Use the Local AI setup assistant to add this script to project input files and pass the project provider. DirectML requires Windows; CUDA requires an NVIDIA GPU and compatible CUDA/cuDNN libraries. CPU execution is supported but slow for a 14B model. Restart FlowBlox after changing its native provider.',
-      filename: 'download_phi4_onnx.py',
-      scriptUrl: '../python/download_phi4_onnx.py'
+      filename: 'download_phi4_14b_onnx.py',
+      scriptUrl: '../python/download_phi4_14b_onnx.py'
     };
     const frame = document.getElementById('page');
     const send = () => frame.contentWindow.postMessage({ type: 'flowblox-export-script', page }, '*');
