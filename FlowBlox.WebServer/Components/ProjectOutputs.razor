@@ -25,9 +25,7 @@
         {
             @foreach (DataColumn column in _table.Columns)
             {
-                <label class="result-field">@column.ColumnName
-                    <textarea readonly rows="@TextRows(Convert.ToString(_table.Rows[0][column]) ?? string.Empty)">@_table.Rows[0][column]</textarea>
-                </label>
+                <OutputFieldContent @key="column" Label="@column.ColumnName" Text="@(Convert.ToString(_table.Rows[0][column]) ?? string.Empty)" />
             }
         }
         else
@@ -61,7 +59,7 @@
 {
         <dialog @ref="_contentDialog" class="content-dialog" @onkeydown="ContentKeyDown" aria-labelledby="output-content-title">
             <div class="heading"><h2 id="output-content-title">@_contentTitle</h2><button autofocus @onclick="CloseContentAsync">@T["CloseContent"]</button></div>
-            <textarea readonly aria-label="@_contentTitle">@_content</textarea>
+            <OutputFieldContent Label="@(_contentTitle ?? string.Empty)" Text="@_content" ShowLabel="false" />
         </dialog>
 }
 
@@ -116,6 +114,5 @@
     }
 
     private Task ContentKeyDown(KeyboardEventArgs args) => args.Key == "Escape" ? CloseContentAsync() : Task.CompletedTask;
-    private static int TextRows(string text) => Math.Clamp(text.Count(character => character == '\n') + 2, 3, 14);
     private static string Preview(string content) => content.Length > 180 ? content[..180] + "…" : content;
 }

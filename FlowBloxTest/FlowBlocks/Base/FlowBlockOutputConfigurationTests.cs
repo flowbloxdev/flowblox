@@ -176,6 +176,16 @@ namespace FlowBloxTest.FlowBlocks.Base
         }
 
         [TestMethod]
+        public void ValidateOutputBehavior_RejectsEndIndexTogetherWithLength()
+        {
+            var source = CreateSource("alpha", "beta");
+            source.EndIndex = 1;
+            source.Length = 12;
+
+            Assert.AreNotEqual(ValidationResult.Success, ValidateRange(source));
+        }
+
+        [TestMethod]
         [DataRow(2, 1)]
         [DataRow(1, 1)]
         public void ValidateOutputBehavior_RejectsNonIncreasingIndexRange(int startIndex, int endIndex)
@@ -218,12 +228,14 @@ namespace FlowBloxTest.FlowBlocks.Base
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartValue)));
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartIndex)));
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.EndIndex)));
+            Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.Length)));
 
             source.StartValue = "alpha";
 
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartValue)));
             Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.StartIndex)));
             Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.EndIndex)));
+            Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.Length)));
 
             source.StartValue = null;
             source.StartIndex = 0;
@@ -231,6 +243,19 @@ namespace FlowBloxTest.FlowBlocks.Base
             Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.StartValue)));
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartIndex)));
             Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.EndIndex)));
+
+            source.Length = 12;
+
+            Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartIndex)));
+            Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.EndIndex)));
+            Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.Length)));
+
+            source.Length = null;
+            source.EndIndex = 1;
+
+            Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.StartIndex)));
+            Assert.IsTrue(IsActive(source, nameof(BaseResultFlowBlock.EndIndex)));
+            Assert.IsFalse(IsActive(source, nameof(BaseResultFlowBlock.Length)));
         }
 
         [TestMethod]

@@ -8,6 +8,43 @@ namespace FlowBloxTest.FlowBlocks.Knowledge;
 public sealed class ContextSelectionTests
 {
     [TestMethod]
+    public void ReducerScoringUsesOneCompleteWindowUpToTheModelLimit()
+    {
+        var evaluated = new List<(int Offset, int Count)>();
+        var score = ContextTokenWindows.ScorePassage(420, 470, true, (offset, count) =>
+        {
+            evaluated.Add((offset, count));
+            return 0.4;
+        }, default);
+
+        Assert.AreEqual(0.4, score);
+        CollectionAssert.AreEqual(new[] { (0, 420) }, evaluated);
+    }
+
+    [TestMethod]
+    public void ReducerScoringOverlapsAndUsesTheHighestScoreWithoutLeavingGaps()
+    {
+        var evaluated = new List<(int Offset, int Count)>();
+        var score = ContextTokenWindows.ScorePassage(990, 470, true, (offset, count) =>
+        {
+            evaluated.Add((offset, count));
+            return offset == 353 ? 0.8 : 0.03;
+        }, default);
+
+        Assert.AreEqual(0.8, score);
+        CollectionAssert.AreEqual(new[] { (0, 470), (353, 470), (706, 284) }, evaluated);
+    }
+
+    [TestMethod]
+    public void PairedReducerScoringKeepsAnExcerptThatWouldNeedSeveralWindows()
+    {
+        var score = ContextTokenWindows.ScorePassage(471, 470, false,
+            (_, _) => throw new InvalidOperationException("A paired comparison needs a complete excerpt."), default);
+
+        Assert.IsNull(score);
+    }
+
+    [TestMethod]
     public void SourceWindowsKeepTheirOwnHeadersAcrossMixedLineEndings()
     {
         const string text = "--- SOURCE ---Title A\r\nSource: A\r\nBody A\n--- SOURCE ---Title B\nSource: B\nBody B";

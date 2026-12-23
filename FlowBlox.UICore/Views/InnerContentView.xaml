@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
     xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:md="clr-namespace:MdXaml;assembly=MdXaml"
     xmlns:resources="clr-namespace:FlowBlox.UICore.Resources">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -10,6 +11,14 @@
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="VisibleIfTrue" />
+            <Style x:Key="ContentMarkdownStyle" TargetType="{x:Type FlowDocument}"
+                   BasedOn="{x:Static md:MarkdownStyle.Standard}">
+                <Setter Property="FontFamily" Value="Segoe UI" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+                <Setter Property="PagePadding" Value="0" />
+                <Setter Property="LineHeight" Value="21" />
+            </Style>
             <Style x:Key="ContentToolbarButton" TargetType="Button">
                 <Setter Property="MinWidth" Value="30" />
                 <Setter Property="Height" Value="28" />
@@ -56,9 +65,11 @@
             </Button>
             <Separator />
             <TextBlock Text="{x:Static resources:EditContentView.Label_Syntax}"
+                       Visibility="{Binding ShowTextEditor, Converter={StaticResource VisibleIfTrue}}"
                        VerticalAlignment="Center" Margin="4,0,6,0" />
             <ComboBox ItemsSource="{Binding AvailableContentTypes}"
                       SelectedItem="{Binding SelectedContentType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      Visibility="{Binding ShowTextEditor, Converter={StaticResource VisibleIfTrue}}"
                       MinWidth="130"
                       ToolTip="{x:Static resources:EditContentView.Combo_Syntax_Tooltip}" />
             <Button Command="{Binding FormatDocumentCommand}" Style="{StaticResource ContentToolbarButton}"
@@ -67,15 +78,25 @@
                     AutomationProperties.Name="{x:Static resources:EditContentView.Toolbar_FormatDocument_Tooltip}">
                 <iconPacks:PackIconMaterial Kind="CodeBraces" Width="16" Height="16" />
             </Button>
+            <ToggleButton IsChecked="{Binding ShowMarkdownPreview}" Padding="8,4" MinHeight="28" Margin="4,0"
+                          Content="{x:Static resources:DisplayContentView.Toggle_Markdown}"
+                          ToolTip="{x:Static resources:DisplayContentView.Tooltip_Markdown}" />
         </ToolBar>
         <avalonedit:TextEditor x:Name="Editor" Grid.Row="1"
                                Document="{Binding Document}"
                                IsReadOnly="{Binding IsReadOnly}"
+                               Visibility="{Binding ShowTextEditor, Converter={StaticResource VisibleIfTrue}}"
                                FontFamily="JetBrains Mono"
                                FontSize="12"
                                ShowLineNumbers="True"
                                HorizontalScrollBarVisibility="Auto"
                                VerticalScrollBarVisibility="Auto"
                                SyntaxHighlighting="{Binding SelectedHighlightingDefinition}" />
+        <md:MarkdownScrollViewer x:Name="MarkdownPreview" Grid.Row="1" Margin="16,10"
+                                 Markdown="{Binding MarkdownPreviewText}"
+                                 Visibility="{Binding ShowMarkdownPreview, Converter={StaticResource VisibleIfTrue}}"
+                                 MarkdownStyle="{StaticResource ContentMarkdownStyle}"
+                                 IsToolBarVisible="False" Background="Transparent" BorderThickness="0"
+                                 HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" />
     </Grid>
 </UserControl>

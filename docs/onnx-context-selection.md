@@ -59,14 +59,19 @@ from a 64,000-character input.
 If all occurrences of a candidate would exceed the remaining limit, the entire candidate is kept.
 
 The model scores each eligible passage against the question. If the score is low, nearby
-text in up to three distinct original sources is also checked. The passage remains if any
-full excerpt reaches the removal threshold or cannot fit the model window. Qualifying passages
-are replaced with empty reference blocks. The text is expanded before ONNX scores its
-context windows, so the selector receives the remaining source text in its original order.
+text in up to three distinct original sources is also checked. Reducer scoring uses the full
+excerpt up to the sequence limit declared by the model package, including the question and
+special tokens. Without a declared limit it uses the configured scoring window. Longer excerpts
+are scored in overlapping windows using the selector's overlap rule. A single score at or above
+the threshold, or an unavailable score, keeps the passage. The selection window itself still
+uses the block's configured size. Qualifying passages are replaced with empty reference blocks.
+The text is expanded before ONNX scores its context windows, so the selector receives the
+remaining source text in its original order.
 
 The **Context contribution passage reducer** compares the same surrounding text with and without
 the repeated passage at each occurrence. A higher score with the passage keeps it in every
-source. If either input exceeds the model window, the passage is kept. This reducer uses
+source. Both excerpts may use the declared model limit. If either requires multiple windows,
+the passage is kept because maxima from different window splits do not measure its contribution. This reducer uses
 the same frequency and length settings for finding candidates. It has no removal score
 threshold or removal budget and can require more model calls than the threshold-based reducer.
 
@@ -97,13 +102,18 @@ on an Intel Core Ultra 7 155H (22 logical processors).
 | Answer model | Target characters | Scoring window | Benchmark observation |
 |---|---:|---:|---|
 | Local GenAI on CPU | 32,000 | 256 tokens | At the same character budget, 256 tokens kept 12/14 expected order amounts versus 11/14 at 384 on the 73-email corpus, and 9/14 versus 8/14 on the 74-email corpus. |
-| Cloud AI | 96,000 | 384 tokens | The 73-email MiniLM replay kept 13/14 expected order amounts at both 92,000 and 96,000 characters. A separate cloud run recovered 14/14 at 92,000. |
+| Cloud AI | 96,000 | 256 tokens | In a technical email fixture, 256 tokens kept all 12 API facts and the complete request example. At 384 tokens, the two HTTP header facts fell below the selection budget in both the single-email and thread cases. |
 
 These are starting points for the two workloads. Local GenAI prefill accounted for most of the
 [measured extraction time](onnx-genai-model-benchmarks.md#genai-evidence-extraction). A larger budget can improve
 coverage when that local cost is absent, subject to the downstream context limit. Treat a match as complete only
 when the fact and its source identifier survive together. On the 74-email corpus, a 128-token replay selected all
 source headers but retained no expected amount together with its order identifier.
+
+The technical fixture used the original question with up to two ranked evidence phrases. The 256-token
+single-email run spent 7.2 s in ONNX selection versus 6.8 s at 384. For the thread, the corresponding
+times were 8.5 s and 6.7 s. Both windows contained the complete header facts, but the wider window
+included more surrounding text and dropped from rank 6 to rank 132 in the single-email run.
 
 When tuning selection or passage reduction, count the same reference facts in the input, after the reducer and
 after selection. Record the final compressed size and the characters stored in shared blocks. A smaller output

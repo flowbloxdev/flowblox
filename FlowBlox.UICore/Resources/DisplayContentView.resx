@@ -53,4 +53,6 @@
   <data name="Button_Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Toggle_Markdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Tooltip_Markdown" xml:space="preserve"><value>Switch between text and formatted Markdown</value></data>
 </root>

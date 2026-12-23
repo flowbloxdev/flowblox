@@ -5,13 +5,13 @@ ONNX context selection model setup
 - Get model presets with `GetDistributedData(dataType="python",onnxComponentType="OnnxContextSelectionFlowBlock")`.
   Use the preset's `distributedScript`, `command`, and `modelFolder`. In project scope, follow `explaining_input_files`
   for automatic provisioning or explicitly requested installation. Keep the existing global `AI.Onnx.Provider`.
-- For mail and research compaction, place an ONNX GenAI search-query rewrite before selection, with a fallback to the original question.
-  Use the rewrite as `Prompt` and keep the original question for answering. Match `SourceSeparator` and preserve `SourceHeaderLines`.
+- For mail and research compaction, use ONNX GenAI to propose up to two ranked evidence phrases before selection.
+  Append them to the original question for ranking and keep that question for answering. Match `SourceSeparator` and preserve `SourceHeaderLines`.
   Start with `SourceCoverageWithNeighbors` and `RepeatedPassageReducer`, then use Compress text on the selected excerpts.
 - For local GenAI on CPU, start with MiniLM, 32,000 `TargetCharacters`, and 256 `ContextWindowTokens`.
   The Qwen rewrite and neighbor-aware selection retained 12/14 complete order records on both email test corpora.
-- For larger contexts such as Cloud AI, start with 96,000 `TargetCharacters` and 384 `ContextWindowTokens`.
-  The same 73-email benchmark kept 13/14 at both 92,000 and 96,000 characters.
+- For larger contexts such as Cloud AI, start with 96,000 `TargetCharacters` and 256 `ContextWindowTokens`.
+  The technical email fixture retained 12/12 API facts at 256 tokens and 10/12 at 384, both alone and in a thread.
 - Leave `MinimumScore` empty unless explicit relevance filtering is needed. Validate that key facts remain paired with their source identifiers.
 - Optionally link one `PassageReducer` managed object to prefilter the input before the selector scores its windows.
   Choose the reducer by its type description. Use `SourceSeparator` for reducers that work across sources.

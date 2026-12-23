@@ -92,6 +92,17 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Markdown ähnelt.
+        /// </summary>
+        public static string Toggle_Markdown
+        {
+            get
+            {
+                return ResourceManager.GetString("Toggle_Markdown", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Copy text to clipboard ähnelt.
         /// </summary>
         public static string Tooltip_CopyToClipboard
@@ -102,6 +113,17 @@ namespace FlowBlox.UICore.Resources
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Switch between text and formatted Markdown ähnelt.
+        /// </summary>
+        public static string Tooltip_Markdown
+        {
+            get
+            {
+                return ResourceManager.GetString("Tooltip_Markdown", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Details ähnelt.
         /// </summary>

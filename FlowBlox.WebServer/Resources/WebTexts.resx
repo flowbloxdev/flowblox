@@ -142,4 +142,7 @@
 <data name="SpeechConfiguration" xml:space="preserve"><value>Voice configuration</value></data>
 <data name="SpeechCommands" xml:space="preserve"><value>Spoken commands</value></data>
   <data name="SpeechDefaultQuestionHint" xml:space="preserve"><value>Leave empty for the default question in the assistant's language.</value></data>
+  <data name="ContentDisplayMode" xml:space="preserve"><value>Display format</value></data>
+  <data name="ContentModeText" xml:space="preserve"><value>Text</value></data>
+  <data name="ContentModeMarkdown" xml:space="preserve"><value>Markdown</value></data>
 </root>

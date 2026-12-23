@@ -1,12 +1,11 @@
-using System.Diagnostics;
 using System.Windows;
 using FlowBlox.Core.Constants;
-using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Projects;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Utilities;
 using MahApps.Metro.Controls;
 using Texts = FlowBlox.UICore.Resources.ProjectNoticeWindow;
 
@@ -29,7 +28,7 @@ public partial class ProjectNoticeWindow : MetroWindow
             FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.Description), typeof(Texts)),
             project.ProjectName);
         NoticeMarkdown.Markdown = project.Notice ?? string.Empty;
-        NoticeMarkdown.Engine.HyperlinkCommand = new RelayCommand(OpenLink);
+        NoticeMarkdown.Engine.HyperlinkCommand = new RelayCommand(MarkdownNavigation.OpenLink);
     }
 
     private void Continue_Click(object sender, RoutedEventArgs e)
@@ -43,21 +42,5 @@ public partial class ProjectNoticeWindow : MetroWindow
         }
 
         DialogResult = true;
-    }
-
-    private static void OpenLink(object parameter)
-    {
-        if (!Uri.TryCreate(parameter?.ToString(), UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
-            return;
-
-        try
-        {
-            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch (Exception exception)
-        {
-            FlowBloxLogManager.Instance.GetLogger().Warn("Failed to open a project notice hyperlink.", exception);
-        }
     }
 }

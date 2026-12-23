@@ -109,6 +109,7 @@ internal static class OnnxInferenceClient
         admission.CancelAfter(TimeSpan.FromSeconds(30));
         await pipe.ConnectAsync(admission.Token).ConfigureAwait(false);
         request.ReduceContextOnClient = reducer != null;
+        request.AllowOverlappingPassageScores = reducer?.AllowsOverlappingScores == true;
         var envelope = new OnnxWireRequest { AccessToken = connection.AccessToken, Request = request };
         await OnnxPipeProtocol.WriteAsync(pipe, envelope, admission.Token).ConfigureAwait(false);
 

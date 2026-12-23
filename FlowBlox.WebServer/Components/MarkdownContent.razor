@@ -1,0 +1,70 @@
+@using Markdig
+@using Markdig.Renderers.Html.Inlines
+@using Markdig.Syntax.Inlines
+@using MarkdownHtmlRenderer = Markdig.Renderers.HtmlRenderer
+
+<div class="@CssClass">@((MarkupString)_html)</div>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool ShowImages { get; set; }
+
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+        .DisableHtml()
+        .UseAutoLinks()
+        .UsePipeTables()
+        .Build();
+
+    private string? _previousText;
+    private bool _previousShowImages;
+    private string _html = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (Text == _previousText && ShowImages == _previousShowImages)
+            return;
+
+        _previousText = Text;
+        _previousShowImages = ShowImages;
+        using var writer = new StringWriter();
+        var renderer = new MarkdownHtmlRenderer(writer) { LinkRewriter = SafeLink };
+        Pipeline.Setup(renderer);
+        renderer.ObjectRenderers.Replace<AutolinkInlineRenderer>(new SafeAutolinkRenderer());
+        if (!ShowImages)
+            renderer.ObjectRenderers.Replace<LinkInlineRenderer>(new TextImageRenderer());
+
+        renderer.Render(Markdown.Parse(Text ?? string.Empty, Pipeline));
+        _html = writer.ToString();
+    }
+
+    private static string SafeLink(string url)
+    {
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeMailto)
+            ? uri.AbsoluteUri
+            : "#";
+    }
+
+    private sealed class SafeAutolinkRenderer : AutolinkInlineRenderer
+    {
+        protected override void Write(MarkdownHtmlRenderer renderer, AutolinkInline link)
+        {
+            if (!link.IsEmail && SafeLink(link.Url) == "#")
+                renderer.WriteEscape(link.Url);
+            else
+                base.Write(renderer, link);
+        }
+    }
+
+    private sealed class TextImageRenderer : LinkInlineRenderer
+    {
+        protected override void Write(MarkdownHtmlRenderer renderer, LinkInline link)
+        {
+            if (link.IsImage)
+                renderer.WriteChildren(link);
+            else
+                base.Write(renderer, link);
+        }
+    }
+}

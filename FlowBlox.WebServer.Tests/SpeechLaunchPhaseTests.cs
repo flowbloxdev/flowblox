@@ -14,6 +14,8 @@ using FlowBlox.Core.Runner;
 using FlowBlox.Core.Runner.Contracts;
 using FlowBlox.Core.Runner.Serialization;
 using FlowBlox.WebServer.Services;
+using log4net;
+using log4net.Appender;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json;
 
@@ -146,6 +148,15 @@ public sealed class SpeechLaunchPhaseTests
             if (running != null)
                 await running;
             FlowBloxProjectManager.Instance.ActiveProject = originalProject;
+
+            // The in-process runner leaves its file appender open for the life of the host.
+            foreach (var appender in LogManager.GetAllRepositories()
+                .SelectMany(repository => repository.GetAppenders()).OfType<FileAppender>())
+            {
+                if (string.Equals(Path.GetDirectoryName(appender.File), directory, StringComparison.OrdinalIgnoreCase))
+                    appender.Close();
+            }
+
             Directory.Delete(directory, recursive: true);
         }
     }

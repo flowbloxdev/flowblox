@@ -1939,6 +1939,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Length ähnelt.
+        /// </summary>
+        public static string BaseResultFlowBlock_Length {
+            get {
+                return ResourceManager.GetString("BaseResultFlowBlock_Length", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum number of records from the start index (0 if omitted). Returns the available records if fewer remain. Use either length or end index. ähnelt.
+        /// </summary>
+        public static string BaseResultFlowBlock_Length_Tooltip {
+            get {
+                return ResourceManager.GetString("BaseResultFlowBlock_Length_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Output behavior ähnelt.
         /// </summary>
         public static string BaseResultFlowBlock_OutputBehavior {
@@ -2011,7 +2029,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die For output behavior “Range”, at least one of start value, start index, or end index must be specified. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die For output behavior “Range”, specify a start value, start index, end index, or length. ähnelt.
         /// </summary>
         public static string BaseResultFlowBlock_Validation_RangeCriterionRequired {
             get {
@@ -2019,6 +2037,15 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die For output behavior “Range”, use either length or end index. ähnelt.
+        /// </summary>
+        public static string BaseResultFlowBlock_Validation_RangeEndIndexAndLengthMutuallyExclusive {
+            get {
+                return ResourceManager.GetString("BaseResultFlowBlock_Validation_RangeEndIndexAndLengthMutuallyExclusive", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die For output behavior “Range”, configure either a start value or index parameters, not both. ähnelt.
         /// </summary>
@@ -2875,7 +2902,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. If either excerpt cannot be scored in any comparison, the passage stays in every source. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. The model’s declared limit can accommodate longer excerpts. If either side of a comparison cannot be scored as a whole, the passage stays in every source. ähnelt.
         /// </summary>
         public static string ContextContributionPassageReducer_SpecialExplanation {
             get {
@@ -14292,7 +14319,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. The reducer checks repeated text in source bodies and keeps the configured source headers. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. Long excerpts use the model’s declared limit, then overlapping windows if needed. One relevant window keeps the passage. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_SpecialExplanation {
             get {

@@ -6,6 +6,7 @@ using System.Windows.Documents;
 using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Project.Launcher;
+using FlowBlox.UICore.ViewModels;
 using FlowBlox.UICore.Views;
 
 namespace FlowBlox.Avalonia.IntegrationTests;
@@ -60,5 +61,38 @@ internal sealed partial class WorkspaceIntegrationChecks
             if (failure != null)
                 throw failure;
         }
+
+        CheckReadOnlyContentMarkdown(check);
+    }
+
+    private void CheckReadOnlyContentMarkdown(Action<bool, string> check)
+    {
+        const string markdown = "## Answer\n\n- First item\n- Second item";
+        var dialog = new DisplayContentView(markdown);
+        Exception failure = null;
+        dialog.ContentRendered += (_, _) =>
+        {
+            try
+            {
+                var viewer = FindLauncherVisuals<FlowDocumentScrollViewer>(dialog).Single();
+                var model = (DisplayContentViewModel)dialog.DataContext;
+                check(model.IsReadOnly && model.ShowTextEditor && !viewer.IsVisible,
+                    "Field content opens as read-only text");
+
+                model.ShowMarkdownPreview = true;
+                dialog.UpdateLayout();
+                check(viewer.IsVisible && viewer.Document.Blocks.OfType<System.Windows.Documents.List>().Any(),
+                    "Field content renders Markdown lists on demand");
+
+                model.ShowMarkdownPreview = false;
+                check(model.ContentText == markdown && model.ShowTextEditor,
+                    "Switching back to text preserves the exact field value");
+            }
+            catch (Exception exception) { failure = exception; }
+            finally { dialog.Close(); }
+        };
+        WpfDialogHost.ShowDialog(dialog, _window);
+        if (failure != null)
+            throw failure;
     }
 }

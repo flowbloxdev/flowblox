@@ -54,14 +54,25 @@ internal sealed class OnnxContextSelector : IDisposable
             portable);
     }
 
-    internal Func<string, double?> CreatePassageScorer(string prompt, int windowTokens, CancellationToken token)
+    internal Func<string, double?> CreatePassageScorer(
+        string prompt,
+        int windowTokens,
+        CancellationToken token,
+        bool allowOverlap = false)
     {
         var promptTokens = EncodeTokens(prompt);
+        var sequenceLimit = _tokenizer.DeclaredMaximumSequenceLength ?? windowTokens;
+        var contextLimit = _tokenizer.GetAvailableContextTokenCount(promptTokens.Count, sequenceLimit);
         return passage =>
         {
             token.ThrowIfCancellationRequested();
-            var input = TryBuildInput(promptTokens, EncodeTokens(passage), windowTokens);
-            return input == null ? null : Score(input, token);
+            var passageTokens = EncodeTokens(passage);
+            return ContextTokenWindows.ScorePassage(
+                passageTokens.Count,
+                contextLimit,
+                allowOverlap,
+                (offset, count) => Score(BuildInput(promptTokens, passageTokens, offset, count), token),
+                token);
         };
     }
 
@@ -179,7 +190,7 @@ internal sealed class OnnxContextSelector : IDisposable
                     break;
 
                 // Overlapping windows retain neighboring context without crossing a source boundary.
-                offset += Math.Max(1, count - Math.Min(128, count / 4));
+                offset += ContextTokenWindows.Advance(count);
             }
         }
 
@@ -294,23 +305,13 @@ internal sealed class OnnxContextSelector : IDisposable
         return _tokenizer.EncodeTokens(text);
     }
 
-    private OnnxRerankerInput? TryBuildInput(
-        IReadOnlyList<EncodedToken> promptTokens,
-        IReadOnlyList<EncodedToken> passageTokens,
-        int maximumTokens)
-    {
-        var available = _tokenizer.GetAvailableContextTokenCount(promptTokens.Count, maximumTokens);
-        if (passageTokens.Count > available)
-            return null;
-
-        return BuildInput(promptTokens, passageTokens);
-    }
-
     private OnnxRerankerInput BuildInput(
         IReadOnlyList<EncodedToken> promptTokens,
-        IReadOnlyList<EncodedToken> passageTokens)
+        IReadOnlyList<EncodedToken> passageTokens,
+        int offset = 0,
+        int? count = null)
     {
-        var window = _tokenizer.BuildWindow(promptTokens, passageTokens, 0, passageTokens.Count);
+        var window = _tokenizer.BuildWindow(promptTokens, passageTokens, offset, count ?? passageTokens.Count - offset);
         return new OnnxRerankerInput
         {
             InputIds = window.InputIds,

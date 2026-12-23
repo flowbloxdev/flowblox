@@ -33,7 +33,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         [Display(Name = "BaseResultFlowBlock_StartValue", Description = "BaseResultFlowBlock_StartValue_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "BaseResultFlowBlock_Groups_Output", Order = 0)]
         [ActivationCondition(ActivationMethod = nameof(IsStartValueActive))]
-        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex)])]
+        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex), nameof(Length)])]
         [FlowBloxFieldSelection(DefaultRequiredValue = false)]
         [FlowBloxTextBox(MultiLine = true)]
         [FlowBloxUI(UISelectionButtons.None)]
@@ -61,7 +61,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         [Display(Name = "BaseResultFlowBlock_StartIndex", Description = "BaseResultFlowBlock_StartIndex_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "BaseResultFlowBlock_Groups_Output", Order = 1)]
         [ActivationCondition(ActivationMethod = nameof(AreRangeIndicesActive))]
-        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex)])]
+        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex), nameof(Length)])]
         [Range(0, int.MaxValue)]
         [FlowBloxUI(UISelectionButtons.None)]
         public int? StartIndex
@@ -87,8 +87,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         private int? _endIndex;
 
         [Display(Name = "BaseResultFlowBlock_EndIndex", Description = "BaseResultFlowBlock_EndIndex_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "BaseResultFlowBlock_Groups_Output", Order = 2)]
-        [ActivationCondition(ActivationMethod = nameof(AreRangeIndicesActive))]
-        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex)])]
+        [ActivationCondition(ActivationMethod = nameof(IsEndIndexActive))]
+        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex), nameof(Length)])]
         [Range(0, int.MaxValue)]
         [FlowBloxUI(UISelectionButtons.None)]
         public int? EndIndex
@@ -111,14 +111,42 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             }
         }
 
+        private int? _length;
+
+        [Display(Name = "BaseResultFlowBlock_Length", Description = "BaseResultFlowBlock_Length_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "BaseResultFlowBlock_Groups_Output", Order = 3)]
+        [ActivationCondition(ActivationMethod = nameof(IsLengthActive))]
+        [DependsOnProperty(MemberNames = [nameof(OutputBehavior), nameof(StartValue), nameof(StartIndex), nameof(EndIndex), nameof(Length)])]
+        [Range(1, int.MaxValue)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public int? Length
+        {
+            get => _length;
+            set
+            {
+                if (_length == value)
+                    return;
+
+                _length = value;
+
+                if (_length.HasValue && OutputBehavior != OutputBehavior.Range)
+                {
+                    OutputBehavior = OutputBehavior.Range;
+                    OnPropertyChanged(nameof(OutputBehavior));
+                }
+
+                OnPropertyChanged();
+            }
+        }
+
         public static ValidationResult ValidateOutputBehavior(OutputBehavior outputBehavior, ValidationContext context)
         {
             var instance = context.ObjectInstance as BaseResultFlowBlock;
-            if (outputBehavior == OutputBehavior.Range &&
-                instance != null &&
-                string.IsNullOrWhiteSpace(instance.StartValue) &&
-                !instance.StartIndex.HasValue &&
-                !instance.EndIndex.HasValue)
+            if (outputBehavior != OutputBehavior.Range || instance == null)
+                return ValidationResult.Success;
+
+            var hasStartValue = !string.IsNullOrWhiteSpace(instance.StartValue);
+            if (!hasStartValue && !instance.HasRangeIndex)
             {
                 return new ValidationResult(
                     FlowBloxResourceUtil.GetLocalizedString(
@@ -127,10 +155,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                     [context.MemberName]);
             }
 
-            if (outputBehavior == OutputBehavior.Range &&
-                instance != null &&
-                !string.IsNullOrWhiteSpace(instance.StartValue) &&
-                (instance.StartIndex.HasValue || instance.EndIndex.HasValue))
+            if (hasStartValue && instance.HasRangeIndex)
             {
                 return new ValidationResult(
                     FlowBloxResourceUtil.GetLocalizedString(
@@ -139,8 +164,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                     [context.MemberName]);
             }
 
-            if (outputBehavior == OutputBehavior.Range &&
-                instance?.StartIndex.HasValue == true &&
+            if (instance.Length.HasValue && instance.EndIndex.HasValue)
+            {
+                return new ValidationResult(
+                    FlowBloxResourceUtil.GetLocalizedString(
+                        "BaseResultFlowBlock_Validation_RangeEndIndexAndLengthMutuallyExclusive",
+                        typeof(FlowBloxTexts)),
+                    [context.MemberName]);
+            }
+
+            if (instance.StartIndex.HasValue &&
                 instance.EndIndex.HasValue &&
                 instance.StartIndex.Value >= instance.EndIndex.Value)
             {
@@ -154,19 +187,24 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             return ValidationResult.Success;
         }
 
+        private bool HasRangeIndex => StartIndex.HasValue || EndIndex.HasValue || Length.HasValue;
+
         protected bool IsStartValueActive()
         {
             var hasStartValue = !string.IsNullOrWhiteSpace(StartValue);
-            var hasIndex = StartIndex.HasValue || EndIndex.HasValue;
-            return OutputBehavior == OutputBehavior.Range && (!hasIndex || hasStartValue);
+            return OutputBehavior == OutputBehavior.Range && (!HasRangeIndex || hasStartValue);
         }
 
         protected bool AreRangeIndicesActive()
         {
             var hasStartValue = !string.IsNullOrWhiteSpace(StartValue);
-            var hasIndex = StartIndex.HasValue || EndIndex.HasValue;
-            return OutputBehavior == OutputBehavior.Range && (!hasStartValue || hasIndex);
+            return OutputBehavior == OutputBehavior.Range && (!hasStartValue || HasRangeIndex);
         }
+
+        // Keep both fields visible if imported settings contain a conflict so users can clear either value.
+        protected bool IsEndIndexActive() => AreRangeIndicesActive() && (!Length.HasValue || EndIndex.HasValue);
+
+        protected bool IsLengthActive() => AreRangeIndicesActive() && (!EndIndex.HasValue || Length.HasValue);
 
         public abstract List<FieldElement> Fields { get; }
 
@@ -454,6 +492,14 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                     return;
                 }
 
+                if (Length is int length && StartIndex is not < 0 && !EndIndex.HasValue)
+                {
+                    var firstIndex = StartIndex ?? 0;
+                    runtime.Report($"Use StartIndex={firstIndex} Length={length}");
+                    resultMap = resultMapList.Skip(firstIndex).Take(length).ToList();
+                    return;
+                }
+
                 var hasInvalidStartIndex = StartIndex.HasValue &&
                     (StartIndex.Value < 0 || StartIndex.Value >= resultMapList.Count);
                 var hasInvalidEndIndex = EndIndex.HasValue &&
@@ -549,6 +595,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                 properties.Add(nameof(StartValue));
                 properties.Add(nameof(StartIndex));
                 properties.Add(nameof(EndIndex));
+                if (Length.HasValue)
+                    properties.Add(nameof(Length));
             }
 
             return properties;

@@ -1,0 +1,34 @@
+<div class="output-field-content">
+    <div class="output-field-toolbar">
+        @if (ShowLabel)
+        {
+            <span class="output-field-label">@Label</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Text))
+        {
+            <div class="output-content-modes" role="group" aria-label="@(T["ContentDisplayMode"] + ": " + Label)">
+                <button type="button" aria-pressed="@(!_showMarkdown)" @onclick="() => _showMarkdown = false">@T["ContentModeText"]</button>
+                <button type="button" aria-pressed="@_showMarkdown" @onclick="() => _showMarkdown = true">@T["ContentModeMarkdown"]</button>
+            </div>
+        }
+    </div>
+    @if (_showMarkdown && !string.IsNullOrWhiteSpace(Text))
+    {
+        <div class="output-markdown-scroll" tabindex="0" role="region" aria-label="@Label">
+            <MarkdownContent Text="@Text" CssClass="output-markdown" />
+        </div>
+    }
+    else
+    {
+        <textarea readonly rows="@TextRows" aria-label="@Label">@Text</textarea>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public bool ShowLabel { get; set; } = true;
+
+    private bool _showMarkdown;
+    private int TextRows => Math.Clamp(Text.Count(character => character == '\n') + 2, 3, 14);
+}

@@ -16,18 +16,19 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer
             OnnxSequenceFormat sequenceFormat,
             int classificationTokenId,
             int separatorTokenId,
-            int maximumSequenceLength,
+            int? declaredMaximumSequenceLength,
             OnnxModelTokenVocabulary modelVocabulary = null)
         {
             _tokenizer = tokenizer;
             _sequenceFormat = sequenceFormat;
             _classificationTokenId = classificationTokenId;
             _separatorTokenId = separatorTokenId;
-            MaximumSequenceLength = maximumSequenceLength;
+            DeclaredMaximumSequenceLength = declaredMaximumSequenceLength;
             _modelVocabulary = modelVocabulary;
         }
 
-        public int MaximumSequenceLength { get; }
+        public int MaximumSequenceLength => DeclaredMaximumSequenceLength ?? 512;
+        internal int? DeclaredMaximumSequenceLength { get; }
         internal int ClassificationTokenId => _classificationTokenId;
         internal int SeparatorTokenId => _separatorTokenId;
 
@@ -37,7 +38,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer
             var specialTokensMap = ReadJsonObject(Path.Combine(modelFolder, "special_tokens_map.json"));
             var modelConfig = ReadJsonObject(Path.Combine(modelFolder, "config.json"));
             var modelType = GetString(modelConfig, "model_type")?.ToLowerInvariant();
-            var maximumSequenceLength = GetMaximumSequenceLength(tokenizerConfig, modelConfig);
+            var maximumSequenceLength = GetDeclaredMaximumSequenceLength(tokenizerConfig, modelConfig);
             var sequenceFormat = UsesRobertaSequenceFormat(modelType)
                 ? OnnxSequenceFormat.Roberta
                 : OnnxSequenceFormat.Bert;
@@ -385,15 +386,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer
             return document.RootElement.Clone();
         }
 
-        private static int GetMaximumSequenceLength(JsonElement? tokenizerConfig, JsonElement? modelConfig)
+        private static int? GetDeclaredMaximumSequenceLength(JsonElement? tokenizerConfig, JsonElement? modelConfig)
         {
-            var configured = GetInteger(tokenizerConfig, "model_max_length")
-                ?? GetInteger(tokenizerConfig, "max_len")
-                ?? GetInteger(modelConfig, "max_position_embeddings")
-                ?? 512;
-
             // Hugging Face uses very large sentinel values to mean "not specified".
-            return configured is > 0 and < 1_000_000 ? configured : 512;
+            return ReadSequenceLength(tokenizerConfig, "model_max_length")
+                ?? ReadSequenceLength(tokenizerConfig, "max_len")
+                ?? ReadSequenceLength(modelConfig, "max_position_embeddings");
+        }
+
+        private static int? ReadSequenceLength(JsonElement? configuration, string name)
+        {
+            var value = GetInteger(configuration, name);
+            return value is > 0 and < 1_000_000 ? value : null;
         }
 
         private static string GetToken(JsonElement? root, string propertyName, string fallback)

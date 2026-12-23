@@ -44,6 +44,7 @@
 - Find the output field by FQName in the component snapshot, then update its existing row through the normal indexed path, e.g. `/OutputSorting/0/Direction`, with Ascending, Descending, or None.
 - Do not create sorting rows or link fields. Rows synchronize automatically. List order defines primary/secondary keys.
 - Processing order: modifiers -> field conditions -> duplicate filtering -> typed sorting -> OutputBehavior (First/Last/Range,
-  including StartIndex/EndIndex/StartValue) -> dataset flush. Field conditions inspect the modified values.
+  including StartIndex/EndIndex/Length/StartValue) -> dataset flush. Range Length caps the number of records and can return fewer.
+  Use either EndIndex or Length. Field conditions inspect the modified values.
 - Ascending + First selects the first dataset of the prepared, sorted result; it does not select from the original source order.
 - Without enabled sorting, the prepared datasets keep their source order before output selection.

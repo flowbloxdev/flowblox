@@ -15,10 +15,10 @@ using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Models;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.FieldView;
+using FlowBlox.UICore.Views;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -30,6 +30,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private readonly IFlowBloxProjectComponentProvider _componentProvider;
         private readonly IFlowBloxMessageBoxService _messageBoxService;
+        private readonly IDialogService _dialogService;
         private readonly SynchronizationContext? _uiContext;
 
         private readonly Dictionary<FieldElement, FieldEntryViewModel> _rowsByField = new();
@@ -48,6 +49,7 @@ namespace FlowBlox.UICore.ViewModels
         public ObservableCollection<FieldEntryViewModel> Fields { get; } = new();
 
         public RelayCommand CopyCommand { get; }
+        public RelayCommand ViewFieldValueCommand { get; }
         public RelayCommand OpenFieldValueCommand { get; }
 
         public string FilterText
@@ -103,11 +105,13 @@ namespace FlowBlox.UICore.ViewModels
             _uiContext = SynchronizationContext.Current;
             _componentProvider = FlowBloxServiceLocator.Instance.GetService<IFlowBloxProjectComponentProvider>();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
+            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
             _showFlowBlock = ResolveFieldViewShowFlowBlock();
             _isSingleLineFieldValues = ResolveFieldViewSingleLineFieldValues();
 
             CopyCommand = new RelayCommand(CopySelection, () => _selectedRows.Count > 0);
-            OpenFieldValueCommand = new RelayCommand(OpenFieldValue, () => _selectedRows.Count == 1);
+            ViewFieldValueCommand = new RelayCommand(ViewFieldValue, () => SelectedField != null);
+            OpenFieldValueCommand = new RelayCommand(OpenFieldValue, () => SelectedField is { IsPassword: false });
 
             RebindAndRefresh();
         }
@@ -121,6 +125,7 @@ namespace FlowBlox.UICore.ViewModels
                 _selectedRows.AddRange(selectedRows.Where(x => x?.FieldElement != null));
 
             CopyCommand.Invalidate();
+            ViewFieldValueCommand.Invalidate();
             OpenFieldValueCommand.Invalidate();
         }
 
@@ -376,6 +381,7 @@ namespace FlowBlox.UICore.ViewModels
 
             OnPropertyChanged(nameof(HasFields));
             CopyCommand.Invalidate();
+            ViewFieldValueCommand.Invalidate();
             OpenFieldValueCommand.Invalidate();
         }
 
@@ -386,13 +392,9 @@ namespace FlowBlox.UICore.ViewModels
 
             try
             {
-                var builder = new StringBuilder();
-                foreach (var row in _selectedRows)
-                {
-                    builder.AppendLine(row.FieldElement?.StringValue ?? string.Empty);
-                }
-
-                Clipboard.SetText(builder.ToString());
+                var values = _selectedRows.Select(row => row.FieldElement)
+                    .Select(field => field.GetExternalValue(field.StringValue));
+                Clipboard.SetText(string.Join(Environment.NewLine, values));
             }
             catch (Exception ex)
             {
@@ -403,15 +405,25 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private void OpenFieldValue()
+        private FieldElement? SelectedField => _selectedRows.Count == 1 ? _selectedRows[0].FieldElement : null;
+
+        private void ViewFieldValue()
         {
-            var selectedRow = _selectedRows.Count == 1 ? _selectedRows[0] : null;
-            if (selectedRow?.FieldElement == null)
+            var field = SelectedField;
+            if (field == null)
                 return;
 
-            FlowBloxEditingHelper.OpenUsingEditor(
-                selectedRow.FieldElement.StringValue,
-                selectedRow.FieldElement.FullyQualifiedName);
+            var content = field.GetExternalValue(field.StringValue) ?? string.Empty;
+            _dialogService.ShowWPFDialog(new DisplayContentView(content, field.FullyQualifiedName));
+        }
+
+        private void OpenFieldValue()
+        {
+            var field = SelectedField;
+            if (field == null || field.IsPassword)
+                return;
+
+            FlowBloxEditingHelper.OpenUsingEditor(field.StringValue, field.FullyQualifiedName);
         }
 
         private int ResolveFieldViewMaxDisplayLength()

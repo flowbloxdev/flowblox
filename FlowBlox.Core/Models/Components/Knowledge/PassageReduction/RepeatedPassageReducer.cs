@@ -10,6 +10,8 @@ namespace FlowBlox.Core.Models.Components.Knowledge.PassageReduction;
 [Display(Name = "RepeatedPassageReducer_DisplayName", Description = "RepeatedPassageReducer_Description", ResourceType = typeof(FlowBloxTexts))]
 public sealed class RepeatedPassageReducer : RepeatedPassageReducerBase
 {
+    internal override bool AllowsOverlappingScores => true;
+
     [Range(0d, 1d)]
     [Display(Name = "RepeatedPassageReducer_MaximumRemovalScore", Description = "RepeatedPassageReducer_MaximumRemovalScore_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
     public double MaximumRemovalScore { get; set; } = 0.10;

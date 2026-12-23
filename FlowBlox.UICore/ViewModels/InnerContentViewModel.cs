@@ -26,12 +26,15 @@ namespace FlowBlox.UICore.ViewModels
         private string _selectedContentType = DefaultContentType;
         private bool _isReadOnly;
         private bool _enableFieldSelection;
+        private bool _showMarkdownPreview;
 
         public InnerContentViewModel()
         {
             _document.TextChanged += (_, _) =>
             {
                 OnPropertyChanged(nameof(ContentText));
+                if (ShowMarkdownPreview)
+                    OnPropertyChanged(nameof(MarkdownPreviewText));
                 OnPropertyChanged(nameof(IsPotentialBase64Content));
                 CommandManager.InvalidateRequerySuggested();
             };
@@ -98,8 +101,32 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         public bool CanEdit => !IsReadOnly;
-        public bool ShowFieldPlaceholderButton => EnableFieldSelection && CanEdit;
+        public bool ShowFieldPlaceholderButton => EnableFieldSelection && CanEdit && ShowTextEditor;
         public bool IsPotentialBase64Content => Base64CharactersRegex.IsMatch(ContentText);
+
+        public bool ShowMarkdownPreview
+        {
+            get => _showMarkdownPreview;
+            set
+            {
+                if (_showMarkdownPreview == value)
+                    return;
+
+                _showMarkdownPreview = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ShowTextEditor));
+                OnPropertyChanged(nameof(MarkdownPreviewText));
+                OnPropertyChanged(nameof(CanFormatDocument));
+                OnPropertyChanged(nameof(ShowFieldPlaceholderButton));
+            }
+        }
+
+        public bool ShowTextEditor => !ShowMarkdownPreview;
+
+        // MdXaml loads images while rendering. Keep their captions as links in the preview.
+        public string MarkdownPreviewText => ShowMarkdownPreview
+            ? ContentText.Replace("![", "!\u00A0[", StringComparison.Ordinal)
+            : string.Empty;
 
         public string SelectedContentType
         {
@@ -125,7 +152,7 @@ namespace FlowBlox.UICore.ViewModels
                 : HighlightingManager.Instance.GetDefinition(SelectedContentType);
 
         public IContentFormattingProvider? FormattingProvider { get; private set; }
-        public bool CanFormatDocument => FormattingProvider != null;
+        public bool CanFormatDocument => ShowTextEditor && FormattingProvider != null;
 
         public ICommand CopyCommand { get; }
         public ICommand ImportTextFromFileCommand { get; }

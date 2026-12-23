@@ -7,6 +7,8 @@ namespace FlowBlox.Core.Models.Components.Knowledge.PassageReduction;
 [PluralDisplayName(nameof(FlowBloxTexts.PassageReducer_DisplayName_Plural), typeof(FlowBloxTexts))]
 public abstract class PassageReducer : ManagedObject
 {
+    internal virtual bool AllowsOverlappingScores => false;
+
     /// <summary>
     /// Reduces the context using the supplied selection configuration and the current runtime.
     /// </summary>

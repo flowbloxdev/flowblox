@@ -482,7 +482,7 @@
 
 	<data name="BaseResultFlowBlock_Validation_RangeCriterionRequired" xml:space="preserve">
 
-		<value>For output behavior “Range”, at least one of start value, start index, or end index must be specified.</value>
+		<value>For output behavior “Range”, specify a start value, start index, end index, or length.</value>
 
 	</data>
 
@@ -490,6 +490,16 @@
 
 		<value>For output behavior “Range”, configure either a start value or index parameters, not both.</value>
 
+	</data>
+
+	<data name="BaseResultFlowBlock_Length" xml:space="preserve">
+		<value>Length</value>
+	</data>
+	<data name="BaseResultFlowBlock_Length_Tooltip" xml:space="preserve">
+		<value>Maximum number of records from the start index (0 if omitted). Returns the available records if fewer remain. Use either length or end index.</value>
+	</data>
+	<data name="BaseResultFlowBlock_Validation_RangeEndIndexAndLengthMutuallyExclusive" xml:space="preserve">
+		<value>For output behavior “Range”, use either length or end index.</value>
 	</data>
 
 	<data name="BaseResultFlowBlock_Validation_StartIndexMustPrecedeEndIndex" xml:space="preserve">
@@ -11033,7 +11043,7 @@ Local working - Project Space: {1}
   <data name="RepeatedPassageReducerBase_DisplayName_Plural" xml:space="preserve"><value>Repeated passage reducers</value></data>
   <data name="RepeatedPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Relevance threshold passage reducers</value></data>
   <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Removes repeated passages when the passage and up to three sampled source excerpts score below the configured relevance threshold. The total removal must fit the removal budget.</value></data>
-  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. The reducer checks repeated text in source bodies and keeps the configured source headers.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. Long excerpts use the model’s declared limit, then overlapping windows if needed. One relevant window keeps the passage.</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passage reducer</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optional managed object. When selection runs, it removes passages according to its own rules before the selector scores the remaining text.</value></data>
   <data name="ProjectSpaceVersionSource_LatestStableOrWorking" xml:space="preserve"><value>Latest stable or working version</value></data>
@@ -11044,7 +11054,7 @@ Local working - Project Space: {1}
   <data name="ContextContributionPassageReducer_DisplayName" xml:space="preserve"><value>Context contribution passage reducer</value></data>
   <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Context contribution passage reducers</value></data>
   <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Compares the same source excerpt with and without a repeated passage. Removes the passage only if it raises the relevance score at none of its occurrences.</value></data>
-  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. If either excerpt cannot be scored in any comparison, the passage stays in every source.</value></data>
+  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. The model’s declared limit can accommodate longer excerpts. If either side of a comparison cannot be scored as a whole, the passage stays in every source.</value></data>
 </root>
 
 

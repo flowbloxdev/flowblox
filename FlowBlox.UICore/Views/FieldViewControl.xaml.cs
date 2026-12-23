@@ -42,10 +42,8 @@ namespace FlowBlox.UICore.Views
             if (DataContext is not FieldViewModel vm)
                 return;
 
-            if (vm.OpenFieldValueCommand.CanExecute(null))
-            {
-                vm.OpenFieldValueCommand.Execute(null);
-            }
+            if (vm.ViewFieldValueCommand.CanExecute(null))
+                vm.ViewFieldValueCommand.Execute(null);
         }
 
         private void FieldListView_SelectionChanged(object sender, SelectionChangedEventArgs e)

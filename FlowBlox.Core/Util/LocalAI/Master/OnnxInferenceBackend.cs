@@ -12,7 +12,11 @@ internal sealed class OnnxInferenceBackend : IOnnxInferenceBackend
     internal OnnxInferenceBackend(BaseRuntime runtime) => _runtime = runtime;
 
     public Func<string, double?> CreatePassageScorer(IDisposable model, OnnxInferenceRequest request, CancellationToken token) =>
-        ((OnnxContextSelector)model).CreatePassageScorer(request.Prompt, request.Selection.ContextWindowTokens, token);
+        ((OnnxContextSelector)model).CreatePassageScorer(
+            request.Prompt,
+            request.Selection.ContextWindowTokens,
+            token,
+            request.AllowOverlappingPassageScores);
 
     public IDisposable CreateModel(OnnxInferenceRequest request, OnnxInferenceContext context)
     {

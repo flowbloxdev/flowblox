@@ -482,7 +482,7 @@
 
 	<data name="BaseResultFlowBlock_Validation_RangeCriterionRequired" xml:space="preserve">
 
-		<value>Beim Ausgabeverhalten „Bereich“ muss mindestens ein Start-Wert, Start-Index oder End-Index angegeben werden.</value>
+		<value>Beim Ausgabeverhalten „Bereich“ muss ein Startwert, Startindex, Endindex oder eine Länge angegeben werden.</value>
 
 	</data>
 
@@ -490,6 +490,16 @@
 
 		<value>Beim Ausgabeverhalten „Bereich“ darf entweder ein Start-Wert oder ein Indexbereich konfiguriert werden, nicht beides.</value>
 
+	</data>
+
+	<data name="BaseResultFlowBlock_Length" xml:space="preserve">
+		<value>Länge</value>
+	</data>
+	<data name="BaseResultFlowBlock_Length_Tooltip" xml:space="preserve">
+		<value>Maximale Anzahl von Datensätzen ab dem Startindex (ohne Angabe ab 0). Sind weniger vorhanden, werden alle verbleibenden ausgegeben. Verwenden Sie entweder Länge oder Endindex.</value>
+	</data>
+	<data name="BaseResultFlowBlock_Validation_RangeEndIndexAndLengthMutuallyExclusive" xml:space="preserve">
+		<value>Beim Ausgabeverhalten „Bereich“ ist entweder eine Länge oder ein Endindex zulässig.</value>
 	</data>
 
 	<data name="BaseResultFlowBlock_Validation_StartIndexMustPrecedeEndIndex" xml:space="preserve">
@@ -11034,7 +11044,7 @@ Lokales Working - Project Space: {1}
   <data name="RepeatedPassageReducerBase_DisplayName_Plural" xml:space="preserve"><value>Reduzierer für wiederholte Passagen</value></data>
   <data name="RepeatedPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer nach Relevanzschwelle</value></data>
   <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Entfernt wiederholte Passagen, wenn die Passage selbst und bis zu drei geprüfte Quellausschnitte unter der eingestellten Relevanzschwelle liegen. Die Gesamtkürzung muss ins Kürzungsbudget passen.</value></data>
-  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Der Reduzierer prüft wiederholten Text in den Quellen und behält die konfigurierten Kopfzeilen bei.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Lange Ausschnitte nutzen die im Modell angegebene Grenze und bei Bedarf überlappende Fenster. Ein relevantes Fenster genügt, um die Passage zu behalten.</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passagenreduzierer</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optionales verwaltetes Objekt. Bei der Auswahl entfernt es nach seinen eigenen Regeln Passagen, bevor der Selektor den verbleibenden Text bewertet.</value></data>
   <data name="ProjectSpaceVersionSource_LatestStableOrWorking" xml:space="preserve"><value>Neueste stabile oder in Arbeit befindliche Version</value></data>
@@ -11045,7 +11055,7 @@ Lokales Working - Project Space: {1}
   <data name="ContextContributionPassageReducer_DisplayName" xml:space="preserve"><value>Passagenreduzierer nach Kontextbeitrag</value></data>
   <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer nach Kontextbeitrag</value></data>
   <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Vergleicht denselben Quellausschnitt mit und ohne eine wiederholte Passage. Entfernt die Passage nur, wenn sie den Relevanzscore bei keinem Vorkommen erhöht.</value></data>
-  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Kann bei einem Vergleich einer der Ausschnitte nicht bewertet werden, bleibt die Passage in allen Quellen erhalten.</value></data>
+  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Längere Ausschnitte nutzen die im Modell angegebene Grenze. Passt eine Seite des Vergleichs nicht vollständig in ein Fenster, bleibt die Passage in allen Quellen erhalten.</value></data>
 </root>
 
 

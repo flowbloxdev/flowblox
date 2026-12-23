@@ -22,4 +22,5 @@ internal sealed class OnnxInferenceRequest
     public OnnxQuestionAnsweringOptions QuestionAnswering { get; set; } = new();
     public ContextSelectionOptions Selection { get; set; } = new();
     public bool ReduceContextOnClient { get; set; }
+    public bool AllowOverlappingPassageScores { get; set; }
 }

@@ -27,7 +27,7 @@ Target execution:
 
 Result windowing:
 - `BaseResultFlowBlock` supports output modes: `All`, `First`, `Last`, `Range`.
-- `Range` can be controlled with `StartIndex`, `EndIndex`, and `StartValue`.
+- `Range` supports `StartValue` or a zero-based `StartIndex` with an inclusive `EndIndex` or a maximum `Length`.
 - Output selection follows the preparation pipeline in `explaining_flow_logic`: indexes and StartValue refer to prepared values,
   including any enabled sorting, rather than raw source values.
 - Use these properties to inspect a specific result dataset instead of reading all results.

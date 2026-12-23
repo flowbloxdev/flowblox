@@ -1,4 +1,5 @@
 using FlowBlox.Core.Models.FlowBlocks.Json;
+using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
@@ -72,6 +73,24 @@ namespace FlowBloxTest.FlowBlocks.Json
             CollectionAssert.AreEqual(
                 new[] { "{\"name\":\"first\"}", "{\"name\":\"second\"}" },
                 GetResultValues(selector));
+        }
+
+        [TestMethod]
+        [DataRow(0, 12, "first,second,third")]
+        [DataRow(1, 1, "second")]
+        public void Execute_RangeLengthLimitsArrayItemsAndAcceptsShortResults(
+            int startIndex,
+            int length,
+            string expected)
+        {
+            var selector = CreateSelector("""["first","second","third"]""", "$[*]");
+            selector.StartIndex = startIndex;
+            selector.Length = length;
+            using var runtime = new FlowBloxUnitTestRuntime(_project);
+
+            Assert.AreEqual(OutputBehavior.Range, selector.OutputBehavior);
+            Assert.IsTrue(selector.Execute(runtime, null));
+            CollectionAssert.AreEqual(expected.Split(','), GetResultValues(selector));
         }
 
         [TestMethod]
