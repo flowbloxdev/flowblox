@@ -1,5 +1,5 @@
-using FlowBlox.Core.Models.Components.Knowledge;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
+using FlowBlox.Core.Util.Knowledge.Retrieval;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 

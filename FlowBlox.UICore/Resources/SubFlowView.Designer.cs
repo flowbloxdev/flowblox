@@ -70,6 +70,479 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Action ähnelt.
+        /// </summary>
+        public static string CheckInAction
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Link existing Project Space project ähnelt.
+        /// </summary>
+        public static string CheckInActionLinkExisting
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInActionLinkExisting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Save to Project Space ähnelt.
+        /// </summary>
+        public static string CheckInActionSave
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInActionSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Save to Project Space and link ähnelt.
+        /// </summary>
+        public static string CheckInActionSaveAndLink
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInActionSaveAndLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Save locally ähnelt.
+        /// </summary>
+        public static string CheckInActionSaveLocal
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInActionSaveLocal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Do not save ähnelt.
+        /// </summary>
+        public static string CheckInActionSkip
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInActionSkip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Check in ähnelt.
+        /// </summary>
+        public static string CheckInApply
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set action for all editable flows ähnelt.
+        /// </summary>
+        public static string CheckInBulk
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInBulk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Current flow ähnelt.
+        /// </summary>
+        public static string CheckInCurrent
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInCurrent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die A selected dependency cycle has no safe save order. Skip the flows in that cycle or resolve the dependency. ähnelt.
+        /// </summary>
+        public static string CheckInCycle
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInCycle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Publish selected working copies, starting with their dependencies. The current flow is saved last. New projects are private. Local copies are kept. ähnelt.
+        /// </summary>
+        public static string CheckInDescription
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project description ähnelt.
+        /// </summary>
+        public static string CheckInDescriptionColumn
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInDescriptionColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Enter a project name and a description before checking in a new project. ähnelt.
+        /// </summary>
+        public static string CheckInDescriptionRequired
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInDescriptionRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Details ähnelt.
+        /// </summary>
+        public static string CheckInDetails
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die More than one selected working copy belongs to {0}. Select a single copy. ähnelt.
+        /// </summary>
+        public static string CheckInDuplicateWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInDuplicateWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space could not save the working copy. ähnelt.
+        /// </summary>
+        public static string CheckInFailed
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The saved working copy changed after this list was loaded. Reopen this dialog to review it. ähnelt.
+        /// </summary>
+        public static string CheckInFileChanged
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInFileChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selected working copies have been checked in. ähnelt.
+        /// </summary>
+        public static string CheckInFinished
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInFinished", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The tree is incomplete because the project or depth limit was reached. Increase the subflow limits to check in this tree. ähnelt.
+        /// </summary>
+        public static string CheckInIncomplete
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInIncomplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Linked to the existing Project Space project. ähnelt.
+        /// </summary>
+        public static string CheckInLinked
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Linking… ähnelt.
+        /// </summary>
+        public static string CheckInLinking
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLinking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Linking {0} requires editable callers on the same Project Space endpoint. Choose Save to Project Space to publish the subflow by itself. ähnelt.
+        /// </summary>
+        public static string CheckInLinkNeedsCaller
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLinkNeedsCaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Link pending ähnelt.
+        /// </summary>
+        public static string CheckInLinkPending
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLinkPending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Linking stopped. Reopen this dialog and select the link action to continue. ähnelt.
+        /// </summary>
+        public static string CheckInLinkRetry
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLinkRetry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Loading project dependencies… ähnelt.
+        /// </summary>
+        public static string CheckInLoading
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local only ähnelt.
+        /// </summary>
+        public static string CheckInLocal
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInLocal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Sign in as the project owner to check in this working copy. ähnelt.
+        /// </summary>
+        public static string CheckInNoAccess
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInNoAccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die No local changes ähnelt.
+        /// </summary>
+        public static string CheckInNoLocalChanges
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInNoLocalChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die No unique local working copy available. ähnelt.
+        /// </summary>
+        public static string CheckInNoWorkingCopy
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInNoWorkingCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pending ähnelt.
+        /// </summary>
+        public static string CheckInPending
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInPending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Saving {0}… ähnelt.
+        /// </summary>
+        public static string CheckInProgress
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project ähnelt.
+        /// </summary>
+        public static string CheckInProject
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInProject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space ähnelt.
+        /// </summary>
+        public static string CheckInRemote
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInRemote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Saved to Project Space ähnelt.
+        /// </summary>
+        public static string CheckInSaved
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Saved locally ähnelt.
+        /// </summary>
+        public static string CheckInSavedLocally
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInSavedLocally", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Source ähnelt.
+        /// </summary>
+        public static string CheckInScope
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInScope", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stable version ähnelt.
+        /// </summary>
+        public static string CheckInStable
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInStable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stable version ähnelt.
+        /// </summary>
+        public static string CheckInStableScope
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInStableScope", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stopped at {0}. Projects already saved are available in Project Space. ähnelt.
+        /// </summary>
+        public static string CheckInStopped
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInStopped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Check in flows ähnelt.
+        /// </summary>
+        public static string CheckInTitle
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Working copy ähnelt.
+        /// </summary>
+        public static string CheckInWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Saving… ähnelt.
+        /// </summary>
+        public static string CheckInWorkingNow
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckInWorkingNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Check sync status ähnelt.
+        /// </summary>
+        public static string CheckSyncStatus
+        {
+            get
+            {
+                return ResourceManager.GetString("CheckSyncStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Double-click to read the full description. ähnelt.
         /// </summary>
         public static string Description
@@ -224,6 +697,28 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space ähnelt.
+        /// </summary>
+        public static string ProjectSpaceMenu
+        {
+            get
+            {
+                return ResourceManager.GetString("ProjectSpaceMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pull working version… ähnelt.
+        /// </summary>
+        public static string ProjectSpacePull
+        {
+            get
+            {
+                return ResourceManager.GetString("ProjectSpacePull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Reload subflow diagram ähnelt.
         /// </summary>
         public static string Reload
@@ -268,6 +763,28 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Not applicable ähnelt.
+        /// </summary>
+        public static string SyncNotApplicable
+        {
+            get
+            {
+                return ResourceManager.GetString("SyncNotApplicable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Sync status ähnelt.
+        /// </summary>
+        public static string SyncStatus
+        {
+            get
+            {
+                return ResourceManager.GetString("SyncStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Flow hierarchy ähnelt.
         /// </summary>
         public static string Title
@@ -286,6 +803,292 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("Unavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set all editable subflows ähnelt.
+        /// </summary>
+        public static string VersionOverridesApplyToAll
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesApplyToAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} calls ähnelt.
+        /// </summary>
+        public static string VersionOverridesCallCount
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesCallCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Called by ähnelt.
+        /// </summary>
+        public static string VersionOverridesCalledBy
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesCalledBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Close ähnelt.
+        /// </summary>
+        public static string VersionOverridesClose
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use flow settings ähnelt.
+        /// </summary>
+        public static string VersionOverridesConfigured
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesConfigured", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die As configured ({0}) ähnelt.
+        /// </summary>
+        public static string VersionOverridesConfiguredChoice
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesConfiguredChoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Configured version source ähnelt.
+        /// </summary>
+        public static string VersionOverridesConfiguredVersion
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesConfiguredVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Creator ähnelt.
+        /// </summary>
+        public static string VersionOverridesCreator
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesCreator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Review local and Project Space dependencies. Save the project locally to keep your version overrides. ähnelt.
+        /// </summary>
+        public static string VersionOverridesDescription
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Flow block ähnelt.
+        /// </summary>
+        public static string VersionOverridesFlowBlock
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesFlowBlock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local file ähnelt.
+        /// </summary>
+        public static string VersionOverridesLocalFile
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesLocalFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die An owned local working copy is required. ähnelt.
+        /// </summary>
+        public static string VersionOverridesLocalUnavailable
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesLocalUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local working copy ähnelt.
+        /// </summary>
+        public static string VersionOverridesLocalWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesLocalWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Manual version {0} ähnelt.
+        /// </summary>
+        public static string VersionOverridesManual
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Only the Project Space project owner can set an override. ähnelt.
+        /// </summary>
+        public static string VersionOverridesNotOwned
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesNotOwned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Version ähnelt.
+        /// </summary>
+        public static string VersionOverridesNumber
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} local overrides are outside the current tree. ähnelt.
+        /// </summary>
+        public static string VersionOverridesOutsideTree
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesOutsideTree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Prefer local working copy ähnelt.
+        /// </summary>
+        public static string VersionOverridesPreferLocalWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesPreferLocalWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space working version ähnelt.
+        /// </summary>
+        public static string VersionOverridesRemoteWorking
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesRemoteWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Reset all to default ähnelt.
+        /// </summary>
+        public static string VersionOverridesResetAll
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesResetAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Finish the current run to switch subflow versions. ähnelt.
+        /// </summary>
+        public static string VersionOverridesRunning
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local override ähnelt.
+        /// </summary>
+        public static string VersionOverridesSessionVersion
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesSessionVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Default value: {0} ähnelt.
+        /// </summary>
+        public static string VersionOverridesStatusDefault
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesStatusDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Overridden - default value: {0} ähnelt.
+        /// </summary>
+        public static string VersionOverridesStatusOverridden
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesStatusOverridden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Manage subflow versions ähnelt.
+        /// </summary>
+        public static string VersionOverridesTitle
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Unavailable ähnelt.
+        /// </summary>
+        public static string VersionOverridesUnknown
+        {
+            get
+            {
+                return ResourceManager.GetString("VersionOverridesUnknown", resourceCulture);
             }
         }
     }

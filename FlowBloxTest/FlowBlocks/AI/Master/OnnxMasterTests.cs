@@ -27,7 +27,7 @@ public sealed class OnnxMasterTests
     [TestInitialize]
     public void Initialize()
     {
-        _directory = Path.Combine(Path.GetTempPath(), "FlowBlox-OnnxMaster-" + Guid.NewGuid().ToString("N"));
+        _directory = Path.Combine(AppContext.BaseDirectory, "FlowBlox-OnnxMaster-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_directory);
         _previousProject = FlowBloxProjectManager.Instance.ActiveProject;
         var options = FlowBloxOptions.GetOptionInstance();
@@ -49,6 +49,31 @@ public sealed class OnnxMasterTests
         options.GetOption(OptionsConstants.AIOnnxProvider).PersistentValue = _previousProvider;
         FlowBloxProjectManager.Instance.ActiveProject = _previousProject;
         Directory.Delete(_directory, recursive: true);
+    }
+
+    [TestMethod]
+    public void ContextSelection_RunsTheLinkedReducerInTheChildRuntimeAndReusesTheMasterModel()
+    {
+        var root = Runtime();
+        var backend = new SyntheticOnnxBackend();
+        var connection = OnnxInferenceClient.GetConnection(root, backend);
+        var child = Runtime();
+        OnnxInferenceClient.Attach(child, connection.Endpoint, connection.AccessToken);
+        var reducer = new SyntheticPassageReducer();
+        var request = Request("context-model", "question");
+        request.ModelKind = OnnxModelKind.ContextSelection;
+        request.Operation = OnnxOperation.SelectContext;
+        request.Text = "Evidence repeated text";
+
+        var result = OnnxInferenceClient.Invoke(child, request, reducer).Selection!;
+
+        Assert.AreSame(child, reducer.ObservedRuntime);
+        CollectionAssert.AreEqual(new double?[] { 0.75, null }, reducer.ObservedScores);
+        CollectionAssert.AreEqual(new[] { "excerpt", "unscorable" }, backend.ScoredPassages);
+        Assert.AreEqual("Evidence", result.Text);
+        Assert.AreEqual(1, result.RepeatedPassageEvaluationCount);
+        Assert.HasCount(1, backend.Models);
+        Assert.AreEqual(1, backend.ExecuteCount);
     }
 
     [TestMethod]

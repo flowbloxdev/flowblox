@@ -32,6 +32,7 @@ namespace FlowBlox.Core.Runner
         private static async Task<FlowBloxProject> OpenProjectFromProjectSpaceAsync(
             string projectGuid,
             int? projectVersion,
+            string endpoint,
             bool cacheOnly,
             CancellationToken cancellationToken = default)
         {
@@ -43,9 +44,9 @@ namespace FlowBlox.Core.Runner
             }
 
             // Build Web API client and token
-            var baseUrl = FlowBloxOptions.GetOptionInstance()
-                .OptionCollection[OptionsConstants.ApiProjectServiceBaseUrl]
-                .Value;
+            var baseUrl = string.IsNullOrWhiteSpace(endpoint)
+                ? FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl).Value
+                : endpoint;
 
             var webApi = new FlowBloxWebApiService(baseUrl);
             var token = FlowBloxAccountManager.Instance.GetUserToken(baseUrl);
@@ -60,9 +61,9 @@ namespace FlowBlox.Core.Runner
                 .ConfigureAwait(false);
         }
 
-        private static FlowBloxProject OpenProjectFromProjectSpace(string projectGuid, int? projectVersion, bool cacheOnly)
+        private static FlowBloxProject OpenProjectFromProjectSpace(string projectGuid, int? projectVersion, string endpoint, bool cacheOnly)
         {
-            return OpenProjectFromProjectSpaceAsync(projectGuid, projectVersion, cacheOnly)
+            return OpenProjectFromProjectSpaceAsync(projectGuid, projectVersion, endpoint, cacheOnly)
                 .GetAwaiter()
                 .GetResult();
         }
@@ -111,7 +112,8 @@ namespace FlowBlox.Core.Runner
                     else
                         Report($"Loading project from ProjectSpaceGuid '{request.ProjectSpaceGuid}'...");
 
-                    project = OpenProjectFromProjectSpace(request.ProjectSpaceGuid, request.ProjectSpaceVersion, request.ProjectSpaceCacheOnly);
+                    project = OpenProjectFromProjectSpace(request.ProjectSpaceGuid, request.ProjectSpaceVersion,
+                        request.ProjectSpaceEndpoint, request.ProjectSpaceCacheOnly);
                 }
                 else
                 {
@@ -121,6 +123,9 @@ namespace FlowBlox.Core.Runner
 
                 if (project == null)
                     throw new InvalidOperationException("Project could not be loaded.");
+
+                if (request.ProjectSpaceDependencyOverrides != null)
+                    project.ProjectSpaceDependencyOverrides = request.ProjectSpaceDependencyOverrides;
 
                 // Ensure options are initialized, then apply overrides.
                 var flowBloxOptions = FlowBloxOptions.GetOptionInstance();

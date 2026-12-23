@@ -1,6 +1,7 @@
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.Runtime;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
+using FlowBlox.Core.Util.Knowledge.Embeddings;
 
 namespace FlowBlox.Core.Util.LocalAI.Master;
 
@@ -9,6 +10,9 @@ internal sealed class OnnxInferenceBackend : IOnnxInferenceBackend
     private readonly BaseRuntime _runtime;
 
     internal OnnxInferenceBackend(BaseRuntime runtime) => _runtime = runtime;
+
+    public Func<string, double?> CreatePassageScorer(IDisposable model, OnnxInferenceRequest request, CancellationToken token) =>
+        ((OnnxContextSelector)model).CreatePassageScorer(request.Prompt, request.Selection.ContextWindowTokens, token);
 
     public IDisposable CreateModel(OnnxInferenceRequest request, OnnxInferenceContext context)
     {

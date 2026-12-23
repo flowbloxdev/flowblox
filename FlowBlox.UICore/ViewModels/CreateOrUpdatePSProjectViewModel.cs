@@ -6,6 +6,7 @@ using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.FlowBlocks;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util;
+using FlowBlox.Core.Util.Projects;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.Utilities;
@@ -487,7 +488,6 @@ namespace FlowBlox.UICore.ViewModels
             UpdatedAtText = string.Empty;
         }
 
-        private long? _pendingCreateRevision;
 
         private async Task ExecuteSaveAsync()
         {
@@ -519,42 +519,23 @@ namespace FlowBlox.UICore.ViewModels
                 IsBusy = true;
                 await WarnIfExternalProjectReferencesExistAsync();
 
-                long? expectedRevision = SelectedTabIndex == 0 ? _pendingCreateRevision : _project.State.BaselineRevision;
-                if (string.IsNullOrWhiteSpace(ProjectGuid))
-                {
-                    var create = await _flowBloxWebApiService.Value.CreateProjectAsync(UserToken, new FbProjectCreateRequest
-                    {
-                        Name = ProjectName,
-                        Description = ProjectDescription,
-                        Classification = Classification,
-                        Visibility = Visibility
-                    });
-                    if (create?.Success != true || string.IsNullOrWhiteSpace(create.ProjectGuid))
-                    {
-                        await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(create?.ErrorMessage));
-                        return;
-                    }
-                    ProjectGuid = create.ProjectGuid;
-                    _pendingCreateRevision = create.Revision;
-                    expectedRevision = create.Revision;
-                }
-
-                // Upload content ZIP
                 _prepareProjectForSave?.Invoke(_project);
                 FlowBloxWebApiService.ApiResponse saveContent;
-                var generateNewProjectGuid = SelectedTabIndex == 0
-                    && _hasPersistedProjectOrigin
-                    && !_newProjectIdentityCreated;
+                var create = SelectedTabIndex == 0;
+                var generateNewProjectGuid = create && _hasPersistedProjectOrigin && !_newProjectIdentityCreated;
+                var save = new ProjectSpaceSaveService(_flowBloxWebApiService.Value, UserToken);
                 try
                 {
-                    saveContent = await _project.SaveToProjectSpaceAsync(
-                        ProjectGuid,
-                        UserToken,
-                        _flowBloxWebApiService.Value,
-                        generateNewProjectGuid,
-                        new FbProjectChangeRequest
+                    saveContent = create
+                        ? await save.CreateAsync(_project, new FbProjectCreateRequest
                         {
-                            ExpectedRevision = expectedRevision,
+                            Name = ProjectName,
+                            Description = ProjectDescription,
+                            Classification = Classification,
+                            Visibility = Visibility
+                        }, generateNewProjectGuid)
+                        : await save.UpdateAsync(_project, ProjectGuid, new FbProjectChangeRequest
+                        {
                             Name = ProjectName,
                             Description = ProjectDescription,
                             Classification = Classification,
@@ -586,7 +567,7 @@ namespace FlowBlox.UICore.ViewModels
                     return;
                 }
 
-                _pendingCreateRevision = saveContent.Revision;
+                ProjectGuid = _project.ProjectSpaceGuid;
                 if (!string.IsNullOrWhiteSpace(saveContent.LocalSaveError))
                     await ShowErrorAsync(FlowBlox.UICore.Utilities.ProjectStatePresentation.Text("LocalSaveFailed") + " " + saveContent.LocalSaveError);
 

@@ -10,7 +10,7 @@ using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.AvaloniaDesktop.Services.Updates;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.DependencyInjection;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Project;

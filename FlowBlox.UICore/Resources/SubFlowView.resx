@@ -24,4 +24,77 @@
   <data name="ProjectSpace" xml:space="preserve"><value>Project Space</value></data>
   <data name="LocalProject" xml:space="preserve"><value>Local project</value></data>
   <data name="Subflow" xml:space="preserve"><value>Subflow</value></data>
+  <data name="VersionOverridesTitle" xml:space="preserve"><value>Manage subflow versions</value></data>
+  <data name="VersionOverridesDescription" xml:space="preserve"><value>Review local and Project Space dependencies. Save the project locally to keep your version overrides.</value></data>
+  <data name="VersionOverridesApplyToAll" xml:space="preserve"><value>Set all editable subflows</value></data>
+  <data name="VersionOverridesConfigured" xml:space="preserve"><value>Use flow settings</value></data>
+  <data name="VersionOverridesLocalWorking" xml:space="preserve"><value>Local working copy</value></data>
+  <data name="VersionOverridesRemoteWorking" xml:space="preserve"><value>Project Space working version</value></data>
+  <data name="VersionOverridesPreferLocalWorking" xml:space="preserve"><value>Prefer local working copy</value></data>
+  <data name="VersionOverridesConfiguredChoice" xml:space="preserve"><value>As configured ({0})</value></data>
+  <data name="VersionOverridesStatusDefault" xml:space="preserve"><value>Default value: {0}</value></data>
+  <data name="VersionOverridesStatusOverridden" xml:space="preserve"><value>Overridden - default value: {0}</value></data>
+  <data name="VersionOverridesNotOwned" xml:space="preserve"><value>Only the Project Space project owner can set an override.</value></data>
+  <data name="VersionOverridesCallCount" xml:space="preserve"><value>{0} calls</value></data>
+  <data name="VersionOverridesOutsideTree" xml:space="preserve"><value>{0} local overrides are outside the current tree.</value></data>
+  <data name="VersionOverridesCreator" xml:space="preserve"><value>Creator</value></data>
+  <data name="VersionOverridesCalledBy" xml:space="preserve"><value>Called by</value></data>
+  <data name="VersionOverridesFlowBlock" xml:space="preserve"><value>Flow block</value></data>
+  <data name="VersionOverridesConfiguredVersion" xml:space="preserve"><value>Configured version source</value></data>
+  <data name="VersionOverridesSessionVersion" xml:space="preserve"><value>Local override</value></data>
+  <data name="VersionOverridesLocalUnavailable" xml:space="preserve"><value>An owned local working copy is required.</value></data>
+  <data name="VersionOverridesRunning" xml:space="preserve"><value>Finish the current run to switch subflow versions.</value></data>
+  <data name="VersionOverridesUnknown" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="VersionOverridesManual" xml:space="preserve"><value>Manual version {0}</value></data>
+  <data name="VersionOverridesLocalFile" xml:space="preserve"><value>Local file</value></data>
+  <data name="VersionOverridesNumber" xml:space="preserve"><value>Version</value></data>
+  <data name="VersionOverridesClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ProjectSpaceMenu" xml:space="preserve"><value>Project Space</value></data>
+  <data name="CheckInTitle" xml:space="preserve"><value>Check in flows</value></data>
+  <data name="CheckInDescription" xml:space="preserve"><value>Publish selected working copies, starting with their dependencies. The current flow is saved last. New projects are private. Local copies are kept.</value></data>
+  <data name="CheckInApply" xml:space="preserve"><value>Check in</value></data>
+  <data name="CheckInBulk" xml:space="preserve"><value>Set action for all editable flows</value></data>
+  <data name="CheckInProject" xml:space="preserve"><value>Project</value></data>
+  <data name="CheckInScope" xml:space="preserve"><value>Source</value></data>
+  <data name="CheckInAction" xml:space="preserve"><value>Action</value></data>
+  <data name="CheckInDescriptionColumn" xml:space="preserve"><value>Project description</value></data>
+  <data name="CheckInDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="CheckInCurrent" xml:space="preserve"><value>Current flow</value></data>
+  <data name="CheckInLocal" xml:space="preserve"><value>Local only</value></data>
+  <data name="CheckInWorking" xml:space="preserve"><value>Working copy</value></data>
+  <data name="CheckInStable" xml:space="preserve"><value>Stable version</value></data>
+  <data name="CheckInNoWorkingCopy" xml:space="preserve"><value>No unique local working copy available.</value></data>
+  <data name="CheckInNoAccess" xml:space="preserve"><value>Sign in as the project owner to check in this working copy.</value></data>
+  <data name="CheckInActionSkip" xml:space="preserve"><value>Do not save</value></data>
+  <data name="CheckInActionSave" xml:space="preserve"><value>Save to Project Space</value></data>
+  <data name="CheckInActionSaveAndLink" xml:space="preserve"><value>Save to Project Space and link</value></data>
+  <data name="CheckInActionLinkExisting" xml:space="preserve"><value>Link existing Project Space project</value></data>
+  <data name="CheckInLinkPending" xml:space="preserve"><value>Link pending</value></data>
+  <data name="CheckInLinking" xml:space="preserve"><value>Linking…</value></data>
+  <data name="CheckInLinkRetry" xml:space="preserve"><value>Linking stopped. Reopen this dialog and select the link action to continue.</value></data>
+  <data name="CheckInLinked" xml:space="preserve"><value>Linked to the existing Project Space project.</value></data>
+  <data name="CheckInLoading" xml:space="preserve"><value>Loading project dependencies…</value></data>
+  <data name="CheckInIncomplete" xml:space="preserve"><value>The tree is incomplete because the project or depth limit was reached. Increase the subflow limits to check in this tree.</value></data>
+  <data name="CheckInCycle" xml:space="preserve"><value>A selected dependency cycle has no safe save order. Skip the flows in that cycle or resolve the dependency.</value></data>
+  <data name="CheckInLinkNeedsCaller" xml:space="preserve"><value>Linking {0} requires editable callers on the same Project Space endpoint. Choose Save to Project Space to publish the subflow by itself.</value></data>
+  <data name="CheckInProgress" xml:space="preserve"><value>Saving {0}…</value></data>
+  <data name="CheckInStopped" xml:space="preserve"><value>Stopped at {0}. Projects already saved are available in Project Space.</value></data>
+  <data name="CheckInFinished" xml:space="preserve"><value>Selected working copies have been checked in.</value></data>
+  <data name="CheckInFileChanged" xml:space="preserve"><value>The saved working copy changed after this list was loaded. Reopen this dialog to review it.</value></data>
+  <data name="CheckInDescriptionRequired" xml:space="preserve"><value>Enter a project name and a description before checking in a new project.</value></data>
+  <data name="CheckInWorkingNow" xml:space="preserve"><value>Saving…</value></data>
+  <data name="CheckInSaved" xml:space="preserve"><value>Saved to Project Space</value></data>
+  <data name="CheckInNoLocalChanges" xml:space="preserve"><value>No local changes</value></data>
+  <data name="CheckInFailed" xml:space="preserve"><value>Project Space could not save the working copy.</value></data>
+  <data name="CheckSyncStatus" xml:space="preserve"><value>Check sync status</value></data>
+  <data name="SyncStatus" xml:space="preserve"><value>Sync status</value></data>
+  <data name="VersionOverridesResetAll" xml:space="preserve"><value>Reset all to default</value></data>
+  <data name="CheckInDuplicateWorking" xml:space="preserve"><value>More than one selected working copy belongs to {0}. Select a single copy.</value></data>
+  <data name="ProjectSpacePull" xml:space="preserve"><value>Pull working version…</value></data>
+  <data name="CheckInActionSaveLocal" xml:space="preserve"><value>Save locally</value></data>
+  <data name="CheckInPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="CheckInSavedLocally" xml:space="preserve"><value>Saved locally</value></data>
+  <data name="CheckInStableScope" xml:space="preserve"><value>Stable version</value></data>
+  <data name="CheckInRemote" xml:space="preserve"><value>Project Space</value></data>
+  <data name="SyncNotApplicable" xml:space="preserve"><value>Not applicable</value></data>
 </root>

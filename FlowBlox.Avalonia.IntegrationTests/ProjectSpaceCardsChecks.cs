@@ -7,8 +7,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using FlowBlox.AvaloniaDesktop.Interop.Wpf;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.UICore.ViewModels;
+using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.PSProjects;
 using FlowBlox.UICore.Views;
 
@@ -27,6 +29,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             Description = "Find duplicate files recursively, verify their binary content and prepare a deletion script for manual review.",
             DownloadCount = (41 - index) * 10_000,
             UpdatedAt = new DateTime(2026, 11, 10, 12, 30, 0),
+            Visibility = FbProjectVisibility.Public,
             Versions = [new FbProjectVersionResult { VersionNumber = index, Comment = "Published project" }]
         }).Reverse().ToList();
         check(model.SearchResults[0].DownloadCount == 400_000, "Project cards rank the full result by downloads");
@@ -44,6 +47,18 @@ internal sealed partial class WorkspaceIntegrationChecks
                     "Project cards update the selected project and clear the previous version selection");
                 check(model.ProjectVersions.Single().VersionNumber == 2 && model.OpenProjectCommand.CanExecute(null),
                     "Project cards retain version details and the open-project action");
+                check(model.ShowOpenVersionChoices && model.OpeningVersion?.VersionNumber == 2
+                    && model.OpenVersionChoices.Count == 3,
+                    "Public-project browsing offers the checked version selector with the latest stable default");
+                var versionSelector = (SelectionDropDownControl)dialog.FindName("OpenVersionSelector");
+                model.IsMine = true;
+                dialog.UpdateLayout();
+                check(versionSelector.IsVisible && Equals(versionSelector.SelectedValue, ProjectSpaceVersionSource.Working)
+                    && model.OpeningVersion == null,
+                    "My Projects shows the Project Space working version as its default");
+                versionSelector.SetCurrentValue(SelectionDropDownControl.SelectedValueProperty, model.ProjectVersions.Single());
+                check(model.OpeningVersion?.VersionNumber == 2, "A numbered stable can still be selected in My Projects");
+                model.IsMine = false;
                 CheckProjectDeletionAvailability(dialog, model, check);
 
                 var scroll = FindFieldSelectionVisual<ScrollViewer>(cards);
@@ -67,10 +82,14 @@ internal sealed partial class WorkspaceIntegrationChecks
                 cards.SelectedIndex = 0;
                 dialog.UpdateLayout();
                 CaptureProjectCards(dialog, Path.Combine(directory, "project-space-cards.png"));
-                cards.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(dialog), Environment.TickCount, Key.Enter)
+                versionSelector.SetCurrentValue(SelectionDropDownControl.SelectedValueProperty, ProjectSpaceVersionSource.Working);
+                var selectedCard = (ListBoxItem)cards.ItemContainerGenerator.ContainerFromIndex(0);
+                cards.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
                 {
-                    RoutedEvent = Keyboard.KeyDownEvent
+                    RoutedEvent = Control.MouseDoubleClickEvent,
+                    Source = selectedCard
                 });
+                check(!dialog.IsVisible, "Double-clicking a project card closes the picker with the current version");
             }
             catch (Exception exception)
             {
@@ -82,7 +101,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         if (failure != null)
             throw failure;
         var selection = dialog.Tag as PSProjectSelection;
-        check(selection?.Project == model.SearchResults[0], "Enter opens the selected project card through the existing selection contract");
+        check(selection?.Project == model.SearchResults[0] && selection.Version == null,
+            "Double-click opens the selected public project using the chosen working version");
     }
 
     private static void CheckProjectDeletionAvailability(

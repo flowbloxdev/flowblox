@@ -6,6 +6,7 @@ using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.Resources;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
@@ -105,7 +106,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
                     return;
                 }
 
-                var rootToken = JToken.Parse(jsonText);
+                JToken rootToken;
+                try
+                {
+                    rootToken = JToken.Parse(jsonText);
+                }
+                catch (JsonReaderException exception)
+                {
+                    CreateNotification(runtime, JPathSelectorNotifications.JsonContentInvalid, exception);
+                    GenerateResult(runtime);
+                    return;
+                }
+
                 var rowPath = this.Resolve(owner => owner.RowPath).Trim();
                 if (!string.IsNullOrWhiteSpace(rowPath))
                 {
@@ -167,7 +179,11 @@ namespace FlowBlox.Core.Models.FlowBlocks.Json
 
             [FlowBloxNotification(NotificationType = NotificationType.Warning)]
             [Display(Name = "JSON path returned no matches")]
-            ReturnedNoMatches
+            ReturnedNoMatches,
+
+            [FlowBloxNotification(NotificationType = NotificationType.Warning)]
+            [Display(Name = "JSON content is invalid")]
+            JsonContentInvalid
         }
     }
 }

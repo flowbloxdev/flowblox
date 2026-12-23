@@ -20,6 +20,7 @@ namespace FlowBloxTest.AIAssistant
         private const string ProjectDescription = "Inspects a database schema for the current assistant session.";
         private string _previousLocalAppDataDirectory = null!;
         private string _localAppDataDirectory = null!;
+        private string _previousInputDirectory = null!;
         private string _previousApprovals = null!;
 
         [TestInitialize]
@@ -29,6 +30,9 @@ namespace FlowBloxTest.AIAssistant
             _previousLocalAppDataDirectory = option.Value;
             _localAppDataDirectory = Path.Combine(Path.GetTempPath(), "FlowBloxSkillTests", Guid.NewGuid().ToString("N"));
             option.Value = _localAppDataDirectory;
+            var inputDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsInputDir);
+            _previousInputDirectory = inputDirectory.PersistentValue;
+            inputDirectory.PersistentValue = Path.Combine(_localAppDataDirectory, "input");
             var approvals = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIApprovedSkillProjects);
             _previousApprovals = approvals.PersistentValue;
             approvals.PersistentValue = string.Empty;
@@ -62,6 +66,7 @@ namespace FlowBloxTest.AIAssistant
                 }
             }
             FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsLocalAppDataDir).Value = _previousLocalAppDataDirectory;
+            FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsInputDir).PersistentValue = _previousInputDirectory;
             if (Directory.Exists(_localAppDataDirectory))
                 Directory.Delete(_localAppDataDirectory, recursive: true);
         }
@@ -94,7 +99,7 @@ namespace FlowBloxTest.AIAssistant
             Assert.IsTrue(created.Ok, created.Error);
             Assert.IsTrue(editing.Ok, editing.Error);
             Assert.IsTrue(flowBlock.Ok, flowBlock.Error);
-            var activeProject = await Execute(api, "GetSkillProject", new JObject
+            var activeProject = await Execute(api, "GetExternalProject", new JObject
             {
                 ["skillProjectName"] = _skillProjectName,
                 ["mode"] = "session"
@@ -122,7 +127,7 @@ namespace FlowBloxTest.AIAssistant
                 string.Equals(x!.Value<string>("skillProjectName"), _skillProjectName, StringComparison.Ordinal));
             Assert.IsFalse(string.IsNullOrWhiteSpace(discoveredProject!.Value<string>("description")));
             Assert.IsTrue(File.Exists(discoveredProject.Value<string>("projectFile")));
-            var singleProject = await Execute(api, "GetSkillProject", new JObject
+            var singleProject = await Execute(api, "GetExternalProject", new JObject
             {
                 ["skillProjectName"] = _skillProjectName,
                 ["mode"] = "session"
@@ -138,7 +143,7 @@ namespace FlowBloxTest.AIAssistant
             var projectsFromAnotherSession = await Execute(api, "GetSkillProjects", new JObject());
             Assert.IsFalse(projectsFromAnotherSession.Result["skillProjects"]!.Any(x =>
                 string.Equals(x!.Value<string>("skillProjectName"), _skillProjectName, StringComparison.Ordinal)));
-            var singleFromAnotherSession = await Execute(api, "GetSkillProject", new JObject
+            var singleFromAnotherSession = await Execute(api, "GetExternalProject", new JObject
             {
                 ["skillProjectName"] = _skillProjectName,
                 ["mode"] = "session"
@@ -222,10 +227,10 @@ namespace FlowBloxTest.AIAssistant
         [DataRow("GetFileContent")]
         [DataRow("SearchJiraTickets")]
         [DataRow("GetJiraTicket")]
-        public async Task GetSkillProject_ResolvesBootstrapNameWithSameParameterContractAsCatalog(string skillProjectName)
+        public async Task GetExternalProject_ResolvesBootstrapNameWithSameParameterContractAsCatalog(string skillProjectName)
         {
             var api = new DefaultToolApi();
-            var single = await Execute(api, "GetSkillProject", new JObject
+            var single = await Execute(api, "GetExternalProject", new JObject
             {
                 ["skillProjectName"] = skillProjectName
             });
@@ -243,10 +248,10 @@ namespace FlowBloxTest.AIAssistant
         }
 
         [TestMethod]
-        public async Task GetSkillProject_ReportsStartupRequirementsAndValueListSemantics()
+        public async Task GetExternalProject_ReportsStartupRequirementsAndValueListSemantics()
         {
             var api = new DefaultToolApi();
-            var file = await Execute(api, "GetSkillProject", new JObject { ["skillProjectName"] = "GetFileContent" });
+            var file = await Execute(api, "GetExternalProject", new JObject { ["skillProjectName"] = "GetFileContent" });
             Assert.IsTrue(file.Ok, file.Error);
             var metadata = file.Result["inputFieldMetadata"]!;
             Assert.IsTrue(metadata["FilePath"]!.Value<bool>("isRequiredAtRuntimeStartup"));
@@ -255,7 +260,7 @@ namespace FlowBloxTest.AIAssistant
             Assert.IsTrue(file.Result["memoryFieldMetadata"]!["CsvContent"]!.Value<bool>("clearOnRuntimeStart"));
             Assert.IsFalse(file.Result["memoryFieldMetadata"]!["CsvContent"]!.Value<bool>("isRequiredAtRuntimeStartup"));
 
-            var auth = await Execute(api, "GetSkillProject", new JObject { ["skillProjectName"] = "FetchHtmlWithOpenId" });
+            var auth = await Execute(api, "GetExternalProject", new JObject { ["skillProjectName"] = "FetchHtmlWithOpenId" });
             Assert.IsTrue(auth.Ok, auth.Error);
             Assert.IsTrue(auth.Result["inputFieldMetadata"]!["Password"]!.Value<bool>("isPassword"));
             Assert.IsTrue(auth.Result["inputFieldMetadata"]!["Password"]!.Value<bool>("isRequiredAtRuntimeStartup"));
@@ -269,9 +274,9 @@ namespace FlowBloxTest.AIAssistant
         [DataRow("ExecuteSQL", "distributedData", "was not found")]
         [DataRow("ExecuteSQLQuery", "session", "was not found")]
         [DataRow("ExecuteSQLQuery", "unknown", "not supported")]
-        public async Task GetSkillProject_RejectsMissingPartialOrWrongSourceNames(string skillProjectName, string mode, string expectedError)
+        public async Task GetExternalProject_RejectsMissingPartialOrWrongSourceNames(string skillProjectName, string mode, string expectedError)
         {
-            var response = await Execute(new DefaultToolApi(), "GetSkillProject", new JObject
+            var response = await Execute(new DefaultToolApi(), "GetExternalProject", new JObject
             {
                 ["skillProjectName"] = skillProjectName,
                 ["mode"] = mode

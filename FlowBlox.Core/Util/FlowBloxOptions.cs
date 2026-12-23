@@ -96,6 +96,8 @@ namespace FlowBlox.Core.Util
             var defaultOptions = new List<OptionElement>
             {
                 new OptionElement("UI.Dashboard.Layout", "", "Dashboard box layout as JSON: shared Height, Widths keyed by technical section name, and HiddenSections.", OptionElement.OptionType.Text) { IsPlaceholderEnabled = false, SystemOption = true },
+                new OptionElement(OptionsConstants.ProjectSpaceViewOwnOpenVersion, nameof(ProjectSpaceVersionSource.Working), "Remembered Project Space version selection in My Projects.", OptionElement.OptionType.Text) { SystemOption = true },
+                new OptionElement(OptionsConstants.ProjectSpaceViewPublicOpenVersion, nameof(ProjectSpaceVersionSource.LatestStableOrWorking), "Remembered Project Space version selection in public search.", OptionElement.OptionType.Text) { SystemOption = true },
                 new OptionElement("Projects.SubFlows.MaxProjects", "50", "Maximum number of subflows loaded for a subflow diagram, excluding the root project.", OptionElement.OptionType.Integer),
                 new OptionElement("Projects.SubFlows.MaxDepth", "5", "Maximum dependency depth loaded in a subflow diagram.", OptionElement.OptionType.Integer),
                 new OptionElement(OptionsConstants.ProjectsExcludedFolders, "bak, _bak, backups, _backups, agent_work, temp, _temp", "Folder names excluded with their subfolders from local project lists (including the dashboard) and the search for local working copies of Project Space projects. Separate names with commas, semicolons, or whitespace. Names are matched case-insensitively. Leave empty to include all folder names.", OptionElement.OptionType.Text, "Projects: Excluded folders"),

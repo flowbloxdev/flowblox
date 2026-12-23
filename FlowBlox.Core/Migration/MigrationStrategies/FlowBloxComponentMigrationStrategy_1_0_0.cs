@@ -12,6 +12,9 @@ namespace FlowBlox.Core.Migration.MigrationStrategies
 
         public Version Version => new Version(1, 0, 0, 0);
 
+        // The original legacy importer also received pre-release data already stamped 1.0.0.0.
+        public bool RunOnMatchingSourceVersion => true;
+
         private static readonly Regex ListToObservableCollectionRegex = new Regex(
             @"System\.Collections\.Generic\.List`1\[\[(.*?)\]\], System\.Private\.CoreLib",
             RegexOptions.Compiled

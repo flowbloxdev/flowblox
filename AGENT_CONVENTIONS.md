@@ -23,8 +23,13 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Prefer open, readable formatting over compressed code: one statement or initializer entry per line.
 - Put conditional bodies on separate lines; use braces for multi-line bodies and object assignments.
 - Wrap longer signatures and calls with one parameter or argument per line; put LINQ steps on separate lines.
-- Separate logical steps with blank lines and use descriptive local names. Keep the implementation simple without squeezing its layout.
+- Use blank lines to group related statements and separate logical steps.
+- When a condition spans multiple lines, place logical operators such as `&&`, `||`, `and` and `or` at the end of the line.
+- Use descriptive local variables for intermediate results or parts of conditions when they clarify chained expressions or complex checks.
+- Add a short comment when the reasoning behind complex logic needs explanation. Let readable code explain routine steps.
 - Do not combine type checks and multiple property checks in compound property-pattern guard clauses. Assign the typed value to a descriptive local first, then express the guard with explicit boolean conditions.
+
+See [ProjectSpaceToolClient](FlowBlox.AIAssistant/Tools/Util/ProjectSpaceToolClient.cs) for a compact example of grouping steps and naming intermediate checks.
 
 ## AI Assistant Explanation Formatting
 
@@ -236,6 +241,12 @@ This file summarizes core project conventions for AI/coding agents working in th
 - Default to increasing **minor by one** and resetting patch to zero (`1.2.3` -> `1.3.0`). Increase major (`-Major`) or patch/hotfix (`-Patch`) only on explicit user request; never roll over to a new major automatically.
 - Creating a tag does **not** authorize pushing it, creating a GitHub Release, or publishing artifacts. Do not push without an explicit user instruction. The user can push the exact tag later, which triggers `release-windows.yml`.
 - Do not change project versions or create a version-update commit just to prepare a release tag. The release build derives its version from the tag through the existing version-update script.
+
+### Legacy migration versions
+
+- When adding a versioned legacy migration, read the highest local stable Git tag and raise an **Important** decision before selecting the migration target. Ask the developer to choose Patch (recommended for a migration-only fix), Minor, or Major. Use an increment already authorized for that migration.
+- Use the chosen target for the migration and for `--app-version MAJOR.MINOR.PATCH` in the Avalonia Visual Studio launch profile. Keep the assembly versions at their development defaults. This rule applies when adding a versioned legacy migration.
+- Test that older input migrates at the target, an earlier application version skips it, and reopening migrated data does not run it again. The debug override is independent of release tagging and publication.
 
 ### General implementation
 - Do not automatically migrate existing projects from one FlowBlock type to another when introducing a new block or execution model. Keep existing types and serialized identities separate. Replace project nodes only when explicitly requested; do not add type aliases or import-time replacements for that purpose.

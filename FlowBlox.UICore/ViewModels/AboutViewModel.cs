@@ -12,9 +12,7 @@ public sealed class AboutViewModel
     public AboutViewModel(Assembly assembly)
     {
         ProductName = assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? "FlowBlox";
-        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                      ?? assembly.GetName().Version?.ToString() ?? string.Empty;
-        Version = string.Format(Texts.Version, FlowBloxVersionHelper.GetDisplayVersion(version));
+        Version = string.Format(Texts.Version, FlowBloxApplicationVersion.GetVersion().ToString(3));
         Description = FlowBloxResourceUtil.GetLocalizedString("Tagline", typeof(Resources.SplashWindow));
         var copyright = assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright;
         copyright = string.IsNullOrWhiteSpace(copyright)

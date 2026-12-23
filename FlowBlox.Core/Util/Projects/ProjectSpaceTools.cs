@@ -170,50 +170,27 @@ public sealed class ProjectSpaceTools
             throw new InvalidOperationException("--description requires UseProjectDescriptionForProjectSpace=false. Otherwise the project's description is used.");
 
         RegisterForSerialization(project);
-        using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
-        if (createNew && !string.IsNullOrWhiteSpace(guid))
-            project.ProjectGuid = Guid.NewGuid();
-        var content = project.CreateProjectSpaceZipBase64();
+        var save = new ProjectSpaceSaveService(_api, _token);
         var effectiveVisibility = visibility ?? existing?.Visibility ?? FbProjectVisibility.Private;
-        var submittedFingerprint = project.CreateStateFingerprint();
-        FlowBloxWebApiService.ApiResponse committed;
-        if (existing == null)
-        {
-            var response = await _api.CreateProjectAsync(_token, new FbProjectCreateRequest
+        var committed = existing == null
+            ? await save.CreateAsync(project, new FbProjectCreateRequest
             {
                 Classification = classification ?? FbProjectClassification.Solution,
                 Name = project.ProjectName,
                 Description = effectiveDescription,
-                Visibility = effectiveVisibility,
-                ContentBase64 = content
-            });
-            RequireSuccess(response);
-            if (!Guid.TryParse(response.ProjectGuid, out _))
-                throw new InvalidDataException("Project Space did not return a valid project GUID after upload.");
-            guid = response.ProjectGuid;
-            committed = response;
-        }
-        else
-        {
-            var response = await _api.UpdateProjectAsync(_token, new FbProjectChangeRequest
+                Visibility = effectiveVisibility
+            }, createNew && !string.IsNullOrWhiteSpace(guid), detachLocalFile: false)
+            : await save.UpdateAsync(project, guid, new FbProjectChangeRequest
             {
                 Classification = classification,
-                ExpectedRevision = project.State.BaselineRevision,
-                ProjectGuid = guid,
                 Name = project.ProjectName,
                 Description = effectiveDescription,
-                Visibility = effectiveVisibility,
-                ContentBase64 = content
+                Visibility = effectiveVisibility
             });
-            RequireSuccess(response);
-            committed = response;
-        }
-
-        project.ProjectSpaceGuid = guid;
-        project.ProjectSpaceEndpointUri = _api.BaseUrl;
-        project.ProjectSpaceVersion = null;
-        project.State.AcknowledgePublication(submittedFingerprint, committed.Revision, committed.UpdatedAt);
-        project.Save(file);
+        RequireSuccess(committed);
+        if (!string.IsNullOrWhiteSpace(committed.LocalSaveError))
+            throw new IOException($"Published to Project Space as {project.ProjectSpaceGuid}, but the local copy could not be saved: {committed.LocalSaveError}");
+        guid = project.ProjectSpaceGuid;
         return new ProjectSpaceTransferResult
         {
             Revision = committed.Revision,
@@ -235,7 +212,7 @@ public sealed class ProjectSpaceTools
         return response.ResultObject ?? throw new InvalidDataException("Project Space returned no project metadata.");
     }
 
-    private static void RegisterForSerialization(FlowBloxProject project)
+    internal static void RegisterForSerialization(FlowBloxProject project)
     {
         // Register the imported graph only; OnProjectLoaded also writes input files and invokes component hooks.
         foreach (var block in project.FlowBlocks ?? new())

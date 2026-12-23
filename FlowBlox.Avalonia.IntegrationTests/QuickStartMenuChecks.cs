@@ -9,7 +9,7 @@ using System.Windows;
 using System.Windows.Threading;
 using System.Windows.Controls;
 using FlowBlox.Core.Models.FlowBlocks.AIRemote;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Views;

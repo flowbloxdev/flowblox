@@ -21,6 +21,9 @@
   <data name="Qwen3InstructTitle" xml:space="preserve"><value>Qwen3 4B Instruct</value></data>
   <data name="Qwen3InstructDescription" xml:space="preserve"><value>Kompaktes mehrsprachiges Modell für Textgenerierung und Analyse. Geringerer Speicher- und Rechenbedarf als die 14B-Varianten; eine praktische Wahl für CPU-Ausführung.</value></data>
   <data name="Qwen3InstructDetails" xml:space="preserve"><value>CPU-Download: etwa 2,6 GB - Planen Sie je nach Kontext ungefähr 6-8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>
+  <data name="Qwen3EightBTitle" xml:space="preserve"><value>Qwen3 8B</value></data>
+  <data name="Qwen3EightBDescription" xml:space="preserve"><value>Mehrsprachige Textgenerierung und Analyse mit höherer Modellkapazität als Qwen3 4B. Der Thinking-Modus ist deaktiviert.</value></data>
+  <data name="Qwen3EightBDetails" xml:space="preserve"><value>INT4-Download: etwa 6 GB pro Export. CPU und OpenVINO teilen sich den CPU-Export. CUDA und DirectML teilen sich den GPU-Export.</value></data>
   <data name="Phi4MiniTitle" xml:space="preserve"><value>Phi-4 Mini Instruct</value></data>
   <data name="Phi4MiniDescription" xml:space="preserve"><value>Kompaktes mehrsprachiges Modell für allgemeine Anweisungen und Textgenerierung. Geringerer Ressourcenbedarf als Phi-4 14B; für CPU-Ausführung geeignet.</value></data>
   <data name="Phi4MiniDetails" xml:space="preserve"><value>CPU-Download: etwa 4,9 GB - Planen Sie je nach Kontext ungefähr 6-8 GB RAM oder mehr ein. CPU, CUDA oder DirectML.</value></data>

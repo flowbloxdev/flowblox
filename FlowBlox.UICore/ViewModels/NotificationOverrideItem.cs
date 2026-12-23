@@ -40,6 +40,7 @@ public class NotificationOverrideItem : INotifyPropertyChanged
     public string StateToolTip => string.Format(
         Text(IsOverridden ? "State_Overridden" : "State_Default"),
         DefaultNotificationTypeDisplayName);
+    public FlowBloxComboBoxStatus SelectionStatus => SelectionDropDown.CreateOverrideStatus(IsOverridden, StateToolTip);
 
     public NotificationType SelectedNotificationType
     {
@@ -53,6 +54,7 @@ public class NotificationOverrideItem : INotifyPropertyChanged
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedNotificationType)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOverridden)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StateToolTip)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionStatus)));
         }
     }
 

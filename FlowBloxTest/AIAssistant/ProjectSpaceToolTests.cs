@@ -113,20 +113,48 @@ public sealed class ProjectSpaceToolTests
     }
 
     [TestMethod]
-    [DataRow(true)]
-    [DataRow(false)]
-    public async Task Inspect_WithoutVersionUsesWorkingEvenWhenStableExists(bool stable)
+    [DataRow("GetExternalProject", true)]
+    [DataRow("GetExternalProject", false)]
+    [DataRow("GetExternalProjectJson", true)]
+    [DataRow("GetExternalProjectJson", false)]
+    public async Task Inspect_WithoutVersionUsesLatestStableOrFallsBackToWorking(string tool, bool stable)
     {
         using var server = CreateProjectServer(stable);
         SetEndpoint(server);
 
-        var response = await ExecuteAsync("GetSkillProject", new JObject { ["projectSpaceGuid"] = ProjectGuid });
+        var response = await ExecuteAsync(tool, new JObject { ["projectSpaceGuid"] = ProjectGuid });
 
         Assert.IsTrue(response.Ok, response.Error);
-        Assert.IsNull(response.Result.Value<int?>("projectSpaceVersion"));
-        Assert.AreEqual("$Project::InputDirectory/data", response.Result["inputFieldMetadata"]!["Path"]!.Value<string>("defaultValue"));
+        Assert.AreEqual(stable ? 3 : (int?)null, response.Result.Value<int?>("projectSpaceVersion"));
+        if (tool == "GetExternalProject")
+        {
+            var defaultPath = response.Result["inputFieldMetadata"]!["Path"]!.Value<string>("defaultValue");
+            Assert.AreEqual(stable ? "$Project::InputDirectory/data" : "$Project::InputDirectory/working-data", defaultPath);
+        }
         var contentRequest = server.Requests.Single(request => request.Path.Contains("content.php"));
-        StringAssert.StartsWith(contentRequest.Path, "/project_content.php?");
+        StringAssert.StartsWith(contentRequest.Path, stable ? "/project_version_content.php?" : "/project_content.php?");
+    }
+
+    [TestMethod]
+    public async Task Example_ExplicitWorkingReturnsReadOnlyJsonEvenWhenStableExists()
+    {
+        using var server = CreateProjectServer(stable: true);
+        SetEndpoint(server);
+
+        var response = await ExecuteAsync("GetExternalProjectJson", new JObject
+        {
+            ["projectSpaceGuid"] = ProjectGuid,
+            ["versionSource"] = "Working"
+        });
+
+        Assert.IsTrue(response.Ok, response.Error);
+        Assert.AreEqual(ProjectGuid, response.Result.Value<string>("projectSpaceGuid"));
+        Assert.IsNull(response.Result.Value<int?>("projectSpaceVersion"));
+        var example = JObject.Parse(response.Result.Value<string>("projectJson")!);
+        Assert.AreEqual("Reusable helper", example.Value<string>("ProjectName"));
+        Assert.IsNull(example["InputFiles"]);
+        Assert.IsTrue(server.Requests.All(request => request.Method == "GET"));
+        StringAssert.StartsWith(server.Requests.Single(request => request.Path.Contains("content.php")).Path, "/project_content.php?");
     }
 
     [TestMethod]
@@ -138,7 +166,7 @@ public sealed class ProjectSpaceToolTests
         using var server = CreateProjectServer(stable: true);
         SetEndpoint(server);
 
-        var response = await ExecuteAsync("GetSkillProject", new JObject
+        var response = await ExecuteAsync("GetExternalProject", new JObject
         {
             ["projectSpaceGuid"] = ProjectGuid,
             ["projectSpaceVersion"] = version
@@ -157,7 +185,7 @@ public sealed class ProjectSpaceToolTests
         using var server = CreateProjectServer(stable: false);
         SetEndpoint(server);
 
-        var response = await ExecuteAsync("GetSkillProject", new JObject
+        var response = await ExecuteAsync("GetExternalProject", new JObject
         {
             ["projectSpaceGuid"] = ProjectGuid,
             ["projectSpaceVersion"] = 3
@@ -169,9 +197,15 @@ public sealed class ProjectSpaceToolTests
     }
 
     [TestMethod]
-    public async Task RemoteExecution_WithoutVersionRemainsWorkingInApprovalEvenWhenStableExists()
+    [DataRow(true, null, true)]
+    [DataRow(false, null, false)]
+    [DataRow(true, "Working", false)]
+    public async Task RemoteExecution_ApprovesTheResolvedWorkingOrStableVersion(
+        bool stableAvailable,
+        string? versionSource,
+        bool expectsStable)
     {
-        using var server = CreateProjectServer(stable: true);
+        using var server = CreateProjectServer(stableAvailable);
         SetEndpoint(server);
         ToolRequest? confirmation = null;
         var api = new DefaultToolApi
@@ -183,20 +217,31 @@ public sealed class ProjectSpaceToolTests
             }
         };
 
+        var arguments = new JObject
+        {
+            ["projectSpaceGuid"] = ProjectGuid,
+            ["reason"] = "Review the selected project"
+        };
+        if (versionSource != null)
+            arguments["versionSource"] = versionSource;
+
         var response = await api.ExecuteAsync(new ToolRequest
         {
             ToolName = "ExecuteExternalProject",
-            Arguments = new JObject
-            {
-                ["projectSpaceGuid"] = ProjectGuid,
-                ["reason"] = "Review current working changes"
-            }
+            Arguments = arguments
         }, CancellationToken.None);
 
         Assert.IsNotNull(confirmation);
-        Assert.IsNull(confirmation.Arguments.Value<int?>("projectSpaceVersion"));
+        Assert.AreEqual(expectsStable ? 3 : (int?)null, confirmation.Arguments.Value<int?>("projectSpaceVersion"));
+        Assert.AreEqual(
+            expectsStable ? nameof(ProjectSpaceVersionSource.Manual) : nameof(ProjectSpaceVersionSource.Working),
+            confirmation.Arguments.Value<string>("versionSource"));
+        Assert.IsNotNull(confirmation.ConfirmationInputParameters);
+        StringAssert.EndsWith(confirmation.ConfirmationInputParameters["Path"], expectsStable ? "/data" : "/working-data");
         Assert.IsTrue(response.Result.Value<bool>("cancelledByUser"));
-        Assert.IsFalse(server.Requests.Any(request => request.Path.StartsWith("/project_version_content.php")));
+        StringAssert.StartsWith(
+            server.Requests.Single(request => request.Path.Contains("content.php")).Path,
+            expectsStable ? "/project_version_content.php?" : "/project_content.php?");
     }
 
     [TestMethod]
@@ -250,26 +295,35 @@ public sealed class ProjectSpaceToolTests
 
     private static KnowledgeHttpServer CreateProjectServer(bool stable)
     {
+        var stableContent = CreateProjectContent("$Project::InputDirectory/data");
+        var workingContent = CreateProjectContent("$Project::InputDirectory/working-data");
+        return new KnowledgeHttpServer(request => new KnowledgeHttpResponse
+        {
+            Body = request.Path.Split('?')[0] switch
+            {
+                "/project_version_content.php" => stableContent,
+                "/project_content.php" => workingContent,
+                _ => JsonConvert.SerializeObject(new
+                {
+                    Guid = ProjectGuid, Name = "Reusable helper", Description = "Reusable test function", Visibility = "Public",
+                    Versions = stable ? new[] { new { VersionNumber = 1 }, new { VersionNumber = 3 }, new { VersionNumber = 2 } } : []
+                })
+            }
+        });
+    }
+
+    private static string CreateProjectContent(string defaultPath)
+    {
         var field = new FieldElement(FieldTypes.Text)
         {
             Name = "Path", UserField = true, UserFieldType = UserFieldTypes.Input,
-            DefaultValue = "$Project::InputDirectory/data"
+            DefaultValue = defaultPath
         };
         var project = new FlowBloxProject { ProjectName = "Reusable helper", UserFields = [field], FlowBlocks = [] };
         using var bytes = new MemoryStream();
         using (var zip = new ZipArchive(bytes, ZipArchiveMode.Create, leaveOpen: true))
         using (var writer = new StreamWriter(zip.CreateEntry("project_file.json").Open()))
             writer.Write(JsonConvert.SerializeObject(project, JsonSettings.ProjectExport()));
-        var content = JsonConvert.SerializeObject(new { Content = Convert.ToBase64String(bytes.ToArray()) });
-        return new KnowledgeHttpServer(request => new KnowledgeHttpResponse
-        {
-            Body = request.Path.Contains("content.php")
-                ? content
-                : JsonConvert.SerializeObject(new
-                {
-                    Guid = ProjectGuid, Name = "Reusable helper", Description = "Reusable test function", Visibility = "Public",
-                    Versions = stable ? new[] { new { VersionNumber = 1 }, new { VersionNumber = 3 }, new { VersionNumber = 2 } } : []
-                })
-        });
+        return JsonConvert.SerializeObject(new { Content = Convert.ToBase64String(bytes.ToArray()) });
     }
 }

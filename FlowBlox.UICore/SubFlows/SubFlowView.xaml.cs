@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.Projects.SubFlows;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Project;
@@ -38,17 +39,41 @@ public partial class SubFlowView : UserControl
 
     public void SetProject(FlowBloxProject? project)
     {
+        if (ViewModel.Project is { } previous)
+            previous.State.LocalSaved -= ProjectSaved;
         ViewModel.SetProject(project);
+        if (project != null)
+            project.State.LocalSaved += ProjectSaved;
         _ = EnsureLoadedAsync();
     }
 
     public void SetProjectSpace(SubFlowReference? reference)
     {
+        if (ViewModel.Project is { } previous)
+            previous.State.LocalSaved -= ProjectSaved;
         ViewModel.SetProjectSpace(reference);
         _ = EnsureLoadedAsync();
     }
 
     public Task EnsureLoadedAsync() => (CanLoad?.Invoke() ?? IsVisible) ? ViewModel.LoadAsync() : Task.CompletedTask;
+
+    private void ProjectSaved(object? sender, EventArgs e)
+    {
+        var project = ViewModel.Project;
+        if (project == null || !ReferenceEquals(sender, project.State))
+            return;
+
+        Dispatcher.InvokeAsync(async () =>
+        {
+            if (!ReferenceEquals(ViewModel.Project, project))
+                return;
+
+            if (!string.IsNullOrWhiteSpace(project.ProjectFilePath))
+                SubFlowGraphCache.Instance.InvalidateLocalProject(project.ProjectFilePath);
+            ViewModel.SetProject(project);
+            await EnsureLoadedAsync();
+        });
+    }
 
     private void Diagram_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
@@ -114,8 +139,8 @@ public partial class SubFlowView : UserControl
             return;
 
         var nodes = graph.Nodes.ToDictionary(node => node.Project.Reference.Key, StringComparer.OrdinalIgnoreCase);
-        foreach (var edge in graph.Edges)
-            DrawEdge(nodes[edge.ParentKey], nodes[edge.ChildKey]);
+        foreach (var edges in graph.Edges.GroupBy(edge => (edge.ParentKey, edge.ChildKey)))
+            DrawEdge(nodes[edges.Key.ParentKey], nodes[edges.Key.ChildKey], edges.Select(edge => edge.Call).ToArray());
 
         foreach (var node in ViewModel.Nodes)
         {
@@ -133,7 +158,7 @@ public partial class SubFlowView : UserControl
         }));
     }
 
-    private void DrawEdge(SubFlowGraphNode parent, SubFlowGraphNode child)
+    private void DrawEdge(SubFlowGraphNode parent, SubFlowGraphNode child, IReadOnlyList<SubFlowReference> calls)
     {
         var start = new Point(parent.X + SubFlowGraph.CardWidth / 2, parent.Y + SubFlowGraph.CardHeight);
         var end = new Point(child.X + SubFlowGraph.CardWidth / 2, child.Y);
@@ -146,7 +171,36 @@ public partial class SubFlowView : UserControl
         {
             Points = new PointCollection([end, new Point(end.X - 5, end.Y - 9), new Point(end.X + 5, end.Y - 9)]), Fill = brush
         });
-        var label = new TextBlock { Text = SubFlowNodeViewModel.Text("Subflow"), FontSize = 10, Foreground = brush };
+        var singleCall = calls.Count == 1 ? calls[0] : null;
+        var label = new StackPanel
+        {
+            ToolTip = string.Join(Environment.NewLine + Environment.NewLine, calls.Select(SubFlowVersionRow.CallTooltip)),
+            MaxWidth = SubFlowGraph.CardWidth / 2
+        };
+        label.Children.Add(new TextBlock
+        {
+            Text = singleCall != null
+                ? SubFlowVersionRow.CallTitle(singleCall)
+                : string.Format(SubFlowNodeViewModel.Text("VersionOverridesCallCount"), calls.Count),
+            FontSize = 10,
+            Foreground = brush,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        });
+        if (singleCall != null && SubFlowVersionRow.EffectiveSourceText(singleCall) is string source)
+        {
+            var status = new TextBlock
+            {
+                Text = source,
+                FontSize = 10,
+                FontStyle = FontStyles.Italic,
+                Foreground = brush,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            if (singleCall.Override != null)
+                status.SetResourceReference(TextBlock.ForegroundProperty, "FlowBlox.Brush.Notification.Warning.Text");
+            label.Children.Add(status);
+        }
+
         Canvas.SetLeft(label, (start.X + end.X) / 2 + 5);
         Canvas.SetTop(label, middle - 15);
         DiagramCanvas.Children.Add(label);

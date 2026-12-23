@@ -337,11 +337,13 @@ namespace FlowBlox.AppWindow
             itmUserFields.Enabled = isProjectActive;
             itmFindProjectPanel.Enabled = isProjectActive;
             itmManageInputFiles.Enabled = isProjectActive;
+            itmSubFlowVersions.Enabled = isProjectActive && !isRuntimeActive;
 
             itmEditProject.Enabled = isProjectActive && (!isRuntimeActive);
             itmPaste.Enabled = isProjectActive && !isRuntimeActive;
             itmOnnxBenchmark.Enabled = !isRuntimeActive;
             var isDistributedDataProject = IsActiveProjectFromDistributedData();
+            itmCheckInSubFlows.Enabled = isProjectActive && !isRuntimeActive && !isDistributedDataProject;
             itmSaveProject.Enabled = isProjectActive && !isRuntimeActive && !isDistributedDataProject;
             itmSaveAs.Enabled = isProjectActive
                 && !isRuntimeActive;
@@ -867,7 +869,7 @@ namespace FlowBlox.AppWindow
                     RequestedProjectSpaceVersion = projectSpaceVersion,
                     LoadedProjectSpaceVersion = project?.ProjectSpaceVersion,
                     ProjectSpaceEndpoint = GetProjectEndpointForLog(projectSpaceEndpoint ?? project?.ProjectSpaceEndpointUri),
-                    FlowBloxVersion = typeof(AppWindow).Assembly.GetName().Version?.ToString()
+                    FlowBloxVersion = FlowBloxApplicationVersion.GetVersion().ToString()
                 };
                 logger.Error("Failed to open project. Context: " + System.Text.Json.JsonSerializer.Serialize(context), e);
 
@@ -1286,7 +1288,7 @@ private void itmUndo_Click(object sender, EventArgs e)
                 _latestInstallerUpdate = latestUpdate;
                 // A cached older installer must never remain armed after discovering a newer release.
                 _downloadedInstallerPath = null;
-                var currentVersion = FlowBloxVersionHelper.ParseComparableVersion(System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString());
+                var currentVersion = FlowBloxApplicationVersion.GetVersion();
                 if (latestUpdate.Version > currentVersion)
                 {
                     _downloadedInstallerPath = await _flowBloxInstallerService.GetDownloadedInstallerAsync(latestUpdate, UpdateDownloadDirectoryName);
@@ -1669,9 +1671,6 @@ private void itmUndo_Click(object sender, EventArgs e)
                 ApiEndpoint = apiEndpoint
             }, LoadSelectedProjectAsync);
         }
-
-        private async void itmFbProjects_Click(object sender, EventArgs e) =>
-            await OpenProjectSpacePickerAsync();
 
         private void itmFbExtensions_Click(object sender, EventArgs e)
         {

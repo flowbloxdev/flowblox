@@ -6,7 +6,6 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModel="clr-namespace:FlowBlox.UICore.ViewModels"
-    xmlns:converters="clr-namespace:FlowBlox.UICore.Converters"
     xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
     xmlns:utilities="clr-namespace:FlowBlox.UICore.Utilities"
     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
@@ -24,7 +23,6 @@
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/MahAppMetroResources.xaml" />
                 <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <converters:EnumDisplayNameConverter x:Key="EnumDisplayNameConverter" />
         </ResourceDictionary>
     </Window.Resources>
 
@@ -76,59 +74,16 @@
                   CanUserDeleteRows="False"
                   IsReadOnly="False">
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Width="30" IsReadOnly="True" CanUserResize="False" CanUserSort="False">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <iconPacks:PackIconMaterial Width="16" Height="16"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    ToolTip="{Binding StateToolTip}">
-                                    <iconPacks:PackIconMaterial.Style>
-                                        <Style TargetType="{x:Type iconPacks:PackIconMaterial}">
-                                            <Setter Property="Kind" Value="CogOutline" />
-                                            <Setter Property="Foreground" Value="#708F9A" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsOverridden}" Value="True">
-                                                    <Setter Property="Kind" Value="PencilOutline" />
-                                                    <Setter Property="Foreground" Value="#B8860B" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </iconPacks:PackIconMaterial.Style>
-                                </iconPacks:PackIconMaterial>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="{x:Static resources:ManageNotificationsWindow.GridColumn_Message}" Binding="{Binding EnumDisplayName}" IsReadOnly="True" Width="*" />
-                    <DataGridTemplateColumn Header="{x:Static resources:ManageNotificationsWindow.GridColumn_NotificationType}" Width="180">
+                    <DataGridTemplateColumn Header="{x:Static resources:ManageNotificationsWindow.GridColumn_NotificationType}" IsReadOnly="True" Width="210">
                         <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding SelectedNotificationType, Converter={StaticResource EnumDisplayNameConverter}}"
-                                           VerticalAlignment="Center" ToolTip="{Binding StateToolTip}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                        <DataGridTemplateColumn.CellEditingTemplate>
                             <DataTemplate>
                                 <utilities:SelectionDropDownControl ItemsSource="{Binding NotificationTypeChoices}"
                                     SelectedValue="{Binding SelectedNotificationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    ToolTip="{Binding StateToolTip}" HorizontalContentAlignment="Stretch" />
+                                    Status="{Binding SelectionStatus}" HorizontalContentAlignment="Stretch" />
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static resources:ManageNotificationsWindow.GridColumn_DefaultNotificationType}"
-                        Binding="{Binding DefaultNotificationTypeDisplayName}" IsReadOnly="True" Width="130">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.MutedText}" />
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="ToolTip" Value="{Binding StateToolTip}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True">
-                                        <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
 

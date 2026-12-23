@@ -1,4 +1,4 @@
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
 using FlowBlox.Core.Util.LocalAI.Master;
 
 namespace FlowBloxTest.FlowBlocks.AI.Master;
@@ -9,6 +9,15 @@ internal sealed class SyntheticOnnxBackend : IOnnxInferenceBackend
     internal bool FailLoading { get; set; }
     internal Action<OnnxInferenceContext>? BeforeExecute { get; set; }
     internal int ExecuteCount { get; private set; }
+    internal List<string> ScoredPassages { get; } = [];
+
+    public Func<string, double?> CreatePassageScorer(IDisposable model, OnnxInferenceRequest request, CancellationToken token) =>
+        passage =>
+        {
+            token.ThrowIfCancellationRequested();
+            ScoredPassages.Add(passage);
+            return passage == "unscorable" ? null : 0.75;
+        };
 
     public IDisposable CreateModel(OnnxInferenceRequest request, OnnxInferenceContext context)
     {

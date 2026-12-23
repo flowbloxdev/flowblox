@@ -11,10 +11,14 @@ public sealed class TextCompressionFlowBlock : TextCompressionPipeFlowBlockBase
     [Display(Name = "TextCompressionFlowBlock_MinimumMatchCharacters", Description = "TextCompressionFlowBlock_MinimumMatchCharacters_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 1)]
     public int MinimumMatchCharacters { get; set; } = LineTextDeduplicator.DefaultMinimumMatchCharacters;
 
-    [Display(Name = "TextCompressionFlowBlock_CollapseWhitespace", ResourceType = typeof(FlowBloxTexts), Order = 2)]
+    [Range(0, int.MaxValue)]
+    [Display(Name = "TextMatching_MaximumMatchLineLength", Description = "TextMatching_MaximumMatchLineLength_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 2)]
+    public int MaximumMatchLineLength { get; set; } = LineTextDeduplicator.DefaultMaximumMatchLineLength;
+
+    [Display(Name = "TextCompressionFlowBlock_CollapseWhitespace", ResourceType = typeof(FlowBloxTexts), Order = 3)]
     public bool CollapseWhitespace { get; set; } = true;
 
-    [Display(Name = "TextCompressionFlowBlock_ReplaceLineBreaks", Description = "TextCompressionFlowBlock_ReplaceLineBreaks_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 3)]
+    [Display(Name = "TextCompressionFlowBlock_ReplaceLineBreaks", Description = "TextCompressionFlowBlock_ReplaceLineBreaks_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 4)]
     public bool ReplaceLineBreaks { get; set; } = true;
 
     public override List<string> GetDisplayableProperties()
@@ -35,6 +39,7 @@ public sealed class TextCompressionFlowBlock : TextCompressionPipeFlowBlockBase
             text,
             this.Resolve(block => block.MinimumMatchCharacters),
             cancellationToken,
-            outputOptions);
+            outputOptions,
+            this.Resolve(block => block.MaximumMatchLineLength));
     }
 }

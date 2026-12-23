@@ -24,6 +24,17 @@ internal static class Program
 
     internal static int Run(string[] args, DesktopStartupOptions options)
     {
+        try
+        {
+            args = FlowBloxApplicationVersion.ConfigureFromArguments(args);
+        }
+        catch (ArgumentException exception)
+        {
+            FlowBloxLogManager.Instance.GetLogger().Error("Invalid application version override.", exception);
+            Console.Error.WriteLine(exception.Message);
+            return 2;
+        }
+
         StartupTimestamp = Stopwatch.GetTimestamp();
         App.StartupOptions = options;
         var exitCode = AppBuilder.Configure<App>().UsePlatformDetect()

@@ -444,6 +444,10 @@
     <value>Resources\cog-outline.svg;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/cog-outline/ (Apache-2.0).</comment>
   </data>
+  <data name="pencil_outline" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>Resources\pencil-outline.svg;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/pencil-outline/ (Apache-2.0).</comment>
+  </data>
   <data name="power_settings" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Resources\power-settings.svg;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     <comment>Pictogrammers MDI: https://pictogrammers.com/library/mdi/icon/power-settings/ (Apache-2.0).</comment>

@@ -170,7 +170,7 @@ namespace FlowBlox.AIAssistant.Services
                     SpecialOnnxSelectionModelsKey,
                     "Explaining ONNX Context Selection Models",
                     "FlowBlox.AIAssistant.Prompts.ExplainingOnnxSelectionModels.txt",
-                    "Choosing an ONNX reranker or configuring source boundaries, context windows, or the repeated passage reducer",
+                    "Choosing an ONNX reranker or configuring source boundaries, context windows, or an optional passage reducer",
                     false),
                 [SpecialFlowRecursionKey] = new PromptEntryDefinition(
                     SpecialFlowRecursionKey,

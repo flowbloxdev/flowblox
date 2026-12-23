@@ -1,4 +1,5 @@
 using MimeKit;
+using FlowBlox.Core.Util.Markup;
 
 namespace FlowBlox.Core.Util.Communication;
 
@@ -27,7 +28,7 @@ internal sealed class MailContentCleaner
         _excluders.Add(excluder);
     }
 
-    public string GetCurrentContent()
+    public string GetCurrentContent(bool shortenLinks = false)
     {
         var text = _message.TextBody;
         var html = _message.HtmlBody;
@@ -38,16 +39,20 @@ internal sealed class MailContentCleaner
             for (var index = 0; index < _excluders.Count; index++)
             {
                 var excluder = _excluders[index];
-                var preserveMarkup = _preferHtml || index < _excluders.Count - 1;
+                var preserveMarkup = shortenLinks || _preferHtml || index < _excluders.Count - 1;
                 html = excluder.ExcludeHtml(html, out var foundExcludedSection, preserveMarkup);
                 hasExcludedHtml |= foundExcludedSection;
             }
 
             if (_preferHtml)
-                return html;
+                return shortenLinks ? MailLinkShortener.ShortenHtml(html) : html;
 
             if (hasExcludedHtml || text == null)
-                text = html;
+            {
+                text = shortenLinks
+                    ? HtmlTextExtractor.Extract(MailLinkShortener.ShortenHtml(html), contentType: "text/html")
+                    : html;
+            }
         }
 
         text ??= GetOriginalContent(_message);
@@ -56,6 +61,6 @@ internal sealed class MailContentCleaner
             text = excluder.ExcludeText(text);
         }
 
-        return text;
+        return shortenLinks ? MailLinkShortener.ShortenText(text) : text;
     }
 }

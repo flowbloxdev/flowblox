@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using FlowBlox.Core.Models.FlowBlocks.Selection;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
@@ -69,6 +71,17 @@ internal sealed partial class WorkspaceIntegrationChecks
             var normal = GetStyledNodeBorder(panel, nodes.Single(node => node.Name == "Normal"));
             Require(normal.Background is LinearGradientBrush && normal.BorderBrush is LinearGradientBrush,
                 "Normal nodes render a gradient surface and a persistent outline", checks);
+            var rowText = MenuVisuals<TextBlock>(normal)
+                .Where(text => text.DataContext is FlowBlockRenderRowViewModel)
+                .SelectMany(text => text.Inlines.OfType<Run>())
+                .First(run => !string.IsNullOrWhiteSpace(run.Text));
+            var rowClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+            {
+                RoutedEvent = Mouse.PreviewMouseDownEvent
+            };
+            rowText.RaiseEvent(rowClick);
+            Require(ReferenceEquals(rowClick.OriginalSource, rowText) && !rowClick.Handled,
+                "A mouse click on an inline in a flow-block row stays available to the row handler", checks);
             selected.IsSelected = true;
             nodes.Single(node => node.Name == "Reference").IsReference = true;
             var running = nodes.Single(node => node.Name == "Running");

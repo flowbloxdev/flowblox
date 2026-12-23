@@ -11,6 +11,25 @@ internal abstract class MailContentExcluder
 
     protected abstract bool ShouldExclude(HtmlTagToken tag);
 
+    protected static bool HasClassOrIdMarker(HtmlTagToken tag, HashSet<string> markers)
+    {
+        foreach (var attribute in tag.Attributes)
+        {
+            var isClassOrId = attribute.Name.Equals("class", StringComparison.OrdinalIgnoreCase) || 
+                              attribute.Name.Equals("id", StringComparison.OrdinalIgnoreCase);
+
+            if (!isClassOrId || string.IsNullOrEmpty(attribute.Value))
+                continue;
+
+            var tokens = attribute.Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Any(markers.Contains))
+                return true;
+        }
+
+        return false;
+    }
+
+
     protected virtual bool EndsContent(HtmlTagToken tag)
     {
         return false;

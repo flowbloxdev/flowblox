@@ -59,8 +59,10 @@ namespace FlowBlox.SequenceDetection
                         if (pattern == null)
                             return null;
 
-                        if (otherEntries.Count() > 0 &&
-                            !otherEntries.All(x => SequenceSearch.Instance.IsSuccessful(x.Content, pattern, x.Count)))
+                        // The right number of results can still come from the wrong part of the document.
+                        var matchesExamples = targetData.Entries.All(example =>
+                            SequenceSearch.Instance.MatchesExample(example, pattern));
+                        if (!matchesExamples)
                             return null;
 
                         if (entry.Count > 1 && !pattern!.HasIterationTerminationSequence)

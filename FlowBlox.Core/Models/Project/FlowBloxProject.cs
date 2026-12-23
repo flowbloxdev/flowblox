@@ -10,6 +10,7 @@ using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Placeholders.InputFile;
 using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
@@ -87,6 +88,10 @@ namespace FlowBlox.Core.Models.Project
         /// </summary>
         [JsonIgnore]
         public string ProjectSpaceEndpointUri { get; set; }
+
+        [JsonIgnore]
+        [field: NonSerialized]
+        public Dictionary<string, ProjectSpaceDependencyOverride> ProjectSpaceDependencyOverrides { get; set; } = new();
 
         private static readonly ILogger _logger = FlowBloxLogManager.Instance.GetLogger();
 
@@ -622,7 +627,10 @@ namespace FlowBlox.Core.Models.Project
                     fileNameForAdjustments: fileName);
 
                 // Apply local user field values after registry is initialized
+                using var scope = FlowBloxRegistryProvider.BeginScopedRegistry(project.FlowBloxRegistry);
                 project.ApplyLocalUserFieldValues(localData);
+                if (localData?.ProjectSpaceDependencyOverrides != null)
+                    project.ProjectSpaceDependencyOverrides = localData.ProjectSpaceDependencyOverrides;
                 project.State.Initialize(localData);
 
                 _logger.Info($"Project loaded successfully from {fileName}");
@@ -661,10 +669,10 @@ namespace FlowBlox.Core.Models.Project
 
         private const string ProjectDirectoryPlaceholder = "${ProjectDir}";
 
-        private static string MigrateJson(string json)
+        internal static string MigrateJson(string json, IEnumerable<IFlowBloxMigrationStrategy> migrationStrategies = null)
         {
             JObject rootObject = JObject.Parse(json);
-            var migrationStrategies = FlowBloxServiceLocator.Instance.GetServices<IFlowBloxMigrationStrategy>();
+            migrationStrategies ??= FlowBloxServiceLocator.Instance.GetServices<IFlowBloxMigrationStrategy>();
             MigrateComponentList(rootObject, "FlowBlocks", migrationStrategies);
             MigrateComponentList(rootObject, "ManagedObjects", migrationStrategies);
             MigrateComponentList(rootObject, "UserFields", migrationStrategies);
@@ -699,15 +707,19 @@ namespace FlowBlox.Core.Models.Project
                 if (componentType == null)
                     continue;
 
-                Version componentVersion = new Version(versionString);
-                Version assemblyVersion = componentType.Assembly.GetName().Version;
+                var storedVersion = Version.Parse(versionString);
+                var componentVersion = new Version(storedVersion.Major, storedVersion.Minor,
+                    Math.Max(storedVersion.Build, 0), Math.Max(storedVersion.Revision, 0));
+                var targetVersion = FlowBloxApplicationVersion.GetComponentVersion(componentType);
 
-                if (componentVersion > assemblyVersion)
+                if (componentVersion > targetVersion)
                     continue;
 
                 var applicableStrategies = strategies
-                    .Where(strategy => strategy.ComponentType.IsAssignableFrom(componentType) &&
-                                       strategy.Version >= componentVersion)
+                    .Where(strategy => strategy.ComponentType.IsAssignableFrom(componentType)
+                        && strategy.Version <= targetVersion
+                        && (strategy.Version > componentVersion
+                            || strategy.RunOnMatchingSourceVersion && strategy.Version == componentVersion))
                     .OrderBy(strategy => strategy.Version)
                     .ToList();
 
@@ -716,7 +728,7 @@ namespace FlowBlox.Core.Models.Project
                     strategy.Migrate(componentJson);
                 }
 
-                componentJson["Version"] = assemblyVersion.ToString();
+                componentJson["Version"] = targetVersion.ToString();
             }
         }
 
@@ -768,6 +780,18 @@ namespace FlowBlox.Core.Models.Project
         public static async Task<FlowBloxProject> FromProjectSpaceGuidAsync(string projectSpaceGuid, string userToken, FlowBloxWebApiService webApi, bool cacheOnly = false)
         {
             return await FromProjectSpaceGuidAsync(projectSpaceGuid, null, userToken, webApi, cacheOnly);
+        }
+
+        public static async Task<string> ReadProjectSpaceDefinitionJsonAsync(
+            string projectSpaceGuid,
+            int? version,
+            string userToken,
+            FlowBloxWebApiService api,
+            FbProjectResult metadata)
+        {
+            var entry = await new ProjectSpaceContentCache().LoadEntryAsync(
+                projectSpaceGuid, version, userToken, api, metadata: metadata).ConfigureAwait(false);
+            return ExtractProjectSpaceZip(Convert.FromBase64String(entry.Content)).ProjectJson;
         }
 
         public static async Task<FlowBloxProject> FromProjectSpaceGuidAsync(
@@ -862,93 +886,14 @@ namespace FlowBlox.Core.Models.Project
             }
         }
 
-        public async Task<ApiResponse> SaveToProjectSpaceAsync(
+        public Task<ApiResponse> SaveToProjectSpaceAsync(
             string projectGuid,
             string userToken,
             FlowBloxWebApiService webApi,
             bool generateNewProjectGuid = false,
-            FbProjectChangeRequest publication = null)
-        {
-            if (string.IsNullOrWhiteSpace(projectGuid))
-            {
-                return new ApiResponse
-                {
-                    Success = false,
-                    ErrorMessage = "ProjectGuid is missing."
-                };
-            }
-
-            var previousProjectGuid = ProjectGuid;
-            var uploadSucceeded = false;
-            try
-            {
-                if (generateNewProjectGuid)
-                    ProjectGuid = Guid.NewGuid();
-
-                // Create ZIP payload (project + extensions only)
-                var base64Zip = CreateProjectSpaceZipBase64();
-
-                var submittedFingerprint = CreateStateFingerprint();
-                var request = publication ?? new FbProjectChangeRequest();
-                request.ProjectGuid = projectGuid;
-                request.ContentBase64 = base64Zip;
-                if (publication == null && string.Equals(projectGuid, ProjectSpaceGuid, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(webApi.BaseUrl.TrimEnd('/'), ProjectSpaceEndpointUri?.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
-                    request.ExpectedRevision = State.BaselineRevision;
-
-                var result = await webApi.UpdateProjectAsync(userToken, request);
-                if (result?.Success == true)
-                {
-                    uploadSucceeded = true;
-                    ProjectSpaceGuid = projectGuid;
-                    ProjectSpaceEndpointUri = webApi.BaseUrl;
-                    if (generateNewProjectGuid)
-                    {
-                        ProjectSpaceVersion = null;
-                        SetProjectFilePath(null);
-                        OnProjectGuidChanged(previousProjectGuid, ProjectGuid);
-                    }
-
-                    State.AcknowledgePublication(submittedFingerprint, result.Revision, result.UpdatedAt);
-
-                    // Keep an existing local project and its sidecars linked to the uploaded identity.
-                    if (!string.IsNullOrWhiteSpace(ProjectFilePath) && File.Exists(ProjectFilePath))
-                    {
-                        try
-                        {
-                            Save(ProjectFilePath);
-                        }
-                        catch (Exception localException)
-                        {
-                            _logger.Error("Project Space publication succeeded, but local project persistence failed.", localException);
-                            result.LocalSaveError = localException.Message;
-                            State.MarkLocalPersistenceFailed();
-                        }
-                    }
-                }
-                else
-                {
-                    if (result?.ErrorCode == "PROJECT_REVISION_CONFLICT")
-                        State.Observe(result.Revision, result.UpdatedAt);
-                    if (generateNewProjectGuid)
-                        ProjectGuid = previousProjectGuid;
-                }
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                if (generateNewProjectGuid && !uploadSucceeded)
-                    ProjectGuid = previousProjectGuid;
-
-                FlowBloxLogManager.Instance.GetLogger().Exception(ex);
-                return new ApiResponse
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
-            }
-        }
+            FbProjectChangeRequest publication = null) =>
+            new ProjectSpaceSaveService(webApi, userToken).UpdateAsync(
+                this, projectGuid, publication, generateNewProjectGuid);
 
         public void Save(string fileName, bool generateNewProjectGuid = false)
         {
@@ -957,6 +902,7 @@ namespace FlowBlox.Core.Models.Project
             var previousProjectSpaceGuid = ProjectSpaceGuid;
             var previousProjectSpaceVersion = ProjectSpaceVersion;
             var previousProjectSpaceEndpointUri = ProjectSpaceEndpointUri;
+            var previousDependencyOverrides = ProjectSpaceDependencyOverrides;
             try
             {
                 if (generateNewProjectGuid)
@@ -965,6 +911,8 @@ namespace FlowBlox.Core.Models.Project
                     ProjectSpaceGuid = null;
                     ProjectSpaceVersion = null;
                     ProjectSpaceEndpointUri = null;
+                    ProjectSpaceDependencyOverrides = ProjectSpaceDependencyOverride.ForCopiedProject(
+                        previousDependencyOverrides, previousProjectGuid, previousProjectSpaceVersion, ProjectGuid);
                 }
 
                 // Collect current registry state and order by dependency for clean top-level JSON references.
@@ -1004,6 +952,7 @@ namespace FlowBlox.Core.Models.Project
                     ProjectSpaceGuid = previousProjectSpaceGuid;
                     ProjectSpaceVersion = previousProjectSpaceVersion;
                     ProjectSpaceEndpointUri = previousProjectSpaceEndpointUri;
+                    ProjectSpaceDependencyOverrides = previousDependencyOverrides;
                 }
 
                 _logger.Error($"Failed to save project to file: {fileName}", ex);
@@ -1013,7 +962,7 @@ namespace FlowBlox.Core.Models.Project
             if (generateNewProjectGuid)
                 OnProjectGuidChanged(previousProjectGuid, ProjectGuid);
         }
-        private void OnProjectGuidChanged(Guid oldProjectGuid, Guid newProjectGuid)
+        internal void OnProjectGuidChanged(Guid oldProjectGuid, Guid newProjectGuid)
         {
             if (oldProjectGuid == newProjectGuid)
                 return;
@@ -1073,6 +1022,7 @@ namespace FlowBlox.Core.Models.Project
             ProjectSpaceGuid = source.ProjectSpaceGuid;
             ProjectSpaceVersion = source.ProjectSpaceVersion;
             ProjectSpaceEndpointUri = source.ProjectSpaceEndpointUri;
+            ProjectSpaceDependencyOverrides = new(source.ProjectSpaceDependencyOverrides);
             SetProjectFilePath(source.ProjectFilePath);
             State.CopyCheckpointsFrom(source.State);
         }
@@ -1084,6 +1034,9 @@ namespace FlowBlox.Core.Models.Project
                 ProjectSpaceGuid = ProjectSpaceGuid,
                 ProjectSpaceVersion = ProjectSpaceVersion,
                 ProjectSpaceEndpointUri = ProjectSpaceEndpointUri,
+                ProjectSpaceDependencyOverrides = ProjectSpaceDependencyOverrides.Count == 0 ? null
+                    : ProjectSpaceDependencyOverrides.OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value),
                 BaselineRevision = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineRevision,
                 BaselineUpdatedAt = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineUpdatedAt,
                 ProjectSpaceFingerprint = string.IsNullOrWhiteSpace(ProjectSpaceGuid) ? null : State.BaselineFingerprint,

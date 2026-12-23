@@ -114,8 +114,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             ErrorText = null;
 
-            var updateMeta = await _webApiService.UpdateProjectAsync(
-                _userToken,
+            var updateMeta = await new FlowBlox.Core.Util.Projects.ProjectSpaceSaveService(_webApiService, _userToken).UpdateMetadataAsync(
                 new FbProjectChangeRequest
                 {
                     ExpectedRevision = _project.Revision,

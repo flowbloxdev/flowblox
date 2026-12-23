@@ -12,7 +12,8 @@ public sealed class MailFooterExcluderTests
     [DataRow("<footer>", "</footer>")]
     [DataRow("<div role=\"contentinfo\">", "</div>")]
     [DataRow("<div class=\"small disclaimer\">", "</div>")]
-    [DataRow("<div id=\"signature\">", "</div>")]
+    [DataRow("<section id=\"email-footer\">", "</section>")]
+    [DataRow("<td class=\"muted message_footer\">", "</td>")]
     public void RemovesMarkedSectionsWithoutRemovingAdjacentEvidence(string openingTag, string closingTag)
     {
         var original = "<p>Evidence: 37 units</p>" + openingTag
@@ -41,6 +42,8 @@ public sealed class MailFooterExcluderTests
             {
                 Text = "<p>Legal information</p><p>[1] Relevant footnote</p>"
                     + "<div class=\"footer-reference\">Reference content</div>"
+                    + "<div class=\"email-footer-reference\">More reference content</div>"
+                    + "<div id=\"Signature\">Signature is independent</div>"
             }
         };
 
@@ -50,17 +53,4 @@ public sealed class MailFooterExcluderTests
         Assert.AreEqual(message.HtmlBody, cleaned);
     }
 
-    [TestMethod]
-    public void PlainTextUsesOnlyTheExplicitSignatureDelimiter()
-    {
-        using var message = new MimeMessage
-        {
-            Body = new TextPart("plain") { Text = "Current evidence\n> Quoted evidence\n-- \nSignature" }
-        };
-
-        var cleaned = new MailFooterExcluder().ExcludeText(message.TextBody);
-
-        Assert.AreEqual("Current evidence" + Environment.NewLine + "> Quoted evidence", cleaned);
-        StringAssert.Contains(message.TextBody, "Signature");
-    }
 }

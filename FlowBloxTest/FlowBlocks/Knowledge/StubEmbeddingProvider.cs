@@ -1,4 +1,4 @@
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 

@@ -1,7 +1,7 @@
 using FlowBlox.Core.Models.QuickStarts;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Resources;

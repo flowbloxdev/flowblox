@@ -400,6 +400,39 @@ namespace FlowBlox.UICore.Resources
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Multilingual text generation and analysis with more capacity than Qwen3 4B. Configured with thinking disabled. ähnelt.
+        /// </summary>
+        public static string Qwen3EightBDescription
+        {
+            get
+            {
+                return ResourceManager.GetString("Qwen3EightBDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die INT4 download: about 6 GB per export. CPU and OpenVINO share the CPU export. CUDA and DirectML share the GPU export. ähnelt.
+        /// </summary>
+        public static string Qwen3EightBDetails
+        {
+            get
+            {
+                return ResourceManager.GetString("Qwen3EightBDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Qwen3 8B ähnelt.
+        /// </summary>
+        public static string Qwen3EightBTitle
+        {
+            get
+            {
+                return ResourceManager.GetString("Qwen3EightBTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Compact multilingual model for text generation and analysis. Lower memory and compute requirements than the 14B presets; a practical choice for CPU execution. ähnelt.
         /// </summary>
         public static string Qwen3InstructDescription

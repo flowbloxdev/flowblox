@@ -11,5 +11,6 @@ internal sealed class OnnxWireMessage
     public string? ExceptionType { get; set; }
     public string? ExceptionDetails { get; set; }
     public bool IsSetupFailure { get; set; }
+    public double? Score { get; set; }
     public OnnxInferenceResult? Result { get; set; }
 }

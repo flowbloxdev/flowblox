@@ -9,19 +9,19 @@ namespace FlowBloxTest.AIAssistant;
 public sealed class ToolNameResolverTests
 {
     [TestMethod]
-    [DataRow("getskillproject")]
-    [DataRow("FlowBloxAIToolApi-GetSkillProject")]
-    [DataRow("mcp__FlowBlox__GetSkillProject")]
-    [DataRow("ai__FlowBlox__getskillproject")]
-    [DataRow("FlowBlox.Tools.GetSkillProject")]
-    [DataRow("FlowBlox::GetSkillProject")]
-    [DataRow("FlowBlox/GetSkillProject")]
-    [DataRow("namespace_SkillProject")]
+    [DataRow("getexternalproject")]
+    [DataRow("FlowBloxAIToolApi-GetExternalProject")]
+    [DataRow("mcp__FlowBlox__GetExternalProject")]
+    [DataRow("ai__FlowBlox__getexternalproject")]
+    [DataRow("FlowBlox.Tools.GetExternalProject")]
+    [DataRow("FlowBlox::GetExternalProject")]
+    [DataRow("FlowBlox/GetExternalProject")]
+    [DataRow("namespace_ExternalProject")]
     public void Resolve_UsesOrderedNameStrategies(string requestedName)
     {
-        var resolver = new ToolNameResolver(["GetSkillProject", "GetSkillProjects"]);
+        var resolver = new ToolNameResolver(["GetExternalProject", "GetSkillProjects"]);
 
-        Assert.AreEqual("GetSkillProject", resolver.Resolve(requestedName));
+        Assert.AreEqual("GetExternalProject", resolver.Resolve(requestedName));
     }
 
     [TestMethod]
@@ -37,13 +37,13 @@ public sealed class ToolNameResolverTests
     [TestMethod]
     public void Resolve_RejectsAmbiguousPartialNames()
     {
-        var resolver = new ToolNameResolver(["GetSkillProject", "DeleteSkillProject"]);
+        var resolver = new ToolNameResolver(["GetExternalProject", "ExecuteExternalProject"]);
 
-        var error = Assert.ThrowsExactly<InvalidOperationException>(() => resolver.Resolve("mcp__SkillProject"));
+        var error = Assert.ThrowsExactly<InvalidOperationException>(() => resolver.Resolve("mcp__ExternalProject"));
 
         StringAssert.Contains(error.Message, "Ambiguous tool");
         StringAssert.Contains(error.Message, "exact name");
-        Assert.AreEqual("GetSkillProject", resolver.Resolve("GetSkillProject"));
+        Assert.AreEqual("GetExternalProject", resolver.Resolve("GetExternalProject"));
         Assert.IsNull(resolver.Resolve("mcp__UnknownTool"));
         Assert.IsNull(resolver.Resolve("mcp__"));
     }

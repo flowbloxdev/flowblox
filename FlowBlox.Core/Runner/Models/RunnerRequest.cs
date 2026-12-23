@@ -1,4 +1,5 @@
 ﻿using FlowBlox.Core.Enums;
+using FlowBlox.Core.Models.Project;
 
 namespace FlowBlox.Core.Runner.Contracts
 {
@@ -9,7 +10,9 @@ namespace FlowBlox.Core.Runner.Contracts
         public string ProjectFile { get; set; }
         public string ProjectSpaceGuid { get; set; }
         public int? ProjectSpaceVersion { get; set; }
+        public string ProjectSpaceEndpoint { get; set; }
         public bool ProjectSpaceCacheOnly { get; set; }
+        public Dictionary<string, ProjectSpaceDependencyOverride>? ProjectSpaceDependencyOverrides { get; set; }
         public string? OnnxMasterEndpoint { get; set; }
         [System.Text.Json.Serialization.JsonIgnore]
         public string? OnnxMasterRegistration { get; set; }

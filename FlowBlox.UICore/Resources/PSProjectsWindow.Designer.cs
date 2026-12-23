@@ -79,7 +79,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("AllFlows", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Back ähnelt.
         /// </summary>
@@ -233,7 +233,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Classification", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Solution: complete task workflow. Function: reusable shared component. ähnelt.
         /// </summary>
@@ -244,7 +244,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("ClassificationTooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Permanently delete the project “{0}”? This cannot be undone. ähnelt.
         /// </summary>
@@ -277,7 +277,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Downloads", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die The project could not be deleted. ähnelt.
         /// </summary>
@@ -343,7 +343,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("FunctionFlow", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Comment ähnelt.
         /// </summary>
@@ -451,6 +451,28 @@ namespace FlowBlox.UICore.Resources
             get
             {
                 return ResourceManager.GetString("Label_CreatedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Stable version {0} ähnelt.
+        /// </summary>
+        public static string Label_OpenStableVersion
+        {
+            get
+            {
+                return ResourceManager.GetString("Label_OpenStableVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Project Space working version ähnelt.
+        /// </summary>
+        public static string Label_OpenWorkingVersion
+        {
+            get
+            {
+                return ResourceManager.GetString("Label_OpenWorkingVersion", resourceCulture);
             }
         }
         
@@ -574,7 +596,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("SolutionFlow", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Details ähnelt.
         /// </summary>
@@ -728,7 +750,7 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("UsedByFormat", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Private ähnelt.
         /// </summary>

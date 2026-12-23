@@ -5,6 +5,7 @@ using System.Text;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Constants;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Models.FlowBlocks;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow.ExecuteProject;
@@ -95,6 +96,9 @@ public class ProjectSpaceAuthenticationTests
         const string token = "private-project-token";
         var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl);
         var previousEndpoint = option.Value;
+        var cacheOption = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsLocalAppDataDir);
+        var previousCache = cacheOption.PersistentValue;
+        var cacheDirectory = Directory.CreateTempSubdirectory("FlowBloxProjectAuthentication-");
         using var memory = new MemoryStream();
         using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
         using (var writer = new StreamWriter(archive.CreateEntry("project_file.json").Open()))
@@ -111,8 +115,13 @@ public class ProjectSpaceAuthenticationTests
         try
         {
             option.Value = endpoint;
+            cacheOption.PersistentValue = cacheDirectory.FullName;
             FlowBloxAccountManager.Instance.SetSession(endpoint, new FbUserData(), token);
-            var block = new ExecuteProjectFlowBlock { ProjectSpaceGuid = guid };
+            var block = new ExecuteProjectFlowBlock
+            {
+                ProjectSpaceGuid = guid,
+                VersionSource = ProjectSpaceVersionSource.Working
+            };
             var mapping = new ExecuteProjectParameterMappingEntry();
             block.ParameterMappings.Add(mapping);
 
@@ -125,6 +134,8 @@ public class ProjectSpaceAuthenticationTests
         {
             FlowBloxAccountManager.Instance.SetSession(endpoint, null, null);
             option.Value = previousEndpoint;
+            cacheOption.PersistentValue = previousCache;
+            cacheDirectory.Delete(recursive: true);
         }
     }
 

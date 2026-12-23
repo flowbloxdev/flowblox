@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 
 namespace FlowBlox.UICore.Views
@@ -360,7 +361,7 @@ namespace FlowBlox.UICore.Views
                 if (current is TextBox or PasswordBox)
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
@@ -373,7 +374,7 @@ namespace FlowBlox.UICore.Views
                 if (current is TextBox or PasswordBox)
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
@@ -925,7 +926,7 @@ namespace FlowBlox.UICore.Views
                 if (current is ScrollBar or Thumb or RepeatButton)
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
@@ -941,7 +942,7 @@ namespace FlowBlox.UICore.Views
                 if (current is FrameworkElement { DataContext: FlowBlockRenderRowViewModel })
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
@@ -957,7 +958,7 @@ namespace FlowBlox.UICore.Views
                 if (current is FrameworkElement { Tag: "FlowBlockHeader" })
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
@@ -973,10 +974,21 @@ namespace FlowBlox.UICore.Views
                 if (current is TextBox)
                     return true;
 
-                current = VisualTreeHelper.GetParent(current);
+                current = GetInteractionParent(current);
             }
 
             return false;
+        }
+
+        private static DependencyObject GetInteractionParent(DependencyObject element)
+        {
+            // Text inlines can be the original source of a routed mouse event.
+            return element switch
+            {
+                Visual or Visual3D => VisualTreeHelper.GetParent(element),
+                ContentElement content => ContentOperations.GetParent(content) ?? (content as FrameworkContentElement)?.Parent,
+                _ => LogicalTreeHelper.GetParent(element)
+            };
         }
     }
 }

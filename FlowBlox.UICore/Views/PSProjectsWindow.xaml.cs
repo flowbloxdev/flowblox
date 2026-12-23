@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util.Projects.SubFlows;
 ﻿using FlowBlox.UICore.ViewModels;
 using MahApps.Metro.Controls;
 using System.Windows;
@@ -79,17 +80,18 @@ namespace FlowBlox.UICore.Views
             var model = (PSProjectsViewModel)DataContext;
             model.PropertyChanged += (_, change) =>
             {
-                if (change.PropertyName == nameof(model.SelectedProject))
-                    SubFlowsControl.SetProjectSpace(model.SelectedProject == null ? null : new SubFlows.SubFlowReference
+                if (change.PropertyName == nameof(model.OpeningVersion))
+                    SubFlowsControl.SetProjectSpace(model.SelectedProject == null ? null : new SubFlowReference
                     {
                         ProjectGuid = model.SelectedProject.Guid,
+                        Version = model.OpeningVersion?.VersionNumber,
                         Endpoint = FlowBlox.Core.Models.Project.Launcher.ProjectShortcut.CurrentApiEndpoint
                     });
             };
             SubFlowsControl.OpenProject = project =>
             {
                 Tag = new ViewModels.PSProjects.PSProjectSelection(project.SpaceProject,
-                    project.Reference.Version is int version ? new FbProjectVersionResult { VersionNumber = version } : null);
+                    project.ResolvedVersion is int version ? new FbProjectVersionResult { VersionNumber = version } : null);
                 DialogResult = true;
                 Close();
                 return Task.CompletedTask;

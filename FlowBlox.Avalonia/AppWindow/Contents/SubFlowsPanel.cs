@@ -1,5 +1,6 @@
 using Avalonia;
 using FlowBlox.Core.Provider.Project;
+using FlowBlox.Core.Util.Projects.SubFlows;
 using FlowBlox.UICore.SubFlows;
 using System;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ namespace FlowBlox.AppWindow.Contents;
 public sealed class SubFlowsPanel : WpfPanel
 {
     private readonly SubFlowView _view;
+    internal SubFlowView View => _view;
 
     public SubFlowsPanel(Func<SubFlowProject, Task> openProject)
     {

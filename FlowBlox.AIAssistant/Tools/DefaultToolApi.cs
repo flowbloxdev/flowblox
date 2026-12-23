@@ -330,6 +330,9 @@ namespace FlowBlox.AIAssistant.Tools
                 arguments["confirmationProjectFile"] = projectFile;
                 arguments["projectSpaceGuid"] = project.ProjectSpaceGuid;
                 arguments["projectSpaceVersion"] = project.ProjectSpaceVersion;
+                arguments["versionSource"] = project.ProjectSpaceVersion.HasValue
+                    ? nameof(ProjectSpaceVersionSource.Manual)
+                    : nameof(ProjectSpaceVersionSource.Working);
             }
             else if (usesActiveProject)
             {
@@ -374,7 +377,8 @@ namespace FlowBlox.AIAssistant.Tools
                 new GetProjectMetadataHandler(),
                 new GetSkillProjectsHandler(),
                 new GetPSProjectsHandler(),
-                new GetSkillProjectHandler(),
+                new GetExternalProjectHandler(),
+                new GetExternalProjectJsonHandler(),
                 new CreateOrUpdateSkillProjectHandler(),
                 new SkillProjectEditingHandler(),
                 new GetRootCategoriesHandler(),

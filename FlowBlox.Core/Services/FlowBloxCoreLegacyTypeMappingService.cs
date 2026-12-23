@@ -1,4 +1,7 @@
 using FlowBlox.Core.Interfaces;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
+using FlowBlox.Core.Models.Components.Knowledge.PassageReduction;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
 using FlowBlox.Core.Models.FlowBlocks.Additions;
 using FlowBlox.Core.Models.Generators;
 using FlowBlox.Core.Models.Testing;
@@ -156,8 +159,29 @@ namespace FlowBlox.Core.Services
                     typeof(JPathMultiSelectorMappingEntry),
                     [
                         "FlowBlox.Core.Models.FlowBlocks.Json.JsonManyPathsSelectorMappingEntry, FlowBlox.Core"
-                    ])
+                    ]),
+                .. GetKnowledgeNamespaceMappings()
             ];
+        }
+
+        private static IEnumerable<FlowBloxLegacyTypeMapping> GetKnowledgeNamespaceMappings()
+        {
+            Type[] movedTypes =
+            [
+                typeof(RepeatedPassageReducer),
+                typeof(OnnxTextEmbeddingProvider),
+                typeof(TextEmbeddingProvider),
+                typeof(TextEmbeddingProviderBase),
+                typeof(KnowledgeContextMode),
+                typeof(VectorSourceTable),
+                typeof(VectorStore),
+                typeof(VectorStoreBackend),
+                typeof(VectorTable)
+            ];
+
+            return movedTypes.Select(type => new FlowBloxLegacyTypeMapping(
+                type,
+                [$"FlowBlox.Core.Models.Components.Knowledge.{type.Name}, FlowBlox.Core"]));
         }
     }
 }

@@ -8,5 +8,8 @@ public enum ContextSelectionStrategy
     SourceCoverage,
 
     [Display(Name = "ContextSelectionStrategy_HighestRelevance", ResourceType = typeof(FlowBloxTexts))]
-    HighestRelevance
+    HighestRelevance,
+
+    [Display(Name = "ContextSelectionStrategy_SourceCoverageWithNeighbors", ResourceType = typeof(FlowBloxTexts))]
+    SourceCoverageWithNeighbors
 }

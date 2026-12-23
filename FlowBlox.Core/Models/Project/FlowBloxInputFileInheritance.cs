@@ -30,7 +30,7 @@ public static class FlowBloxInputFileInheritance
     public static IReadOnlyList<FlowBloxInputFileSource> GetSources(FlowBloxProject project)
     {
         return GetExecuteProjects(project)
-            .SelectMany(block => (block.GetReferencedProject()?.InputFiles ?? [])
+            .SelectMany(block => (block.GetReferencedProject(project)?.InputFiles ?? [])
                 .Select(file => new FlowBloxInputFileSource
                 {
                     ExecuteProject = block,
@@ -49,7 +49,7 @@ public static class FlowBloxInputFileInheritance
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(executeProject);
         ValidateSource(project, executeProject);
-        var source = FindSource(executeProject, relativePath);
+        var source = FindSource(project, executeProject, relativePath);
         // Validate the complete chain before replacing existing content.
         GetContent(source, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         target.OwnerProject = project;
@@ -80,18 +80,18 @@ public static class FlowBloxInputFileInheritance
             ?? throw new KeyNotFoundException(
                 $"ExecuteProject FlowBlock '{inputFile.InheritFromExecuteProject}' was not found in project '{project.ProjectName}'.");
 
-        var key = block.BuildProjectCacheKey() + "|" + FlowBloxInputFileHelper.NormalizeRelativePath(inputFile.InheritFromRelativePath);
+        var key = block.BuildProjectCacheKey(project) + "|" + FlowBloxInputFileHelper.NormalizeRelativePath(inputFile.InheritFromRelativePath);
         if (!visited.Add(key))
             throw new InvalidOperationException("Circular input file inheritance detected.");
 
-        var source = FindSource(block, inputFile.InheritFromRelativePath);
+        var source = FindSource(project, block, inputFile.InheritFromRelativePath);
         return GetContent(source, visited);
     }
 
-    private static FlowBloxInputFile FindSource(ExecuteProjectFlowBlock block, string relativePath)
+    private static FlowBloxInputFile FindSource(FlowBloxProject owner, ExecuteProjectFlowBlock block, string relativePath)
     {
         FlowBloxInputFileHelper.ValidateRelativePathOrThrow(relativePath);
-        var project = block.GetReferencedProject()
+        var project = block.GetReferencedProject(owner)
             ?? throw new InvalidOperationException($"Cannot load input file source project '{block.Name}'.");
         var normalized = FlowBloxInputFileHelper.NormalizeRelativePath(relativePath);
         return (project.InputFiles ?? []).SingleOrDefault(file => string.Equals(

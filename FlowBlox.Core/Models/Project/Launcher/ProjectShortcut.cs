@@ -1,6 +1,7 @@
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
+using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using Newtonsoft.Json.Linq;
 
@@ -32,6 +33,27 @@ public sealed class ProjectShortcut
             ProjectSpaceVersion = localData.Value<int?>("ProjectSpaceVersion"),
             ApiEndpoint = localData.Value<string>("ProjectSpaceEndpointUri") ?? string.Empty
         };
+    }
+
+    public static IReadOnlyList<ProjectShortcut> ReadFiles(IEnumerable<string> files)
+    {
+        var projects = new List<ProjectShortcut>();
+        foreach (var file in files)
+        {
+            if (!File.Exists(file))
+                continue;
+
+            try
+            {
+                projects.Add(FromFile(file));
+            }
+            catch (Exception exception)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Warn($"Failed to read launcher project metadata from '{file}'.", exception);
+            }
+        }
+
+        return projects.OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     public IReadOnlyList<ProjectShortcut> FindLocalVariants(IEnumerable<ProjectShortcut> localProjects)
@@ -66,6 +88,6 @@ public sealed class ProjectShortcut
         var endpoint = string.IsNullOrWhiteSpace(ApiEndpoint) ? CurrentApiEndpoint : ApiEndpoint;
         var token = FlowBloxAccountManager.Instance.GetUserToken(endpoint);
         return await FlowBloxProject.FromProjectSpaceGuidAsync(
-            ProjectSpaceGuid, token, new FlowBloxWebApiService(endpoint));
+            ProjectSpaceGuid, ProjectSpaceVersion, token, new FlowBloxWebApiService(endpoint));
     }
 }

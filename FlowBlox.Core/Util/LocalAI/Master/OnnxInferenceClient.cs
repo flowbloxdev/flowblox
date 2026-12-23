@@ -4,7 +4,8 @@ using FlowBlox.Core.Constants;
 using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.PassageReduction;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util;
 
@@ -58,12 +59,12 @@ internal static class OnnxInferenceClient
         }
     }
 
-    internal static OnnxInferenceResult Invoke(BaseRuntime runtime, OnnxInferenceRequest request)
+    internal static OnnxInferenceResult Invoke(BaseRuntime runtime, OnnxInferenceRequest request, PassageReducer? reducer = null)
     {
         OnnxAvailability.EnsureAvailable();
         EnsureProviderConfigured(request.ModelKind);
         request.ModelFolder = Path.GetFullPath(request.ModelFolder);
-        return InvokeAsync(GetConnection(runtime), runtime, request, runtime.GetCancellationToken()).GetAwaiter().GetResult();
+        return InvokeAsync(GetConnection(runtime), runtime, request, runtime.GetCancellationToken(), reducer).GetAwaiter().GetResult();
     }
 
     internal static void EnsureProviderConfigured(OnnxModelKind modelKind)
@@ -100,12 +101,14 @@ internal static class OnnxInferenceClient
         OnnxMasterConnection connection,
         BaseRuntime runtime,
         OnnxInferenceRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        PassageReducer? reducer = null)
     {
         using var pipe = new NamedPipeClientStream(".", connection.Endpoint, PipeDirection.InOut, PipeOptions.Asynchronous);
         using var admission = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         admission.CancelAfter(TimeSpan.FromSeconds(30));
         await pipe.ConnectAsync(admission.Token).ConfigureAwait(false);
+        request.ReduceContextOnClient = reducer != null;
         var envelope = new OnnxWireRequest { AccessToken = connection.AccessToken, Request = request };
         await OnnxPipeProtocol.WriteAsync(pipe, envelope, admission.Token).ConfigureAwait(false);
 
@@ -131,20 +134,98 @@ internal static class OnnxInferenceClient
                 case "Log":
                     runtime.Report(message.Message, message.Level);
                     break;
+                case "ReductionReady" when reducer != null:
+                    await ReduceContextAsync(pipe, runtime, request, reducer, cancellationToken).ConfigureAwait(false);
+                    break;
                 case "Result":
                     cancellationToken.ThrowIfCancellationRequested();
                     return message.Result ?? throw new InvalidDataException("Missing ONNX result.");
                 case "Cancelled":
-                    throw new OperationCanceledException(message.Message, cancellationToken);
                 case "Error":
-                    var failure = new OnnxRemoteException(message.Message, message.ExceptionType, message.ExceptionDetails);
-                    if (message.IsSetupFailure)
-                        throw new ExecutionEnvironmentPrerequisiteException("ONNX " + request.ModelKind, GetSetupTarget(request.ModelKind), request.ModelFolder, failure);
-                    throw failure;
+                    throw CreateRequestException(message, request, cancellationToken);
                 default:
                     throw new InvalidDataException("Unknown ONNX master message.");
             }
         }
+    }
+
+    private static async Task ReduceContextAsync(
+        Stream pipe,
+        BaseRuntime runtime,
+        OnnxInferenceRequest request,
+        PassageReducer reducer,
+        CancellationToken token)
+    {
+        var configuration = new ContextSelectionConfiguration
+        {
+            Text = request.Text,
+            TargetCharacters = request.Selection.TargetCharacters,
+            SourceSeparator = request.Selection.SourceSeparator,
+            SourceHeaderLines = request.Selection.SourceHeaderLines
+        };
+        configuration.PassageScoreRequested += (_, args) =>
+        {
+            token.ThrowIfCancellationRequested();
+            args.Score = RequestPassageScoreAsync(pipe, runtime, request, args.Passage, token).GetAwaiter().GetResult();
+        };
+
+        using var registry = runtime.BeginRegistryScope();
+        var reduced = reducer.Reduce(configuration, runtime);
+        await OnnxPipeProtocol.WriteAsync(pipe, new OnnxWireMessage
+        {
+            Kind = "ReducedContext",
+            RequestId = request.RequestId,
+            Message = reduced
+        }, token).ConfigureAwait(false);
+    }
+
+    private static async Task<double?> RequestPassageScoreAsync(
+        Stream pipe,
+        BaseRuntime runtime,
+        OnnxInferenceRequest request,
+        string passage,
+        CancellationToken token)
+    {
+        try
+        {
+            await OnnxPipeProtocol.WriteAsync(pipe, new OnnxWireMessage
+            {
+                Kind = "ScorePassage",
+                RequestId = request.RequestId,
+                Message = passage
+            }, token).ConfigureAwait(false);
+
+            while (true)
+            {
+                var message = await OnnxPipeProtocol.ReadAsync<OnnxWireMessage>(pipe, token).ConfigureAwait(false);
+                if (message.Kind is "Cancelled" or "Error")
+                    throw CreateRequestException(message, request, token);
+                if (message.RequestId != request.RequestId)
+                    throw new InvalidDataException("The ONNX passage score response belongs to another request.");
+
+                if (message.Kind == "PassageScore")
+                    return message.Score;
+                if (message.Kind != "Log")
+                    throw new InvalidDataException("Invalid ONNX passage score response.");
+
+                runtime.Report(message.Message, message.Level);
+            }
+        }
+        catch (Exception exception) when (token.IsCancellationRequested && exception is IOException or ObjectDisposedException)
+        {
+            throw new OperationCanceledException("The ONNX passage score request was cancelled.", exception, token);
+        }
+    }
+
+    private static Exception CreateRequestException(OnnxWireMessage message, OnnxInferenceRequest request, CancellationToken token)
+    {
+        if (message.Kind == "Cancelled")
+            return new OperationCanceledException(message.Message, token);
+
+        var failure = new OnnxRemoteException(message.Message, message.ExceptionType, message.ExceptionDetails);
+        return message.IsSetupFailure
+            ? new ExecutionEnvironmentPrerequisiteException("ONNX " + request.ModelKind, GetSetupTarget(request.ModelKind), request.ModelFolder, failure)
+            : failure;
     }
 
     private static Type GetSetupTarget(OnnxModelKind kind) =>

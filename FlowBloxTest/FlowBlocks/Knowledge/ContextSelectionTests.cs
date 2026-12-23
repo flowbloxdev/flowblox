@@ -1,5 +1,5 @@
 ﻿using FlowBlox.Core.Enums;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 
@@ -101,6 +101,28 @@ public sealed class ContextSelectionTests
 
         Assert.AreEqual("alpha" + Environment.NewLine + Environment.NewLine + "delta", sourceCoverage);
         Assert.AreEqual("alphabravo", highestRelevance);
+    }
+
+    [TestMethod]
+    public void NeighborAwareCoverageKeepsAnAdjacentPassageBeforeUsingTheBudgetOnAnotherSource()
+    {
+        const string text = "one:detail|two|three|four|five";
+        ContextPassage[] passages =
+        [
+            new() { Start = 0, Length = 4, Score = 0.9 },
+            new() { Start = 4, Length = 6, WindowIndex = 1, Score = 0.85 },
+            new() { SourceStart = 11, Start = 11, Length = 3, Score = 0.8 },
+            new() { SourceStart = 15, Start = 15, Length = 5, Score = 0.7 },
+            new() { SourceStart = 21, Start = 21, Length = 4, Score = 0.6 },
+            new() { SourceStart = 26, Start = 26, Length = 4, Score = 0.45 }
+        ];
+
+        var sourceCoverage = ContextPassageSelection.Select(text, 20, passages);
+        var withNeighbors = ContextPassageSelection.Select(text, 20, passages, ContextSelectionStrategy.SourceCoverageWithNeighbors);
+
+        var separator = Environment.NewLine + Environment.NewLine;
+        Assert.AreEqual(string.Join(separator, "one:", "two", "three", "four", "five"), sourceCoverage);
+        Assert.AreEqual(string.Join(separator, "one:detail", "two", "three", "four"), withNeighbors);
     }
 
     [TestMethod]

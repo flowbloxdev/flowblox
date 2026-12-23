@@ -254,4 +254,6 @@
   <data name="SolutionFlow" xml:space="preserve"><value>Solution flows</value></data>
   <data name="FunctionFlow" xml:space="preserve"><value>Function flows</value></data>
   <data name="UsedByFormat" xml:space="preserve"><value>Used by {0} flows</value></data>
+  <data name="Label_OpenStableVersion" xml:space="preserve"><value>Stable version {0}</value></data>
+  <data name="Label_OpenWorkingVersion" xml:space="preserve"><value>Project Space working version</value></data>
 </root>

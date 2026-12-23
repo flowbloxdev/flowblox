@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
 using FlowBlox.Core.Exceptions;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
+using FlowBlox.Core.Models.Components.Knowledge.VectorStores;
 using Newtonsoft.Json.Linq;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;

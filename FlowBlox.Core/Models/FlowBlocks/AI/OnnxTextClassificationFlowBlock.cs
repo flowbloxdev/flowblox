@@ -42,7 +42,6 @@ public sealed class OnnxTextClassificationFlowBlock : OnnxModelFlowBlock
     public AiExecutionProviders AiExecutionProvider => OnnxExecutionProviderSettings.Current;
 
     public override string DefaultResultFieldName => "Label";
-    public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
     public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.Many;
     public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.tag_text_outline, 16, SKColors.CadetBlue);
     public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.tag_text_outline, 32, SKColors.CadetBlue);

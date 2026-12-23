@@ -93,7 +93,10 @@ internal sealed class OnnxMasterServer : IDisposable
                 requestId = request.RequestId;
                 if (string.IsNullOrWhiteSpace(requestId) || !Enum.IsDefined(request.ModelKind) || !Enum.IsDefined(request.Operation))
                     throw new InvalidDataException("Invalid ONNX request identity or operation.");
-                monitor = MonitorCancellationAsync(pipe, cancellation);
+                if (request.ReduceContextOnClient && (request.Operation != OnnxOperation.SelectContext || request.ModelKind != OnnxModelKind.ContextSelection))
+                    throw new InvalidDataException("Passage reduction requires context selection.");
+                if (!request.ReduceContextOnClient)
+                    monitor = MonitorCancellationAsync(pipe, cancellation);
                 await _gate.WaitAsync(cancellation.Token).ConfigureAwait(false);
                 entered = true;
 
@@ -112,9 +115,24 @@ internal sealed class OnnxMasterServer : IDisposable
                 });
                 context.Report($"ONNX master pid={Environment.ProcessId}: Accepted operation={request.Operation} kind={request.ModelKind}");
                 var model = _models.Get(request, context);
+                var passageEvaluations = 0;
+                if (request.ReduceContextOnClient)
+                {
+                    // The linked reducer runs in the caller and can do other work between score requests.
+                    _gate.Release();
+                    entered = false;
+                    passageEvaluations = await ReduceContextAsync(pipe, request, model.Key, context).ConfigureAwait(false);
+                    monitor = MonitorCancellationAsync(pipe, cancellation);
+                    await _gate.WaitAsync(cancellation.Token).ConfigureAwait(false);
+                    entered = true;
+                    model = _models.Get(request, context, model.Key);
+                }
+
                 var result = request.Operation == OnnxOperation.Load
                     ? new OnnxInferenceResult()
                     : _backend.Execute(model.Model, request, context);
+                if (result.Selection != null)
+                    result.Selection.RepeatedPassageEvaluationCount = passageEvaluations;
                 cancellation.Token.ThrowIfCancellationRequested();
                 result.ModelInstanceId = model.InstanceId;
                 result.MasterProcessId = Environment.ProcessId;
@@ -153,6 +171,66 @@ internal sealed class OnnxMasterServer : IDisposable
                 if (monitor != null)
                     await monitor.ConfigureAwait(false);
             }
+        }
+    }
+
+    private async Task<int> ReduceContextAsync(
+        Stream pipe,
+        OnnxInferenceRequest request,
+        string modelKey,
+        OnnxInferenceContext context)
+    {
+        var token = context.CancellationToken;
+        OnnxModelEntry? scoringModel = null;
+        Func<string, double?>? scorePassage = null;
+        var evaluations = 0;
+        await OnnxPipeProtocol.WriteAsync(pipe, new OnnxWireMessage
+        {
+            Kind = "ReductionReady",
+            RequestId = request.RequestId
+        }, token).ConfigureAwait(false);
+
+        while (true)
+        {
+            var message = await OnnxPipeProtocol.ReadAsync<OnnxWireMessage>(pipe, token).ConfigureAwait(false);
+            if (message.RequestId != request.RequestId)
+                throw new InvalidDataException("The context reduction belongs to another request.");
+
+            if (message.Kind == "ReducedContext")
+            {
+                request.Text = message.Message;
+                return evaluations;
+            }
+
+            if (message.Kind != "ScorePassage")
+                throw new InvalidDataException("Unknown context reduction message.");
+
+            double? score;
+            await _gate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                var model = _models.Get(request, context, modelKey);
+                if (!ReferenceEquals(scoringModel, model))
+                {
+                    scorePassage = _backend.CreatePassageScorer(model.Model, request, token);
+                    scoringModel = model;
+                }
+
+                score = scorePassage!(message.Message);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+            if (score.HasValue)
+                evaluations++;
+
+            await OnnxPipeProtocol.WriteAsync(pipe, new OnnxWireMessage
+            {
+                Kind = "PassageScore",
+                RequestId = request.RequestId,
+                Score = score
+            }, token).ConfigureAwait(false);
         }
     }
 

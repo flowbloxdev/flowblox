@@ -5,6 +5,7 @@ using FlowBlox.Core.Enums;
 using FlowBlox.Core.Runner;
 using FlowBlox.Core.Runner.Contracts;
 using FlowBlox.Core.Runner.Serialization;
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.CLI
@@ -13,6 +14,22 @@ namespace FlowBlox.CLI
     {
         static int Main(string[] args)
         {
+            try
+            {
+                args = FlowBloxApplicationVersion.ConfigureFromArguments(args);
+            }
+            catch (ArgumentException exception)
+            {
+                Console.Error.WriteLine(exception.Message);
+                return 2;
+            }
+
+            if (args is ["--version"])
+            {
+                Console.WriteLine(FlowBloxApplicationVersion.GetVersion().ToString(3));
+                return 0;
+            }
+
             using var shutdown = new CancellationTokenSource();
             using var shutdownListener = new ApplicationShutdownListener(shutdown.Cancel);
             // Keep the existing execution syntax available while exposing explicit command groups.
@@ -21,17 +38,19 @@ namespace FlowBlox.CLI
 
             if (FlowBlox.Core.Services.ApplicationStateService.Current.IsPortable)
             {
-                return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions>(args)
+                return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions, SubFlowOptions>(args)
                     .MapResult(
                         (RunProjectOptions options) => RunWithOptions(options, shutdown.Token),
                         (ProjectSpaceOptions options) => ProjectSpaceCommand.Run(options),
+                        (SubFlowOptions options) => SubFlowCommand.Run(options),
                         errors => errors.All(error => error is HelpRequestedError or HelpVerbRequestedError or VersionRequestedError) ? 0 : 2);
             }
 
-            return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions, DownloadUpdateOptions, PrepareUpdateOptions>(args)
+            return Parser.Default.ParseArguments<RunProjectOptions, ProjectSpaceOptions, SubFlowOptions, DownloadUpdateOptions, PrepareUpdateOptions>(args)
                 .MapResult(
                     (RunProjectOptions options) => RunWithOptions(options, shutdown.Token),
                     (ProjectSpaceOptions options) => ProjectSpaceCommand.Run(options),
+                    (SubFlowOptions options) => SubFlowCommand.Run(options),
                     (DownloadUpdateOptions options) => UpdateDownloadCommand.RunAsync(options, shutdown.Token).GetAwaiter().GetResult(),
                     (PrepareUpdateOptions options) => UpdatePreparationCommand.RunAsync(options).GetAwaiter().GetResult(),
                     errors => errors.All(error => error is HelpRequestedError or HelpVerbRequestedError or VersionRequestedError) ? 0 : 2);

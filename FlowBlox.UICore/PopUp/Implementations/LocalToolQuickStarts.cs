@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Resources;
 using FlowBlox.Core;
 using FlowBlox.Core.Constants;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.IO;
 using FlowBlox.Core.Models.QuickStarts;

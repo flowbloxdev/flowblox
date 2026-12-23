@@ -99,10 +99,16 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
         public bool DeleteAfterFetch { get; set; }
 
         [Display(Name = "IMAPMailFetchFlowBlock_ExcludeQuotedHistory", Description = "IMAPMailFetchFlowBlock_ExcludeQuotedHistory_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 2)]
-        public bool ExcludeQuotedHistory { get; set; }
+        public bool ExcludeQuotedHistory { get; set; } = true;
 
         [Display(Name = "IMAPMailFetchFlowBlock_ExcludeFooters", Description = "IMAPMailFetchFlowBlock_ExcludeFooters_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 3)]
-        public bool ExcludeFooters { get; set; }
+        public bool ExcludeFooters { get; set; } = true;
+
+        [Display(Name = "IMAPMailFetchFlowBlock_ExcludeSignatures", Description = "IMAPMailFetchFlowBlock_ExcludeSignatures_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 4)]
+        public bool ExcludeSignatures { get; set; }
+
+        [Display(Name = "IMAPMailFetchFlowBlock_ShortenLinks", Description = "IMAPMailFetchFlowBlock_ShortenLinks_Tooltip", ResourceType = typeof(FlowBloxTexts), GroupName = "IMAPMailFetchFlowBlock_Groups_Behavior", Order = 5)]
+        public bool ShortenLinks { get; set; }
 
         [Display(Name = "IMAPMailFetchFlowBlock_ResultFields", ResourceType = typeof(FlowBloxTexts), Order = 20)]
         [FlowBloxDataGrid]
@@ -265,6 +271,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                 var wasUnreadBeforeFetch = new List<UniqueId>();
                 var excludeQuotedHistory = this.Resolve(x => x.ExcludeQuotedHistory);
                 var excludeFooters = this.Resolve(x => x.ExcludeFooters);
+                var excludeSignatures = this.Resolve(x => x.ExcludeSignatures);
+                var shortenLinks = this.Resolve(x => x.ShortenLinks);
                 var resultMap = new List<Dictionary<FieldElement, string>>(orderedUids.Count);
 
                 foreach (var summary in summaries)
@@ -288,8 +296,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                     if (includesMessage || includesOriginal)
                     {
                         var preferHtml = this.Resolve(x => x.BodyPreference) == MailBodyPreference.Html;
+                        var includeHtmlAlternative = preferHtml || excludeQuotedHistory || excludeFooters || excludeSignatures;
 
-                        using (var mimeMessage = ImapMessageBodyReader.Read(folder, summary, excludeQuotedHistory || excludeFooters || preferHtml, cancellationToken))
+                        using (var mimeMessage = ImapMessageBodyReader.Read(folder, summary, includeHtmlAlternative, cancellationToken))
                         {
                             originalMessage = MailContentCleaner.GetOriginalContent(mimeMessage);
 
@@ -301,7 +310,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.Communication
                             if (excludeFooters)
                                 contentCleaner.Exclude(new MailFooterExcluder());
 
-                            message = contentCleaner.GetCurrentContent();
+                            if (excludeSignatures)
+                                contentCleaner.Exclude(new MailSignatureExcluder());
+
+                            message = contentCleaner.GetCurrentContent(shortenLinks);
                         }
                     }
 

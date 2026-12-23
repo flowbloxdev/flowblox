@@ -1,4 +1,4 @@
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 

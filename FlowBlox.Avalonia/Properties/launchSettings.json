@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "FlowBlox.Avalonia": {
+      "commandName": "Project",
+      "commandLineArgs": "--app-version 1.0.27"
+    }
+  }
+}

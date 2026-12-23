@@ -24,14 +24,17 @@ Explaining FlowBlox user interface and common workflows:
 - `Project`
   - `Create new project`: create a new FlowBlox project.
   - `Open project`: open a local `.fbprj` project.
-  - `Open from Project-Space`: open a shared/remote Project Space project.
   - `Recent projects`: reopen a recently used project.
   - `Edit properties`: edit project metadata/properties.
   - `Save project`: save the active project.
-  - `Save to Project Space`: upload/save the project to Project Space.
   - `Save project as`: save the project under a new file path.
   - `Close project`: close the active project.
   - `Exit`: close FlowBlox.
+- `Project Space`
+  - `Open from Project Space`: browse and open a project.
+  - `Pull working version`: refresh the current working copy from the server.
+  - `Save to Project Space`: publish the current project's working content.
+  - `Check in flows`: publish selected working copies in dependency order and keep their local files.
 - `Edit`
   - `Undo`: undo the last project change.
   - `Redo`: redo the last undone project change.
@@ -50,7 +53,7 @@ Explaining FlowBlox user interface and common workflows:
   - `Manage input files`: manage project input files; runtime mode opens it read-only.
   - `Custom fields`: manage user-defined fields; runtime mode opens it read-only.
   - `Automation` -> `Scheduled project executions...`: manage scheduled project runs.
-  - `View projects (Project-Space)`: browse Project Space projects.
+  - `Manage subflow versions`: configure or reset local version overrides.
   - `Manage extensions`: manage FlowBlox extensions globally.
   - `Options...`: edit FlowBlox options.
 - `Directories`

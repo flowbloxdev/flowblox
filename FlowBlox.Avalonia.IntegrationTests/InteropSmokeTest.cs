@@ -98,6 +98,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             if (singleLineEditorsOnly)
             {
                 await CheckSingleLineEditorSizingAsync(directory, Check);
+                await CheckComboBoxStatusAsync(Check);
                 return true;
             }
             if (dashboardLocalVariantOnly)
@@ -111,6 +112,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                 await CheckProjectSpaceSaveModesAsync(Check);
                 await CheckMissingProjectSpaceGuidAsync(Check);
                 await CheckProjectSpaceSaveAsDetachesLocalFileAsync(Check, directory);
+                await CheckSubFlowCheckInAsync(Check, directory);
                 return true;
             }
             if (dashboardOnly)
@@ -129,6 +131,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                 CheckDockLayoutTitles(Check);
                 CheckProjectSpaceCards(Check, directory);
                 CheckExtensionCards(Check, directory);
+                CheckSubFlowVersionsWindow(Check, directory);
                 return true;
             }
             if (passwordEditorsOnly)

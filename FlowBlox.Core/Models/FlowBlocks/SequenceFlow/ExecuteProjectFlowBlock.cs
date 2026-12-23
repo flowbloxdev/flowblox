@@ -11,6 +11,7 @@ using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow.ExecuteProject;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Models.Runtime.Debugging;
 using FlowBlox.Core.Util;
@@ -29,6 +30,7 @@ using FlowBlox.Core.Util.Projects;
 using FlowBlox.Core.Util.Updates;
 using FlowBlox.Core.Util.DeepCopier;
 using JsonIgnore = Newtonsoft.Json.JsonIgnoreAttribute;
+using FlowBlox.Core.Runner.Contracts;
 
 namespace FlowBlox.Core.Models.FlowBlocks
 {
@@ -43,6 +45,8 @@ namespace FlowBlox.Core.Models.FlowBlocks
         private ProjectMetadata _projectMetadataCache;
         private FlowBloxProject _projectDefinitionCache;
         private ObservableCollection<ExecuteProjectParameterMappingEntry> _parameterMappings;
+        private string _projectSpaceGuid;
+        private ProjectSpaceVersionSource? _versionSource;
 
         public ExecuteProjectFlowBlock()
         {
@@ -71,7 +75,18 @@ namespace FlowBlox.Core.Models.FlowBlocks
             ResourceType = typeof(FlowBloxTexts),
             GroupName = "ExecuteProjectFlowBlock_Groups_Project",
             Order = 1)]
-        public string ProjectSpaceGuid { get; set; }
+        public string ProjectSpaceGuid
+        {
+            get => _projectSpaceGuid;
+            set
+            {
+                if (string.Equals(_projectSpaceGuid, value, StringComparison.Ordinal))
+                    return;
+
+                _projectSpaceGuid = value;
+                OnPropertyChanged();
+            }
+        }
 
         private bool IsProjectSpaceGuidVisible() => string.IsNullOrWhiteSpace(ProjectFile);
 
@@ -90,11 +105,39 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
         [ActivationCondition(ActivationMethod = nameof(IsProjectSpaceGuidVisible))]
         [Display(
+            Name = "ExecuteProjectFlowBlock_ProjectSpaceVersionSource",
+            Description = "ExecuteProjectFlowBlock_ProjectSpaceVersionSource_Tooltip",
+            ResourceType = typeof(FlowBloxTexts),
+            GroupName = "ExecuteProjectFlowBlock_Groups_Project",
+            Order = 2)]
+        [FlowBloxUI(UISelectionButtons.None)]
+        public ProjectSpaceVersionSource VersionSource
+        {
+            get => _versionSource ?? (ProjectSpaceVersion.HasValue || PropertySelectedFieldMap.ContainsKey(nameof(ProjectSpaceVersion))
+                ? ProjectSpaceVersionSource.Manual
+                : ProjectSpaceVersionSource.LatestStableOrWorking);
+            set => _versionSource = value;
+        }
+
+        public bool ShouldSerializeVersionSource() => _versionSource.HasValue;
+
+        internal ProjectSpaceVersionSource? ConfiguredVersionSource
+        {
+            get => _versionSource;
+            set => _versionSource = value;
+        }
+
+        private bool IsManualVersionVisible() => IsProjectSpaceGuidVisible() && VersionSource == ProjectSpaceVersionSource.Manual;
+
+        [ActivationCondition(ActivationMethod = nameof(IsManualVersionVisible))]
+        [ConditionallyRequired]
+        [Range(1, int.MaxValue)]
+        [Display(
             Name = "ExecuteProjectFlowBlock_ProjectSpaceVersion",
             Description = "ExecuteProjectFlowBlock_ProjectSpaceVersion_Description",
             ResourceType = typeof(FlowBloxTexts),
             GroupName = "ExecuteProjectFlowBlock_Groups_Project",
-            Order = 2)]
+            Order = 3)]
         public int? ProjectSpaceVersion { get; set; }
 
         [Display(
@@ -168,26 +211,27 @@ namespace FlowBlox.Core.Models.FlowBlocks
         {
             base.RuntimeStarted(runtime);
             ClearProjectCache();
-            var key = BuildProjectCacheKey();
-            runtime.Report($"FlowBlock '{Name}': Preloading child project ({key}).");
+            string key = null;
             try
             {
-                var projectSpaceGuid = this.Resolve(block => block.ProjectSpaceGuid);
-                if (!string.IsNullOrWhiteSpace(projectSpaceGuid))
+                var target = ResolveTarget(runtime.Project);
+                key = target.CacheKey;
+                runtime.Report($"FlowBlock '{Name}': Preloading child project ({key}).");
+                if (!string.IsNullOrWhiteSpace(target.Guid) && string.IsNullOrWhiteSpace(target.LocalWorkingFile))
                 {
-                    var endpoint = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl).Value;
-                    if (string.IsNullOrWhiteSpace(FlowBloxAccountManager.Instance.GetUserToken(endpoint)))
+                    if (string.IsNullOrWhiteSpace(FlowBloxAccountManager.Instance.GetUserToken(target.Endpoint)))
                         new FlowBloxAutoLoginExecutor().TryAutoLoginAsync().GetAwaiter().GetResult();
                 }
 
-                if (GetOrCacheProjectMetadata() == null)
+                if (GetReferencedProject(runtime.Project) == null)
                     throw new InvalidOperationException("No project could be loaded. Check the Project Space reference or local project file.");
 
                 runtime.Report($"FlowBlock '{Name}': Child project preloaded successfully ({key}).");
             }
             catch (Exception exception)
             {
-                var message = $"FlowBlock '{Name}': Could not preload child project ({key}). {exception.Message}";
+                var context = string.IsNullOrEmpty(key) ? string.Empty : $" ({key})";
+                var message = $"FlowBlock '{Name}': Could not preload child project{context}. {exception.Message}";
                 runtime.Report(message, FlowBloxLogLevel.Error, exception);
                 throw new InvalidOperationException(message, exception);
             }
@@ -215,6 +259,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
             properties.Add(nameof(ProjectName));
             properties.Add(nameof(ProjectFile));
             properties.Add(nameof(ProjectSpaceGuid));
+            properties.Add(nameof(VersionSource));
             properties.Add(nameof(ProjectSpaceVersion));
             return properties;
         }
@@ -277,10 +322,6 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 if (string.IsNullOrWhiteSpace(ProjectSpaceGuid) && string.IsNullOrWhiteSpace(ProjectFile))
                     throw new ValidationException("Either the project file or a Project Space GUID must be specified.");
-
-                // If a version is provided, a ProjectSpaceGuid must also be set.
-                if (ProjectSpaceVersion.HasValue && string.IsNullOrWhiteSpace(ProjectSpaceGuid))
-                    throw new ValidationException("ProjectSpaceGuid must be set when ProjectSpaceVersion is provided.");
 
                 var cmd = RunnerHostResolver.Resolve();
 
@@ -402,17 +443,18 @@ namespace FlowBlox.Core.Models.FlowBlocks
                     optionOverrides[entry.TargetKey] = value;
             }
 
-            return new FlowBlox.Core.Runner.Contracts.RunnerRequest
+            // Use the concrete version or file preloaded for this run.
+            var child = GetReferencedProject(runtime.Project)
+                ?? throw new InvalidOperationException("The child project could not be loaded.");
+            
+            return new RunnerRequest
             {
-                ProjectFile = this.Resolve(owner => owner.ProjectFile),
-
-                // ProjectSpace support
-                ProjectSpaceGuid = string.IsNullOrWhiteSpace(ProjectSpaceGuid)
-                    ? null
-                    : this.Resolve(owner => owner.ProjectSpaceGuid),
-
-                ProjectSpaceVersion = this.Resolve(x => x.ProjectSpaceVersion),
+                ProjectFile = child.ProjectFilePath,
+                ProjectSpaceGuid = string.IsNullOrWhiteSpace(child.ProjectFilePath) ? child.ProjectSpaceGuid : null,
+                ProjectSpaceVersion = child.ProjectSpaceVersion,
+                ProjectSpaceEndpoint = child.ProjectSpaceEndpointUri,
                 ProjectSpaceCacheOnly = true,
+                ProjectSpaceDependencyOverrides = new(runtime.Project.ProjectSpaceDependencyOverrides),
 
                 AutoRestart = false, // hard requirement
                 AbortOnWarning = AbortOnWarning,
@@ -523,9 +565,12 @@ namespace FlowBlox.Core.Models.FlowBlocks
         /// <summary>
         /// Returns the detached definition used by metadata and input-file inheritance.
         /// </summary>
-        public FlowBloxProject GetReferencedProject()
+        public FlowBloxProject GetReferencedProject() => GetReferencedProject(FlowBloxProjectManager.Instance.ActiveProject);
+
+        internal FlowBloxProject GetReferencedProject(FlowBloxProject owner)
         {
-            var cacheKey = BuildProjectCacheKey();
+            var target = ResolveTarget(owner);
+            var cacheKey = target.CacheKey;
             if (string.IsNullOrWhiteSpace(cacheKey))
                 return null;
 
@@ -534,7 +579,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 if (string.Equals(_projectCacheKey, cacheKey, StringComparison.OrdinalIgnoreCase))
                     return _projectDefinitionCache;
 
-                var loadedProject = LoadProject();
+                var loadedProject = LoadProject(target);
                 if (loadedProject == null)
                     return null;
 
@@ -542,53 +587,63 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 _projectCacheKey = cacheKey;
                 _projectMetadataCache = project;
                 _projectDefinitionCache = loadedProject;
+                if (owner != null)
+                    loadedProject.ProjectSpaceDependencyOverrides = owner.ProjectSpaceDependencyOverrides;
                 return loadedProject;
             }
         }
 
-        internal string BuildProjectCacheKey()
+        internal string BuildProjectCacheKey(FlowBloxProject owner) => ResolveTarget(owner).CacheKey;
+
+        internal ExecuteProjectTarget ResolveTarget(FlowBloxProject owner)
         {
-            var projectFile = this.Resolve(owner => owner.ProjectFile);
-            var projectSpaceGuid = this.Resolve(owner => owner.ProjectSpaceGuid);
-            var versionPart = this.Resolve(x => x.ProjectSpaceVersion)?.ToString();
+            var guid = this.Resolve(block => block.ProjectSpaceGuid);
+            if (string.IsNullOrWhiteSpace(guid))
+                return new ExecuteProjectTarget { File = this.Resolve(block => block.ProjectFile) };
 
-            if (!string.IsNullOrWhiteSpace(projectSpaceGuid))
+            var endpoint = string.IsNullOrWhiteSpace(owner?.ProjectSpaceEndpointUri)
+                ? FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl).Value
+                : owner.ProjectSpaceEndpointUri;
+            var temporary = Guid.TryParse(guid, out _)
+                ? owner?.ProjectSpaceDependencyOverrides.GetValueOrDefault(ProjectSpaceDependencyOverride.Key(
+                    endpoint, guid, owner.ProjectGuid, owner.ProjectSpaceVersion, Name))
+                : null;
+            var source = temporary?.Source ?? VersionSource;
+            return new ExecuteProjectTarget
             {
-                var endpoint = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ApiProjectServiceBaseUrl).Value;
-                return $"SPACE|{endpoint}|{projectSpaceGuid}|{versionPart ?? "working"}";
-            }
-
-            if (!string.IsNullOrWhiteSpace(projectFile))
-                return $"FILE|{Path.GetFullPath(projectFile)}";
-
-            return string.Empty;
+                Guid = guid,
+                Endpoint = endpoint,
+                VersionSource = source,
+                Version = source == ProjectSpaceVersionSource.Manual
+                    ? temporary?.Version ?? this.Resolve(block => block.ProjectSpaceVersion)
+                    : null,
+                LocalWorkingFile = temporary?.ResolveLocalWorkingFile(endpoint, guid)
+            };
         }
 
-        private FlowBloxProject LoadProject()
+        private static FlowBloxProject LoadProject(ExecuteProjectTarget target)
         {
-            var projectSpaceGuid = this.Resolve(owner => owner.ProjectSpaceGuid);
-            if (!string.IsNullOrWhiteSpace(projectSpaceGuid))
+            if (!string.IsNullOrWhiteSpace(target.Guid))
             {
-                var baseUrl = FlowBloxOptions.GetOptionInstance()
-                    .OptionCollection[OptionsConstants.ApiProjectServiceBaseUrl]
-                    .Value;
+                if (!string.IsNullOrWhiteSpace(target.LocalWorkingFile))
+                    return FlowBloxProject.FromFile(target.LocalWorkingFile);
 
-                var webApi = new FlowBloxWebApiService(baseUrl);
-                var token = FlowBloxAccountManager.Instance.GetUserToken(baseUrl);
+                if (target.VersionSource == ProjectSpaceVersionSource.Manual && target.Version is not > 0)
+                    throw new ValidationException("An explicit Project Space version must be a positive number.");
 
-                return Task.Run(async () => await FlowBloxProject
-                    .FromProjectSpaceGuidAsync(
-                        projectSpaceGuid,
-                        this.Resolve(x => x.ProjectSpaceVersion),
-                        token,
-                        webApi))
-                    .GetAwaiter()
-                    .GetResult();
+                var api = new FlowBloxWebApiService(target.Endpoint);
+                var token = FlowBloxAccountManager.Instance.GetUserToken(target.Endpoint);
+                return Task.Run(async () =>
+                {
+                    var version = target.VersionSource == ProjectSpaceVersionSource.LatestStableOrWorking
+                        ? await ProjectSpaceVersionResolver.ResolveLatestAsync(target.Guid, token, api)
+                        : target.Version;
+                    return await FlowBloxProject.FromProjectSpaceGuidAsync(target.Guid, version, token, api);
+                }).GetAwaiter().GetResult();
             }
 
-            var projectFile = this.Resolve(owner => owner.ProjectFile);
-            if (!string.IsNullOrWhiteSpace(projectFile) && File.Exists(projectFile))
-                return FlowBloxProject.FromFile(projectFile);
+            if (!string.IsNullOrWhiteSpace(target.File) && File.Exists(target.File))
+                return FlowBloxProject.FromFile(target.File);
 
             return null;
         }

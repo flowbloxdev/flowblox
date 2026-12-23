@@ -11,23 +11,87 @@ public sealed class MailBodyPreferenceTests
     [TestMethod]
     [DataRow(false, false)]
     [DataRow(true, false)]
-    [DataRow(false, true)]
     [DataRow(true, true)]
-    public void ExcludersCanBeEnabledIndependently(bool excludeQuotes, bool excludeFooters)
+    public void LinkShorteningPreservesLabelsAndOriginalMessage(bool shortenLinks, bool preferHtml)
     {
-        var original = "<p>Current</p><blockquote>Previous</blockquote><footer>Footer</footer>";
+        const string plain = "[Order details](https://www.example.test/order?id=42) [https://www.example.test](https://www.example.test) http://shop.example.test/p.";
+        const string html = """
+            <p><a href="https://www.example.test/order?id=42"><strong>Order details</strong></a>
+            <a href="https://www.example.test">https://www.example.test</a> http://shop.example.test/p.
+            <a href="/relative">Relative link</a></p>
+            """;
+        using var message = new MimeMessage
+        {
+            Body = new MultipartAlternative
+            {
+                new TextPart("plain") { Text = plain },
+                new TextPart("html") { Text = html }
+            }
+        };
+        var cleaner = new MailContentCleaner(message, preferHtml);
+
+        var current = cleaner.GetCurrentContent(shortenLinks);
+
+        Assert.AreEqual(plain, MailContentCleaner.GetOriginalContent(message));
+        Assert.AreEqual(html, message.HtmlBody);
+        if (!shortenLinks)
+        {
+            Assert.AreEqual(plain, current);
+            return;
+        }
+
+        var readable = preferHtml ? HtmlTextExtractor.Extract(current) : current;
+        StringAssert.Contains(readable, "Order details (example.test/...) example.test/... shop.example.test/...");
+        Assert.IsFalse(current.Contains("https://", StringComparison.Ordinal));
+        Assert.IsFalse(current.Contains("http://", StringComparison.Ordinal));
+        if (preferHtml)
+        {
+            StringAssert.Contains(current, "<strong>Order details</strong>");
+            StringAssert.Contains(current, "href=\"/relative\"");
+        }
+    }
+
+    [TestMethod]
+    public void ShortensLinksInHtmlFallbackAfterRemovingQuotedHistory()
+    {
+        using var message = new MimeMessage
+        {
+            Body = new TextPart("html")
+            {
+                Text = "<p><a href=\"https://www.example.test/order\">https://www.example.test/order</a></p>"
+                    + "<blockquote>https://old.example.test/</blockquote>"
+            }
+        };
+        var cleaner = new MailContentCleaner(message);
+        cleaner.Exclude(new MailQuotationExcluder());
+
+        Assert.AreEqual("example.test/...", cleaner.GetCurrentContent(shortenLinks: true));
+    }
+
+    [TestMethod]
+    [DataRow(false, false, false)]
+    [DataRow(true, false, false)]
+    [DataRow(false, true, false)]
+    [DataRow(false, false, true)]
+    [DataRow(true, true, true)]
+    public void ExcludersCanBeEnabledIndependently(bool excludeQuotes, bool excludeFooters, bool excludeSignatures)
+    {
+        var original = "<p>Current</p><blockquote>Previous</blockquote><footer>Footer</footer><div class=\"signature\">Signature</div>";
         using var message = new MimeMessage { Body = new TextPart("html") { Text = original } };
         var cleaner = new MailContentCleaner(message, preferHtml: true);
         if (excludeQuotes)
             cleaner.Exclude(new MailQuotationExcluder());
         if (excludeFooters)
             cleaner.Exclude(new MailFooterExcluder());
+        if (excludeSignatures)
+            cleaner.Exclude(new MailSignatureExcluder());
 
         var cleaned = cleaner.GetCurrentContent();
 
         StringAssert.Contains(cleaned, "Current");
         Assert.AreEqual(!excludeQuotes, cleaned.Contains("Previous", StringComparison.Ordinal));
         Assert.AreEqual(!excludeFooters, cleaned.Contains("Footer", StringComparison.Ordinal));
+        Assert.AreEqual(!excludeSignatures, cleaned.Contains("Signature", StringComparison.Ordinal));
         Assert.AreEqual(original, message.HtmlBody);
     }
 

@@ -27,6 +27,9 @@ namespace FlowBlox.Core.Models.Project
         /// </summary>
         public string ProjectSpaceEndpointUri { get; set; }
 
+        [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public Dictionary<string, ProjectSpaceDependencyOverride> ProjectSpaceDependencyOverrides { get; set; }
+
         /// <summary>
         /// Local values for user fields.
         /// Key = Field identifier, Value = Local value.

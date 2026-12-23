@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.Embeddings;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AI.Tokenizer;
 

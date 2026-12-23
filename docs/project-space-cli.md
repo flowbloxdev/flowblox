@@ -107,6 +107,35 @@ Check status before modifying a downloaded working. Reload only an RemoteChanges
 using the existing explicit `--overwrite` confirmation. The later upload still sends its original `ExpectedRevision`:
 a status check is advisory and does not remove race protection against changes made after the check.
 
+## Local subflow version overrides
+
+`subflows get <project.fbprj>` returns the saved project's call tree as XML using the desktop graph resolver.
+The output includes each call's key, caller and target GUIDs, configured source, local override and resolved source.
+Shared subflows and cycles refer to the first occurrence by ID. Add `--private` to read with remembered credentials.
+Overrides are applied before reading each called project's definition, so its dependencies reflect the chosen version.
+Overrides outside the current tree are reported separately and retained for reuse when switching back.
+
+```powershell
+FlowBlox.CLI.exe subflows get .\Solution.fbprj
+FlowBlox.CLI.exe subflows update .\Solution.fbprj --key '<call key from get>' --source remote-working
+FlowBlox.CLI.exe subflows update .\Solution.fbprj --all --source prefer-local-working
+FlowBlox.CLI.exe subflows update .\Solution.fbprj --all --source configured
+```
+
+| Source | Behavior |
+|---|---|
+| `prefer-local-working` | Use the selected matching local working copy when available, otherwise load the working version from Project Space. |
+| `remote-working` | Load the working version from Project Space. |
+| `latest-stable-or-working` | Use the latest downloadable stable version, with the Project Space working version as fallback. |
+| `manual --version <number>` | Use the specified stable version. |
+| `configured` | Remove the local override and follow the call's configured source. |
+
+Updates require an explicit call key or `--all`. Setting a source is limited to owned Project Space targets.
+Bulk updates report how many calls were updated or skipped. Use individual keys if the graph is incomplete.
+The command changes only the root project's `.fblocaldata`, including when the override applies to a nested call.
+Close the project in the desktop editor before updating it from the CLI, then reopen it to load the new settings.
+Run it only at the developer's request. Saving, downloading or publishing a dependency does not change any override.
+
 ## Authentication
 
 Public listing and downloads do not require an account. Add `--private` when listing or downloading
@@ -157,7 +186,7 @@ It fetches current online content, preserves the local filename and replaces the
 Stable version selection is cleared. Local changes are discarded; `--overwrite` is required explicitly.
 Reloading does not execute the project or its startup commands. A failed download leaves the local files intact.
 
-The desktop **Project > Reload from Project Space** command performs the same refresh, then closes
+The desktop **Project Space > Pull working version** command performs the same refresh, then closes
 and reopens the project. It is enabled only for a saved hybrid project while execution is stopped.
 A confirmation through the message-box service explains that local changes will be discarded.
 
@@ -180,10 +209,17 @@ When wiring shared PS flows, keep `AbortOnWarning=false` on Execute Project. Err
 `GetPSProjects` searches names and descriptions without downloading project content. It accepts
 `searchForNames` (contains-OR terms) and `visibility` (`public`, `private`, `all`) and returns descriptions,
 GUIDs, available `stableVersions` and the latest stable version number. Private access uses the current account or remembered credentials.
-`GetSkillProject` inspects inputs and outputs with `projectSpaceGuid`, optional `projectSpaceVersion`
-and `private=true` for private projects. `ExecuteExternalProject` accepts the same reference instead of `projectFile`;
-the existing execution confirmation remains in place. All PS references use working when the version is omitted;
-a positive version number selects that immutable stable snapshot. Pin the chosen stable number in Execute Project dependencies.
+`GetSkillProjects` lists local Skills. `GetExternalProject` inspects the input/output contract of a local Skill or a
+Project Space project. `GetExternalProjectJson` can read an example definition with a
+`projectSpaceGuid`. For Project Space, both tools and `ExecuteExternalProject` default to `LatestStableOrWorking`.
+Use `versionSource=Working` for working content,
+or pass a positive `projectSpaceVersion` to select an immutable stable snapshot. Use `private=true` for private access.
+The Assistant reads these references in memory and edits the active project. Local checkouts and publication use the
+desktop or CLI.
+
+For reusable dependencies, set Execute Project to `LatestStableOrWorking` unless a specific version is required.
+When executing an inspected project, pass its returned `projectSpaceVersion` or select `Working` if that value was null.
+The `ExecuteExternalProject` confirmation shows the resolved reference before execution.
 
 For example, search for mail/IMAP settings, inspect the shared flow's email/protocol inputs and server outputs,
 then offer the user a choice between a shared subflow and a local implementation. Details are loaded through

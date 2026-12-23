@@ -5,6 +5,7 @@ using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.FlowBlocks;
 using FlowBlox.Core.Util.Resources;
@@ -143,14 +144,9 @@ namespace FlowBlox.Core.Models.Base
         [JsonIgnore]
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.component, 32);
 
-        private string GetComponentAssemblyVersion()
-        {
-            return GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0.0";
-        }
-
         protected FlowBloxComponent()
         {
-            Version = GetComponentAssemblyVersion();
+            Version = FlowBloxApplicationVersion.GetComponentVersion(GetType()).ToString();
         }
 
         public virtual void RegisterPropertyChangedEventHandlers()

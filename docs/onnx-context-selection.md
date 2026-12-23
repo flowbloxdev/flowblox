@@ -9,7 +9,8 @@ The [editable SVG diagram](images/onnx-context-selection.drawio.svg) can be open
 
 1. If the input fits the **Target characters** budget (92,000 by default) and no minimum relevance score is set,
    the block returns the input immediately.
-2. The configured source separator divides the text into sources. Each source is split into
+2. The linked **Passage reducer**, if configured, prefilters the input according to its own rules.
+   The configured source separator divides the remaining text into sources. Each source is split into
    overlapping token windows, with 384 tokens by default. The configured header lines accompany its windows, and each
    window remains within one source.
 3. The ONNX cross-encoder reranker scores each window and the question as a pair. It maps
@@ -18,27 +19,32 @@ The [editable SVG diagram](images/onnx-context-selection.drawio.svg) can be open
    the threshold are excluded before ranking and budget allocation.
 4. **Prefer source coverage** is the default. It considers the highest-scoring window from
    each eligible source first, then favors windows adjacent to those choices. With a single
-   eligible source it orders windows by relevance. **Highest relevance first** orders windows
-   by score across all sources.
+   eligible source it orders windows by relevance. **Source coverage with neighboring context**
+   advances a selected window's direct neighbor when 60% of the neighbor's score exceeds the
+   best remaining new source. This gives strong adjacent excerpts room within the same budget.
+   **Highest relevance first** orders windows by score across all sources.
 5. The selector considers windows in the chosen order until the soft character budget is
    reached. It merges overlapping excerpts, includes configured source headers and emits text
    in original source order. Add **Compress text** downstream when the next consumer benefits
    from compact output or whitespace normalization.
 
-## Repeated passage reducer
+An upstream GenAI block can reformulate the question for passage retrieval. Pass its short
+query as the selector prompt and keep the original question for the final answer. Compare full
+evidence coverage and end-to-end latency on representative inputs before enabling rewriting.
 
-Create a **Repeated passage reducer** managed object and link it to **Passage reducer** in
-**Select context (ONNX)**. The selector supplies the model, question, target characters,
-source separator and header lines. Set the separator to match the source text before using
-the reducer. For the email benchmark, use 32,000 target characters, `--- SOURCE ---`
+## Passage reducers
+
+Link either **Relevance threshold passage reducer** or **Context contribution
+passage reducer** to **Passage reducer** in **Select context (ONNX)**. Both use the selector's model,
+question, target characters, source separator and header lines. Set the separator to match
+the source text. For the email benchmark, use 32,000 target characters, `--- SOURCE ---`
 followed by a line break, and one header line per source. ONNX Setup initially selects
 the MiniLM preset.
 
-The reducer looks for exact repeated passages in source bodies, including individual lines.
-It counts each source once when measuring how widespread a passage is. By default, a passage
+Both reducers look for exact repeated passages in source bodies, including individual lines.
+They count each source once when measuring how widespread a passage is. By default, a passage
 must occur in at least five sources and 5% of all sources, and take up at least half the
-average budget per source. The removal score is 0.10 and the total removal limit is 25%
-of the target budget.
+average budget per source.
 
 The average budget per source is `target characters / source count`. A candidate must reach
 `ceil(average budget per source × minimum passage budget share)` characters and occur in at
@@ -46,14 +52,42 @@ least `max(minimum source count, ceil(source count × minimum source share))` di
 Candidates compete in order of `passage characters × occurrence count / target characters`.
 This prioritizes passages that could free the most space while leaving the source allocation
 to the existing selector.
-The total removal limit is `floor(target characters × maximum removed budget share)`.
+With the **Relevance threshold passage reducer**, the default removal score is 0.10 and the
+total removal limit is `floor(input characters × maximum removed budget share)` (25%
+of the input length by default). For example, a 50% share permits removing up to 32,000 characters
+from a 64,000-character input.
 If all occurrences of a candidate would exceed the remaining limit, the entire candidate is kept.
 
 The model scores each eligible passage against the question. If the score is low, nearby
 text in up to three distinct original sources is also checked. The passage remains if any
-check reaches the removal threshold or cannot fit the model window. Qualifying passages
+full excerpt reaches the removal threshold or cannot fit the model window. Qualifying passages
 are replaced with empty reference blocks. The text is expanded before ONNX scores its
 context windows, so the selector receives the remaining source text in its original order.
+
+The **Context contribution passage reducer** compares the same surrounding text with and without
+the repeated passage at each occurrence. A higher score with the passage keeps it in every
+source. If either input exceeds the model window, the passage is kept. This reducer uses
+the same frequency and length settings for finding candidates. It has no removal score
+threshold or removal budget and can require more model calls than the threshold-based reducer.
+
+Other callers can invoke a `PassageReducer` with a `ContextSelectionConfiguration` and the
+current runtime. Handle `PassageScoreRequested` synchronously and set the event argument's
+score when the excerpt can be evaluated. The ONNX selector runs the linked object in the
+calling runtime and uses its existing master connection for relevance scores.
+An isolated CPU replay with MiniLM and a 32,000-character target counted expected order
+amounts only when the matching order identifier was also present in the source.
+The times include passage reduction and ONNX selection. Historical runs with a capped reducer
+used the former target-based removal limit.
+
+| Corpus | Window | Relevance threshold | Context contribution |
+|---|---:|---:|---:|
+| 73 emails | 256 tokens | 12/14 in 15.1 s | 10/14 in 15.2 s |
+| 73 emails | 384 tokens | 11/14 in 12.0 s | 10/14 in 12.9 s |
+| 74 emails | 256 tokens | 9/14 in 6.7 s | 10/14 in 6.8 s |
+
+On the 73-email corpus, the comparison removed only 70 additional characters and
+changed which excerpts fit in the output. On the 74-email corpus, it kept both
+candidate passages. The threshold-based reducer remains the starting point for this workload.
 
 ## Choosing a budget for the answer model
 
@@ -63,13 +97,39 @@ on an Intel Core Ultra 7 155H (22 logical processors).
 | Answer model | Target characters | Scoring window | Benchmark observation |
 |---|---:|---:|---|
 | Local GenAI on CPU | 32,000 | 256 tokens | At the same character budget, 256 tokens kept 12/14 expected order amounts versus 11/14 at 384 on the 73-email corpus, and 9/14 versus 8/14 on the 74-email corpus. |
-| Cloud AI | 92,000 | 384 tokens | A separate cloud email run recovered all 14 reference amounts. The local machine still ranks and compacts excerpts, while the remote service handles GenAI prefill. |
+| Cloud AI | 96,000 | 384 tokens | The 73-email MiniLM replay kept 13/14 expected order amounts at both 92,000 and 96,000 characters. A separate cloud run recovered 14/14 at 92,000. |
 
 These are starting points for the two workloads. Local GenAI prefill accounted for most of the
 [measured extraction time](onnx-genai-model-benchmarks.md#genai-evidence-extraction). A larger budget can improve
 coverage when that local cost is absent, subject to the downstream context limit. Treat a match as complete only
 when the fact and its source identifier survive together. On the 74-email corpus, a 128-token replay selected all
 source headers but retained no expected amount together with its order identifier.
+
+When tuning selection or passage reduction, count the same reference facts in the input, after the reducer and
+after selection. Record the final compressed size and the characters stored in shared blocks. A smaller output
+does not establish that the removed text was irrelevant.
+
+### Comparing the 73- and 74-email exports
+
+The newer export shares all 73 original source headers, but 71 of the corresponding bodies differ
+even after whitespace normalization. Both inputs contain all 14 reference amounts and corresponding order identifiers.
+
+| Input and question | Target characters | After reduction | After selection | After downstream compression |
+|---|---:|---:|---:|---:|
+| Original 73, original question | 32,000 | 14/14 | 12/14 | 25,252 characters |
+| New 74, original question | 32,000 | 14/14 | 10/14 | 23,517 characters |
+| New 74, rephrased question | 32,000 | 14/14 | 9/14 | 23,435 characters |
+| New export with extra email removed, rephrased question | 32,000 | 14/14 | 9/14 | 24,317 characters |
+| New 74, rephrased question, reducer disabled | 32,000 | 14/14 | 10/14 | 23,820 characters |
+| New 74, rephrased question | 40,000 | 14/14 | 11/14 | 28,166 characters |
+| New 74, rephrased question | 48,000 | 14/14 | 11/14 | 33,525 characters |
+
+All runs used MiniLM, source coverage and 256-token windows. At 40,000 and 48,000 characters, the
+reducer left the input untouched. The selector budgets excerpts before downstream
+compression. Compared with the 32,000-character run without reduction, 40,000 retained one more amount and
+still produced fewer than 32,000 characters for the next block. This suggests testing how many additional
+already scored excerpts fit after deduplication, using the final character budget and preserving source order.
+The local profile remains at 32,000 characters and 256 tokens.
 
 ## CPU benchmark
 

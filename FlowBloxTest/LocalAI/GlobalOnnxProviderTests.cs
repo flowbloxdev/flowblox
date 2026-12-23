@@ -2,7 +2,7 @@ using FlowBlox.Core.Constants;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.Base;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider;

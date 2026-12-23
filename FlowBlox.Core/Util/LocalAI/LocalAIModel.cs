@@ -13,5 +13,6 @@ public enum LocalAIModel
     ContextSelection = 6,
     ContextSelectionBgeM3,
     TextClassification,
-    TextEmbedding
+    TextEmbedding,
+    Qwen3EightB
 }

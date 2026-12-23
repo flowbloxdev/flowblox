@@ -8,7 +8,7 @@ Existing Skills can be discovered and executed in both project and component mod
 Component mode does not allow creating or editing Skill Projects or project debugging. Use only diagnostics available in the current scope; report evidence and missing access when deeper investigation is unavailable.
 
 Bundled Skills:
-- Supplied Skill names and short descriptions are already listed in the session bootstrap. Select a suitable name and call `GetSkillProject(skillProjectName=...)` (default `mode="distributedData"`) once for its `fileName`, `projectFile`, descriptions, `inputFields`, and `outputFields`. Use `mode="session"` for a known session Skill.
+- Supplied Skill names and short descriptions are already listed in the session bootstrap. Select a suitable name and call `GetExternalProject(skillProjectName=...)` (default `mode="distributedData"`) once for its `fileName`, `projectFile`, descriptions, `inputFields`, and `outputFields`. Use `mode="session"` for a known session Skill.
 - Use `GetSkillProjects(mode="distributedData",filter=...)` only when you need to search or list Skills; do not repeat discovery when the suitable name is already known.
 - `inputFieldMetadata` describes each input's `isRequiredAtRuntimeStartup`, `loVType`, `isPassword`, and `clearOnRuntimeStart`; `memoryFieldMetadata` describes memory fields. Provide required inputs before execution, using protected main-project field references for secrets. The runtime rejects missing required values before starting any flow. For Memory fields, `isRequiredAtRuntimeStartup=true` and `clearOnRuntimeStart=true` are mutually exclusive: preserve a required initial value, or clear an optional working value.
 - When present, `inputFieldListOfValues` contains examples for `loVType="Suggestion"` (the default); other values are permitted. Only `loVType="PossibleValues"` restricts non-empty values to exact list entries. An empty list adds no restriction. Do not treat suggestions as an exhaustive list.
@@ -20,9 +20,9 @@ Diagnosing failures:
 - If evidence still points to a defect in a supplied flow, report the cause and evidence instead of autonomously fixing it. Adapting a flow for a genuinely different capability is a separate task, not a workaround for an unexplained failure.
 
 Default workflow:
-1. Prefer a suitable bundled Skill from the session bootstrap and retrieve its parameter contract with `GetSkillProject(skillProjectName=...)`. Search with `GetSkillProjects` only when needed.
+1. Prefer a suitable bundled Skill from the session bootstrap and retrieve its parameter contract with `GetExternalProject(skillProjectName=...)`. Search with `GetSkillProjects` only when needed.
 2. Execute a suitable bundled Skill directly using its returned `projectFile`. If none is suitable, call `GetSkillProjects` (default `mode="session"`) to check existing session Skills.
-3. For regular use, call `ExecuteExternalProject(projectFile,reason,inputParameters,outputFields)` with the path from `GetSkillProject` or `GetSkillProjects`. It returns declared project outputs without another token-intensive debug run. Use `InspectOutputFieldValue` only for truncated outputs.
+3. For regular use, call `ExecuteExternalProject(projectFile,reason,inputParameters,outputFields)` with the path from `GetExternalProject` or `GetSkillProjects`. It returns declared project outputs without another token-intensive debug run. Use `InspectOutputFieldValue` only for truncated outputs.
 
 Storage and safety:
 - For executing a Skill, provide `reason` and call the tool directly. FlowBlox requests confirmation unless the underlying project is already in the user's `AI.ApprovedSkillProjects` option, showing the resolved input values for review. The user chooses Allow once or Always allow; only Always allow is remembered for future runs. Do not ask the user separately or alter the approval list to avoid confirmation.

@@ -31,6 +31,9 @@ namespace FlowBlox.Core.Constants
         public const string ApiProjectServiceBaseUrl = "Api.ProjectServiceBaseUrl";
         public const string ApiSkillServiceBaseUrl = "Api.SkillServiceBaseUrl";
 
+        public const string ProjectSpaceViewOwnOpenVersion = "UI.ProjectSpace.OpenVersion.MyProjects";
+        public const string ProjectSpaceViewPublicOpenVersion = "UI.ProjectSpace.OpenVersion.PublicProjects";
+
         public const string AsposeWordsLicenseBase64 = "Aspose.Words.LicenseBase64";
 
         public const string CounterAlphanumericRange = "Counter.Alphanumeric.Range";

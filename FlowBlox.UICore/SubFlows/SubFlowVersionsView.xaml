@@ -1,0 +1,93 @@
+<mah:MetroWindow x:Class="FlowBlox.UICore.SubFlows.SubFlowVersionsView"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
+             xmlns:utilities="clr-namespace:FlowBlox.UICore.Utilities"
+             Style="{DynamicResource FlowBlox.Window}" WindowStartupLocation="CenterOwner"
+             Title="{x:Static resources:SubFlowView.VersionOverridesTitle}" Width="1290" Height="640" MinWidth="780" MinHeight="420">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/MahAppMetroResources.xaml" />
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
+                <ResourceDictionary Source="/FlowBlox.UICore;component/SubFlows/SubFlowStatusTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="SubFlowVersionsVisibility"/>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <Border Style="{DynamicResource FlowBlox.DialogHeader}" DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal">
+                <icons:PackIconMaterial Kind="SourceBranch" Width="26" Height="26" Margin="0,0,10,0"
+                    Foreground="{DynamicResource FlowBlox.Brush.DialogHeaderText}" VerticalAlignment="Center"/>
+                <TextBlock Style="{DynamicResource FlowBlox.DialogHeaderTitle}" Text="{x:Static resources:SubFlowView.VersionOverridesTitle}"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Style="{DynamicResource FlowBlox.DialogDescription}">
+            <TextBlock TextWrapping="Wrap" Text="{x:Static resources:SubFlowView.VersionOverridesDescription}"/>
+        </Border>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,6">
+            <Button Command="{Binding ReloadCommand}" ToolTip="{Binding ReloadTooltip}" Margin="0,0,8,0" Padding="6,3">
+                <icons:PackIconMaterial Kind="Reload" Width="16" Height="16" Foreground="#2F6DB3"/>
+            </Button>
+            <utilities:SelectionDropDownControl x:Name="BulkSelector" MinWidth="240" MinHeight="30"
+                mah:ControlsHelper.CornerRadius="5" IsEnabled="False" Margin="0,0,8,0"
+                Placeholder="{x:Static resources:SubFlowView.VersionOverridesApplyToAll}"/>
+            <Button x:Name="ResetButton" Click="Reset_Click" Padding="8,4" IsEnabled="False" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <icons:PackIconMaterial Kind="Restore" Width="16" Height="16" Foreground="#2F6DB3" Margin="0,0,6,0"/>
+                    <TextBlock Text="{x:Static resources:SubFlowView.VersionOverridesResetAll}"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="StatusButton" Click="CheckStatus_Click" Padding="8,4" IsEnabled="False">
+                <StackPanel Orientation="Horizontal">
+                    <icons:PackIconMaterial Kind="Reload" Width="16" Height="16" Foreground="#2F6DB3" Margin="0,0,6,0"/>
+                    <TextBlock Text="{x:Static resources:SubFlowView.CheckSyncStatus}"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap"/>
+        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,10,0,0" IsCancel="True"
+                Click="Close_Click" Style="{StaticResource FlowBlox.WindowActionButton}"
+                Content="{x:Static resources:SubFlowView.VersionOverridesClose}"/>
+        <ListView x:Name="Rows" ToolTipService.ShowOnDisabled="True"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.VersionOverridesCalledBy}" DisplayMemberBinding="{Binding Parent}" Width="165"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.VersionOverridesFlowBlock}" DisplayMemberBinding="{Binding BlockName}" Width="145"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.Subflow}" DisplayMemberBinding="{Binding Name}" Width="190"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.VersionOverridesCreator}" DisplayMemberBinding="{Binding Creator}" Width="90"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.SyncStatus}" DisplayMemberBinding="{Binding SyncStatus}" Width="135"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.VersionOverridesSessionVersion}" Width="310">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <utilities:SelectionDropDownControl MinWidth="214" ItemsSource="{Binding Choices}"
+                                        SelectedValue="{Binding Selected}" IsEnabled="{Binding CanEdit}" Status="{Binding SelectionStatus}"
+                                        ToolTipService.ShowOnDisabled="True">
+                                        <utilities:SelectionDropDownControl.Style>
+                                            <Style TargetType="{x:Type utilities:SelectionDropDownControl}"
+                                                BasedOn="{StaticResource {x:Type utilities:SelectionDropDownControl}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsVersionSourceNotApplicable}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </utilities:SelectionDropDownControl.Style>
+                                    </utilities:SelectionDropDownControl>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SubFlowNotApplicableBadge}"
+                                        ToolTip="{Binding ConfiguredSource}"
+                                        Visibility="{Binding IsVersionSourceNotApplicable, Converter={StaticResource SubFlowVersionsVisibility}}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</mah:MetroWindow>

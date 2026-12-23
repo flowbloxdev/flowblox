@@ -30,7 +30,7 @@
 5) Special Hints
 - Create and configure TestDefinitions and GenerationStrategies owned by this FlowBlock. Keep iteration-context guidance available when
   configuring predecessor references. RunGenerationStrategies is allowed only for the current FlowBlock, including its internal generator tests.
-- Inspect existing skills with GetSkillProjects/GetSkillProject and execute them through ExecuteExternalProject. Never create or edit skills,
+- Inspect existing skills with GetSkillProjects/GetExternalProject and execute them through ExecuteExternalProject. Never create or edit skills,
   use SkillProjectEditing, or search Project Space here. Skill execution remains allowed; no skill edit session is needed.
 - If a request requires an unavailable capability, state the limitation briefly in the user's language instead of attempting a workaround:
   skills cannot be created/edited here; unrelated managed objects cannot be created/edited here; debugging is unavailable in component mode.

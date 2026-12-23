@@ -43,7 +43,8 @@ internal sealed class ProjectSpaceContentCache
         int? version,
         string userToken,
         FlowBloxWebApiService api,
-        bool cacheOnly = false)
+        bool cacheOnly = false,
+        FbProjectResult metadata = null)
     {
         var guid = Guid.Parse(projectSpaceGuid);
         var endpoint = FlowBloxApiUrlNomalizer.Normalize(api.BaseUrl);
@@ -68,13 +69,16 @@ internal sealed class ProjectSpaceContentCache
 
         Directory.CreateDirectory(directory);
         using var cacheLock = await AcquireLockAsync(Path.Combine(directory, "download.lock"));
-        var metadataResponse = await api.GetProjectAsync(new FbProjectRequest { Guid = guid.ToString("N") }, userToken);
-        RequireSuccess(metadataResponse, userToken, context);
-        var metadata = metadataResponse.ResultObject;
         if (metadata == null)
         {
-            RequireLogin(metadataResponse, userToken);
-            throw new InvalidOperationException($"Project not found in Project Space ({context}).");
+            var metadataResponse = await api.GetProjectAsync(new FbProjectRequest { Guid = guid.ToString("N") }, userToken);
+            RequireSuccess(metadataResponse, userToken, context);
+            metadata = metadataResponse.ResultObject;
+            if (metadata == null)
+            {
+                RequireLogin(metadataResponse, userToken);
+                throw new InvalidOperationException($"Project not found in Project Space ({context}).");
+            }
         }
 
         var fingerprint = GetFingerprint(metadata, version);
@@ -198,7 +202,7 @@ internal sealed class ProjectSpaceContentCache
         }
     }
 
-    private static void RequireSuccess(ApiResponse response, string token, string context)
+    internal static void RequireSuccess(ApiResponse response, string token, string context)
     {
         if (response?.Success == true)
             return;

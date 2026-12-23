@@ -60,6 +60,9 @@ namespace FlowBlox.UICore.Factory.PropertyView
             var password = IsPassword();
             var required = SelectionItemsSourceResolver.IsRequired(_property, _target);
             var dynamicallyReadOnly = FlowBlockUIAttributeHelper.IsDynamicallyReadOnly(_target, _ui);
+            var statusMember = ResolveStatusMember();
+            var statusDependencies = statusMember?.GetCustomAttribute<DependsOnPropertyAttribute>()?.GetMemberNames().ToArray() ?? [];
+            SelectionDropDownControl statusSelector = null;
             INotifyCollectionChanged observedItems = null;
 
             void ItemsChanged(object sender, NotifyCollectionChangedEventArgs args) => Refresh();
@@ -82,7 +85,7 @@ namespace FlowBlox.UICore.Factory.PropertyView
                 var items = valueType.IsEnum && string.IsNullOrWhiteSpace(_itemsSource?.Method)
                     ? EnumerationDropDown.CreateItems(valueType, !required && Nullable.GetUnderlyingType(_property.PropertyType) != null)
                     : CreateItems(rawItems, required);
-                host.Content = BuildEditor(mode, password, items);
+                host.Content = BuildEditor(mode, password, items, statusMember, out statusSelector);
                 TextBoxWithOptionalButtonsCreator.RestoreActionButton(host);
             }
 
@@ -92,7 +95,13 @@ namespace FlowBlox.UICore.Factory.PropertyView
                     || required != SelectionItemsSourceResolver.IsRequired(_property, _target)
                     || dynamicallyReadOnly != FlowBlockUIAttributeHelper.IsDynamicallyReadOnly(_target, _ui)
                     || args.PropertyName == _itemsSource?.Dependency)
+                {
                     Refresh();
+                    return;
+                }
+
+                if (ReferenceEquals(sender, _target) && (args.PropertyName == _property.Name || statusDependencies.Contains(args.PropertyName)))
+                    statusSelector?.GetBindingExpression(SelectionDropDownControl.StatusProperty)?.UpdateTarget();
             }
 
             void Subscribe(object model, bool add)
@@ -120,6 +129,22 @@ namespace FlowBlox.UICore.Factory.PropertyView
             };
             Refresh();
             return host;
+        }
+
+        private PropertyInfo ResolveStatusMember()
+        {
+            if (string.IsNullOrWhiteSpace(_combo.StatusMemberName))
+                return null;
+
+            var member = _target.GetType().GetProperty(_combo.StatusMemberName, BindingFlags.Public | BindingFlags.Instance);
+            if (member?.PropertyType != typeof(FlowBloxComboBoxStatus) || 
+                member.GetMethod?.IsPublic != true || 
+                member.GetIndexParameters().Length != 0)
+            {
+                throw new InvalidOperationException($"Combo box status member '{_combo.StatusMemberName}' must be a readable {nameof(FlowBloxComboBoxStatus)} property.");
+            }
+                
+            return member;
         }
 
         private DropDownMode ResolveMode()
@@ -184,10 +209,16 @@ namespace FlowBlox.UICore.Factory.PropertyView
             return value;
         }
 
-        private FrameworkElement BuildEditor(DropDownMode mode, bool password, IReadOnlyList<SelectionDropDown.Item> items)
+        private FrameworkElement BuildEditor(
+            DropDownMode mode,
+            bool password,
+            IReadOnlyList<SelectionDropDown.Item> items,
+            PropertyInfo statusMember,
+            out SelectionDropDownControl statusSelector)
         {
+            statusSelector = null;
             var readOnly = _readOnly || FlowBlockUIAttributeHelper.IsDynamicallyReadOnly(_target, _ui);
-            if (readOnly && !PropertyTypeHelper.IsSimpleType(_property.PropertyType))
+            if (readOnly && statusMember == null && !PropertyTypeHelper.IsSimpleType(_property.PropertyType))
             {
                 var displayPath = _property.Name;
                 if (!string.IsNullOrWhiteSpace(_itemsSource?.DisplayMember))
@@ -223,11 +254,21 @@ namespace FlowBlox.UICore.Factory.PropertyView
             {
                 ItemsSource = items,
                 IsSuggestion = mode == DropDownMode.Suggestion,
-                IsHitTestVisible = !readOnly,
+                IsHitTestVisible = !readOnly || statusMember != null,
+                IsEnabled = !readOnly || statusMember == null,
                 Focusable = !readOnly,
                 IsTabStop = !readOnly
             };
             PropertyEditorBinding.Bind(selector, SelectionDropDownControl.SelectedValueProperty, binding, _target, _property.Name);
+            if (statusMember != null)
+            {
+                selector.SetBinding(SelectionDropDownControl.StatusProperty, new Binding(statusMember.Name)
+                {
+                    Source = _target,
+                    Mode = BindingMode.OneWay
+                });
+                statusSelector = selector;
+            }
             var border = new Border { Child = selector };
             border.SetResourceReference(FrameworkElement.StyleProperty, "PropertyView.EditorContainerStyle");
             if (editor == null)

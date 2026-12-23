@@ -89,6 +89,20 @@ does not authorize a push or publication.
   enforces its limits of `255.255.65535`. Increase those components for updates.
 - Never move or reuse a published tag. Deliver fixes as a new release.
 
+### Testing legacy migrations in Visual Studio
+
+The Avalonia launch profile can pass `--app-version 1.0.27` to simulate a release
+version. The override applies to the current process and its immediate runner launches.
+Starting without the argument uses the assembly version. Keep migration fixtures
+separate from working projects, because saving in a debug run writes the effective
+component version into the project.
+
+A versioned migration uses the chosen release version as its target. At import,
+FlowBlox applies migrations newer than the stored component version and up to the
+effective target version. The original 1.0.0 importer also accepts input already
+stamped 1.0.0.0. Choose the increment using the repository guidance in
+[Agent conventions](../AGENT_CONVENTIONS.md#legacy-migration-versions).
+
 ## One-time GitHub setup
 
 1. Commit and merge the workflows and scripts into `main`.

@@ -206,7 +206,7 @@ public sealed class ComponentAssistantScopeTests
             CollectionAssert.DoesNotContain(componentTools, excluded);
         }
         foreach (var included in new[] { "CreateManagedObject", "CreateField", "UpdateManagedObject", "GetSkillProjects",
-            "GetSkillProject", "GetDistributedDataContent", "ExecuteExternalProject", "InspectOutputFieldValue",
+            "GetExternalProject", "GetDistributedDataContent", "ExecuteExternalProject", "InspectOutputFieldValue",
             "RunGenerationStrategies", "ConnectFlowBlocks" })
         {
             CollectionAssert.Contains(componentTools, included);

@@ -176,4 +176,7 @@ GUID: {1}</value></data>
 GUID: {1}</value></data>
   <data name="LocalVariantAvailable_OpenWorking" xml:space="preserve"><value>Aktuelles Working öffnen</value></data>
   <data name="LocalVariantAvailable_OpenProjectSpace" xml:space="preserve"><value>Aus Project Space öffnen</value></data>
+  <data name="LocalVersionAvailable_Message" xml:space="preserve"><value>Für {0}, Version {2}, liegt eine lokale Kopie vor. Wählen Sie aus, welche Kopie geöffnet werden soll.</value></data>
+  <data name="LocalVersionAvailable_OpenLocal" xml:space="preserve"><value>Lokale Kopie öffnen</value></data>
+  <data name="LocalVersionAvailable_Download" xml:space="preserve"><value>Aus Project Space öffnen</value></data>
 </root>

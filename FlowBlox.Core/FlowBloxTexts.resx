@@ -1322,6 +1322,9 @@
 
 	</data>
 
+	<data name="FloxBloxCategory_LocalAI" xml:space="preserve"><value>Local AI</value></data>
+	<data name="FloxBloxCategory_CloudAI" xml:space="preserve"><value>Cloud AI</value></data>
+
 	<data name="FloxBloxCategory_ControlFlow" xml:space="preserve">
 
 		<value>Control flow</value>
@@ -9615,7 +9618,19 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
     <value>Exclude footers and signatures</value>
   </data>
   <data name="IMAPMailFetchFlowBlock_ExcludeFooters_Tooltip" xml:space="preserve">
-    <value>Removes HTML footer elements, contentinfo regions and containers explicitly marked footer, disclaimer or signature from Message. In plain text, removes the signature following a separate '-- ' line. Unmarked legal text and numbered footnotes remain. Independent of quoted history. Original message remains unchanged. Disabled by default.</value>
+    <value>Removes HTML footers, contentinfo regions and explicitly marked footer or disclaimer containers from Message. Unmarked legal text and numbered footnotes remain. Original message remains unchanged. Disabled by default.</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ExcludeSignatures" xml:space="preserve">
+    <value>Exclude signatures</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ExcludeSignatures_Tooltip" xml:space="preserve">
+    <value>Removes recognized HTML signature containers and the plain-text signature after a separate '-- ' line from Message. Original message remains unchanged. Disabled by default.</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ShortenLinks" xml:space="preserve">
+    <value>Shorten links</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ShortenLinks_Tooltip" xml:space="preserve">
+    <value>Shortens HTTP(S) URLs (example.com/...) and keeps any label before the shortened address. Applies to plain text and HTML in Message.</value>
   </data>
 
   <data name="IMAPMailFetchDestinations_OriginalMessage" xml:space="preserve">
@@ -10865,18 +10880,20 @@ Local working - Project Space: {1}
   <data name="ProjectState_ConflictHint" xml:space="preserve">
     <value>Both this local working and Project Space have changed since the loaded baseline.</value>
   </data>
-  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Minimum repeated source count</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>A passage must occur in at least this many distinct sources. Set a source separator to enable filtering.</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Minimum repeated source share</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Share of distinct sources containing the passage, from 0 to 1. The minimum source count also applies.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Minimum sources per passage</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>Minimum number of distinct sources that must contain the same passage before it is considered for removal.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Minimum share of sources per passage</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Minimum share of all sources that must contain the passage, from 0 to 1. The minimum source count also applies.</value></data>
   <data name="RepeatedPassageReducer_MinimumPassageBudgetShare" xml:space="preserve"><value>Minimum passage budget share</value></data>
-  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Minimum passage length as a share of the target characters per source. 0.5 means half the average budget per source.</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Minimum passage length relative to the average character budget per source. 0.5 means half that budget.</value></data>
+  <data name="TextMatching_MaximumMatchLineLength" xml:space="preserve"><value>Maximum match line length</value></data>
+  <data name="TextMatching_MaximumMatchLineLength_Tooltip" xml:space="preserve"><value>Split a long single line at word boundaries for matching only. Words and URLs stay intact, and existing paragraphs keep their structure. Set 0 to disable.</value></data>
   <data name="RepeatedPassageReducer_MaximumRemovalScore" xml:space="preserve"><value>Maximum relevance for removal</value></data>
-  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>Removal requires scores below this value for the passage and its sampled source contexts.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>The passage and every sampled source excerpt must score below this threshold for removal.</value></data>
   <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare" xml:space="preserve"><value>Maximum total removal budget share</value></data>
-  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Caps the total characters removed from all sources as a share of the target characters. 0.25 permits at most 8,000 characters for a target of 32,000.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Maximum number of characters removed across all sources as a share of the input length. For 64,000 input characters, 0.50 permits removing up to 32,000.</value></data>
   <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Select context (ONNX)</value></data>
-  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Selects relevant original passages for a prompt using a multilingual cross-encoder.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Selects relevant source excerpts for a prompt with a multilingual cross-encoder. An optional passage reducer prefilters the input.</value></data>
   <data name="OnnxContextSelectionFlowBlock_ModelFolder" xml:space="preserve"><value>Selection model folder</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt" xml:space="preserve"><value>Prompt</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt_Tooltip" xml:space="preserve"><value>Question or retrieval task used to score each passage. The complete prompt must fit in the model window.</value></data>
@@ -10901,8 +10918,9 @@ Local working - Project Space: {1}
   <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines_Tooltip" xml:space="preserve"><value>This number of leading lines supplies context to every window and remains attached to selected evidence. Overlapping headers are emitted only once.</value></data>
   <data name="ContextSelectionStrategy_SourceCoverage" xml:space="preserve"><value>Prefer source coverage</value></data>
   <data name="ContextSelectionStrategy_HighestRelevance" xml:space="preserve"><value>Highest relevance first</value></data>
+  <data name="ContextSelectionStrategy_SourceCoverageWithNeighbors" xml:space="preserve"><value>Source coverage with neighboring context</value></data>
   <data name="OnnxContextSelectionFlowBlock_SelectionStrategy" xml:space="preserve"><value>Selection strategy</value></data>
-  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip" xml:space="preserve"><value>Prefer source coverage selects the strongest window from each source first, then favors direct neighbors within the same source. Highest relevance first ranks all windows together.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip" xml:space="preserve"><value>Prefer source coverage selects the strongest window per source first. Source coverage with neighboring context adds direct neighbors earlier. Highest relevance first ranks all windows together.</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore" xml:space="preserve"><value>Minimum relevance score</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optional score threshold (0 to 1). Setting it makes the model score the text even when it fits the budget.</value></data>
   <data name="TextCompressionFlowBlock_MinimumMatchCharacters" xml:space="preserve">
@@ -11010,11 +11028,23 @@ Local working - Project Space: {1}
   <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
   <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Local AI (ONNX)</value></data>
   <data name="OnnxProvider_NotConfigured" xml:space="preserve"><value>Choose an ONNX provider in the application options or open the ONNX provider benchmark from Tools.</value></data>
-  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Repeated passage reducer</value></data>
-  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Configures which repeated passages Select context (ONNX) can remove before selecting excerpts for a question.</value></data>
-  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>The selector finds identical passages across distinct source bodies. It checks passages that meet the frequency and length limits against the question, both on their own and in up to three source contexts. A passage is removed only if every check scores below the removal threshold and all occurrences fit within the removal budget.</value></data>
+  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Relevance threshold passage reducer</value></data>
+  <data name="PassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passage reducers</value></data>
+  <data name="RepeatedPassageReducerBase_DisplayName_Plural" xml:space="preserve"><value>Repeated passage reducers</value></data>
+  <data name="RepeatedPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Relevance threshold passage reducers</value></data>
+  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Removes repeated passages when the passage and up to three sampled source excerpts score below the configured relevance threshold. The total removal must fit the removal budget.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. The reducer checks repeated text in source bodies and keeps the configured source headers.</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passage reducer</value></data>
-  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optionally remove repeated, low-relevance passages before selection. Set a source separator to use this option. The reducer uses this block’s question, model and target length.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optional managed object. When selection runs, it removes passages according to its own rules before the selector scores the remaining text.</value></data>
+  <data name="ProjectSpaceVersionSource_LatestStableOrWorking" xml:space="preserve"><value>Latest stable or working version</value></data>
+  <data name="ProjectSpaceVersionSource_Working" xml:space="preserve"><value>Working version</value></data>
+  <data name="ProjectSpaceVersionSource_Manual" xml:space="preserve"><value>Manual version</value></data>
+  <data name="ExecuteProjectFlowBlock_ProjectSpaceVersionSource" xml:space="preserve"><value>Resolve version from</value></data>
+  <data name="ExecuteProjectFlowBlock_ProjectSpaceVersionSource_Tooltip" xml:space="preserve"><value>Use the newest stable version, the working version, or a specific version. The default falls back to the working version when no stable version is available.</value></data>
+  <data name="ContextContributionPassageReducer_DisplayName" xml:space="preserve"><value>Context contribution passage reducer</value></data>
+  <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Context contribution passage reducers</value></data>
+  <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Compares the same source excerpt with and without a repeated passage. Removes the passage only if it raises the relevance score at none of its occurrences.</value></data>
+  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. If either excerpt cannot be scored in any comparison, the passage stays in every source.</value></data>
 </root>
 
 

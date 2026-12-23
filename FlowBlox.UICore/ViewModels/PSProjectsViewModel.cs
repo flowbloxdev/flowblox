@@ -1,9 +1,11 @@
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Authentication;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
+using FlowBlox.Core.Util.Projects;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.Utilities;
@@ -49,6 +51,7 @@ namespace FlowBlox.UICore.ViewModels
         public IReadOnlyDictionary<int, string> CreatorNames => _creatorNames;
 
         private FbProjectVersionResult _selectedVersion;
+        private object? _openVersionChoice;
 
         public RelayCommand CloseCommand { get; }
         public RelayCommand SearchCommand { get; }
@@ -87,6 +90,7 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged(nameof(CanEditProject));
                 OnPropertyChanged(nameof(CanDeleteProject));
                 OnPropertyChanged(nameof(CanManageVersions));
+                UpdateOpenVersionChoices();
                 ExecuteSearch();
             }
         }
@@ -130,6 +134,7 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged(nameof(CanEditSelectedVersion));
                 OnPropertyChanged(nameof(CanDownloadSelectedVersion));
                 OnPropertyChanged(nameof(CanOpenVersion));
+                UpdateOpenVersionChoices();
             }
         }
 
@@ -174,6 +179,75 @@ namespace FlowBlox.UICore.ViewModels
         public bool CanEditSelectedVersion => CanManageVersions && IsVersionSelected;
         public bool CanDownloadSelectedVersion => IsProjectSelected && IsVersionSelected;
         public bool CanOpenVersion => CanOpenProject && IsVersionSelected;
+
+        public bool ShowOpenVersionChoices => CanOpenProject;
+
+        public IReadOnlyList<SelectionDropDown.Item> OpenVersionChoices { get; private set; } = [];
+        public object? OpenVersionChoice
+        {
+            get => _openVersionChoice;
+            set
+            {
+                if (!CanOpenProject || value == null || Equals(_openVersionChoice, value)
+                    || !OpenVersionChoices.Any(choice => Equals(choice.Value, value)))
+                    return;
+
+                _openVersionChoice = value;
+                if (_loadRemoteData)
+                    ProjectSpaceOpenVersionPreference.Save(IsMine, ApiUrl, SelectedProject, value);
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(OpeningVersion));
+            }
+        }
+
+        public FbProjectVersionResult? OpeningVersion
+        {
+            get
+            {
+                if (!CanOpenProject)
+                    return null;
+
+                return (OpenVersionChoice ?? ProjectSpaceOpenVersionPreference.DefaultSource(IsMine)) switch
+                {
+                    FbProjectVersionResult version => version,
+                    ProjectSpaceVersionSource.LatestStableOrWorking => ProjectSpaceVersionResolver.LatestStable(SelectedProject),
+                    _ => null
+                };
+            }
+        }
+
+        private void UpdateOpenVersionChoices()
+        {
+            OpenVersionChoices = ShowOpenVersionChoices
+                ? new[] { new SelectionDropDown.Item(
+                        FlowBloxResourceUtil.GetLocalizedString("ProjectSpaceVersionSource_LatestStableOrWorking", typeof(Core.FlowBloxTexts)),
+                        ProjectSpaceVersionSource.LatestStableOrWorking,
+                        null) }
+                    .Concat(ProjectVersions.Where(version => version.HasContent != false)
+                        .OrderByDescending(version => version.VersionNumber)
+                        .Select(version => new SelectionDropDown.Item(
+                            string.Format(FlowBloxResourceUtil.GetLocalizedString(
+                                "Label_OpenStableVersion", typeof(Resources.PSProjectsWindow)), version.VersionNumber),
+                            version,
+                            null)))
+                    .Append(new SelectionDropDown.Item(
+                        FlowBloxResourceUtil.GetLocalizedString("Label_OpenWorkingVersion", typeof(Resources.PSProjectsWindow)),
+                        ProjectSpaceVersionSource.Working,
+                        null)).ToArray()
+                : [];
+            _openVersionChoice = null;
+            if (ShowOpenVersionChoices)
+            {
+                _openVersionChoice = _loadRemoteData
+                    ? ProjectSpaceOpenVersionPreference.Read(IsMine, ApiUrl, SelectedProject)
+                    : ProjectSpaceOpenVersionPreference.DefaultSource(IsMine);
+            }
+            OnPropertyChanged(nameof(OpenVersionChoices));
+            OnPropertyChanged(nameof(OpenVersionChoice));
+            OnPropertyChanged(nameof(ShowOpenVersionChoices));
+            OnPropertyChanged(nameof(OpeningVersion));
+        }
 
         public FbUserData ActiveUser
         {
@@ -375,12 +449,14 @@ namespace FlowBlox.UICore.ViewModels
             if (!_loadRemoteData)
                 return;
 
-            var token = IsMine ? UserToken : "";
+            var userToken = UserToken;
+            var mine = IsMine;
+            var token = mine ? userToken : "";
             var endpoint = _flowBloxWebApiService.Value.BaseUrl;
 
             var resp = await _flowBloxWebApiService.Value.GetProjectsAsync(
                 userToken: token,
-                mine: IsMine,
+                mine: mine,
                 searchForName: SearchText ?? "",
                 classification: ClassificationFilter);
 
@@ -399,6 +475,9 @@ namespace FlowBlox.UICore.ViewModels
 
             if (resp.ResultObject != null)
             {
+                if (userToken != UserToken || mine != IsMine)
+                    return;
+
                 SearchResults = resp.ResultObject;
                 SelectedProject = null;
                 _ = LoadCreatorNamesAsync(SearchResults, endpoint);
@@ -439,7 +518,7 @@ namespace FlowBlox.UICore.ViewModels
             if (!CanOpenProject || _ownerWindow == null)
                 return;
 
-            _ownerWindow.Tag = new PSProjectSelection(SelectedProject);
+            _ownerWindow.Tag = new PSProjectSelection(SelectedProject, OpeningVersion);
             _ownerWindow.DialogResult = true;
             _ownerWindow.Close();
         }

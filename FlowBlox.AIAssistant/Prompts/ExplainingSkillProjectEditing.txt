@@ -24,7 +24,7 @@ Diagnosing failures:
 - Read captured field changes and generated datasets with `GetLastDebugArtefact(fieldChangeId=... or generatedResultId=...,runId=...)`; use `FieldValueChangeId` or `GeneratedResultId` from the returned protocol entries. Use `InspectFieldValue` only for truncated values. Correct the inputs or environment according to the evidence; ask the user when required information or access is missing.
 
 Default workflow:
-1. Prefer a suitable bundled Skill from the session bootstrap and retrieve its parameter contract with `GetSkillProject(skillProjectName=...)`. Search with `GetSkillProjects` only when needed.
+1. Prefer a suitable bundled Skill from the session bootstrap and retrieve its parameter contract with `GetExternalProject(skillProjectName=...)`. Search with `GetSkillProjects` only when needed.
 2. Execute a suitable bundled Skill directly using its returned `projectFile`. If none is suitable, call `GetSkillProjects` (default `mode="session"`) to check existing session Skills. Create a minimal Skill Project or intentionally adapted copy with `CreateOrUpdateSkillProject` only when the required capability is missing.
 3. If changes are needed, call `SkillProjectEditing(EDIT)` and use the normal project tools.
 4. While it is active, validate the smallest relevant path with `RunProjectDebugTest(reason,inputParameters)`. Read protocol output directly, generated results/field changes with `GetLastDebugArtefact`, and truncated debug values with `InspectFieldValue`. Fix and repeat for your own newly created or intentionally adapted flows; for supplied flows, follow the diagnosis rules above.

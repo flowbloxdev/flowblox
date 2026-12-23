@@ -24,4 +24,77 @@
   <data name="ProjectSpace" xml:space="preserve"><value>Project Space</value></data>
   <data name="LocalProject" xml:space="preserve"><value>Lokales Projekt</value></data>
   <data name="Subflow" xml:space="preserve"><value>Subflow</value></data>
+  <data name="VersionOverridesTitle" xml:space="preserve"><value>Subflow-Versionen verwalten</value></data>
+  <data name="VersionOverridesDescription" xml:space="preserve"><value>Zeigt lokale und Project-Space-Abhängigkeiten. Speichern Sie das Projekt lokal, um die Versionsauswahl zu behalten.</value></data>
+  <data name="VersionOverridesApplyToAll" xml:space="preserve"><value>Alle bearbeitbaren Subflows umstellen</value></data>
+  <data name="VersionOverridesConfigured" xml:space="preserve"><value>Flow-Einstellungen verwenden</value></data>
+  <data name="VersionOverridesLocalWorking" xml:space="preserve"><value>Lokale Arbeitskopie</value></data>
+  <data name="VersionOverridesRemoteWorking" xml:space="preserve"><value>Arbeitsversion aus Project Space</value></data>
+  <data name="VersionOverridesPreferLocalWorking" xml:space="preserve"><value>Lokale Arbeitskopie bevorzugen</value></data>
+  <data name="VersionOverridesConfiguredChoice" xml:space="preserve"><value>Wie im Flow eingestellt ({0})</value></data>
+  <data name="VersionOverridesStatusDefault" xml:space="preserve"><value>Standardwert: {0}</value></data>
+  <data name="VersionOverridesStatusOverridden" xml:space="preserve"><value>Überschrieben - Standardwert: {0}</value></data>
+  <data name="VersionOverridesNotOwned" xml:space="preserve"><value>Nur der Eigentümer des Project-Space-Projekts kann eine Überschreibung einstellen.</value></data>
+  <data name="VersionOverridesCallCount" xml:space="preserve"><value>{0} Aufrufe</value></data>
+  <data name="VersionOverridesOutsideTree" xml:space="preserve"><value>{0} lokale Überschreibungen liegen außerhalb des aktuellen Baums.</value></data>
+  <data name="VersionOverridesCreator" xml:space="preserve"><value>Ersteller</value></data>
+  <data name="VersionOverridesCalledBy" xml:space="preserve"><value>Aufgerufen von</value></data>
+  <data name="VersionOverridesFlowBlock" xml:space="preserve"><value>Flow-Block</value></data>
+  <data name="VersionOverridesConfiguredVersion" xml:space="preserve"><value>Konfigurierter Versionsbezug</value></data>
+  <data name="VersionOverridesSessionVersion" xml:space="preserve"><value>Lokale Einstellung</value></data>
+  <data name="VersionOverridesLocalUnavailable" xml:space="preserve"><value>Eine eigene lokale Arbeitskopie ist erforderlich.</value></data>
+  <data name="VersionOverridesRunning" xml:space="preserve"><value>Beenden Sie den aktuellen Lauf, um Subflow-Versionen umzuschalten.</value></data>
+  <data name="VersionOverridesUnknown" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="VersionOverridesManual" xml:space="preserve"><value>Manuelle Version {0}</value></data>
+  <data name="VersionOverridesLocalFile" xml:space="preserve"><value>Lokale Datei</value></data>
+  <data name="VersionOverridesNumber" xml:space="preserve"><value>Version</value></data>
+  <data name="VersionOverridesClose" xml:space="preserve"><value>Schließen</value></data>
+  <data name="ProjectSpaceMenu" xml:space="preserve"><value>Project Space</value></data>
+  <data name="CheckInTitle" xml:space="preserve"><value>Flows einchecken</value></data>
+  <data name="CheckInDescription" xml:space="preserve"><value>Veröffentlicht die ausgewählten Arbeitskopien. Abhängigkeiten kommen zuerst, der aktuelle Flow zuletzt. Neue Projekte sind privat. Lokale Arbeitskopien bleiben erhalten.</value></data>
+  <data name="CheckInApply" xml:space="preserve"><value>Einchecken</value></data>
+  <data name="CheckInBulk" xml:space="preserve"><value>Aktion für alle bearbeitbaren Flows</value></data>
+  <data name="CheckInProject" xml:space="preserve"><value>Projekt</value></data>
+  <data name="CheckInScope" xml:space="preserve"><value>Quelle</value></data>
+  <data name="CheckInAction" xml:space="preserve"><value>Aktion</value></data>
+  <data name="CheckInDescriptionColumn" xml:space="preserve"><value>Projektbeschreibung</value></data>
+  <data name="CheckInDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="CheckInCurrent" xml:space="preserve"><value>Aktueller Flow</value></data>
+  <data name="CheckInLocal" xml:space="preserve"><value>Nur lokal</value></data>
+  <data name="CheckInWorking" xml:space="preserve"><value>Arbeitskopie</value></data>
+  <data name="CheckInStable" xml:space="preserve"><value>Stabile Version</value></data>
+  <data name="CheckInNoWorkingCopy" xml:space="preserve"><value>Keine eindeutige lokale Arbeitskopie verfügbar.</value></data>
+  <data name="CheckInNoAccess" xml:space="preserve"><value>Zum Einchecken dieser Arbeitskopie als Projekteigentümer anmelden.</value></data>
+  <data name="CheckInActionSkip" xml:space="preserve"><value>Nicht speichern</value></data>
+  <data name="CheckInActionSave" xml:space="preserve"><value>In Project Space speichern</value></data>
+  <data name="CheckInActionSaveAndLink" xml:space="preserve"><value>In Project Space speichern und verknüpfen</value></data>
+  <data name="CheckInActionLinkExisting" xml:space="preserve"><value>Vorhandenes Project-Space-Projekt verknüpfen</value></data>
+  <data name="CheckInLinkPending" xml:space="preserve"><value>Verknüpfung offen</value></data>
+  <data name="CheckInLinking" xml:space="preserve"><value>Wird verknüpft…</value></data>
+  <data name="CheckInLinkRetry" xml:space="preserve"><value>Verknüpfen unterbrochen. Öffnen Sie den Dialog erneut und wählen Sie die Aktion zum Verknüpfen.</value></data>
+  <data name="CheckInLinked" xml:space="preserve"><value>Mit dem vorhandenen Project-Space-Projekt verknüpft.</value></data>
+  <data name="CheckInLoading" xml:space="preserve"><value>Projektabhängigkeiten werden geladen…</value></data>
+  <data name="CheckInIncomplete" xml:space="preserve"><value>Der Baum ist unvollständig, weil die Projekt- oder Tiefengrenze erreicht wurde. Erhöhen Sie die Subflow-Grenzen, um diesen Baum einzuchecken.</value></data>
+  <data name="CheckInCycle" xml:space="preserve"><value>Für eine ausgewählte zyklische Abhängigkeit gibt es keine sichere Speicherreihenfolge. Überspringen Sie diese Flows oder lösen Sie die Abhängigkeit auf.</value></data>
+  <data name="CheckInLinkNeedsCaller" xml:space="preserve"><value>Zum Verknüpfen von {0} müssen die Aufrufer bearbeitbar sein und denselben Project-Space-Endpunkt verwenden. Wählen Sie In Project Space speichern, um nur den Subflow zu veröffentlichen.</value></data>
+  <data name="CheckInProgress" xml:space="preserve"><value>{0} wird gespeichert…</value></data>
+  <data name="CheckInStopped" xml:space="preserve"><value>Bei {0} angehalten. Bereits gespeicherte Projekte sind im Project Space verfügbar.</value></data>
+  <data name="CheckInFinished" xml:space="preserve"><value>Die ausgewählten Arbeitskopien wurden eingecheckt.</value></data>
+  <data name="CheckInFileChanged" xml:space="preserve"><value>Die gespeicherte Arbeitskopie wurde seit dem Laden dieser Liste geändert. Öffnen Sie den Dialog erneut, um sie zu prüfen.</value></data>
+  <data name="CheckInDescriptionRequired" xml:space="preserve"><value>Geben Sie vor dem Einchecken eines neuen Projekts einen Projektnamen und eine Beschreibung an.</value></data>
+  <data name="CheckInWorkingNow" xml:space="preserve"><value>Wird gespeichert…</value></data>
+  <data name="CheckInSaved" xml:space="preserve"><value>In Project Space gespeichert</value></data>
+  <data name="CheckInNoLocalChanges" xml:space="preserve"><value>Keine lokalen Änderungen</value></data>
+  <data name="CheckInFailed" xml:space="preserve"><value>Project Space konnte die Arbeitskopie nicht speichern.</value></data>
+  <data name="CheckSyncStatus" xml:space="preserve"><value>Abgleichstatus prüfen</value></data>
+  <data name="SyncStatus" xml:space="preserve"><value>Abgleichstatus</value></data>
+  <data name="VersionOverridesResetAll" xml:space="preserve"><value>Alle auf Standard zurücksetzen</value></data>
+  <data name="CheckInDuplicateWorking" xml:space="preserve"><value>Für {0} wurden mehrere Arbeitskopien ausgewählt. Wählen Sie eine einzelne Kopie.</value></data>
+  <data name="ProjectSpacePull" xml:space="preserve"><value>Arbeitsversion abrufen…</value></data>
+  <data name="CheckInActionSaveLocal" xml:space="preserve"><value>Lokal speichern</value></data>
+  <data name="CheckInPending" xml:space="preserve"><value>Ausstehend</value></data>
+  <data name="CheckInSavedLocally" xml:space="preserve"><value>Lokal gespeichert</value></data>
+  <data name="CheckInStableScope" xml:space="preserve"><value>Stabile Version</value></data>
+  <data name="CheckInRemote" xml:space="preserve"><value>Project Space</value></data>
+  <data name="SyncNotApplicable" xml:space="preserve"><value>Nicht relevant</value></data>
 </root>

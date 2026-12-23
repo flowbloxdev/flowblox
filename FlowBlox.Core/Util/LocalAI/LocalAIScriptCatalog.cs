@@ -1,7 +1,7 @@
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.Base;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.Embeddings;
 
 namespace FlowBlox.Core.Util.LocalAI;
 
@@ -18,6 +18,13 @@ public static class LocalAIScriptCatalog
             ScriptName = "download_qwen3_4b_instruct_2507_onnx.py",
             ModelFolder = "$Project::InputDirectory/local-ai/qwen3",
             ChatTemplate = "<|im_start|>system\n{SystemPrompt}<|im_end|>\n<|im_start|>user\n{UserPrompt}<|im_end|>\n<|im_start|>assistant\n"
+        },
+        new LocalAIScriptMetadata
+        {
+            Model = LocalAIModel.Qwen3EightB,
+            ScriptName = "download_qwen3_8b_onnx.py",
+            ModelFolder = "$Project::InputDirectory/local-ai/qwen3-8b",
+            ChatTemplate = "<|im_start|>system\n{SystemPrompt}<|im_end|>\n<|im_start|>user\n{UserPrompt}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
         },
         new LocalAIScriptMetadata
         {

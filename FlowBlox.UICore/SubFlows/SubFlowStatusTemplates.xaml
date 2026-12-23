@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+                    xmlns:resources="clr-namespace:FlowBlox.UICore.Resources">
+    <Style x:Key="SubFlowBadge" TargetType="Border">
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="Padding" Value="7,3"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+
+    <DataTemplate x:Key="SubFlowNotApplicableBadge">
+        <Border Style="{StaticResource SubFlowBadge}"
+                Background="{DynamicResource FlowBlox.Brush.Notification.Warning.Background}">
+            <StackPanel Orientation="Horizontal" TextBlock.Foreground="{DynamicResource FlowBlox.Brush.Notification.Warning.Text}">
+                <icons:PackIconMaterial Kind="CloudOutline" Width="13" Height="13" Margin="0,0,6,0"
+                                        Foreground="{DynamicResource FlowBlox.Brush.Notification.Warning.Text}"/>
+                <TextBlock Text="{x:Static resources:SubFlowView.SyncNotApplicable}"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SubFlowCheckInSyncStatusBadge">
+        <Border ToolTip="{Binding SyncStatus}">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource SubFlowBadge}">
+                    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.Surface}"/>
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource FlowBlox.Brush.Text}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SyncStatus}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ShowsLocalChanges}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.Notification.Success.Background}"/>
+                            <Setter Property="TextElement.Foreground" Value="{DynamicResource FlowBlox.Brush.Notification.Success.Text}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding SyncStatus}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

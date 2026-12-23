@@ -13,6 +13,7 @@ namespace FlowBlox.Core.Models.Components.Modifier
     {
         [Display(Name = "RegexMatchModifier_Replace", Order = 1, ResourceType = typeof(FlowBloxTexts))]
         [FlowBloxUI(ToolboxCategory = nameof(FlowBloxToolboxCategory.Regex))]
+        [FlowBloxTextBox(MultiLine = true, IsCodingMode = true)]
         public string Replace { get; set; }
 
         public override string Modify(BaseRuntime runtime, string value)

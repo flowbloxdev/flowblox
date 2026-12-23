@@ -58,7 +58,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote
         public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.robot, 16, SKColors.DeepSkyBlue);
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.robot, 32, SKColors.DeepSkyBlue);
 
-        public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
+        public override FlowBlockCategory GetCategory() => FlowBlockCategory.CloudAI;
         public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.One;
 
         public override List<string> GetDisplayableProperties()

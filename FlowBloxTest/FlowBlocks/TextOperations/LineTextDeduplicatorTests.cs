@@ -54,6 +54,26 @@ public sealed class LineTextDeduplicatorTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ReusesShorterPayloadPrefixAndKeepsEachContinuation(bool replaceLineBreaks)
+    {
+        var shared = "Shared notice " + new string('x', 240) + "\n";
+        const string suffix = "Amount: 19.54 EUR\n";
+        var text = "Source A\n" + shared + suffix + "End A\n"
+            + "Source B\n" + shared + suffix + "End B\n"
+            + "Source C\n" + shared + "End C\n"
+            + "Source D\n" + shared + "End D\n";
+        var options = new TextCompressionOutputOptions { ReplaceLineBreaks = replaceLineBreaks };
+        var expected = replaceLineBreaks ? text.Replace('\n', ' ') : text;
+
+        var compressed = LineTextDeduplicator.Compress(text, 160, default, options);
+
+        StringAssert.Contains(compressed, "Blocks: 1\n");
+        Assert.AreEqual(expected, Decompress(compressed));
+    }
+
+    [TestMethod]
     public void KeepsMixedLineEndingsUnicodeAndLiteralReferenceMarkers()
     {
         var shared = "Shared [[ref:1]] literal and Unicode: \u00e4\u00df\U0001F680\r\n"
@@ -64,6 +84,21 @@ public sealed class LineTextDeduplicatorTests
 
         Assert.IsLessThan(text.Length, compressed.Length);
         Assert.AreEqual(text, Decompress(compressed));
+    }
+
+    [TestMethod]
+    public void CompressesRepeatedWordsOnOneLongLineAndPreservesAnUnbrokenUrl()
+    {
+        var shared = string.Concat(Enumerable.Repeat("common ", 35)) + "word ";
+        var url = "https://example.test/" + new string('a', 280);
+        var text = url + " " + shared + new string('b', 249) + " " + shared + "end";
+
+        var compressed = Compress(text);
+
+        Assert.IsLessThan(text.Length, compressed.Length);
+        StringAssert.Contains(compressed, url);
+        Assert.AreEqual(text, Decompress(compressed));
+        Assert.AreEqual(text, LineTextDeduplicator.Compress(text, 160, default, maximumMatchLineLength: 0));
     }
 
     [TestMethod]

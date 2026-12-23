@@ -1328,6 +1328,9 @@
 
 	</data>
 
+	<data name="FloxBloxCategory_LocalAI" xml:space="preserve"><value>Lokale KI</value></data>
+	<data name="FloxBloxCategory_CloudAI" xml:space="preserve"><value>Cloud-KI</value></data>
+
 	<data name="FloxBloxCategory_ControlFlow" xml:space="preserve">
 
 		<value>Kontrollfluss</value>
@@ -9619,7 +9622,19 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
     <value>Fußzeilen und Signaturen ausblenden</value>
   </data>
   <data name="IMAPMailFetchFlowBlock_ExcludeFooters_Tooltip" xml:space="preserve">
-    <value>Entfernt HTML-footer-Elemente, contentinfo-Bereiche und ausdrücklich als footer, disclaimer oder signature markierte Container aus Nachricht. In Klartext wird die Signatur nach einer eigenen '-- '-Zeile entfernt. Unmarkierte Rechtstexte und nummerierte Fußnoten bleiben erhalten. Unabhängig von der zitierten Historie. Die Originalnachricht bleibt unverändert. Standardmäßig deaktiviert.</value>
+    <value>Entfernt HTML-Fußzeilen, contentinfo-Bereiche und ausdrücklich als Fußzeile oder Haftungsausschluss markierte Container aus der Nachricht. Unmarkierte Rechtstexte und nummerierte Fußnoten bleiben erhalten. Die Originalnachricht bleibt unverändert. Standardmäßig deaktiviert.</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ExcludeSignatures" xml:space="preserve">
+    <value>Signaturen entfernen</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ExcludeSignatures_Tooltip" xml:space="preserve">
+    <value>Entfernt erkennbare HTML-Signaturcontainer und die Klartextsignatur nach einer eigenen '-- '-Zeile aus der Nachricht. Die Originalnachricht bleibt unverändert. Standardmäßig deaktiviert.</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ShortenLinks" xml:space="preserve">
+    <value>Links kürzen</value>
+  </data>
+  <data name="IMAPMailFetchFlowBlock_ShortenLinks_Tooltip" xml:space="preserve">
+    <value>Kürzt HTTP(S)-URLs (example.com/...) und behält vorhandene Linktexte vor der Kurzadresse bei. Gilt für Klartext und HTML im Feld Nachricht.</value>
   </data>
 
   <data name="IMAPMailFetchDestinations_OriginalMessage" xml:space="preserve">
@@ -10869,18 +10884,20 @@ Lokales Working - Project Space: {1}
   <data name="ProjectState_ConflictHint" xml:space="preserve">
     <value>Sowohl dieser lokale Stand als auch Project Space wurden seit dem geladenen Ausgangsstand geändert.</value>
   </data>
-  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Mindestzahl gemeinsamer Quellen</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>Eine Passage muss in mindestens so vielen verschiedenen Quellen vorkommen. Für die Filterung ist ein Quelltrenner erforderlich.</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Mindestanteil gemeinsamer Quellen</value></data>
-  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Anteil der verschiedenen Quellen mit dieser Passage, von 0 bis 1. Die Mindestzahl gemeinsamer Quellen gilt ebenfalls.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount" xml:space="preserve"><value>Mindestzahl der Quellen pro Passage</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceCount_Tooltip" xml:space="preserve"><value>Mindestzahl verschiedener Quellen, in denen dieselbe Passage vorkommen muss, damit der Reduzierer sie prüft.</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare" xml:space="preserve"><value>Mindestanteil der Quellen pro Passage</value></data>
+  <data name="RepeatedPassageReducer_MinimumSourceShare_Tooltip" xml:space="preserve"><value>Mindestanteil aller Quellen, in denen die Passage vorkommen muss, von 0 bis 1. Die Mindestzahl der Quellen gilt zusätzlich.</value></data>
   <data name="RepeatedPassageReducer_MinimumPassageBudgetShare" xml:space="preserve"><value>Mindestanteil am Budget pro Quelle</value></data>
-  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Mindestlänge der Passage als Anteil der Zielzeichen pro Quelle. 0,5 entspricht der Hälfte des durchschnittlichen Budgets pro Quelle.</value></data>
+  <data name="RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip" xml:space="preserve"><value>Mindestlänge der Passage als Anteil des durchschnittlichen Zeichenbudgets pro Quelle. 0,5 entspricht der Hälfte dieses Budgets.</value></data>
+  <data name="TextMatching_MaximumMatchLineLength" xml:space="preserve"><value>Maximale Zeilenlänge für die Match-Suche</value></data>
+  <data name="TextMatching_MaximumMatchLineLength_Tooltip" xml:space="preserve"><value>Teilt eine lange Einzelzeile nur für die Match-Suche an Wortgrenzen. Wörter, URLs und bestehende Absätze bleiben erhalten. 0 deaktiviert die Teilung.</value></data>
   <data name="RepeatedPassageReducer_MaximumRemovalScore" xml:space="preserve"><value>Maximaler Relevanzscore zum Weglassen</value></data>
-  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>Die Passage und ihre stichprobenartig geprüften Quellkontexte müssen unter diesem Relevanzwert liegen.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovalScore_Tooltip" xml:space="preserve"><value>Der Reduzierer entfernt eine Passage nur, wenn sie selbst und alle geprüften Quellausschnitte unter diesem Relevanzwert liegen.</value></data>
   <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare" xml:space="preserve"><value>Maximaler Budgetanteil für die Gesamtkürzung</value></data>
-  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Begrenzt die insgesamt entfernten Zeichen als Anteil der Zielzeichen. 0,25 erlaubt bei 32.000 Zielzeichen höchstens 8.000 Zeichen.</value></data>
+  <data name="RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip" xml:space="preserve"><value>Begrenzt die Gesamtkürzung als Anteil der Eingabelänge. Bei 64.000 Eingabezeichen erlaubt 0,50 höchstens 32.000 Zeichen zu entfernen.</value></data>
   <data name="OnnxContextSelectionFlowBlock_DisplayName" xml:space="preserve"><value>Kontext auswählen (ONNX)</value></data>
-  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Wählt anhand eines Prompts relevante Originalabschnitte mit einem mehrsprachigen Cross-Encoder aus.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_Description" xml:space="preserve"><value>Wählt mit einem mehrsprachigen Cross-Encoder relevante Quellausschnitte für einen Prompt aus. Ein optionaler Passagenreduzierer filtert den Eingabetext vor.</value></data>
   <data name="OnnxContextSelectionFlowBlock_ModelFolder" xml:space="preserve"><value>Selection-Modellordner</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt" xml:space="preserve"><value>Prompt</value></data>
   <data name="OnnxContextSelectionFlowBlock_Prompt_Tooltip" xml:space="preserve"><value>Frage oder Suchauftrag für die Bewertung jedes Textabschnitts. Der vollständige Prompt muss in das Modellfenster passen.</value></data>
@@ -10905,8 +10922,9 @@ Lokales Working - Project Space: {1}
   <data name="OnnxContextSelectionFlowBlock_SourceHeaderLines_Tooltip" xml:space="preserve"><value>Diese Anzahl führender Zeilen liefert Kontext für jedes Fenster und bleibt bei ausgewählten Belegen erhalten. Überlappende Köpfe werden nur einmal ausgegeben.</value></data>
   <data name="ContextSelectionStrategy_SourceCoverage" xml:space="preserve"><value>Quellenabdeckung bevorzugen</value></data>
   <data name="ContextSelectionStrategy_HighestRelevance" xml:space="preserve"><value>Höchste Relevanz zuerst</value></data>
+  <data name="ContextSelectionStrategy_SourceCoverageWithNeighbors" xml:space="preserve"><value>Quellenabdeckung mit angrenzendem Kontext</value></data>
   <data name="OnnxContextSelectionFlowBlock_SelectionStrategy" xml:space="preserve"><value>Auswahlstrategie</value></data>
-  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip" xml:space="preserve"><value>Quellenabdeckung bevorzugen wählt zuerst das relevanteste Fenster je Quelle, danach bevorzugt direkt benachbarte Fenster derselben Quelle. Höchste Relevanz zuerst sortiert alle Fenster gemeinsam nach Relevanz.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip" xml:space="preserve"><value>Quellenabdeckung bevorzugen wählt zuerst das relevanteste Fenster je Quelle. Quellenabdeckung mit angrenzendem Kontext berücksichtigt Nachbarfenster früher. Höchste Relevanz zuerst sortiert alle Fenster gemeinsam nach Relevanz.</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore" xml:space="preserve"><value>Mindest-Relevanzscore</value></data>
   <data name="OnnxContextSelectionFlowBlock_MinimumScore_Tooltip" xml:space="preserve"><value>Optionaler Grenzwert (0 bis 1). Ist er gesetzt, bewertet das Modell den Text auch dann, wenn er ins Budget passt.</value></data>
   <data name="TextCompressionFlowBlock_MinimumMatchCharacters" xml:space="preserve">
@@ -11011,11 +11029,23 @@ Lokales Working - Project Space: {1}
   <data name="PythonRuntime_DisplayName" xml:space="preserve"><value>Python</value></data>
   <data name="OnnxModelFlowBlock_SetupName" xml:space="preserve"><value>Lokale KI (ONNX)</value></data>
   <data name="OnnxProvider_NotConfigured" xml:space="preserve"><value>Wählen Sie in den Anwendungsoptionen einen ONNX-Provider oder öffnen Sie den ONNX-Provider-Benchmark unter Extras.</value></data>
-  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Reduzierer für wiederholte Passagen</value></data>
-  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Legt fest, welche wiederholten Passagen die ONNX-Kontextauswahl vor der Auswahl relevanter Ausschnitte weglassen kann.</value></data>
-  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Der Selektor sucht nach identischen Passagen in den Textkörpern verschiedener Quellen. Sind die Schwellen für Häufigkeit und Länge erreicht, bewertet er die Passage einzeln und in bis zu drei Quellkontexten anhand der Frage. Er entfernt sie nur, wenn alle Bewertungen unter dem Grenzwert liegen und alle Vorkommen zusammen ins Kürzungsbudget passen.</value></data>
+  <data name="RepeatedPassageReducer_DisplayName" xml:space="preserve"><value>Passagenreduzierer nach Relevanzschwelle</value></data>
+  <data name="PassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer</value></data>
+  <data name="RepeatedPassageReducerBase_DisplayName_Plural" xml:space="preserve"><value>Reduzierer für wiederholte Passagen</value></data>
+  <data name="RepeatedPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer nach Relevanzschwelle</value></data>
+  <data name="RepeatedPassageReducer_Description" xml:space="preserve"><value>Entfernt wiederholte Passagen, wenn die Passage selbst und bis zu drei geprüfte Quellausschnitte unter der eingestellten Relevanzschwelle liegen. Die Gesamtkürzung muss ins Kürzungsbudget passen.</value></data>
+  <data name="RepeatedPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Der Reduzierer prüft wiederholten Text in den Quellen und behält die konfigurierten Kopfzeilen bei.</value></data>
   <data name="OnnxContextSelectionFlowBlock_PassageReducer" xml:space="preserve"><value>Passagenreduzierer</value></data>
-  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Entfernt bei Bedarf wiederholte Passagen mit geringer Relevanz vor der Auswahl. Dafür ist ein Quelltrenner erforderlich. Der Reduzierer nutzt die Frage, das Modell und die Ziellänge dieses Blocks.</value></data>
+  <data name="OnnxContextSelectionFlowBlock_PassageReducer_Tooltip" xml:space="preserve"><value>Optionales verwaltetes Objekt. Bei der Auswahl entfernt es nach seinen eigenen Regeln Passagen, bevor der Selektor den verbleibenden Text bewertet.</value></data>
+  <data name="ProjectSpaceVersionSource_LatestStableOrWorking" xml:space="preserve"><value>Neueste stabile oder in Arbeit befindliche Version</value></data>
+  <data name="ProjectSpaceVersionSource_Working" xml:space="preserve"><value>In Arbeit befindliche Version</value></data>
+  <data name="ProjectSpaceVersionSource_Manual" xml:space="preserve"><value>Manuelle Version</value></data>
+  <data name="ExecuteProjectFlowBlock_ProjectSpaceVersionSource" xml:space="preserve"><value>Version beziehen über</value></data>
+  <data name="ExecuteProjectFlowBlock_ProjectSpaceVersionSource_Tooltip" xml:space="preserve"><value>Verwendet die neueste stabile Version, die Arbeitsversion oder eine feste Version. Ist keine stabile Version verfügbar, verwendet die Standardeinstellung die Arbeitsversion.</value></data>
+  <data name="ContextContributionPassageReducer_DisplayName" xml:space="preserve"><value>Passagenreduzierer nach Kontextbeitrag</value></data>
+  <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer nach Kontextbeitrag</value></data>
+  <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Vergleicht denselben Quellausschnitt mit und ohne eine wiederholte Passage. Entfernt die Passage nur, wenn sie den Relevanzscore bei keinem Vorkommen erhöht.</value></data>
+  <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Kann bei einem Vergleich einer der Ausschnitte nicht bewertet werden, bleibt die Passage in allen Quellen erhalten.</value></data>
 </root>
 
 

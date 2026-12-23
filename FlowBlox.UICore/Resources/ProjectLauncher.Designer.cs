@@ -930,5 +930,38 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("Warnings", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die A local copy of {0}, version {2}, is available. Choose which copy to open. ähnelt.
+        /// </summary>
+        public static string LocalVersionAvailable_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVersionAvailable_Message", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open local copy ähnelt.
+        /// </summary>
+        public static string LocalVersionAvailable_OpenLocal
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVersionAvailable_OpenLocal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Open from Project Space ähnelt.
+        /// </summary>
+        public static string LocalVersionAvailable_Download
+        {
+            get
+            {
+                return ResourceManager.GetString("LocalVersionAvailable_Download", resourceCulture);
+            }
+        }
     }
 }

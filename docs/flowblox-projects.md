@@ -45,9 +45,14 @@ configured project directory; tooltips show absolute paths. The working action i
 The Close button cancels opening, just like closing the dialog window.
 Explicit local-file opening and explicit PS stable selection remain available.
 
+The Project Space picker defaults to the working version in My Projects and to the latest available stable
+version in public search, with a working-version fallback. It remembers the selection separately for each list.
+A numbered stable selection is remembered only for its Project Space endpoint and project. The Open button,
+double-click and Enter use the same selection. The following opening dialog offers matching local copies.
+
 `ProjectOpenSelectionService` owns local discovery and the choice dialog. The central desktop PS-opening boundary uses
-it for dashboard/favorites, recent PS entries, File > Open from Project Space, Tools > Manage PS projects, unpinned subflows
-and interactive PS startup requests. The two PS menu commands share one picker flow. If a project is active, the existing
+it for dashboard/favorites, recent PS entries, **Project Space > Open from Project Space**, unpinned subflows
+and interactive PS startup requests. If a project is active, the existing
 project-switch/save-reminder confirmation comes first. It authorizes switching but does not unload the current project.
 `ConfirmProjectSwitchAndOpenAsync` continues to the pickers asynchronously. `ProjectOpenService` resolves the final source
 and raises its synchronous `BeforeOpen` event exactly once, immediately before invoking the loader. The desktop subscribes
@@ -84,16 +89,41 @@ After PS Save As, the active project is PS only. The next local Save opens the f
 association with the new PS GUID. It must not reuse the original local path. A subsequent local Save As creates
 an independent local project instead.
 
-Opening or canceling the PS dialog does not change the source identity. A failed content upload must not change the
-internal GUID or source PS binding, clear the local path, or rewrite local files. Server project creation and content upload are separate
-requests: a failed upload can leave an empty server project that can be retried; they are not one atomic transaction.
-After a successful upload, a later metadata-refresh failure does not undo the uploaded project.
+The desktop dialog, CLI and batch check-in share `ProjectSpaceSaveService`. Creating a project sends its metadata
+and definition together. A failed upload preserves the internal GUID, source binding and local files. An update uses
+the working copy's remembered revision. After a successful upload, a local persistence failure is reported separately.
+
+### Check in flows
+
+The **Project Space** menu offers opening, pulling the working version, saving one project and checking in flows.
+**Check in flows** lists the current flow and its dependencies. Project Space references without an eligible local
+working copy and unchanged working copies confirmed current in Project Space appear as **Not applicable** and have
+no save action. Rows load asynchronously and use the working copy's project state to check synchronization.
+A local project is created as private, with Function classification for a dependency
+or Solution classification for the current flow. Enter its description in the list if it is missing.
+
+- **Save to Project Space** publishes the working copy and saves its Project Space binding in local metadata.
+- **Save locally** writes the working copy to disk. A caller can keep a new Project Space reference locally before publication.
+- **Save to Project Space and link** is the default for new local dependencies with editable callers. After publication,
+  it replaces the local path in each caller with the Project Space GUID. It saves detached callers to disk and edits
+  the active caller in memory. An active caller with **Do not save** retains this as an unsaved change.
+- **Do not save** skips that row. The toolbar can assign the same action to all compatible rows.
+
+Dependencies publish before callers and the current flow publishes last. One working file is published once even if
+several blocks call it. If an upload fails, check-in stops at that row and keeps the projects already published.
+The actions in this dialog publish working revisions, with stable version creation handled separately.
+
+**Tools > Manage subflow versions** controls local version overrides for Project Space calls. Calls by file path
+appear as **Not applicable** in the version column. **Reset all to default** clears those overrides
+and rebuilds the graph immediately. Save the project locally to preserve the reset. **Check sync status** in that
+dialog compares local working copies with Project Space on demand.
 
 ### Reload, dependencies, and CLI
 
 - Reload a hybrid project replaces local changes with its bound online content. The UI confirms discarding edits.
   An explicit stable binding is retained. CLI overwrite rules are described in [Project Space CLI](project-space-cli.md).
-- An Execute Project reference without a version selects working. Explicit positive versions pin stable dependencies.
+- Execute Project defaults to the latest downloadable stable version and falls back to working. Select **Working**
+  to follow the working version or **Manual** with a positive version number to pin a stable dependency.
 - The shared PS cache never becomes the destination of local Save merely because content was read from it.
   Cache-only execution retains the content baseline but reports its unverified remote comparison as Unknown.
 - CLI upload uses an explicit input filename and intentionally writes its resulting PS binding to that file.

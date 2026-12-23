@@ -1,4 +1,5 @@
 using FlowBlox.Core.Attributes;
+using FlowBlox.Core;
 using FlowBlox.Core.Extensions;
 using System.Reflection;
 using System.Windows;
@@ -11,6 +12,14 @@ namespace FlowBlox.UICore.Utilities
 {
     public static class SelectionDropDown
     {
+        private static readonly UIIconDefinition OverrideIcon = new(
+            typeof(FlowBloxIcons), nameof(FlowBloxIcons.pencil_outline), "#956408", 16);
+
+        public static FlowBloxComboBoxStatus CreateOverrideStatus(bool isOverridden, string message)
+        {
+            return new FlowBloxComboBoxStatus(message, isOverridden ? OverrideIcon : default);
+        }
+
         public class Item
         {
             public Item(

@@ -1,5 +1,5 @@
 using FlowBlox.Core.Models.FlowBlocks.AI;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
 
 namespace FlowBlox.Core.Util.LocalAI.Master;
 
@@ -21,4 +21,5 @@ internal sealed class OnnxInferenceRequest
     public OnnxGenerationOptions Generation { get; set; } = new();
     public OnnxQuestionAnsweringOptions QuestionAnswering { get; set; } = new();
     public ContextSelectionOptions Selection { get; set; } = new();
+    public bool ReduceContextOnClient { get; set; }
 }

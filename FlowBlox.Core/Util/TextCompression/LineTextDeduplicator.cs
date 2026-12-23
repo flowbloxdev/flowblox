@@ -6,6 +6,7 @@ namespace FlowBlox.Core.Util.TextCompression;
 internal static class LineTextDeduplicator
 {
     internal const int DefaultMinimumMatchCharacters = 160;
+    internal const int DefaultMaximumMatchLineLength = 250;
     private static readonly Regex LineBreaks = new(@"\r\n|[\r\n\v\f\u0085\u2028\u2029]");
     private static readonly Regex HorizontalWhitespace = new(@"[^\S\r\n\v\f\u0085\u2028\u2029]+");
     private static readonly Regex SourceDelimiter = new(@"(?m)((?:\r?\n)?^--- SOURCE ---\r?\n)");
@@ -14,29 +15,34 @@ internal static class LineTextDeduplicator
         string text,
         int minimumMatchCharacters,
         CancellationToken cancellationToken,
-        TextCompressionOutputOptions? outputOptions = null)
+        TextCompressionOutputOptions? outputOptions = null,
+        int maximumMatchLineLength = DefaultMaximumMatchLineLength)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(minimumMatchCharacters);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var candidates = FindRepeatedPassages(text, minimumMatchCharacters, cancellationToken);
+        var wordBoundaries = FindMatchLineBreaks(text, maximumMatchLineLength, cancellationToken);
+        var candidates = FindRepeatedPassages(text, minimumMatchCharacters, cancellationToken, wordBoundaries: wordBoundaries);
         var prefix = ReferencedTextFormat.FindUnusedPrefix(text);
 
         var blocks = new List<string>();
-        var replacements = new List<(int Start, int Length, string Marker)>();
+        var occurrenceCounts = new List<int>();
+        var replacements = new List<(int Start, int Length, int BlockIndex)>();
         foreach (var candidate in candidates.OrderByDescending(value => value.Length).ThenBy(value => value, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var occurrences = FindOccurrences(text, candidate, replacements, cancellationToken);
+            var occurrences = FindOccurrences(text, candidate, replacements, cancellationToken, wordBoundaries);
             var marker = ReferencedTextFormat.Marker(prefix, blocks.Count + 1);
             var saving = (long)occurrences.Count * (candidate.Length - marker.Length) - candidate.Length - 40;
             if (occurrences.Count < 2 || saving <= 0)
                 continue;
 
+            var blockIndex = blocks.Count;
             blocks.Add(candidate);
+            occurrenceCounts.Add(occurrences.Count);
             foreach (var occurrence in occurrences)
-                replacements.Add((occurrence, candidate.Length, marker));
+                replacements.Add((occurrence, candidate.Length, blockIndex));
         }
 
         if (outputOptions != null && !outputOptions.CollapseWhitespace && !outputOptions.ReplaceLineBreaks)
@@ -46,22 +52,24 @@ internal static class LineTextDeduplicator
         if (blocks.Count == 0)
             return ReferencedTextFormat.KeepOriginal(normalizedText);
 
+        // Compare the actual payloads after normalization. Variants can now share a prefix or become identical.
+        var payloads = outputOptions == null
+            ? blocks.ToArray()
+            : blocks.Select(block => NormalizeOutputText(block, outputOptions)).ToArray();
+        var (compactedPayloads, referenceText) = CompactPayloads(payloads, occurrenceCounts, prefix, cancellationToken);
+
         var content = new StringBuilder();
         var cursor = 0;
         foreach (var replacement in replacements.OrderBy(value => value.Start))
         {
             cancellationToken.ThrowIfCancellationRequested();
             AppendContent(cursor, replacement.Start - cursor);
-            content.Append(replacement.Marker);
+            content.Append(referenceText[replacement.BlockIndex]);
             cursor = replacement.Start + replacement.Length;
         }
         AppendContent(cursor, text.Length - cursor);
 
-        // Normalize the payloads before writing reference lengths. Header and reference syntax retain their formatting.
-        IReadOnlyList<string> payloads = outputOptions == null
-            ? blocks
-            : blocks.Select(block => NormalizeOutputText(block, outputOptions)).ToArray();
-        var compressed = ReferencedTextFormat.Encode(content.ToString(), prefix, payloads);
+        var compressed = ReferencedTextFormat.Encode(content.ToString(), prefix, compactedPayloads);
         return compressed.Length < normalizedText.Length ? compressed : ReferencedTextFormat.KeepOriginal(normalizedText);
 
         void AppendContent(int start, int length)
@@ -73,15 +81,82 @@ internal static class LineTextDeduplicator
         }
     }
 
+    private static (IReadOnlyList<string> Payloads, string[] References) CompactPayloads(
+        string[] payloads,
+        IReadOnlyList<int> occurrenceCounts,
+        string prefix,
+        CancellationToken cancellationToken)
+    {
+        var compacted = new List<string>();
+        var references = new string[payloads.Length];
+        var shortestFirst = Enumerable.Range(0, payloads.Length).OrderBy(index => payloads[index].Length);
+        foreach (var index in shortestFirst)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var payload = payloads[index];
+            var sharedIndex = -1;
+            // The kept payloads are ordered by length, so the first match here leaves the shortest suffix.
+            for (var candidate = compacted.Count - 1; candidate >= 0; candidate--)
+            {
+                var existing = compacted[candidate];
+                var suffixLength = payload.Length - existing.Length;
+                if ((long)suffixLength * occurrenceCounts[index] >= payload.Length)
+                    break;
+
+                if (payload.StartsWith(existing, StringComparison.Ordinal))
+                {
+                    sharedIndex = candidate;
+                    break;
+                }
+            }
+
+            if (sharedIndex < 0)
+            {
+                compacted.Add(payload);
+                references[index] = ReferencedTextFormat.Marker(prefix, compacted.Count);
+                continue;
+            }
+
+            // Keep the suffix at the occurrence so the format can still use flat references.
+            var suffix = payload[compacted[sharedIndex].Length..];
+            references[index] = ReferencedTextFormat.Marker(prefix, sharedIndex + 1) + suffix;
+        }
+
+        if (compacted.Count == payloads.Length)
+        {
+            // Preserve the existing reference numbering when no payloads can be merged.
+            for (var index = 0; index < payloads.Length; index++)
+                references[index] = ReferencedTextFormat.Marker(prefix, index + 1);
+            return (payloads, references);
+        }
+
+        return (compacted, references);
+    }
+
     internal static IReadOnlyCollection<string> FindRepeatedPassages(
         string text,
         int minimumMatchCharacters,
         CancellationToken cancellationToken,
-        bool includeIndividualLines = false)
+        bool includeIndividualLines = false,
+        IReadOnlySet<int>? wordBoundaries = null)
     {
-        var lines = SplitLines(text);
-        var positions = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         var candidates = new HashSet<string>(StringComparer.Ordinal);
+        AddRepeatedPassages(text, minimumMatchCharacters, cancellationToken, includeIndividualLines, SplitLines(text), candidates);
+        if (wordBoundaries is { Count: > 0 })
+            AddRepeatedPassages(text, minimumMatchCharacters, cancellationToken, includeIndividualLines, SplitLines(text, wordBoundaries), candidates);
+
+        return candidates;
+    }
+
+    private static void AddRepeatedPassages(
+        string text,
+        int minimumMatchCharacters,
+        CancellationToken cancellationToken,
+        bool includeIndividualLines,
+        List<(int Start, int Length)> lines,
+        HashSet<string> candidates)
+    {
+        var positions = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         var index = 0;
         while (index < lines.Count)
         {
@@ -119,15 +194,57 @@ internal static class LineTextDeduplicator
                     candidates.Add(line);
             }
         }
-
-        return candidates;
     }
 
     internal static IReadOnlyList<int> FindOccurrences(
         string text,
         string candidate,
-        CancellationToken cancellationToken) =>
-        FindOccurrences(text, candidate, [], cancellationToken);
+        CancellationToken cancellationToken,
+        IReadOnlySet<int>? wordBoundaries = null) =>
+        FindOccurrences(text, candidate, [], cancellationToken, wordBoundaries);
+
+    internal static IReadOnlySet<int>? FindMatchLineBreaks(
+        string text,
+        int maximumMatchLineLength,
+        CancellationToken cancellationToken,
+        IEnumerable<(int Start, int Length)>? sourceBodies = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumMatchLineLength);
+        if (maximumMatchLineLength == 0 || text.Length <= maximumMatchLineLength)
+            return null;
+
+        HashSet<int>? boundaries = null;
+        foreach (var (bodyStart, length) in sourceBodies ?? [(0, text.Length)])
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var body = text.AsSpan(bodyStart, length);
+            var line = body.Trim();
+            if (line.Length <= maximumMatchLineLength || line.IndexOfAny('\r', '\n') >= 0)
+                continue;
+
+            // Treat spaces as line boundaries only while matching. All offsets still refer to the original text.
+            var start = bodyStart + length - body.TrimStart().Length;
+            var end = start + line.Length;
+            while (end - start > maximumMatchLineLength)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var separator = text.LastIndexOf(' ', start + maximumMatchLineLength - 1, maximumMatchLineLength);
+                if (separator <= start)
+                {
+                    // A long word or URL stays intact. Try the next space on the same line.
+                    separator = text.IndexOf(' ', start + maximumMatchLineLength, end - start - maximumMatchLineLength);
+                }
+
+                if (separator < 0)
+                    break;
+
+                (boundaries ??= []).Add(separator);
+                start = separator + 1;
+            }
+        }
+
+        return boundaries;
+    }
 
     private static string NormalizeOutputText(string text, TextCompressionOutputOptions options)
     {
@@ -145,13 +262,13 @@ internal static class LineTextDeduplicator
         return string.Concat(sections);
     }
 
-    private static List<(int Start, int Length)> SplitLines(string text)
+    private static List<(int Start, int Length)> SplitLines(string text, IReadOnlySet<int>? wordBoundaries = null)
     {
         var lines = new List<(int Start, int Length)>();
         var start = 0;
         for (var cursor = 0; cursor < text.Length; cursor++)
         {
-            if (text[cursor] != '\r' && text[cursor] != '\n')
+            if (text[cursor] != '\r' && text[cursor] != '\n' && wordBoundaries?.Contains(cursor) != true)
                 continue;
 
             if (text[cursor] == '\r' && cursor + 1 < text.Length && text[cursor + 1] == '\n')
@@ -205,8 +322,9 @@ internal static class LineTextDeduplicator
     private static List<int> FindOccurrences(
         string text,
         string candidate,
-        List<(int Start, int Length, string Marker)> replacements,
-        CancellationToken cancellationToken)
+        List<(int Start, int Length, int BlockIndex)> replacements,
+        CancellationToken cancellationToken,
+        IReadOnlySet<int>? wordBoundaries)
     {
         var result = new List<int>();
         var cursor = 0;
@@ -218,8 +336,8 @@ internal static class LineTextDeduplicator
                 break;
 
             var end = start + candidate.Length;
-            var startsLine = start == 0 || text[start - 1] == '\n' || (text[start - 1] == '\r' && text[start] != '\n');
-            var endsLine = end == text.Length || text[end - 1] == '\n' || (text[end - 1] == '\r' && text[end] != '\n');
+            var startsLine = start == 0 || IsLineBoundary(text, start, wordBoundaries);
+            var endsLine = end == text.Length || IsLineBoundary(text, end, wordBoundaries);
             var overlaps = replacements.Any(value => start < value.Start + value.Length && end > value.Start);
             if (startsLine && endsLine && !overlaps)
             {
@@ -232,5 +350,13 @@ internal static class LineTextDeduplicator
             }
         }
         return result;
+    }
+
+    private static bool IsLineBoundary(string text, int offset, IReadOnlySet<int>? wordBoundaries)
+    {
+        var previous = text[offset - 1];
+        return previous == '\n' ||
+            (previous == '\r' && text[offset] != '\n') ||
+            wordBoundaries?.Contains(offset - 1) == true;
     }
 }

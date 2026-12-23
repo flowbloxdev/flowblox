@@ -83,7 +83,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AWS
             }
         }
 
-        public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
+        public override FlowBlockCategory GetCategory() => FlowBlockCategory.CloudAI;
 
         public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.One;
 

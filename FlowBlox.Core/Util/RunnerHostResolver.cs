@@ -22,9 +22,12 @@ namespace FlowBlox.Core.Util
                 PrefixArguments = prefixArguments;
             }
 
-            public string BuildArguments(string requestFile, string responseFile)
+            public string BuildArguments(string requestFile, string responseFile, bool includeVersionOverride = true)
             {
                 var args = $"--request \"{requestFile}\" --response \"{responseFile}\"";
+                if (includeVersionOverride && FlowBloxApplicationVersion.Override is Version version)
+                    args += $" {FlowBloxApplicationVersion.OverrideArgument} {version.ToString(3)}";
+
                 return string.IsNullOrWhiteSpace(PrefixArguments)
                     ? args
                     : $"{PrefixArguments} {args}";

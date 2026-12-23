@@ -122,7 +122,7 @@ namespace FlowBlox.AvaloniaDesktop.Services
             var runnerHostCommand = RunnerHostResolver.Resolve();
             definition.Actions.Add(new ExecAction(
                 runnerHostCommand.FileName,
-                runnerHostCommand.BuildArguments(task.RequestFilePath, task.ResponseFilePathTemplate),
+                runnerHostCommand.BuildArguments(task.RequestFilePath, task.ResponseFilePathTemplate, includeVersionOverride: false),
                 AppContext.BaseDirectory));
 
             folder.RegisterTaskDefinition(task.TaskName.Trim(), definition);

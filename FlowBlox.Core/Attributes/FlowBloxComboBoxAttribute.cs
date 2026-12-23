@@ -25,5 +25,10 @@ namespace FlowBlox.Core.Attributes
         /// Without a mapping the choice itself is assigned.
         /// </summary>
         public string SelectionValueMember { get; set; }
+
+        /// <summary>
+        /// Optional property on the edited object returning a FlowBloxComboBoxStatus.
+        /// </summary>
+        public string StatusMemberName { get; set; }
     }
 }

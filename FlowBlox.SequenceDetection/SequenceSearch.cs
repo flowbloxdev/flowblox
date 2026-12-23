@@ -1,5 +1,6 @@
 ﻿using FlowBlox.SequenceDetection.Util;
 using System.Text.RegularExpressions;
+using FlowBlox.SequenceDetection.Model;
 
 namespace FlowBlox.SequenceDetection
 {
@@ -22,6 +23,13 @@ namespace FlowBlox.SequenceDetection
             List<string> result = new List<string>();
             SearchFor(content, patternDescription, ref result);
             return result.Count == count;
+        }
+
+        internal bool MatchesExample(SequenceDetectionInputEntry example, SequenceDetectionPattern pattern)
+        {
+            var results = new List<string>();
+            SearchFor(example.Content, pattern, ref results);
+            return results.Count == example.Count && results.Contains(example.Match.Trim(), StringComparer.Ordinal);
         }
 
         public void SearchFor(string content, SequenceDetectionPattern patternDescription, ref List<string> result)

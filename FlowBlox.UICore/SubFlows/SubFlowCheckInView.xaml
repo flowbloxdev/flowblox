@@ -1,0 +1,122 @@
+﻿<mah:MetroWindow x:Class="FlowBlox.UICore.SubFlows.SubFlowCheckInView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
+    xmlns:utilities="clr-namespace:FlowBlox.UICore.Utilities"
+    Style="{DynamicResource FlowBlox.Window}" WindowStartupLocation="CenterOwner"
+    Title="{x:Static resources:SubFlowView.CheckInTitle}" Width="1210" Height="625" MinWidth="820" MinHeight="410">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/MahAppMetroResources.xaml" />
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
+                <ResourceDictionary Source="/FlowBlox.UICore;component/SubFlows/SubFlowStatusTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="CheckInVisibility" />
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <Border Style="{DynamicResource FlowBlox.DialogHeader}" DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal">
+                <icons:PackIconMaterial Kind="CloudUploadOutline" Width="26" Height="26" Margin="0,0,10,0"
+                    Foreground="{DynamicResource FlowBlox.Brush.DialogHeaderText}" VerticalAlignment="Center"/>
+                <TextBlock Style="{DynamicResource FlowBlox.DialogHeaderTitle}" Text="{x:Static resources:SubFlowView.CheckInTitle}"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Style="{DynamicResource FlowBlox.DialogDescription}">
+            <TextBlock TextWrapping="Wrap" Text="{x:Static resources:SubFlowView.CheckInDescription}"/>
+        </Border>
+        <StackPanel x:Name="Toolbar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,6" IsEnabled="False">
+            <utilities:SelectionDropDownControl x:Name="BulkSelector" MinWidth="240" MinHeight="30"
+                mah:ControlsHelper.CornerRadius="5" Margin="0,0,8,0" Placeholder="{x:Static resources:SubFlowView.CheckInBulk}"/>
+        </StackPanel>
+        <TextBlock x:Name="Summary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CloseButton" Click="Close_Click" Style="{StaticResource FlowBlox.WindowActionButton}"
+                Margin="0,0,8,0" Content="{x:Static resources:SubFlowView.VersionOverridesClose}"/>
+            <Button x:Name="CheckInButton" Click="CheckIn_Click" Style="{StaticResource FlowBlox.WindowActionButton}" IsEnabled="False">
+                <StackPanel Orientation="Horizontal">
+                    <icons:PackIconMaterial Kind="CloudUploadOutline" Width="15" Height="15" Foreground="#267384" Margin="0,0,7,0"/>
+                    <TextBlock Text="{x:Static resources:SubFlowView.CheckInApply}"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <ListView x:Name="Rows" IsEnabled="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Width="36">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <icons:PackIconMaterial Kind="{Binding ProgressIcon}" Foreground="{Binding ProgressBrush}"
+                                        Width="16" Height="16" ToolTip="{Binding Detail}" AutomationProperties.Name="{Binding Detail}">
+                                        <icons:PackIconMaterial.Style>
+                                            <Style TargetType="{x:Type icons:PackIconMaterial}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsInitializing}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsNotApplicable}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </icons:PackIconMaterial.Style>
+                                    </icons:PackIconMaterial>
+                                    <mah:ProgressRing IsActive="{Binding IsInitializing}" Width="16" Height="16"
+                                        Visibility="{Binding IsInitializing, Converter={StaticResource CheckInVisibility}}"
+                                        Foreground="{DynamicResource FlowBlox.Brush.Accent}" AutomationProperties.Name="{Binding Detail}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.CheckInProject}" DisplayMemberBinding="{Binding Name}" Width="190"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.CheckInScope}" DisplayMemberBinding="{Binding Scope}" Width="105"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.CheckInAction}" Width="295">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <utilities:SelectionDropDownControl MinWidth="272" ItemsSource="{Binding Choices}"
+                                        SelectedValue="{Binding Selected}" IsEnabled="{Binding CanEdit}">
+                                        <utilities:SelectionDropDownControl.Style>
+                                            <Style TargetType="{x:Type utilities:SelectionDropDownControl}"
+                                                BasedOn="{StaticResource {x:Type utilities:SelectionDropDownControl}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNotApplicable}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </utilities:SelectionDropDownControl.Style>
+                                    </utilities:SelectionDropDownControl>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SubFlowNotApplicableBadge}"
+                                        ToolTip="{Binding Detail}"
+                                        Visibility="{Binding IsNotApplicable, Converter={StaticResource CheckInVisibility}}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.CheckInDescriptionColumn}" Width="170">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox MinWidth="154" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                    IsEnabled="{Binding CanEditDescription}" ToolTip="{Binding Description}"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.SyncStatus}" Width="155"
+                        CellTemplate="{StaticResource SubFlowCheckInSyncStatusBadge}"/>
+                    <GridViewColumn Header="{x:Static resources:SubFlowView.CheckInDetails}" Width="220">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis" MaxWidth="207"/>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</mah:MetroWindow>

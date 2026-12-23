@@ -7,10 +7,10 @@ using FlowBlox.Core.Exceptions;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 using FlowBlox.Core.Models.Components;
-using FlowBlox.Core.Models.Components.Knowledge;
+using FlowBlox.Core.Models.Components.Knowledge.PassageReduction;
+using FlowBlox.Core.Util.Knowledge.ContextSelection;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider;
-using FlowBlox.Core.Util.Knowledge;
 using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Util.Resources;
 using Newtonsoft.Json;
@@ -69,13 +69,12 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
     [Display(Name = "OnnxContextSelectionFlowBlock_PassageReducer", Description = "OnnxContextSelectionFlowBlock_PassageReducer_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 10)]
     [FlowBloxAssociation]
     [FlowBloxItemsSource(Method = nameof(GetPassageReducers), DisplayMember = nameof(Name))]
-    public RepeatedPassageReducer? PassageReducer { get; set; }
+    public PassageReducer? PassageReducer { get; set; }
 
-    public IEnumerable<RepeatedPassageReducer> GetPassageReducers() =>
-        FlowBloxRegistryProvider.GetRegistry().GetManagedObjects<RepeatedPassageReducer>();
+    public IEnumerable<PassageReducer> GetPassageReducers() =>
+        FlowBloxRegistryProvider.GetRegistry().GetManagedObjects<PassageReducer>();
 
     public override string DefaultResultFieldName => "Text";
-    public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
     public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.Many;
     public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_box_search_outline, 16, SKColors.Teal);
     public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_box_search_outline, 32, SKColors.Teal);
@@ -108,8 +107,7 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                     ContextWindowTokens = this.Resolve(block => block.ContextWindowTokens),
                     SourceSeparator = this.Resolve(block => block.SourceSeparator),
                     SourceHeaderLines = this.Resolve(block => block.SourceHeaderLines),
-                    MinimumScore = this.Resolve(block => block.MinimumScore),
-                    RepeatedPassages = PassageReducer?.ResolveOptions()
+                    MinimumScore = this.Resolve(block => block.MinimumScore)
                 };
                 if (context.Length <= options.TargetCharacters && !options.MinimumScore.HasValue)
                 {
@@ -128,7 +126,7 @@ public sealed class OnnxContextSelectionFlowBlock : OnnxModelFlowBlock
                     Text = context,
                     Prompt = this.Resolve(block => block.Prompt, required: true),
                     Selection = options
-                }).Selection ?? throw new InvalidDataException("The ONNX master returned no context selection.");
+                }, PassageReducer).Selection ?? throw new InvalidDataException("The ONNX master returned no context selection.");
                 runtime.Report($"ONNX context selection: {context.Length} -> {selection.Text.Length} characters; "
                     + $"{selection.PassingCandidateCount}/{selection.CandidateCount} windows passed the score filter "
                     + $"with {selection.EvaluatedWindowCount + selection.RepeatedPassageEvaluationCount} model evaluations "

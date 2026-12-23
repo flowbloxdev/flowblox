@@ -1,5 +1,5 @@
 using FlowBlox.Core.Models.FlowBlocks.AI;
-using FlowBlox.Core.Util.Knowledge;
+using FlowBlox.Core.Util.Knowledge.Embeddings;
 
 namespace FlowBloxTest.FlowBlocks.Knowledge;
 

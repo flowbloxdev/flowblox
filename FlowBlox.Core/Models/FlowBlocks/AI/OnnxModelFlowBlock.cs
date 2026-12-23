@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Base;
 
 namespace FlowBlox.Core.Models.FlowBlocks.AI;
@@ -8,4 +9,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI;
 public abstract class OnnxModelFlowBlock : BaseSingleResultFlowBlock
 {
     public abstract string ModelFolder { get; set; }
+
+    public override FlowBlockCategory GetCategory() => FlowBlockCategory.LocalAI;
 }

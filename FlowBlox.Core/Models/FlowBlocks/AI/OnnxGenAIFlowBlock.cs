@@ -115,7 +115,6 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         public override SKImage Icon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_long, 16, SKColors.CadetBlue);
         public override SKImage Icon32 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.text_long, 32, SKColors.CadetBlue);
         public override FlowBlockCardinalities GetInputCardinality() => FlowBlockCardinalities.Many;
-        public override FlowBlockCategory GetCategory() => FlowBlockCategory.AI;
 
         public OnnxGenAIFlowBlock()
         {

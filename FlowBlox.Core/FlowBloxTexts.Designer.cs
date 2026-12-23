@@ -2848,6 +2848,42 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Compares the same source excerpt with and without a repeated passage. Removes the passage only if it raises the relevance score at none of its occurrences. ähnelt.
+        /// </summary>
+        public static string ContextContributionPassageReducer_Description {
+            get {
+                return ResourceManager.GetString("ContextContributionPassageReducer_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Context contribution passage reducer ähnelt.
+        /// </summary>
+        public static string ContextContributionPassageReducer_DisplayName {
+            get {
+                return ResourceManager.GetString("ContextContributionPassageReducer_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Context contribution passage reducers ähnelt.
+        /// </summary>
+        public static string ContextContributionPassageReducer_DisplayName_Plural {
+            get {
+                return ResourceManager.GetString("ContextContributionPassageReducer_DisplayName_Plural", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. If either excerpt cannot be scored in any comparison, the passage stays in every source. ähnelt.
+        /// </summary>
+        public static string ContextContributionPassageReducer_SpecialExplanation {
+            get {
+                return ResourceManager.GetString("ContextContributionPassageReducer_SpecialExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Highest relevance first ähnelt.
         /// </summary>
         public static string ContextSelectionStrategy_HighestRelevance {
@@ -2855,7 +2891,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ContextSelectionStrategy_HighestRelevance", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Prefer source coverage ähnelt.
         /// </summary>
@@ -2864,7 +2900,16 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("ContextSelectionStrategy_SourceCoverage", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Source coverage with neighboring context ähnelt.
+        /// </summary>
+        public static string ContextSelectionStrategy_SourceCoverageWithNeighbors {
+            get {
+                return ResourceManager.GetString("ContextSelectionStrategy_SourceCoverageWithNeighbors", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Copies or moves files and directories and returns the resolved destination path. ähnelt.
         /// </summary>
@@ -4716,6 +4761,24 @@ namespace FlowBlox.Core {
         public static string ExecuteProjectFlowBlock_ProjectSpaceVersion_Description {
             get {
                 return ResourceManager.GetString("ExecuteProjectFlowBlock_ProjectSpaceVersion_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Resolve version from ähnelt.
+        /// </summary>
+        public static string ExecuteProjectFlowBlock_ProjectSpaceVersionSource {
+            get {
+                return ResourceManager.GetString("ExecuteProjectFlowBlock_ProjectSpaceVersionSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use the newest stable version, the working version, or a specific version. The default falls back to the working version when no stable version is available. ähnelt.
+        /// </summary>
+        public static string ExecuteProjectFlowBlock_ProjectSpaceVersionSource_Tooltip {
+            get {
+                return ResourceManager.GetString("ExecuteProjectFlowBlock_ProjectSpaceVersionSource_Tooltip", resourceCulture);
             }
         }
         
@@ -6574,6 +6637,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Cloud AI ähnelt.
+        /// </summary>
+        public static string FloxBloxCategory_CloudAI {
+            get {
+                return ResourceManager.GetString("FloxBloxCategory_CloudAI", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Communication ähnelt.
         /// </summary>
         public static string FloxBloxCategory_Communication {
@@ -6651,6 +6723,15 @@ namespace FlowBlox.Core {
         public static string FloxBloxCategory_IO {
             get {
                 return ResourceManager.GetString("FloxBloxCategory_IO", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Local AI ähnelt.
+        /// </summary>
+        public static string FloxBloxCategory_LocalAI {
+            get {
+                return ResourceManager.GetString("FloxBloxCategory_LocalAI", resourceCulture);
             }
         }
         
@@ -8050,7 +8131,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Removes HTML footer elements, contentinfo regions and containers explicitly marked footer, disclaimer or signature from Message. In plain text, removes the signature following a separate &apos;-- &apos; line. Unmarked legal text and numbered footnotes remain. Independent of quoted history. Original message remains unchanged. Disabled by default. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Removes HTML footers, contentinfo regions and explicitly marked footer or disclaimer containers from Message. Unmarked legal text and numbered footnotes remain. Original message remains unchanged. Disabled by default. ähnelt.
         /// </summary>
         public static string IMAPMailFetchFlowBlock_ExcludeFooters_Tooltip {
             get {
@@ -8073,6 +8154,24 @@ namespace FlowBlox.Core {
         public static string IMAPMailFetchFlowBlock_ExcludeQuotedHistory_Tooltip {
             get {
                 return ResourceManager.GetString("IMAPMailFetchFlowBlock_ExcludeQuotedHistory_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Exclude signatures ähnelt.
+        /// </summary>
+        public static string IMAPMailFetchFlowBlock_ExcludeSignatures {
+            get {
+                return ResourceManager.GetString("IMAPMailFetchFlowBlock_ExcludeSignatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Removes recognized HTML signature containers and the plain-text signature after a separate &apos;-- &apos; line from Message. Original message remains unchanged. Disabled by default. ähnelt.
+        /// </summary>
+        public static string IMAPMailFetchFlowBlock_ExcludeSignatures_Tooltip {
+            get {
+                return ResourceManager.GetString("IMAPMailFetchFlowBlock_ExcludeSignatures_Tooltip", resourceCulture);
             }
         }
         
@@ -8262,6 +8361,24 @@ namespace FlowBlox.Core {
         public static string IMAPMailFetchFlowBlock_SearchText_Tooltip {
             get {
                 return ResourceManager.GetString("IMAPMailFetchFlowBlock_SearchText_Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Shorten links ähnelt.
+        /// </summary>
+        public static string IMAPMailFetchFlowBlock_ShortenLinks {
+            get {
+                return ResourceManager.GetString("IMAPMailFetchFlowBlock_ShortenLinks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Shortens HTTP(S) URLs (example.com/...) and keeps any label before the shortened address. Applies to plain text and HTML in Message. ähnelt.
+        /// </summary>
+        public static string IMAPMailFetchFlowBlock_ShortenLinks_Tooltip {
+            get {
+                return ResourceManager.GetString("IMAPMailFetchFlowBlock_ShortenLinks_Tooltip", resourceCulture);
             }
         }
         
@@ -10603,7 +10720,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("NodeFlowBlock_SpecialExplanation_MergePaths", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Shared activation conditions. Place a node before the split and define the shared conditions on it. Keep inheritance of unmet requirements enabled on the successors that should be skipped when a condition fails. ähnelt.
         /// </summary>
@@ -10612,7 +10729,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("NodeFlowBlock_SpecialExplanation_SharedActivationConditions", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Keep original content ähnelt.
         /// </summary>
@@ -11250,7 +11367,7 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Selects relevant original passages for a prompt using a multilingual cross-encoder. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Selects relevant source excerpts for a prompt with a multilingual cross-encoder. An optional passage reducer prefilters the input. ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_Description {
             get {
@@ -11302,16 +11419,16 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("OnnxContextSelectionFlowBlock_PassageReducer", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Optionally remove repeated, low-relevance passages before selection. Set a source separator to use this option. The reducer uses this block’s question, model and target length. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Optional managed object. When selection runs, it removes passages according to its own rules before the selector scores the remaining text. ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_PassageReducer_Tooltip {
             get {
                 return ResourceManager.GetString("OnnxContextSelectionFlowBlock_PassageReducer_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Prompt ähnelt.
         /// </summary>
@@ -11338,16 +11455,16 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SelectionStrategy", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Prefer source coverage selects the strongest window from each source first, then favors direct neighbors within the same source. Highest relevance first ranks all windows together. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Prefer source coverage selects the strongest window per source first. Source coverage with neighboring context adds direct neighbors earlier. Highest relevance first ranks all windows together. ähnelt.
         /// </summary>
         public static string OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip {
             get {
                 return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SelectionStrategy_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Header lines per source ähnelt.
         /// </summary>
@@ -11392,7 +11509,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("OnnxContextSelectionFlowBlock_SpecialExplanation_TextCompression", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Target characters ähnelt.
         /// </summary>
@@ -11545,7 +11662,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("OnnxProvider_NotConfigured", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI execution provider ähnelt.
         /// </summary>
@@ -13023,6 +13140,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Passage reducers ähnelt.
+        /// </summary>
+        public static string PassageReducer_DisplayName_Plural {
+            get {
+                return ResourceManager.GetString("PassageReducer_DisplayName_Plural", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Reads a PDF document from the specified data source and returns the extracted plain text by pages. ähnelt.
         /// </summary>
         public static string PDF2TextFlowBlock_Description {
@@ -13460,6 +13586,33 @@ namespace FlowBlox.Core {
         public static string ProjectPanel_AssignFlowBlockName_Title {
             get {
                 return ResourceManager.GetString("ProjectPanel_AssignFlowBlockName_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Latest stable or working version ähnelt.
+        /// </summary>
+        public static string ProjectSpaceVersionSource_LatestStableOrWorking {
+            get {
+                return ResourceManager.GetString("ProjectSpaceVersionSource_LatestStableOrWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Manual version ähnelt.
+        /// </summary>
+        public static string ProjectSpaceVersionSource_Manual {
+            get {
+                return ResourceManager.GetString("ProjectSpaceVersionSource_Manual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Working version ähnelt.
+        /// </summary>
+        public static string ProjectSpaceVersionSource_Working {
+            get {
+                return ResourceManager.GetString("ProjectSpaceVersionSource_Working", resourceCulture);
             }
         }
         
@@ -14022,23 +14175,32 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Configures which repeated passages Select context (ONNX) can remove before selecting excerpts for a question. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Removes repeated passages when the passage and up to three sampled source excerpts score below the configured relevance threshold. The total removal must fit the removal budget. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_Description {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_Description", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Repeated passage reducer ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Relevance threshold passage reducer ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_DisplayName {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_DisplayName", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Relevance threshold passage reducers ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducer_DisplayName_Plural {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducer_DisplayName_Plural", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Maximum relevance for removal ähnelt.
         /// </summary>
@@ -14047,16 +14209,16 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovalScore", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Removal requires scores below this value for the passage and its sampled source contexts. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die The passage and every sampled source excerpt must score below this threshold for removal. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MaximumRemovalScore_Tooltip {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovalScore_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Maximum total removal budget share ähnelt.
         /// </summary>
@@ -14065,16 +14227,16 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovedBudgetShare", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Caps the total characters removed from all sources as a share of the target characters. 0.25 permits at most 8,000 characters for a target of 32,000. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum number of characters removed across all sources as a share of the input length. For 64,000 input characters, 0.50 permits removing up to 32,000. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MaximumRemovedBudgetShare_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Minimum passage budget share ähnelt.
         /// </summary>
@@ -14083,61 +14245,70 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumPassageBudgetShare", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum passage length as a share of the target characters per source. 0.5 means half the average budget per source. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum passage length relative to the average character budget per source. 0.5 means half that budget. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumPassageBudgetShare_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum repeated source count ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum sources per passage ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MinimumSourceCount {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceCount", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die A passage must occur in at least this many distinct sources. Set a source separator to enable filtering. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum number of distinct sources that must contain the same passage before it is considered for removal. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MinimumSourceCount_Tooltip {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceCount_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum repeated source share ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum share of sources per passage ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MinimumSourceShare {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceShare", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Share of distinct sources containing the passage, from 0 to 1. The minimum source count also applies. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Minimum share of all sources that must contain the passage, from 0 to 1. The minimum source count also applies. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_MinimumSourceShare_Tooltip {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_MinimumSourceShare_Tooltip", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die The selector finds identical passages across distinct source bodies. It checks passages that meet the frequency and length limits against the question, both on their own and in up to three source contexts. A passage is removed only if every check scores below the removal threshold and all occurrences fit within the removal budget. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Set the selector’s source separator. The reducer checks repeated text in source bodies and keeps the configured source headers. ähnelt.
         /// </summary>
         public static string RepeatedPassageReducer_SpecialExplanation {
             get {
                 return ResourceManager.GetString("RepeatedPassageReducer_SpecialExplanation", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Repeated passage reducers ähnelt.
+        /// </summary>
+        public static string RepeatedPassageReducerBase_DisplayName_Plural {
+            get {
+                return ResourceManager.GetString("RepeatedPassageReducerBase_DisplayName_Plural", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Replace (auto adjustment) ähnelt.
         /// </summary>
@@ -16729,7 +16900,7 @@ namespace FlowBlox.Core {
                 return ResourceManager.GetString("TextCompressionFlowBlock_CollapseWhitespace", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Replaces repeated identical line sequences with references. The output includes their shared text blocks. ähnelt.
         /// </summary>
@@ -16853,6 +17024,24 @@ namespace FlowBlox.Core {
         public static string TextLengthModifier_DisplayName {
             get {
                 return ResourceManager.GetString("TextLengthModifier_DisplayName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum match line length ähnelt.
+        /// </summary>
+        public static string TextMatching_MaximumMatchLineLength {
+            get {
+                return ResourceManager.GetString("TextMatching_MaximumMatchLineLength", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Split a long single line at word boundaries for matching only. Words and URLs stay intact, and existing paragraphs keep their structure. Set 0 to disable. ähnelt.
+        /// </summary>
+        public static string TextMatching_MaximumMatchLineLength_Tooltip {
+            get {
+                return ResourceManager.GetString("TextMatching_MaximumMatchLineLength_Tooltip", resourceCulture);
             }
         }
         

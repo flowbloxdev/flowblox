@@ -27,6 +27,8 @@ namespace FlowBlox.Core.Services
                 FlowBlockCategory.Authorization,
                 FlowBlockCategory.DateOperations,
                 FlowBlockCategory.AI,
+                FlowBlockCategory.LocalAI,
+                FlowBlockCategory.CloudAI,
                 FlowBlockCategory.ShellExecution,
                 FlowBlockCategory.Compression,
                 FlowBlockCategory.Serialization,

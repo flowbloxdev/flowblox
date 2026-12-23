@@ -40,22 +40,23 @@ internal sealed class ProjectOpenSelectionService
     public async Task<ProjectShortcut> ResolveAsync(ProjectShortcut project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        if (!string.IsNullOrWhiteSpace(project.ProjectFile)
-            || string.IsNullOrWhiteSpace(project.ProjectSpaceGuid)
-            || project.ProjectSpaceVersion.HasValue)
+        if (!string.IsNullOrWhiteSpace(project.ProjectFile) || 
+             string.IsNullOrWhiteSpace(project.ProjectSpaceGuid))
             return project;
 
         var directory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsProjectDir)?.Value;
         var localProjects = await Task.Run(() => project.FindLocalVariants(ReadLocalProjects(directory))
-            .Where(candidate => !candidate.ProjectSpaceVersion.HasValue)
+            .Where(x => x.ProjectSpaceVersion == project.ProjectSpaceVersion)
             .ToList());
         if (localProjects.Count == 0)
             return project;
 
-        var messageKey = localProjects.Count == 1 ? "LocalVariantAvailable_Message" : "LocalVariantAvailable_MultipleMessage";
+        var isStable = project.ProjectSpaceVersion.HasValue;
+        var messageKey = isStable ? "LocalVersionAvailable_Message"
+            : localProjects.Count == 1 ? "LocalVariantAvailable_Message" : "LocalVariantAvailable_MultipleMessage";
         var message = string.Format(FlowBloxResourceUtil.GetLocalizedString(messageKey, typeof(Texts)),
-            project.Name, project.ProjectSpaceGuid);
-        var comparison = await CompareLocalWorkingAsync(localProjects[0]);
+            project.Name, project.ProjectSpaceGuid, project.ProjectSpaceVersion);
+        var comparison = isStable ? default : await CompareLocalWorkingAsync(localProjects[0]);
         var comparisonText = ProjectStatePresentation.ProjectSpaceText(comparison.SaveState, comparison.Comparison);
         if (!string.IsNullOrEmpty(comparisonText))
         {
@@ -82,14 +83,14 @@ internal sealed class ProjectOpenSelectionService
             new MessageBoxChoice
             {
                 Id = "working",
-                Text = FlowBloxResourceUtil.GetLocalizedString("LocalVariantAvailable_OpenWorking", typeof(Texts)),
+                Text = FlowBloxResourceUtil.GetLocalizedString(isStable ? "LocalVersionAvailable_OpenLocal" : "LocalVariantAvailable_OpenWorking", typeof(Texts)),
                 Icon = _workingIcon,
                 IsDefault = true
             },
             new MessageBoxChoice
             {
                 Id = "project-space",
-                Text = FlowBloxResourceUtil.GetLocalizedString("LocalVariantAvailable_OpenProjectSpace", typeof(Texts)),
+                Text = FlowBloxResourceUtil.GetLocalizedString(isStable ? "LocalVersionAvailable_Download" : "LocalVariantAvailable_OpenProjectSpace", typeof(Texts)),
                 Icon = _projectSpaceIcon
             }
         };
@@ -165,21 +166,5 @@ internal sealed class ProjectOpenSelectionService
     }
 
     internal static IReadOnlyList<ProjectShortcut> ReadShortcutFiles(IEnumerable<string> files)
-    {
-        var projects = new List<ProjectShortcut>();
-        foreach (var file in files)
-        {
-            if (!File.Exists(file))
-                continue;
-            try
-            {
-                projects.Add(ProjectShortcut.FromFile(file));
-            }
-            catch (Exception exception)
-            {
-                FlowBloxLogManager.Instance.GetLogger().Warn($"Failed to read launcher project metadata from '{file}'.", exception);
-            }
-        }
-        return projects.OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-    }
+        => ProjectShortcut.ReadFiles(files);
 }

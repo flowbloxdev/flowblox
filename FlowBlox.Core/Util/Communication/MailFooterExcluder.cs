@@ -3,49 +3,40 @@ using MimeKit.Text;
 namespace FlowBlox.Core.Util.Communication;
 
 /// <summary>
-/// Removes explicitly marked footer, disclaimer and signature regions.
+/// Removes explicitly marked footer and disclaimer regions.
 /// </summary>
 internal sealed class MailFooterExcluder : MailContentExcluder
 {
-    public override string ExcludeText(string text)
+    private static readonly HashSet<string> FooterMarkers = new(StringComparer.OrdinalIgnoreCase)
     {
-        var lines = text.ReplaceLineEndings("\n").Split('\n');
-        var signatureIndex = Array.FindIndex(lines, line => line == "-- ");
-        return signatureIndex < 0
-            ? text
-            : string.Join(Environment.NewLine, lines.Take(signatureIndex)).TrimEnd();
-    }
+        "footer",
+        "disclaimer",
+        "email-footer",
+        "email_footer",
+        "mail-footer",
+        "mail_footer",
+        "message-footer",
+        "message_footer",
+        "legal-disclaimer"
+    };
+
+    public override string ExcludeText(string text) => text;
 
     protected override bool ShouldExclude(HtmlTagToken tag)
     {
-        if (tag.Name.Equals("footer", StringComparison.OrdinalIgnoreCase))
+        if (tag.Name.Equals("footer", StringComparison.OrdinalIgnoreCase) ||
+            HasClassOrIdMarker(tag, FooterMarkers))
             return true;
 
-        foreach (var attribute in tag.Attributes)
+        return tag.Attributes.Any(attribute =>
         {
-            var value = attribute.Value ?? string.Empty;
-            if (attribute.Name.Equals("role", StringComparison.OrdinalIgnoreCase) && 
-                value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Contains("contentinfo", StringComparer.OrdinalIgnoreCase))
-            {
-                return true;
-            }
+            if (!attribute.Name.Equals("role", StringComparison.OrdinalIgnoreCase))
+                return false;
 
-            if (!attribute.Name.Equals("id", StringComparison.OrdinalIgnoreCase) && 
-                !attribute.Name.Equals("class", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+            var roles = (attribute.Value ?? string.Empty)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
-            var markers = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (markers.Any(marker => marker.Equals("footer", StringComparison.OrdinalIgnoreCase) || 
-                marker.Equals("disclaimer", StringComparison.OrdinalIgnoreCase) || 
-                marker.Equals("signature", StringComparison.OrdinalIgnoreCase)))
-            {
-                return true;
-            }
-        }
-
-        return false;
+            return roles.Contains("contentinfo", StringComparer.OrdinalIgnoreCase);
+        });
     }
-
 }

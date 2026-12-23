@@ -1,25 +1,21 @@
-using FlowBlox.Core.Authentication;
+using FlowBlox.Core.Util.Projects.SubFlows;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project;
-using FlowBlox.Core.Util;
 using FlowBlox.UICore.Commands;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace FlowBlox.UICore.SubFlows;
 
 public sealed class SubFlowViewModel : INotifyPropertyChanged
 {
     private readonly SubFlowProjectResolver _resolver = new();
-    private Func<Task<SubFlowProject>>? _root;
-    private string _key = string.Empty;
-    private string _endpoint = SubFlowProjectResolver.DefaultEndpoint;
+    private SubFlowReference? _root;
     private int _generation;
     private bool _isLoading;
     private SubFlowGraph? _graph;
+    private FlowBloxProject? _project;
     private string _status = SubFlowNodeViewModel.Text("Empty");
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -40,31 +36,29 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
     }
     public string Status { get => _status; private set { _status = value; Changed(); } }
     public SubFlowGraph? Graph => _graph;
+    public FlowBloxProject? Project => _project;
     public IReadOnlyList<SubFlowNodeViewModel> Nodes { get; private set; } = [];
     public string RetrievedText => _graph == null ? string.Empty : string.Format(SubFlowNodeViewModel.Text("Retrieved"), _graph.RetrievedAt.LocalDateTime.ToString(CultureInfo.CurrentCulture));
-    public string LimitText => string.Format(SubFlowNodeViewModel.Text("Limit"), ReadLimit("Projects.SubFlows.MaxProjects", 50));
+    public string LimitText => string.Format(SubFlowNodeViewModel.Text("Limit"), SubFlowProjectResolver.MaximumProjects);
     public string DisplayedText => string.Format(SubFlowNodeViewModel.Text("Displayed"), Nodes.Count);
 
     public SubFlowViewModel() => ReloadCommand = new RelayCommand(async () => await LoadAsync(true), () => !IsLoading && _root != null);
 
     public void SetProject(FlowBloxProject? project)
     {
-        _endpoint = string.IsNullOrWhiteSpace(project?.ProjectSpaceEndpointUri)
-            ? SubFlowProjectResolver.DefaultEndpoint : project.ProjectSpaceEndpointUri;
-        SetTarget(project == null ? string.Empty : SubFlowReference.ForProject(project).Key,
-            project == null ? null : () => Task.FromResult(_resolver.FromProject(project)));
+        _project = project;
+        SetTarget(project == null ? null : SubFlowReference.ForProject(project));
     }
 
     public void SetProjectSpace(SubFlowReference? reference)
     {
-        _endpoint = reference?.Endpoint ?? SubFlowProjectResolver.DefaultEndpoint;
-        SetTarget(reference?.Key ?? string.Empty, reference == null ? null : () => _resolver.LoadAsync(reference));
+        _project = null;
+        SetTarget(reference);
     }
 
-    private void SetTarget(string key, Func<Task<SubFlowProject>>? root)
+    private void SetTarget(SubFlowReference? root)
     {
         _generation++;
-        _key = key;
         _root = root;
         _graph = null;
         Nodes = [];
@@ -80,17 +74,11 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
 
         var generation = _generation;
         var root = _root;
-        var maximum = ReadLimit("Projects.SubFlows.MaxProjects", 50);
-        var depth = ReadLimit("Projects.SubFlows.MaxDepth", 5);
-        var account = FlowBloxAccountManager.Instance.GetUserToken(_endpoint) ?? string.Empty;
-        var scope = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(account)));
-        var key = $"{_key}|{scope}|{maximum}|{depth}";
         IsLoading = true;
         Status = string.Empty;
         try
         {
-            var graph = await SubFlowGraphCache.Instance.GetAsync(key, async () =>
-                await new SubFlowGraphBuilder(_resolver.LoadAsync).BuildAsync(await root(), maximum, depth), reload);
+            var graph = await _resolver.LoadGraphAsync(root, _project, reload);
             if (_generation != generation)
                 return;
 
@@ -99,7 +87,9 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
             Status = graph.IsTruncated ? SubFlowNodeViewModel.Text("LimitReached")
                 : graph.Nodes.Any(node => node.Project.IsUnavailable) ? SubFlowNodeViewModel.Text("Unavailable")
                 : graph.Nodes.Any(node => node.Project.MetadataUnavailable) ? SubFlowNodeViewModel.Text("MetadataUnavailable")
-                : graph.Nodes.Count == 1 ? SubFlowNodeViewModel.Text("NoDependencies") : string.Empty;
+                : graph.UnmatchedOverrideKeys.Count > 0
+                    ? string.Format(SubFlowNodeViewModel.Text("VersionOverridesOutsideTree"), graph.UnmatchedOverrideKeys.Count)
+                    : graph.Nodes.Count == 1 ? SubFlowNodeViewModel.Text("NoDependencies") : string.Empty;
             NotifyGraph();
         }
         catch (Exception exception)
@@ -116,11 +106,6 @@ public sealed class SubFlowViewModel : INotifyPropertyChanged
     }
 
     public Task<FlowBloxProject> LoadNoticeAsync(SubFlowNodeViewModel node) => _resolver.LoadNoticeAsync(node.Node.Project);
-
-    private static int ReadLimit(string name, int fallback) =>
-        int.TryParse(FlowBloxOptions.GetOptionInstance().GetOption(name).Value, out var value)
-            ? Math.Max(0, value)
-            : fallback;
 
     private void NotifyGraph()
     {

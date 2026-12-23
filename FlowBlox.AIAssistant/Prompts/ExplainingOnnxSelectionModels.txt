@@ -5,13 +5,15 @@ ONNX context selection model setup
 - Get model presets with `GetDistributedData(dataType="python",onnxComponentType="OnnxContextSelectionFlowBlock")`.
   Use the preset's `distributedScript`, `command`, and `modelFolder`. In project scope, follow `explaining_input_files`
   for automatic provisioning or explicitly requested installation. Keep the existing global `AI.Onnx.Provider`.
-- Use the user's exact question as `Prompt` and the joined source text as `Context`. Match `SourceSeparator` to the literal delimiter.
-  Set `SourceHeaderLines` to keep source metadata with the excerpts. Prefer `SourceCoverage` when multiple sources should contribute.
-- For local GenAI on CPU, start with 32,000 `TargetCharacters` and 256 `ContextWindowTokens`. In the email benchmarks this recovered more
-  order amounts than 384 tokens at the same budget, while the smaller context budget limited local prefill time.
-  For Cloud AI, start with the defaults of 92,000 characters and 384 tokens. It avoids local GenAI prefill.
-  Validate each workload and check that key facts remain paired with their source identifiers.
-  Leave `MinimumScore` empty unless explicit relevance filtering is needed. Text within budget then passes through without scoring.
-- For recurring boilerplate across sources, use `RepeatedPassageReducer` with its defaults and the configured `SourceSeparator`.
-  It shares the selector's model. In project scope, create it with `CreateManagedObject`, then use `UpdateFlowBlock` at
+- For mail and research compaction, place an ONNX GenAI search-query rewrite before selection, with a fallback to the original question.
+  Use the rewrite as `Prompt` and keep the original question for answering. Match `SourceSeparator` and preserve `SourceHeaderLines`.
+  Start with `SourceCoverageWithNeighbors` and `RepeatedPassageReducer`, then use Compress text on the selected excerpts.
+- For local GenAI on CPU, start with MiniLM, 32,000 `TargetCharacters`, and 256 `ContextWindowTokens`.
+  The Qwen rewrite and neighbor-aware selection retained 12/14 complete order records on both email test corpora.
+- For larger contexts such as Cloud AI, start with 96,000 `TargetCharacters` and 384 `ContextWindowTokens`.
+  The same 73-email benchmark kept 13/14 at both 92,000 and 96,000 characters.
+- Leave `MinimumScore` empty unless explicit relevance filtering is needed. Validate that key facts remain paired with their source identifiers.
+- Optionally link one `PassageReducer` managed object to prefilter the input before the selector scores its windows.
+  Choose the reducer by its type description. Use `SourceSeparator` for reducers that work across sources.
+  In project scope, create the chosen type with `CreateManagedObject`, then use `UpdateFlowBlock` at
   `/PassageReducer/Link` with `{"resolveManagedObjectByName":"<object name>"}`.

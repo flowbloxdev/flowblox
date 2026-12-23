@@ -24,6 +24,7 @@ public sealed class ProjectStateService : IProjectStateService
     }
 
     public event PropertyChangedEventHandler PropertyChanged;
+    public event EventHandler LocalSaved;
     public event EventHandler ExternalWriteBatchCompleted;
 
     public string CapturePublishedFingerprint() => _project.CreateStateFingerprint();
@@ -99,7 +100,7 @@ public sealed class ProjectStateService : IProjectStateService
             Changed();
             return;
         }
-        LocalSaveState = string.IsNullOrWhiteSpace(_project.ProjectFilePath)
+        LocalSaveState = string.IsNullOrWhiteSpace(_project.ProjectFilePath) && _project.ProjectSpaceDependencyOverrides.Count == 0
             ? ProjectSaveState.NotApplicable
             : currentLocal == _localCheckpoint
                 ? ProjectSaveState.Saved
@@ -122,6 +123,7 @@ public sealed class ProjectStateService : IProjectStateService
         _initialized = true;
         _localCheckpoint = checkpoint;
         NotifyChange();
+        LocalSaved?.Invoke(this, EventArgs.Empty);
     }
 
     public void AcknowledgePublication(string submittedFingerprint, long? revision, DateTime? updatedAt)

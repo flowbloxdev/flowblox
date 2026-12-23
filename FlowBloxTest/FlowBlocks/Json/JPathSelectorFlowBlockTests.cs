@@ -75,6 +75,17 @@ namespace FlowBloxTest.FlowBlocks.Json
         }
 
         [TestMethod]
+        public void Execute_InvalidJson_ProducesAnEmptyDatasetForDownstreamFallback()
+        {
+            var selector = CreateSelector("{\"query\":", "$.query");
+            using var runtime = new FlowBloxUnitTestRuntime(_project);
+
+            Assert.IsTrue(selector.Execute(runtime, null));
+            Assert.HasCount(1, selector.GridElementResult.Results);
+            Assert.IsNull(selector.ResultField.StringValue);
+        }
+
+        [TestMethod]
         public void Execute_RowPathPreservesRowsAndUsesFallbackForMissingValues()
         {
             var selector = CreateSelector("""

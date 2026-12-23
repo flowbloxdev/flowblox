@@ -131,15 +131,40 @@ public partial class AppWindow
 
     internal IEnumerable<WpfPanel> Panels() => new WpfPanel[] { _dockContentProjectPanel, _componentLibraryPanel, _fieldViewPanel, _aiAssistantViewPanel, _subFlowsPanel, _managedObjectsViewPanel, _testViewPanel, _runtimeViewPanel, _problemsViewPanel }.Where(x => x != null);
 
-    private async System.Threading.Tasks.Task OpenSubFlowAsync(FlowBlox.UICore.SubFlows.SubFlowProject project)
+    private void OpenSubFlowVersions()
+    {
+        var model = _subFlowsPanel?.View.ViewModel;
+        if (model?.Project == null || IsProjectEditingReadOnly)
+            return;
+
+        var window = new FlowBlox.UICore.SubFlows.SubFlowVersionsView(model);
+        FlowBlox.AvaloniaDesktop.Interop.Wpf.WpfDialogHost.ShowDialog(window, this);
+    }
+
+    private void OpenSubFlowCheckIn()
+    {
+        var project = FlowBlox.Core.Provider.Project.FlowBloxProjectManager.Instance.ActiveProject;
+        if (project == null || IsProjectEditingReadOnly || IsActiveProjectFromDistributedData())
+            return;
+
+        var window = new FlowBlox.UICore.SubFlows.SubFlowCheckInView(project, PrepareProjectForSave, RestoreProjectAfterSaveAttempt);
+        FlowBlox.AvaloniaDesktop.Interop.Wpf.WpfDialogHost.ShowDialog(window, this);
+        if (!window.HasSavedChanges)
+            return;
+
+        _ = _subFlowsPanel?.View.ViewModel.LoadAsync(reload: true);
+        UpdateUI_ProjectName();
+    }
+
+    private async System.Threading.Tasks.Task OpenSubFlowAsync(FlowBlox.Core.Util.Projects.SubFlows.SubFlowProject project)
     {
         await ConfirmProjectSwitchAndOpenAsync(async () =>
         {
-            if (project.Reference.IsRemote)
-                await OpenProjectFromProjectSpaceAsync(project.Reference.ProjectGuid, project.Reference.Version, project.Reference.Endpoint, project.Name);
+            if (project.Reference.IsRemote && string.IsNullOrWhiteSpace(project.LocalWorkingFile))
+                await OpenProjectFromProjectSpaceAsync(project.Reference.ProjectGuid, project.ResolvedVersion, project.Reference.Endpoint, project.Name);
             else
             {
-                _recentProjectPath = project.Reference.FilePath;
+                _recentProjectPath = string.IsNullOrWhiteSpace(project.LocalWorkingFile) ? project.Reference.FilePath : project.LocalWorkingFile;
                 await OpenProjectFromRecentProjectPathAsync();
             }
         });

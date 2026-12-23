@@ -2,6 +2,7 @@
 using FlowBlox.Core.Runner;
 using FlowBlox.Core.Runner.Contracts;
 using FlowBlox.Core.Runner.Serialization;
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Updates;
 
 namespace FlowBlox.Core.RunnerHost
@@ -19,6 +20,16 @@ namespace FlowBlox.Core.RunnerHost
 
         static int Main(string[] args)
         {
+            try
+            {
+                args = FlowBloxApplicationVersion.ConfigureFromArguments(args);
+            }
+            catch (ArgumentException exception)
+            {
+                Console.Error.WriteLine(exception.Message);
+                return RunnerExitCodes.UnknownError;
+            }
+
             using var shutdown = new CancellationTokenSource();
             using var shutdownListener = new ApplicationShutdownListener(shutdown.Cancel);
             int exitCode = RunnerExitCodes.UnknownError;

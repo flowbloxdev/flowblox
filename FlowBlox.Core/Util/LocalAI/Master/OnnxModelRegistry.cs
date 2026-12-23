@@ -16,13 +16,16 @@ internal sealed class OnnxModelRegistry : IDisposable
         _backend = backend;
     }
 
-    internal OnnxModelEntry Get(OnnxInferenceRequest request, OnnxInferenceContext context)
+    internal OnnxModelEntry Get(
+        OnnxInferenceRequest request,
+        OnnxInferenceContext context,
+        string? knownKey = null)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
         string key;
         try
         {
-            key = OnnxModelIdentity.CreateKey(request);
+            key = knownKey ?? OnnxModelIdentity.CreateKey(request);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -33,7 +36,8 @@ internal sealed class OnnxModelRegistry : IDisposable
         {
             _models.Remove(existing);
             _models.Add(existing);
-            context.Report($"ONNX master pid={Environment.ProcessId}: Reused model instance={existing.InstanceId} kind={request.ModelKind} folder={request.ModelFolder}");
+            if (knownKey == null)
+                context.Report($"ONNX master pid={Environment.ProcessId}: Reused model instance={existing.InstanceId} kind={request.ModelKind} folder={request.ModelFolder}");
             return existing;
         }
 

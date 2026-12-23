@@ -20,7 +20,7 @@ public partial class AppWindow
             var service = global::FlowBlox.AvaloniaDesktop.App.StartupOptions.PortableReleaseService
                 ?? new GitHubReleaseService();
             var version = await service.GetLatestPortableVersionAsync();
-            var current = FlowBloxVersionHelper.ParseComparableVersion(typeof(AppWindow).Assembly.GetName().Version?.ToString());
+            var current = FlowBloxApplicationVersion.GetVersion();
             if (version != null && FlowBloxVersionHelper.ParseComparableVersion(version.ToString()) > current)
             {
                 _appNotificationService.Publish(new AppNotification

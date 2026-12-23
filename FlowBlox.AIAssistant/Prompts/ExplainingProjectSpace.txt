@@ -13,16 +13,17 @@ Explaining Project Space:
   Discovery reads metadata only; it does not download project content.
 
 2) Inspect and reuse
-- GetSkillProject(projectSpaceGuid=..., projectSpaceVersion=..., private=...) loads a selected definition without executing startup
-  commands. It returns input types, defaults, required/password flags, allowed values and outputs. Input defaultValue applies when
-  the input is omitted or empty. Keep field references as placeholders; let runtime components resolve them.
-- All PS references use working when projectSpaceVersion is omitted; a positive number selects that immutable stable version.
-  Use stableVersions from discovery and pin ExecuteProjectFlowBlock.ProjectSpaceVersion to prevent silent upgrades.
-- ExecuteExternalProject accepts projectSpaceGuid and optional projectSpaceVersion instead of projectFile, plus reason,
-  inputParameters and optional outputFields. The normal execution confirmation applies; PS approvals are per invocation.
-- To reuse the project in a flow, configure ExecuteProjectFlowBlock.ProjectSpaceGuid and optional ProjectSpaceVersion,
-  map its inputs, and use ProjectOutputIteratorFlowBlock for its named outputs. Set AbortOnError=true and AbortOnWarning=false.
-  ProjectSpaceVersion requires a GUID. Clear ProjectFile when using a PS reference; local paths may fail on other machines.
+- Use GetExternalProject(projectSpaceGuid=...) for the input/output contract and GetExternalProjectJson(projectSpaceGuid=...) to study an example.
+  Both read in memory.
+  Use the active project for edits. Local checkouts and publication belong to the desktop or CLI.
+- Input defaultValue applies when omitted or empty. Keep field references as placeholders for runtime resolution.
+- ExecuteExternalProject accepts a PS reference, reason and optional inputParameters/outputFields. Each PS execution requires confirmation
+  of the resolved version. These three tools default to LatestStableOrWorking for Project Space. Use versionSource=Working for the working
+  version or projectSpaceVersion for a stable snapshot.
+  When executing an inspected project, pass the returned projectSpaceVersion, or use versionSource=Working if it was null.
+- Set ExecuteProjectFlowBlock.ProjectSpaceGuid and clear ProjectFile. Prefer LatestStableOrWorking for reuse.
+  For a version pin, set VersionSource=Manual and ProjectSpaceVersion to an entry from stableVersions.
+  Map inputs and read named outputs with ProjectOutputIteratorFlowBlock. Set AbortOnError=true and AbortOnWarning=false.
 
 3) Authentication
 - Public search and downloads require no account. Private search uses the current login or restores remembered credentials
@@ -33,9 +34,11 @@ Explaining Project Space:
   the user must confirm the registration email before signing in.
 
 4) User interface and publishing
-- Open View projects (Project-Space) to search, open projects or stable versions. My Projects requires login.
+- Use Project Space to open projects, pull working content or publish. My Projects requires login.
 - Save to Project Space uploads metadata and content together. Name and Description remain required; Visibility is Private or Public.
   UseProjectDescriptionForProjectSpace defaults to true: the upload description is read-only and follows ProjectDescription.
   Disable it only for a separate PS description. Create new project creates a new GUID; Update existing project keeps its GUID.
+- Check in flows publishes selected local working copies in dependency order and keeps their files. Manage subflow versions in Tools
+  controls local overrides and provides a reset to the configured defaults.
 - Manage versions / Create stable version creates an immutable snapshot of current content. Version comments/metadata can be
   edited later; version content cannot. Referenced local projects should also be published and bound by PS GUID where appropriate.

@@ -9,7 +9,7 @@ Properties participate in generated property views through `DisplayAttribute`. U
 | `FlowBloxUI` | Visibility, labels, read-only state, maximization, toolbox category and optional selection buttons |
 | `FlowBloxAssociation` | Object operations, creatable concrete types and the item factory for individual values or collection elements |
 | `FlowBloxItemsSource` | Selectable entries (`Method`), their display member and the combo box refresh dependency |
-| `FlowBloxComboBox` | Selects the combo box editor; configures suggestions and value mapping |
+| `FlowBloxComboBox` | Selects the combo box editor; configures suggestions, value mapping and an optional status |
 | `FlowBloxListView` | Selects the list editor; `SplitMode` embeds the selected item's editor beside the list |
 | `FlowBloxDataGrid` | Selects the grid editor |
 | `FlowBloxTextBox` | Configures text, code and password editors |
@@ -45,6 +45,12 @@ The factory is inferred from annotations: DataGrid, ListView (including split mo
 Collection presentation takes precedence over association settings because collections also need object operations and item factories.
 Do not combine conflicting editor annotations. An `ItemsSource` alone does not select an editor.
 Ordinary enums need no ComboBox annotation; explicitly annotate them only when custom combo box behavior is needed.
+
+`FlowBloxComboBox.StatusMemberName` binds to a public `FlowBloxComboBoxStatus` property on the edited object.
+The status supplies a tooltip and may supply a colored icon through `UIIconDefinition`. A status without an icon
+still provides its tooltip. Raise `PropertyChanged` for the status property or annotate it with `DependsOnProperty`
+to name the properties that affect the computed status. The factory refreshes the status binding when those properties
+change and keeps the current editor and selection. Custom views can bind the same status directly to `SelectionDropDownControl.Status`.
 
 `FlowBloxUI.SelectionButtons` defaults to `UISelectionButtons.FLD`. Field references remain limited to supported writable scalar
 properties through `FlowBloxFieldSelection.Supports(PropertyInfo)`. Object associations and collections are excluded by that type check.

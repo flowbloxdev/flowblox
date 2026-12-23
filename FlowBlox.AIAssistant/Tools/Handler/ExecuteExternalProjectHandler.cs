@@ -21,11 +21,13 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             {
                 ["projectFile"] = "string? (saved .fbprj path; alternative to projectSpaceGuid)",
                 ["projectSpaceGuid"] = "string? (instead of projectFile)",
-                ["projectSpaceVersion"] = "integer? (positive stable version number; omitted uses working)",
+                ["versionSource"] = ProjectSpaceToolClient.VersionSourceArgument,
+                ["projectSpaceVersion"] = ProjectSpaceToolClient.VersionNumberArgument,
                 ["private"] = "bool? (private PS access; isolated execution requires Remember credentials; default false)",
                 ["reason"] = "string (why this execution is required)",
                 ["inputParameters"] = "object? (Input field name to scalar/text value; supports FlowBlox placeholders; omitted or empty inputs use the field's defaultValue)",
-                ["outputFields"] = "string[]? (optional ProjectOutputFlowBlock property-name filter)"
+                ["outputFields"] = "string[]? (optional ProjectOutputFlowBlock property-name filter)",
+                ["usageHint"] = ProjectSpaceToolClient.VersionOptionsHint + " Reuse the version inspected for the input/output contract."
             });
 
         public override async Task<ToolResponse> HandleAsync(JObject args, CancellationToken ct)

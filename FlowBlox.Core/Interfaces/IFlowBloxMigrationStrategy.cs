@@ -8,6 +8,8 @@ namespace FlowBlox.Core.Interfaces
 
         Version Version { get; }
 
+        bool RunOnMatchingSourceVersion => false;
+
         void Migrate(JObject json);
     }
 }
