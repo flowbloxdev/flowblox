@@ -1,4 +1,9 @@
 using FlowBlox.Core.Constants;
+using FlowBlox.Core.Attributes;
+using FlowBlox.Core.Util.Json;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System.Reflection;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Components;
@@ -38,6 +43,46 @@ public sealed class LocalAISetupTests
         var option = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AIOnnxProvider);
         option.PersistentValue = _previousProvider;
         option.IsPlaceholderEnabled = _previousPlaceholderEnabled;
+    }
+
+    [TestMethod]
+    public void ModelScriptSwitchesFolderAndTemplateTogetherAndRestoresManualModeWhenCleared()
+    {
+        var block = new OnnxGenAIFlowBlock { ModelFolder = "custom", ChatTemplate = "manual", UseChatTemplate = false };
+        bool IsActive(string property) => typeof(OnnxGenAIFlowBlock).GetProperty(property)!
+            .GetCustomAttribute<ActivationConditionAttribute>()!.IsActive(block);
+
+        Assert.IsNull(block.ModelScript);
+        Assert.IsTrue(IsActive(nameof(block.ModelFolder)));
+        Assert.IsFalse(IsActive(nameof(block.ChatTemplate)));
+        var manualWithoutTemplate = block.ResolveModelSettings();
+        Assert.AreEqual("custom", manualWithoutTemplate.ModelFolder);
+        Assert.IsNull(manualWithoutTemplate.ChatTemplate);
+
+        foreach (var model in LocalAIScriptCatalog.Scripts.Where(item => item.IsGenAI))
+        {
+            block.ModelScript = model.ScriptName;
+            Assert.IsFalse(IsActive(nameof(block.ModelFolder)));
+            Assert.IsFalse(IsActive(nameof(block.UseChatTemplate)));
+            Assert.IsFalse(IsActive(nameof(block.ChatTemplate)));
+            var settings = block.ResolveModelSettings();
+            Assert.AreEqual(FlowBloxFieldHelper.ReplaceFieldsInString(model.ModelFolder), settings.ModelFolder);
+            Assert.AreEqual(model.ChatTemplate, settings.ChatTemplate);
+            var saved = JObject.Parse(JsonConvert.SerializeObject(block, JsonSettings.ProjectExport()));
+            Assert.AreEqual(model.ScriptName, (string)saved[nameof(block.ModelScript)]);
+            Assert.IsNull(saved[nameof(block.ModelFolder)]);
+            Assert.IsNull(saved[nameof(block.ChatTemplate)]);
+        }
+
+        block.ModelScript = "unknown.py";
+        Assert.ThrowsExactly<InvalidOperationException>(() => block.ResolveModelSettings());
+        block.ModelScript = null;
+        block.UseChatTemplate = true;
+        Assert.IsTrue(IsActive(nameof(block.ModelFolder)));
+        Assert.IsTrue(IsActive(nameof(block.ChatTemplate)));
+        var manualWithTemplate = block.ResolveModelSettings();
+        Assert.AreEqual("custom", manualWithTemplate.ModelFolder);
+        Assert.AreEqual("manual", manualWithTemplate.ChatTemplate);
     }
 
     [TestMethod]

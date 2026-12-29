@@ -304,6 +304,16 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use a “messages” array to send a conversation in one request. The prompt accepts “user” and “assistant”. System instructions accept only “system”. If the array is empty or invalid, the entire field is sent as text.
+        ///{&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}]} ähnelt.
+        /// </summary>
+        public static string AIPromptFlowBlock_SpecialExplanation_Messages {
+            get {
+                return ResourceManager.GetString("AIPromptFlowBlock_SpecialExplanation_Messages", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die This flow block is configured for AI responses in JSON format by default. JSON is the recommended output format. By adjusting the system instruction, other output formats such as XML can also be used. ähnelt.
         /// </summary>
         public static string AIPromptFlowBlock_SpecialExplanation_OutputFormat {
@@ -2659,6 +2669,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die File within directory ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_FileWithinDirectory {
+            get {
+                return ResourceManager.GetString("ComparisonOperator_FileWithinDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Checks that the relative path points to an existing file under the specified directory without parent traversal or symbolic links. ähnelt.
+        /// </summary>
+        public static string ComparisonOperator_FileWithinDirectory_Tooltip {
+            get {
+                return ResourceManager.GetString("ComparisonOperator_FileWithinDirectory_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die is greater than ähnelt.
         /// </summary>
         public static string ComparisonOperator_GreaterThan {
@@ -2937,6 +2965,141 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The conversation changed while the reply was being generated. ähnelt.
+        /// </summary>
+        public static string ConversationFile_Conflict {
+            get {
+                return ResourceManager.GetString("ConversationFile_Conflict", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Continue conversation ähnelt.
+        /// </summary>
+        public static string ConversationFile_ContinueChat {
+            get {
+                return ResourceManager.GetString("ConversationFile_ContinueChat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Conversation history ähnelt.
+        /// </summary>
+        public static string ConversationFile_DisplayName {
+            get {
+                return ResourceManager.GetString("ConversationFile_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The input exceeds its character budget or the limit is below 256. ähnelt.
+        /// </summary>
+        public static string ConversationFile_InvalidLimit {
+            get {
+                return ResourceManager.GetString("ConversationFile_InvalidLimit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Input character limit (0 for unlimited) ähnelt.
+        /// </summary>
+        public static string ConversationFile_MaxCharacters {
+            get {
+                return ResourceManager.GetString("ConversationFile_MaxCharacters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum rounds per question ähnelt.
+        /// </summary>
+        public static string ConversationFile_MaxRounds {
+            get {
+                return ResourceManager.GetString("ConversationFile_MaxRounds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Read the conversation before saving a nonempty reply. ähnelt.
+        /// </summary>
+        public static string ConversationFile_MissingExchange {
+            get {
+                return ResourceManager.GetString("ConversationFile_MissingExchange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Conversation histories ähnelt.
+        /// </summary>
+        public static string ConversationFile_Plural {
+            get {
+                return ResourceManager.GetString("ConversationFile_Plural", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Question ähnelt.
+        /// </summary>
+        public static string ConversationFile_Question {
+            get {
+                return ResourceManager.GetString("ConversationFile_Question", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum conversation rounds reached. ähnelt.
+        /// </summary>
+        public static string ConversationFile_RoundsExceeded {
+            get {
+                return ResourceManager.GetString("ConversationFile_RoundsExceeded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Source separator ähnelt.
+        /// </summary>
+        public static string ConversationFile_SourceSeparator {
+            get {
+                return ResourceManager.GetString("ConversationFile_SourceSeparator", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Line that separates messages in the context. Use the same separator for context selection. ähnelt.
+        /// </summary>
+        public static string ConversationFile_SourceSeparator_Tooltip {
+            get {
+                return ResourceManager.GetString("ConversationFile_SourceSeparator_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Updated summary on save ähnelt.
+        /// </summary>
+        public static string ConversationFile_Summary {
+            get {
+                return ResourceManager.GetString("ConversationFile_Summary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Summary threshold in characters (0 to disable) ähnelt.
+        /// </summary>
+        public static string ConversationFile_Threshold {
+            get {
+                return ResourceManager.GetString("ConversationFile_Threshold", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool result ähnelt.
+        /// </summary>
+        public static string ConversationFile_ToolResult {
+            get {
+                return ResourceManager.GetString("ConversationFile_ToolResult", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Copies or moves files and directories and returns the resolved destination path. ähnelt.
         /// </summary>
@@ -4405,6 +4568,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die DSML to JSON ähnelt.
+        /// </summary>
+        public static string DsmlToJsonModifier_DisplayName {
+            get {
+                return ResourceManager.GetString("DsmlToJsonModifier_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Validate agent response ähnelt.
+        /// </summary>
+        public static string DsmlToJsonModifier_ValidateAgentResponse {
+            get {
+                return ResourceManager.GetString("DsmlToJsonModifier_ValidateAgentResponse", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Ctrl + F for field selection ähnelt.
         /// </summary>
         public static string EnableFieldSelection_Hint {
@@ -4818,6 +4999,24 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use parent project input and output directories ähnelt.
+        /// </summary>
+        public static string ExecuteProjectFlowBlock_UseParentProjectDirectories {
+            get {
+                return ResourceManager.GetString("ExecuteProjectFlowBlock_UseParentProjectDirectories", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Use the calling project’s current directories, including for input file synchronization. ähnelt.
+        /// </summary>
+        public static string ExecuteProjectFlowBlock_UseParentProjectDirectories_Tooltip {
+            get {
+                return ResourceManager.GetString("ExecuteProjectFlowBlock_UseParentProjectDirectories_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Output Mapping Entry ähnelt.
         /// </summary>
@@ -5404,6 +5603,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Ask again on continuation ähnelt.
+        /// </summary>
+        public static string FieldElement_AskOnContinuation {
+            get {
+                return ResourceManager.GetString("FieldElement_AskOnContinuation", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Clear on runtime start ähnelt.
         /// </summary>
         public static string FieldElement_ClearOnRuntimeStart {
@@ -5872,6 +6080,24 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximum bytes to read (0 for unlimited) ähnelt.
+        /// </summary>
+        public static string FileObject_MaxReadBytes {
+            get {
+                return ResourceManager.GetString("FileObject_MaxReadBytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die File exceeds the configured read limit. ähnelt.
+        /// </summary>
+        public static string FileObject_ReadLimit {
+            get {
+                return ResourceManager.GetString("FileObject_ReadLimit", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die &amp;Delete file ähnelt.
         /// </summary>
         public static string FileObjectUIActions_Delete {
@@ -6150,6 +6376,42 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die GenAI model folder ähnelt.
+        /// </summary>
+        public static string FlowBloxInputFile_GenAIModelFolder {
+            get {
+                return ResourceManager.GetString("FlowBloxInputFile_GenAIModelFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Directory link created by the selected GenAI setup script. ähnelt.
+        /// </summary>
+        public static string FlowBloxInputFile_GenAIModelFolder_Tooltip {
+            get {
+                return ResourceManager.GetString("FlowBloxInputFile_GenAIModelFolder_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die The selected script does not provision a GenAI model. ähnelt.
+        /// </summary>
+        public static string FlowBloxInputFile_InvalidGenAIScript {
+            get {
+                return ResourceManager.GetString("FlowBloxInputFile_InvalidGenAIScript", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select a bundled Python script for input field {0}. ähnelt.
+        /// </summary>
+        public static string FlowBloxInputFile_InvalidScriptField {
+            get {
+                return ResourceManager.GetString("FlowBloxInputFile_InvalidScriptField", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die CreateIfNotExists ähnelt.
         /// </summary>
@@ -6637,6 +6899,15 @@ namespace FlowBlox.Core {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Agents ähnelt.
+        /// </summary>
+        public static string FloxBloxCategory_Agents {
+            get {
+                return ResourceManager.GetString("FloxBloxCategory_Agents", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die AI ähnelt.
         /// </summary>
         public static string FloxBloxCategory_AI {
@@ -6978,6 +7249,15 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Skip symbolic links and junctions ähnelt.
+        /// </summary>
+        public static string FSDirectoryIterator_SkipLinks {
+            get {
+                return ResourceManager.GetString("FSDirectoryIterator_SkipLinks", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Creation date ähnelt.
         /// </summary>
@@ -12005,6 +12285,24 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Model script (optional) ähnelt.
+        /// </summary>
+        public static string OnnxRuntimeGenAIFlowBlock_ModelScript {
+            get {
+                return ResourceManager.GetString("OnnxRuntimeGenAIFlowBlock_ModelScript", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Select a bundled GenAI script or a field containing its filename. The script determines the model folder and chat template. Leave empty to configure both manually. ähnelt.
+        /// </summary>
+        public static string OnnxRuntimeGenAIFlowBlock_ModelScript_Tooltip {
+            get {
+                return ResourceManager.GetString("OnnxRuntimeGenAIFlowBlock_ModelScript_Tooltip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Prompt ähnelt.
         /// </summary>
@@ -17153,6 +17451,150 @@ namespace FlowBlox.Core {
             }
         }
         
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool catalogue ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_AssociatedDescription {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_AssociatedDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool API call ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_DisplayName {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Example (JSON) ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_Example {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_Example", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Agent response ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_Instruction {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_Instruction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Parameters ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_Parameters {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_Parameters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Description ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_ToolDescription {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_ToolDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool name ähnelt.
+        /// </summary>
+        public static string ToolApiCallFlowBlock_ToolName {
+            get {
+                return ResourceManager.GetString("ToolApiCallFlowBlock_ToolName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Description ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_Description {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool parameter names must be nonempty and unique. ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_InvalidName {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_InvalidName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Array ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_IsArray {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_IsArray", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Accepts a JSON array. Use a text output field for the full array. ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_IsArray_Tooltip {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_IsArray_Tooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Required ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_IsRequired {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_IsRequired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Name ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_Name {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Type ähnelt.
+        /// </summary>
+        public static string ToolApiParameter_Type {
+            get {
+                return ResourceManager.GetString("ToolApiParameter_Type", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Tool API description ähnelt.
+        /// </summary>
+        public static string ToolApiDescriptionFlowBlock_DisplayName {
+            get {
+                return ResourceManager.GetString("ToolApiDescriptionFlowBlock_DisplayName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Include current goals in the tool example ähnelt.
+        /// </summary>
+        public static string ToolApiDescriptionFlowBlock_IncludeTargets {
+            get {
+                return ResourceManager.GetString("ToolApiDescriptionFlowBlock_IncludeTargets", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Date format ähnelt.
         /// </summary>

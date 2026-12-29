@@ -1,4 +1,7 @@
 ﻿using Newtonsoft.Json;
+using FlowBlox.Core.Models.FlowBlocks.Base;
+using FlowBlox.Core.Enums;
+using System.Text.RegularExpressions;
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -11,6 +14,21 @@ namespace FlowBlox.Core.Models.Project
     {
         [JsonIgnore]
         internal FlowBloxProject OwnerProject { get; set; }
+
+        private bool _allowInheritance = true;
+
+        public bool AllowInheritance
+        {
+            get => _allowInheritance;
+            set
+            {
+                if (_allowInheritance == value)
+                    return;
+
+                _allowInheritance = value;
+                OnPropertyChanged();
+            }
+        }
 
         private string _relativePath;
         private string _contentBase64;
@@ -75,8 +93,7 @@ namespace FlowBlox.Core.Models.Project
                 if (string.Equals(_distributedScriptFileName, name, StringComparison.Ordinal))
                     return;
 
-                if (name != null && (!DistributedDataCatalog.IsPlainName(name) ||
-                    !string.Equals(Path.GetExtension(name), ".py", StringComparison.OrdinalIgnoreCase)))
+                if (name != null && !IsScriptField(name) && !IsPythonFileName(name))
                     throw new ArgumentException("Expected a distributed Python script filename.", nameof(value));
 
                 _distributedScriptFileName = name;
@@ -87,6 +104,8 @@ namespace FlowBlox.Core.Models.Project
                     InheritFromRelativePath = null;
                 }
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(HasScriptField));
+                OnPropertyChanged(nameof(AvailableScripts));
                 OnPropertyChanged(nameof(IsDistributedScript));
                 OnPropertyChanged(nameof(ContentBase64));
                 OnPropertyChanged(nameof(ContentBytes));
@@ -96,6 +115,37 @@ namespace FlowBlox.Core.Models.Project
 
         [JsonIgnore]
         public bool IsDistributedScript => DistributedScriptFileName != null;
+
+        [JsonIgnore]
+        public IReadOnlyList<string> AvailableScripts => HasScriptField
+            ? [DistributedScriptFileName, .. DistributedDataCatalog.GetPythonScriptNames()]
+            : DistributedDataCatalog.GetPythonScriptNames();
+
+        [JsonIgnore]
+        public bool HasScriptField => IsScriptField(DistributedScriptFileName);
+
+        private static bool IsScriptField(string name) =>
+            name?.StartsWith("$User::", StringComparison.Ordinal) == true && name.Length > "$User::".Length &&
+            Regex.IsMatch(name, @"\A" + BaseFlowBlock.Regex_FullyQualifiedFieldNames + @"\z");
+
+        private static bool IsPythonFileName(string name) =>
+            DistributedDataCatalog.IsPlainName(name) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+            string.Equals(Path.GetExtension(name), ".py", StringComparison.OrdinalIgnoreCase);
+
+        internal string ResolveScriptName(FlowBloxProject project)
+        {
+            if (!HasScriptField)
+                return DistributedScriptFileName;
+
+            var field = project?.GetInputFieldsForScripts()
+                .SingleOrDefault(item => item.FullyQualifiedName == DistributedScriptFileName);
+            var name = field?.StringValue;
+            if (!IsPythonFileName(name) ||
+                (field.LoVType == LoVType.PossibleValues && field.ListOfValues?.Count > 0 &&
+                 !field.ListOfValues.Any(item => item.Value == name)))
+                throw new InvalidOperationException(string.Format(FlowBloxTexts.FlowBloxInputFile_InvalidScriptField, DistributedScriptFileName));
+            return name;
+        }
 
         /// <summary>
         /// ExecuteProject block supplying the inherited template content.
@@ -201,7 +251,7 @@ namespace FlowBlox.Core.Models.Project
             get
             {
                 if (IsDistributedScript)
-                    return File.ReadAllBytes(DistributedDataCatalog.RequirePythonScript(DistributedScriptFileName));
+                    return File.ReadAllBytes(DistributedDataCatalog.RequirePythonScript(ResolveScriptName(OwnerProject)));
 
                 if (InheritFromExecuteProject != null)
                     return FlowBloxInputFileInheritance.GetContent(this);
@@ -249,6 +299,8 @@ namespace FlowBlox.Core.Models.Project
         {
             get
             {
+                if (HasScriptField)
+                    return 0;
                 if (!IsDistributedScript)
                     return ContentBytes.LongLength;
 

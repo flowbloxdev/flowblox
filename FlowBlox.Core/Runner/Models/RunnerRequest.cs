@@ -7,6 +7,9 @@ namespace FlowBlox.Core.Runner.Contracts
     {
         public const string OnnxMasterRegistrationVariable = "FLOWBLOX_ONNX_MASTER_REGISTRATION";
 
+        public string? ParentInputDirectory { get; set; }
+        public string? ParentOutputDirectory { get; set; }
+        public Guid? SessionGuid { get; set; }
         public string ProjectFile { get; set; }
         public string ProjectSpaceGuid { get; set; }
         public int? ProjectSpaceVersion { get; set; }

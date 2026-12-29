@@ -23,6 +23,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         Title = isEditing ? Texts.EditTitle : Texts.CreateTitle;
         _projectName = project.ProjectName ?? string.Empty;
         Author = project.Author ?? string.Empty;
+        EnableSessions = project.EnableSessions;
         Description = project.ProjectDescription ?? string.Empty;
         ShortDescription = project.AssistantMetadata.ShortDescription ?? string.Empty;
         Notice = project.Notice ?? string.Empty;
@@ -56,6 +57,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         get => DescriptionDocument.Text;
         set => DescriptionDocument.Text = value ?? string.Empty;
     }
+    public bool EnableSessions { get; set; }
     public string ShortDescription { get; set; }
     public string Notice
     {
@@ -90,6 +92,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         _project.ProjectName = ProjectName;
         _project.Author = Author;
         _project.ProjectDescription = Description;
+        _project.EnableSessions = EnableSessions;
         _project.AssistantMetadata.ShortDescription = ShortDescription;
         _project.Notice = Notice;
         _close(true);

@@ -97,6 +97,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             }
             if (singleLineEditorsOnly)
             {
+                await CheckModelScriptEditorAsync(Check);
                 await CheckSingleLineEditorSizingAsync(directory, Check);
                 await CheckComboBoxStatusAsync(Check);
                 return true;

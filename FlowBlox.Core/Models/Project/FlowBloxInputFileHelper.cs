@@ -1,5 +1,6 @@
 using FlowBlox.Core.Provider.Placeholders;
 using FlowBlox.Core.Enums;
+using FlowBlox.Core.Util.LocalAI;
 using System;
 using System.IO;
 using System.Linq;
@@ -88,6 +89,13 @@ namespace FlowBlox.Core.Models.Project
             // Canonical FlowBlox placeholder syntax.
             replaced = ReplaceOrdinalIgnoreCase(replaced, FlowBloxSourceIds.GetPlaceholder(FlowBloxSourceId.InputFile, "Path"), absolutePath);
             replaced = ReplaceOrdinalIgnoreCase(replaced, FlowBloxSourceIds.GetPlaceholder(FlowBloxSourceId.InputFile, "RelativePath"), relativePath);
+            const string modelFolder = "$InputFile::GenAIModelFolder";
+            if (replaced.Contains(modelFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                var script = template.ResolveScriptName(project);
+                var model = LocalAIScriptCatalog.RequireGenAI(script);
+                replaced = ReplaceOrdinalIgnoreCase(replaced, modelFolder, model.ModelFolder);
+            }
             return replaced;
         }
 
@@ -121,20 +129,20 @@ namespace FlowBlox.Core.Models.Project
         /// Creates the input directory and materializes managed files according to each file's sync mode.
         /// Returns the prepared directory, or an empty string when no input directory is configured.
         /// </summary>
-        public static string PrepareInputDirectory(FlowBloxProject project, string inputDirectory = null)
+        public static string PrepareInputDirectory(FlowBloxProject project, string inputDirectory = null, bool deferScriptFields = false)
         {
             var directory = inputDirectory ?? project?.ProjectInputDirectory;
             if (string.IsNullOrWhiteSpace(directory))
                 return string.Empty;
 
-            SynchronizeInputFiles(project, directory);
+            SynchronizeInputFiles(project, directory, deferScriptFields);
             return directory;
         }
 
         /// <summary>
         /// Synchronizes all managed input files into the project input directory according to each file SyncMode.
         /// </summary>
-        private static void SynchronizeInputFiles(FlowBloxProject project, string inputDirectory)
+        private static void SynchronizeInputFiles(FlowBloxProject project, string inputDirectory, bool deferScriptFields)
         {
             try
             {
@@ -152,7 +160,12 @@ namespace FlowBlox.Core.Models.Project
                 return;
 
             foreach (var tpl in project.InputFiles)
+            {
+                // Runner input overrides are applied after the project has been loaded.
+                if (deferScriptFields && tpl.HasScriptField)
+                    continue;
                 EnsureInputFileExists(project, tpl, inputDirectory);
+            }
         }
 
         /// <summary>
@@ -166,7 +179,7 @@ namespace FlowBlox.Core.Models.Project
             var inputDir = inputDirectory;
             try
             {
-                if (inputFile.IsInherited)
+                if (inputFile.IsInherited || inputFile.HasScriptField)
                     inputFile.OwnerProject = project;
                 inputDir ??= project.ProjectInputDirectory;
                 if (string.IsNullOrWhiteSpace(inputDir))

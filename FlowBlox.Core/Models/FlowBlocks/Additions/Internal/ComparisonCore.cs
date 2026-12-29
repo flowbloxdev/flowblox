@@ -140,6 +140,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Additions
 
             switch (op)
             {
+                case ComparisonOperator.FileWithinDirectory: return FileWithinDirectory(right, left);
                 case ComparisonOperator.HasValue: return !string.IsNullOrEmpty(left);
                 case ComparisonOperator.HasNoValue: return string.IsNullOrEmpty(left);
                 case ComparisonOperator.Equals:
@@ -207,6 +208,38 @@ namespace FlowBlox.Core.Models.FlowBlocks.Additions
             catch (Exception exception) when (exception is DomException or ArgumentException)
             {
                 FlowBloxLogManager.Instance.GetLogger().Warn($"Could not evaluate {op}; the condition returns false.", exception);
+                return false;
+            }
+        }
+
+        private static bool FileWithinDirectory(string directory, string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(directory) || string.IsNullOrWhiteSpace(relativePath) ||
+                Path.IsPathRooted(relativePath) || relativePath.Contains(':') ||
+                (Path.DirectorySeparatorChar == '/' && relativePath.Contains('\\')))
+                return false;
+
+            try
+            {
+                var current = Path.GetFullPath(directory);
+                if (File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                    return false;
+
+                foreach (var part in relativePath.Split('/', '\\'))
+                {
+                    if (part is "" or "." or ".." || part.EndsWith('.') || part.EndsWith(' ') ||
+                        part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                        return false;
+
+                    current = Path.Combine(current, part);
+                    if (File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                        return false;
+                }
+
+                return File.Exists(current);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
                 return false;
             }
         }

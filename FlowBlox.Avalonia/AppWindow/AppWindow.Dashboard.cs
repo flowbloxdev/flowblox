@@ -255,16 +255,28 @@ public partial class AppWindow
     {
         try
         {
-            if (item.Execution != null)
-                WpfDialogHost.ShowDialog(new ProjectExecutionWindow(item.Execution), this);
-            else if (execute)
+            if (item.Execution != null || execute)
             {
-                var project = await item.Project.LoadAsync();
+                var shortcut = item.Execution?.Project ?? item.Project;
                 var projectNames = ShortcutSections
                     .SelectMany(section => section.Items)
-                    .Where(shortcut => !shortcut.IsExecution)
-                    .Select(shortcut => shortcut.Project.Name);
-                WpfDialogHost.ShowDialog(new ProjectExecutionWindow(item.Project, project, projectNames: projectNames), this);
+                    .Where(shortcutItem => !shortcutItem.IsExecution)
+                    .Select(shortcutItem => shortcutItem.Project.Name)
+                    .ToList();
+                var window = item.Execution != null
+                    ? new ProjectExecutionWindow(item.Execution)
+                    : new ProjectExecutionWindow(shortcut, await shortcut.LoadAsync(), projectNames: projectNames);
+                while (true)
+                {
+                    WpfDialogHost.ShowDialog(window, this);
+                    var previous = window.Continuation;
+                    if (previous == null && !window.StartNewSession)
+                        break;
+
+                    window = new ProjectExecutionWindow(shortcut, await shortcut.LoadAsync(), projectNames: projectNames);
+                    if (previous != null)
+                        window.RestoreSession(previous);
+                }
             }
             else
             {

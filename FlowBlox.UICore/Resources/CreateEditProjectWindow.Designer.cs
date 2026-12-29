@@ -17,6 +17,7 @@ public static class CreateEditProjectWindow
     public static string Description => ResourceManager.GetString(nameof(Description), Culture) ?? nameof(Description);
     public static string DescriptionHint => ResourceManager.GetString(nameof(DescriptionHint), Culture) ?? nameof(DescriptionHint);
     public static string DirectoryError => ResourceManager.GetString(nameof(DirectoryError), Culture) ?? nameof(DirectoryError);
+    public static string EnableSessions => ResourceManager.GetString(nameof(EnableSessions), Culture) ?? nameof(EnableSessions);
     public static string EditTitle => ResourceManager.GetString(nameof(EditTitle), Culture) ?? nameof(EditTitle);
     public static string InputDirectory => ResourceManager.GetString(nameof(InputDirectory), Culture) ?? nameof(InputDirectory);
     public static string InvalidName => ResourceManager.GetString(nameof(InvalidName), Culture) ?? nameof(InvalidName);

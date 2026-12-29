@@ -1333,6 +1333,7 @@
 	</data>
 
 	<data name="FloxBloxCategory_LocalAI" xml:space="preserve"><value>Local AI</value></data>
+	<data name="FloxBloxCategory_Agents" xml:space="preserve"><value>Agents</value></data>
 	<data name="FloxBloxCategory_CloudAI" xml:space="preserve"><value>Cloud AI</value></data>
 
 	<data name="FloxBloxCategory_ControlFlow" xml:space="preserve">
@@ -4043,6 +4044,11 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 	</data>
 
+	<data name="AIPromptFlowBlock_SpecialExplanation_Messages" xml:space="preserve">
+		<value>Use a “messages” array to send a conversation in one request. The prompt accepts “user” and “assistant”. System instructions accept only “system”. If the array is empty or invalid, the entire field is sent as text.
+{"messages":[{"role":"user","content":"Hello"}]}</value>
+	</data>
+
 	<data name="AIPropertyValueGenerationStrategy_Provider" xml:space="preserve">
 
 		<value>AI Provider</value>
@@ -4755,6 +4761,14 @@ Note: Once a provider is loaded, switching providers within the same process is 
 
 		<value>Runs text generation with ONNX Runtime GenAI and manages the internal model and tokenizer instances for the configured runtime.</value>
 
+	</data>
+
+	<data name="OnnxRuntimeGenAIFlowBlock_ModelScript" xml:space="preserve">
+		<value>Model script (optional)</value>
+	</data>
+
+	<data name="OnnxRuntimeGenAIFlowBlock_ModelScript_Tooltip" xml:space="preserve">
+		<value>Select a bundled GenAI script or a field containing its filename. The script determines the model folder and chat template. Leave empty to configure both manually.</value>
 	</data>
 
 	<data name="OnnxRuntimeGenAIFlowBlock_ModelFolder" xml:space="preserve">
@@ -10251,6 +10265,10 @@ Set AssociatedContextualObject of the Index flow block to the flow block immedia
 
   <data name="SQL_EnableFullTextSearch_Tooltip" xml:space="preserve"><value>Automatically selects the database's native full-text index and relevance ranking. Use FULLTEXT_MATCH($Field::Keywords) and optionally FULLTEXT_RANK() in a single-table SELECT. Text columns are derived from the physical table. Requires index creation permissions and provider capabilities.</value></data>
 
+  <data name="ComparisonOperator_FileWithinDirectory" xml:space="preserve"><value>File within directory</value></data>
+
+  <data name="ComparisonOperator_FileWithinDirectory_Tooltip" xml:space="preserve"><value>Checks that the relative path points to an existing file under the specified directory without parent traversal or symbolic links.</value></data>
+
   <data name="ComparisonOperator_FileExists" xml:space="preserve"><value>File exists</value></data>
 
   <data name="ComparisonOperator_FileExists_Tooltip" xml:space="preserve"><value>Checks whether the field contains an existing file path. No comparison value is needed.</value></data>
@@ -11055,6 +11073,49 @@ Local working - Project Space: {1}
   <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Context contribution passage reducers</value></data>
   <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Compares the same source excerpt with and without a repeated passage. Removes the passage only if it raises the relevance score at none of its occurrences.</value></data>
   <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Set the selector’s source separator. The model’s declared limit can accommodate longer excerpts. If either side of a comparison cannot be scored as a whole, the passage stays in every source.</value></data>
+  <data name="ExecuteProjectFlowBlock_UseParentProjectDirectories" xml:space="preserve"><value>Use parent project input and output directories</value></data>
+  <data name="ExecuteProjectFlowBlock_UseParentProjectDirectories_Tooltip" xml:space="preserve"><value>Use the calling project’s current directories, including for input file synchronization.</value></data>
+  <data name="ToolApiDescriptionFlowBlock_DisplayName" xml:space="preserve"><value>Tool API description</value></data>
+  <data name="ToolApiCallFlowBlock_DisplayName" xml:space="preserve"><value>Tool API call</value></data>
+  <data name="ToolApiCallFlowBlock_AssociatedDescription" xml:space="preserve"><value>Tool catalogue</value></data>
+  <data name="ToolApiCallFlowBlock_ToolName" xml:space="preserve"><value>Tool name</value></data>
+  <data name="ToolApiCallFlowBlock_ToolDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ToolApiParameter_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="ToolApiParameter_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="ToolApiParameter_IsArray" xml:space="preserve"><value>Array</value></data>
+  <data name="ToolApiParameter_IsArray_Tooltip" xml:space="preserve"><value>Accepts a JSON array. Use a text output field for the full array.</value></data>
+  <data name="ToolApiParameter_IsRequired" xml:space="preserve"><value>Required</value></data>
+  <data name="ToolApiParameter_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="ToolApiParameter_InvalidName" xml:space="preserve"><value>Tool parameter names must be nonempty and unique.</value></data>
+  <data name="ToolApiCallFlowBlock_Parameters" xml:space="preserve"><value>Parameters</value></data>
+  <data name="ToolApiCallFlowBlock_Example" xml:space="preserve"><value>Example (JSON)</value></data>
+  <data name="ToolApiCallFlowBlock_Instruction" xml:space="preserve"><value>Agent response</value></data>
+  <data name="FieldElement_AskOnContinuation" xml:space="preserve"><value>Ask again on continuation</value></data>
+  <data name="FlowBloxInputFile_GenAIModelFolder" xml:space="preserve"><value>GenAI model folder</value></data>
+  <data name="FlowBloxInputFile_GenAIModelFolder_Tooltip" xml:space="preserve"><value>Directory link created by the selected GenAI setup script.</value></data>
+  <data name="FlowBloxInputFile_InvalidScriptField" xml:space="preserve"><value>Select a bundled Python script for input field {0}.</value></data>
+  <data name="FlowBloxInputFile_InvalidGenAIScript" xml:space="preserve"><value>The selected script does not provision a GenAI model.</value></data>
+  <data name="ConversationFile_DisplayName" xml:space="preserve"><value>Conversation history</value></data>
+  <data name="ConversationFile_Plural" xml:space="preserve"><value>Conversation histories</value></data>
+  <data name="DsmlToJsonModifier_DisplayName" xml:space="preserve"><value>DSML to JSON</value></data>
+  <data name="DsmlToJsonModifier_ValidateAgentResponse" xml:space="preserve"><value>Validate agent response</value></data>
+  <data name="ConversationFile_Question" xml:space="preserve"><value>Question</value></data>
+  <data name="ConversationFile_ToolResult" xml:space="preserve"><value>Tool result</value></data>
+  <data name="ConversationFile_ContinueChat" xml:space="preserve"><value>Continue conversation</value></data>
+  <data name="ConversationFile_MaxRounds" xml:space="preserve"><value>Maximum rounds per question</value></data>
+  <data name="ConversationFile_MaxCharacters" xml:space="preserve"><value>Input character limit (0 for unlimited)</value></data>
+  <data name="ConversationFile_Threshold" xml:space="preserve"><value>Summary threshold in characters (0 to disable)</value></data>
+  <data name="ConversationFile_SourceSeparator" xml:space="preserve"><value>Source separator</value></data>
+  <data name="ConversationFile_SourceSeparator_Tooltip" xml:space="preserve"><value>Line that separates messages in the context. Use the same separator for context selection.</value></data>
+  <data name="ConversationFile_Summary" xml:space="preserve"><value>Updated summary on save</value></data>
+  <data name="ConversationFile_InvalidLimit" xml:space="preserve"><value>The input exceeds its character budget or the limit is below 256.</value></data>
+  <data name="ConversationFile_RoundsExceeded" xml:space="preserve"><value>Maximum conversation rounds reached.</value></data>
+  <data name="ConversationFile_MissingExchange" xml:space="preserve"><value>Read the conversation before saving a nonempty reply.</value></data>
+  <data name="ConversationFile_Conflict" xml:space="preserve"><value>The conversation changed while the reply was being generated.</value></data>
+  <data name="FileObject_MaxReadBytes" xml:space="preserve"><value>Maximum bytes to read (0 for unlimited)</value></data>
+  <data name="FileObject_ReadLimit" xml:space="preserve"><value>File exceeds the configured read limit.</value></data>
+  <data name="FSDirectoryIterator_SkipLinks" xml:space="preserve"><value>Skip symbolic links and junctions</value></data>
+  <data name="ToolApiDescriptionFlowBlock_IncludeTargets" xml:space="preserve"><value>Include current goals in the tool example</value></data>
 </root>
 
 

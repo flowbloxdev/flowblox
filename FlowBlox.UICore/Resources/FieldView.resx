@@ -45,7 +45,7 @@
   <data name="Tooltip_ToggleSingleLineFieldValues">
     <value>Single-line field values</value>
   </data>
-  <data name="ContextMenu_ViewFieldValue" xml:space="preserve"><value>View content?</value></data>
+  <data name="ContextMenu_ViewFieldValue" xml:space="preserve"><value>View content</value></data>
   <data name="Shortcut_ViewFieldValue" xml:space="preserve"><value>Enter</value></data>
   <data name="Shortcut_OpenFieldValue" xml:space="preserve"><value>Ctrl+Enter</value></data>
   <data name="Shortcut_Copy" xml:space="preserve"><value>Ctrl+C</value></data>

@@ -23,6 +23,10 @@ namespace FlowBlox.Core.Models.Components.IO
         [FlowBloxUIFileSelection("All files (*.*)|*.*")]
         public string FilePath { get; set; }
 
+        [Display(Name = "FileObject_MaxReadBytes", ResourceType = typeof(FlowBloxTexts))]
+        [Range(0, int.MaxValue)]
+        public int MaxReadBytes { get; set; }
+
         [JsonIgnore()]
         [DeepCopierIgnore()]
         public override byte[] Content
@@ -30,7 +34,16 @@ namespace FlowBlox.Core.Models.Components.IO
             get
             {
                 var filePath = GetRuntimeFilePath();
-                return File.Exists(filePath) ? 
+                if (MaxReadBytes > 0 && File.Exists(filePath))
+                {
+                    using var stream = File.OpenRead(filePath);
+                    if (stream.Length > MaxReadBytes)
+                        throw new IOException(FlowBloxTexts.FileObject_ReadLimit);
+                    var content = new byte[(int)stream.Length];
+                    stream.ReadExactly(content);
+                    return content;
+                }
+                return File.Exists(filePath) ?
                     File.ReadAllBytes(filePath) : 
                     null;
             }

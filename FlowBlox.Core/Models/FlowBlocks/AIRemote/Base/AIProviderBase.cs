@@ -9,6 +9,7 @@ using FlowBlox.Core.Models.FlowBlocks.AIRemote.Enums;
 using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util.Resources;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 
@@ -107,21 +108,53 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Base
             };
 
             if (!string.IsNullOrWhiteSpace(request.SystemInstruction))
+                chatRequest.SystemMessages.AddRange(ReadMessages(request.SystemInstruction, system: true));
+
+            chatRequest.Messages.AddRange(ReadMessages(request.Prompt, system: false));
+            return await ExecuteChatAsyncInternal(runtime, chatRequest, ct).ConfigureAwait(false);
+        }
+
+        private static List<AIChatMessage> ReadMessages(string text, bool system)
+        {
+            List<AIChatMessage> AsText() => [new() { Role = system ? "system" : "user", Content = text }];
+
+            if (!text.AsSpan().TrimStart().StartsWith("{", StringComparison.Ordinal))
+                return AsText();
+
+            JObject root;
+            try
             {
-                chatRequest.SystemMessages.Add(new AIChatMessage
-                {
-                    Role = "system",
-                    Content = request.SystemInstruction
-                });
+                using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = DateParseHandling.None };
+                root = JObject.Load(reader);
+                if (reader.Read())
+                    return AsText();
+            }
+            catch (JsonException)
+            {
+                return AsText();
             }
 
-            chatRequest.Messages.Add(new AIChatMessage
-            {
-                Role = "user",
-                Content = request.Prompt
-            });
+            if (root["messages"] is not JArray { Count: > 0 } messages)
+                return AsText();
 
-            return await ExecuteChatAsyncInternal(runtime, chatRequest, ct).ConfigureAwait(false);
+            // Keep the entire input as text if any item is invalid or crosses the role boundary.
+            var result = new List<AIChatMessage>(messages.Count);
+            foreach (var item in messages)
+            {
+                if (item is not JObject message)
+                    return AsText();
+
+                var role = message.GetValue("role", StringComparison.OrdinalIgnoreCase) is JValue { Value: string name } ? name : null;
+                var content = message.GetValue("content", StringComparison.OrdinalIgnoreCase);
+                if (system ? role != "system" : role is not ("user" or "assistant"))
+                    return AsText();
+                if (content?.Type != JTokenType.String || string.IsNullOrWhiteSpace((string)content))
+                    return AsText();
+
+                result.Add(new AIChatMessage { Role = role, Content = (string)content });
+            }
+
+            return result;
         }
 
         private async Task<AIResponse> ExecuteChatAsyncInternal(BaseRuntime runtime, AIChatRequest request, CancellationToken ct)

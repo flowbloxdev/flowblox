@@ -106,7 +106,7 @@ namespace FlowBlox.UICore.Resources {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die View content? ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die View content ähnelt.
         /// </summary>
         public static string ContextMenu_ViewFieldValue {
             get {

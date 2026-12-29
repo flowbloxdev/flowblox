@@ -1,4 +1,6 @@
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.Util.DistributedData;
 using Newtonsoft.Json;
 
@@ -8,6 +10,50 @@ namespace FlowBloxTest.Models.Project;
 [TestCategory(FlowBloxTestCategories.UnitTest)]
 public sealed class DistributedScriptInputFileTests
 {
+    [TestMethod]
+    public void ScriptFieldIsResolvedOnlyAfterInputOverridesAndTracksTheSelectedModel()
+    {
+        const string qwen = "download_qwen3_4b_instruct_2507_onnx.py";
+        const string phi = "download_phi4_mini_instruct_onnx.py";
+        var field = new FieldElement { UserField = true, UserFieldType = UserFieldTypes.Input,
+            Name = "ModelScript", DefaultValue = qwen };
+        var file = new FlowBloxInputFile { RelativePath = "model.py", DistributedScriptFileName = field.FullyQualifiedName,
+            SyncMode = FlowBloxInputFileSyncMode.AlwaysOverwrite, AllowInheritance = false };
+        var project = new FlowBloxProject { UserFields = [field], InputFiles = [file] };
+        var directory = Directory.CreateTempSubdirectory("FlowBlox-ModelScript-");
+        try
+        {
+            var target = Path.Combine(directory.FullName, file.RelativePath);
+            FlowBloxInputFileHelper.PrepareInputDirectory(project, directory.FullName, deferScriptFields: true);
+            Assert.IsFalse(File.Exists(target));
+            foreach (var (value, script, folder) in new[] { (phi, phi, "phi4"), ("", qwen, "qwen3") })
+            {
+                field.StringValue = value;
+                FlowBloxInputFileHelper.PrepareInputDirectory(project, directory.FullName);
+                var source = DistributedDataCatalog.ResolvePath(DistributedDataCatalog.PythonType, script);
+                CollectionAssert.AreEqual(File.ReadAllBytes(source), File.ReadAllBytes(target));
+                var link = FlowBloxInputFileHelper.ReplaceInputFilePlaceholders("$InputFile::GenAIModelFolder", project, file);
+                Assert.AreEqual("$Project::InputDirectory/local-ai/" + folder, link);
+                Assert.AreEqual("$User::ModelScript", file.DistributedScriptFileName);
+            }
+            field.LoVType = LoVType.PossibleValues;
+            field.ListOfValues = [new ValueItem { Value = qwen }];
+            field.StringValue = phi;
+            Assert.ThrowsExactly<FlowBlox.Core.Exceptions.InputFileMaterializationException>(() =>
+                FlowBloxInputFileHelper.PrepareInputDirectory(project, directory.FullName));
+            field.LoVType = LoVType.Suggestion;
+            field.StringValue = "../other.py";
+            Assert.ThrowsExactly<FlowBlox.Core.Exceptions.InputFileMaterializationException>(() =>
+                FlowBloxInputFileHelper.PrepareInputDirectory(project, directory.FullName));
+            CollectionAssert.AreEqual(File.ReadAllBytes(DistributedDataCatalog.ResolvePath(DistributedDataCatalog.PythonType, qwen)),
+                File.ReadAllBytes(target));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     [TestMethod]
     public void ReferencedScript_RoundTripsAndRefreshesTheRenamedInputFile()
     {

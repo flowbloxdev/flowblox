@@ -28,6 +28,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
         [Display(Name = "FSDirectoryIteratorFlowBlock_Recursive", ResourceType = typeof(FlowBloxTexts), Order = 1)]
         public bool Recursive { get; set; }
 
+        [Display(Name = "FSDirectoryIterator_SkipLinks", ResourceType = typeof(FlowBloxTexts))]
+        public bool SkipLinks { get; set; }
+
         [Display(Name = "FSDirectoryIteratorFlowBlock_FilterExpression", Description = "FSDirectoryIteratorFlowBlock_FilterExpression_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 2)]
         public string FilterExpression { get; set; }
 
@@ -189,6 +192,13 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
                     IgnoreInaccessible = true,
                     ReturnSpecialDirectories = false
                 };
+
+                if (this.Resolve(x => x.SkipLinks))
+                {
+                    if (File.GetAttributes(directoryPath).HasFlag(FileAttributes.ReparsePoint))
+                        throw new UnauthorizedAccessException();
+                    options.AttributesToSkip |= FileAttributes.ReparsePoint;
+                }
 
                 var resultMap = new List<Dictionary<FieldElement, string>>();
                 foreach (var fullPath in Directory.EnumerateFiles(directoryPath, "*", options))

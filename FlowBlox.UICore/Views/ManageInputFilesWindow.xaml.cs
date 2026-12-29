@@ -49,6 +49,27 @@ namespace FlowBlox.UICore.Views
             e.Handled = true;
         }
 
+        private void SelectScriptField_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not ManageInputFilesViewModel { IsReadOnly: false } ||
+                sender is not Button { DataContext: FlowBloxInputFile { IsDistributedScript: true } file })
+                return;
+
+            var dialog = new FieldSelectionWindow(new FieldSelectionWindowArgs
+            {
+                AllowedFieldSelectionModes = [FieldSelectionMode.Fields],
+                InputParametersOnly = true,
+                MultiSelect = false,
+                HideRequired = true
+            })
+            {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            if (dialog.ShowDialog() == true && dialog.Result?.SelectedFields?.Count == 1)
+                file.DistributedScriptFileName = dialog.Result.SelectedFields[0].FullyQualifiedName;
+        }
+
         private void InsertInputFilePlaceholderButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button)

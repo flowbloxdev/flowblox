@@ -103,6 +103,11 @@ namespace FlowBlox.Core.Enums
         [Display(Name = "ComparisonOperator_CssSelectorIsFalse", Description = "ComparisonOperator_CssSelectorIsFalse_Tooltip", ResourceType = typeof(FlowBloxTexts))]
         [FlowBloxEnumerationGroup("EnumerationGroup_AdvancedTextOperators", ResourceType = typeof(FlowBloxTexts),
             IconResourceType = typeof(FlowBloxIcons), IconResourceKey = nameof(FlowBloxIcons.text_box_search_outline), IconColor = "#546E7A")]
-        CssSelectorIsFalse
+        CssSelectorIsFalse,
+
+        [Display(Name = "ComparisonOperator_FileWithinDirectory", Description = "ComparisonOperator_FileWithinDirectory_Tooltip", ResourceType = typeof(FlowBloxTexts))]
+        [FlowBloxEnumerationGroup("EnumerationGroup_FileSystemOperators", ResourceType = typeof(FlowBloxTexts),
+            IconResourceType = typeof(FlowBloxIcons), IconResourceKey = nameof(FlowBloxIcons.folder_open), IconColor = "#546E7A")]
+        FileWithinDirectory
     }
 }

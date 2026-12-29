@@ -464,5 +464,14 @@ namespace FlowBlox.UICore.Resources {
                 return ResourceManager.GetString("Tooltip_UploadTemplate", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Allow calling projects to inherit this file ähnelt.
+        /// </summary>
+        public static string Header_AllowInheritance {
+            get {
+                return ResourceManager.GetString("Header_AllowInheritance", resourceCulture);
+            }
+        }
     }
 }

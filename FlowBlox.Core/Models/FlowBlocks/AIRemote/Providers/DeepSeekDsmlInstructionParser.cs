@@ -22,6 +22,27 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote.Providers
             $@"<\s*{DsmlMarkerPattern}\s*parameter\s+name\s*=\s*""(?<name>[^""]+)""(?:\s+string\s*=\s*""(?<string>true|false)"")?\s*>(?<value>.*?)\\?\s*</\s*{DsmlMarkerPattern}\s*parameter\s*>",
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.IgnoreCase);
 
+        /// <summary>Parses JSON first so quoted DSML remains text.</summary>
+        /// <param name="text">Model output in JSON or DSML format.</param>
+        /// <param name="converted"><see langword="true"/> if DSML tool calls were converted to JSON.</param>
+        /// <returns>The parsed JSON token or the converted tool instruction.</returns>
+        internal static JToken ParseJsonOrDsml(string text, out bool converted)
+        {
+            converted = false;
+            try
+            {
+                return JToken.Parse(text);
+            }
+            catch (JsonException)
+            {
+                if (!TryParse(text, out var instruction))
+                    throw;
+
+                converted = true;
+                return instruction;
+            }
+        }
+
         public static bool TryParse(string output, out JObject instructionJson)
         {
             instructionJson = new JObject();

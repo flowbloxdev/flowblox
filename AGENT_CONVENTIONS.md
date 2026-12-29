@@ -233,7 +233,8 @@ See [ProjectSpaceToolClient](FlowBlox.AIAssistant/Tools/Util/ProjectSpaceToolCli
 
 ### Requested diff and commit comments
 - When a developer asks for a comment summarizing the current diff or changes, write it in English and separate the individual points with semicolons (`;`).
-- Follow the requested length; provide the comment as copyable text.
+- Follow the requested length and provide the comment as one copyable line without line breaks.
+- Summarize repository code changes only. Omit specific flows, project names and demo configuration.
 
 ### Releases and version tags
 - Before handling a release or version-tag request, read `docs/releases.md`.
@@ -259,6 +260,7 @@ See [ProjectSpaceToolClient](FlowBlox.AIAssistant/Tools/Util/ProjectSpaceToolCli
 - Treat a successful Project Space CLI upload as confirmation. Do not routinely download the project again;
   download only when investigating a concrete synchronization issue or when explicitly requested.
 - Reuse existing infrastructure before introducing new patterns.
+- Prefer named classes over tuples for related values, especially for method return types. Reuse an existing class when it fits.
 - Keep changes consistent with annotation-driven UI architecture.
 - Do not introduce user-visible strings without localization keys.
 - For new UI-facing properties: label keys are required. Tooltip keys are strongly recommended for explanatory/complex properties (e.g., XPath/CSS selectors) and should include concise examples when useful.

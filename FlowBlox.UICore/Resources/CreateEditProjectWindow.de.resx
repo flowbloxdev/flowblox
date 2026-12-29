@@ -75,4 +75,5 @@
   <data name="AssistantMetadataHeader" xml:space="preserve">
     <value>KI-Assistent</value>
   </data>
+  <data name="EnableSessions" xml:space="preserve"><value>Folgeausführungen in derselben Sitzung zulassen</value></data>
 </root>

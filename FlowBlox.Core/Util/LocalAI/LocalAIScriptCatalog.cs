@@ -93,6 +93,11 @@ public static class LocalAIScriptCatalog
         }
     });
 
+    internal static LocalAIScriptMetadata RequireGenAI(string scriptName) =>
+        Scripts.SingleOrDefault(script => script.IsGenAI &&
+            string.Equals(script.ScriptName, scriptName, StringComparison.OrdinalIgnoreCase))
+        ?? throw new InvalidOperationException(FlowBloxTexts.FlowBloxInputFile_InvalidGenAIScript);
+
     public static IEnumerable<LocalAIScriptMetadata> ForBlock(FlowBloxComponent block) =>
         Scripts.Where(script => Supports(script, block));
 

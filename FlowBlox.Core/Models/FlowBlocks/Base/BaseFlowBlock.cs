@@ -116,8 +116,18 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                      "Please annotate the enum with [FlowBlockNotification(...)] to define its NotificationType.");
 
             var message = notificationEnumValue.GetDisplayName();
+            if (!report && e != null && _executionExceptions?.LastOrDefault() != e.ToString())
+                (_executionExceptions ??= []).Add(e.ToString());
+            if (!report && !Equals(_lastDetailType, notificationEnumValue))
+                (_executionNotifications ??= []).Add($"{notificationType}: {message}");
+            _lastDetailType = null;
+            if (!report && (notificationType == NotificationType.Error || e != null))
+                ExecutionSuccess = false;
             if (report)
+            {
                 ReportNotificationDetails(runtime, notificationEnumValue, message, e);
+                _lastDetailType = null;
+            }
             if (notificationType == NotificationType.Warning)
             {
                 runtime.NotifyWarning(this, message, e);
@@ -143,6 +153,13 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             var notificationType = GetCurrentNotificationType(notificationEnumValue);
             if (notificationType == NotificationType.None)
                 return;
+
+            _lastDetailType = notificationEnumValue;
+            (_executionNotifications ??= []).Add($"{notificationType}: {message}");
+            if (e != null)
+                (_executionExceptions ??= []).Add(e.ToString());
+            if (notificationType == NotificationType.Error || e != null)
+                ExecutionSuccess = false;
 
             var logLevel = notificationType == NotificationType.Error
                 ? FlowBloxLogLevel.Error
@@ -180,13 +197,19 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
         public bool HasOverriddenNotifications =>
             OverriddenNotificationEntries?.Any(x => x?.Overrides?.Count > 0) == true;
 
+        private OverriddenNotificationEntry FindNotificationEntry(Type enumType)
+        {
+            return OverriddenNotificationEntries.FirstOrDefault(entry =>
+                entry.TypeName == enumType.AssemblyQualifiedName ||
+                entry.TypeName == $"{enumType.FullName}, {enumType.Assembly.GetName().Name}");
+        }
+
         public NotificationType GetCurrentNotificationType(Enum enumValue)
         {
             var enumType = enumValue.GetType();
             var enumKey = Convert.ToInt64(enumValue);
 
-            var entry = OverriddenNotificationEntries
-                .FirstOrDefault(x => x.TypeName == enumType.AssemblyQualifiedName);
+            var entry = FindNotificationEntry(enumType);
 
             if (entry != null && entry.Overrides.TryGetValue(enumKey, out var overridden))
                 return overridden;
@@ -204,8 +227,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
             var enumType = enumValue.GetType();
             var enumKey = Convert.ToInt64(enumValue);
 
-            var entry = OverriddenNotificationEntries
-                .FirstOrDefault(x => x.TypeName == enumType.AssemblyQualifiedName);
+            var entry = FindNotificationEntry(enumType);
 
             if (notificationType == GetDefaultNotificationType(enumValue))
             {
@@ -261,8 +283,40 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
                 OnFlagsChanged?.Invoke(runtime, flags);
         }
 
+        [NonSerialized]
+        private List<string>? _executionNotifications;
+
+        [NonSerialized]
+        private Enum? _lastDetailType;
+
+        [NonSerialized]
+        private List<string>? _executionExceptions;
+
+        [JsonIgnore]
+        public bool ExecutionSuccess { get; private set; }
+
+        [JsonIgnore]
+        public string ExecutionNotifications => FormatDiagnostics(_executionNotifications, "Notification");
+
+        [JsonIgnore]
+        public string ExecutionExceptions => FormatDiagnostics(_executionExceptions, "Exception");
+
+        private static string FormatDiagnostics(List<string>? messages, string heading)
+        {
+            if (messages == null || messages.Count == 0)
+                return string.Empty;
+            if (messages.Count == 1)
+                return messages[0];
+
+            return string.Join(Environment.NewLine, messages.Select((text, index) => $"{heading} {index + 1}: {text}"));
+        }
+
         public void ResetNotifications(BaseRuntime runtime)
         {
+            ExecutionSuccess = false;
+            _lastDetailType = null;
+            _executionNotifications?.Clear();
+            _executionExceptions?.Clear();
             this.UndoWarn(runtime);
             this.UndoError(runtime);
             this.Flag(runtime, FlowBlockFlags.None);
@@ -1105,6 +1159,9 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
         public override void RuntimeStarted(BaseRuntime runtime)
         {
+            ExecutionSuccess = false;
+            _executionNotifications?.Clear();
+            _executionExceptions?.Clear();
             ResetInputDatasetProcessing(runtime);
             if (this.HasIterationContext)
                 runtime.Report($"FlowBlock \"{Name}\": Iteration context is \"{IterationContext.Name}\". Inputs will be collected until iteration end, then this block will execute.");
@@ -1382,6 +1439,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Base
 
             ReportUnresolvedFields(runtime);
 
+            ExecutionSuccess = true;
             runtime.NotifyInvocationStarted(this);
             try
             {

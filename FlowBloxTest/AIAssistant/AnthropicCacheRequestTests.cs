@@ -4,6 +4,7 @@ using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Newtonsoft.Json.Linq;
 using FlowBlox.AIAssistant.Builder;
+using FlowBloxTest.Runtime;
 
 namespace FlowBloxTest.AIAssistant;
 
@@ -11,6 +12,54 @@ namespace FlowBloxTest.AIAssistant;
 [TestCategory(FlowBloxTestCategories.UnitTest)]
 public sealed class AnthropicCacheRequestTests
 {
+    [TestMethod]
+    public async Task JsonMessages_PreserveRolesAndMarkOnlyTheLastConversationBlock()
+    {
+        var provider = new FieldReferenceCapturingAIProvider();
+        await provider.ExecuteAsync(new AIRequest
+        {
+            SystemInstruction = """{"messages":[{"role":"system","content":"rules"},{"role":"system","content":"tools"}]}""",
+            Prompt = """
+                {"messages":[
+                  {"Role":"user","Content":"first"},
+                  {"role":"assistant","content":"reply","IsContextCacheBoundary":true},
+                  {"role":"user","content":"2026-12-29T08:30:00Z"}
+                ]}
+                """
+        }, CancellationToken.None);
+
+        var request = provider.LastRequest;
+        CollectionAssert.AreEqual(new[] { "rules", "tools" }, request.SystemMessages.Select(m => m.Content).ToArray());
+        CollectionAssert.AreEqual(new[] { "user", "assistant", "user" }, request.Messages.Select(m => m.Role).ToArray());
+        Assert.AreEqual("2026-12-29T08:30:00Z", request.Messages.Last().Content);
+
+        var body = Serialize(request);
+        Assert.AreEqual("ephemeral", (string)body["system"]!.Last!["cache_control"]!["type"]!);
+        Assert.AreEqual("ephemeral", (string)body["messages"]!.Last!["content"]!.Last!["cache_control"]!["type"]!);
+        Assert.AreEqual(1, ((JArray)body["messages"]!).Descendants().OfType<JProperty>()
+            .Count(p => p.Name == "cache_control" && p.Value.Type == JTokenType.Object));
+    }
+
+    [TestMethod]
+    public async Task OrdinaryOrInvalidJson_RemainsOneUnmodifiedMessage()
+    {
+        var provider = new FieldReferenceCapturingAIProvider();
+        const string system = """{"messages":[{"role":"user","content":"wrong role"}]}""";
+        foreach (var prompt in new[]
+        {
+            "plain text", "{incomplete", """{"messages":[]}""", """{"messages":"data"}""",
+            """{"messages":[{"role":"user","content":"hello"},{"role":"system","content":"rules"}]}""",
+            """{"messages":[{"role":"assistant","content":{}}]}""",
+            """{"messages":[{"role":{},"content":"invalid"}]}"""
+        })
+        {
+            await provider.ExecuteAsync(new AIRequest { Prompt = prompt, SystemInstruction = system }, CancellationToken.None);
+            Assert.AreEqual(system, provider.LastRequest.SystemMessages.Single().Content);
+            Assert.AreEqual("user", provider.LastRequest.Messages.Single().Role);
+            Assert.AreEqual(prompt, provider.LastRequest.Messages.Single().Content);
+        }
+    }
+
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]

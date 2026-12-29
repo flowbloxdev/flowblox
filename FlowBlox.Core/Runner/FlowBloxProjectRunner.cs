@@ -124,6 +124,11 @@ namespace FlowBlox.Core.Runner
                 if (project == null)
                     throw new InvalidOperationException("Project could not be loaded.");
 
+                project.ParentInputDirectory = request.ParentInputDirectory;
+                project.ParentOutputDirectory = request.ParentOutputDirectory;
+                if (request.SessionGuid is Guid sessionGuid && sessionGuid != Guid.Empty)
+                    project.SessionGuid = sessionGuid;
+
                 if (request.ProjectSpaceDependencyOverrides != null)
                     project.ProjectSpaceDependencyOverrides = request.ProjectSpaceDependencyOverrides;
 

@@ -19,7 +19,7 @@
     <value>Flow-Block-Spalte anzeigen</value>
   </data>
   <data name="ContextMenu_OpenFieldValue" xml:space="preserve">
-    <value>Inhalt im Editor ?ffnen</value>
+    <value>Inhalt im Editor öffnen</value>
   </data>
   <data name="ContextMenu_Copy" xml:space="preserve">
     <value>Inhalt kopieren</value>
@@ -45,7 +45,7 @@
   <data name="Tooltip_ToggleSingleLineFieldValues" xml:space="preserve">
     <value>Einzeilige Feldwerte</value>
   </data>
-  <data name="ContextMenu_ViewFieldValue" xml:space="preserve"><value>Inhalt betrachten ?</value></data>
+  <data name="ContextMenu_ViewFieldValue" xml:space="preserve"><value>Inhalt betrachten</value></data>
   <data name="Shortcut_ViewFieldValue" xml:space="preserve"><value>Eingabe</value></data>
   <data name="Shortcut_OpenFieldValue" xml:space="preserve"><value>Strg+Eingabe</value></data>
   <data name="Shortcut_Copy" xml:space="preserve"><value>Strg+C</value></data>

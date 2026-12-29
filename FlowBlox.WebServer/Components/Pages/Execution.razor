@@ -47,6 +47,11 @@ else
     </section>
     @if (_error) { <p class="notice error">@T["OperationFailed"]</p> }
     <footer class="actions">
+        @if (!_entry.IsRunning && _entry.Request.SessionGuid.HasValue && _projectId != null)
+        {
+            <a class="button primary" href="@($"/projects/{_projectId}?continue={Id}")">@T["ContinueSession"]</a>
+            <a class="button" href="@($"/projects/{_projectId}")">@T["NewSession"]</a>
+        }
         @if (Dashboard.Executions.CanTerminate(_entry))
         {
             @if (!_confirmStop) { <button class="danger" @onclick="() => _confirmStop = true"><MdiIcon Name="stop" /> @T["StopProcess"]</button> }

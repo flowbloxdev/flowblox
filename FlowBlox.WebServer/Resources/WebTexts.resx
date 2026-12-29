@@ -145,4 +145,7 @@
   <data name="ContentDisplayMode" xml:space="preserve"><value>Display format</value></data>
   <data name="ContentModeText" xml:space="preserve"><value>Text</value></data>
   <data name="ContentModeMarkdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="ContinueSession" xml:space="preserve"><value>Continue session</value></data>
+  <data name="NewSession" xml:space="preserve"><value>New session</value></data>
+  <data name="SessionStarted" xml:space="preserve"><value>Session started</value></data>
 </root>

@@ -20,6 +20,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             var project = new FlowBloxProject
             {
                 ProjectName = "Notice rendering",
+                EnableSessions = markdown,
                 Notice = markdown
                     ? "## Setup\n\nRead the [setup guide](https://example.com/guide).\n\n- First input\n- Second input"
                     : "Plain project notes\n\nKeep this line readable."
@@ -32,6 +33,9 @@ internal sealed partial class WorkspaceIntegrationChecks
             {
                 try
                 {
+                    var sessionHint = (Border)dialog.FindName("SessionHint");
+                    check(sessionHint.IsVisible == project.EnableSessions && sessionHint.CornerRadius.TopLeft > 0,
+                        "Run Project uses a rounded information banner only when sessions are enabled");
                     var viewer = FindLauncherVisuals<FlowDocumentScrollViewer>(dialog).Single();
                     var document = viewer.Document;
                     var text = new TextRange(document.ContentStart, document.ContentEnd).Text;

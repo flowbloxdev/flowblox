@@ -106,7 +106,8 @@ namespace FlowBlox.Core.Util.Fields
             var activeProject = FlowBloxProjectManager.Instance.ActiveProject;
             if (activeProject != null)
             {
-                var propertyElements = activeProject.GetProjectPropertyElements();
+                var propertyElements = activeProject.GetProjectPropertyElements(
+                    includeStatus: value.Contains("$Project::Status_", StringComparison.Ordinal));
                 foreach (var prop in propertyElements)
                 {
                     var placeholder = prop.Placeholder;

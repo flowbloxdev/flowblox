@@ -59,6 +59,9 @@ public partial class ProjectExecutionWindow : MetroWindow
     private readonly ObservableCollection<FlowBloxTaskOptionOverrideViewModel> _options = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private ProjectExecutionEntry? _entry;
+    private Guid? _sessionGuid;
+    public ProjectExecutionEntry? Continuation { get; private set; }
+    public bool StartNewSession { get; private set; }
     private string _inputDirectory = string.Empty;
     private string _outputDirectory = string.Empty;
     private bool _completionShown;
@@ -113,6 +116,9 @@ public partial class ProjectExecutionWindow : MetroWindow
 
     private void InitializeMonitoring()
     {
+        SessionHint.Visibility = _project?.EnableSessions == true || _entry?.Request.SessionGuid.HasValue == true
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         ProjectDescriptionBox.Visibility = string.IsNullOrWhiteSpace(ProjectDescription.Text) ? Visibility.Collapsed : Visibility.Visible;
         NoParametersHint.Visibility = FieldsPanel.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         InputDirectoryButton.Command = new RelayCommand(async () => await OpenDirectoryAsync(_inputDirectory, synchronizeInputFiles: true));
@@ -418,6 +424,7 @@ public partial class ProjectExecutionWindow : MetroWindow
 
             var request = new RunnerRequest
             {
+                SessionGuid = _sessionGuid,
                 UserFields = values,
                 OptionOverrides = overrides.ToDictionary(x => x.OptionKey, x => x.StringValue ?? string.Empty, StringComparer.OrdinalIgnoreCase)
             };
@@ -516,6 +523,7 @@ public partial class ProjectExecutionWindow : MetroWindow
             if (!_entry.IsRunning)
             {
                 _timer.Stop();
+                SessionActions.Visibility = _entry.Request.SessionGuid.HasValue ? Visibility.Visible : Visibility.Collapsed;
                 RefreshCompletion();
                 if (!_completionShown)
                 {
@@ -618,6 +626,46 @@ public partial class ProjectExecutionWindow : MetroWindow
             else
                 await ShowErrorAsync(exception);
         }
+    }
+
+    public void RestoreSession(ProjectExecutionEntry entry)
+    {
+        if (_project?.EnableSessions != true || entry.IsRunning || entry.Request.SessionGuid == null ||
+            !ProjectShortcutIdentity.Matches(_shortcut, entry.Project))
+            return;
+
+        _sessionGuid = entry.Request.SessionGuid;
+        foreach (var field in _fields)
+        {
+            if (field.AskOnContinuation)
+            {
+                field.DefaultValue = null;
+                field.StringValue = string.Empty;
+            }
+            else if (entry.Request.UserFields.TryGetValue(field.Name, out var value))
+                field.StringValue = value;
+
+            FlowBloxComponentHelper.RaisePropertyChanged(field, nameof(FieldElement.StringValue));
+        }
+
+        _options.Clear();
+        foreach (var pair in entry.Request.OptionOverrides)
+            AddOption(pair.Key, pair.Value);
+
+        RefreshDirectories();
+        UpdateExecuteAvailability();
+    }
+
+    private void ContinueSession_Click(object sender, RoutedEventArgs e)
+    {
+        Continuation = _entry;
+        Close();
+    }
+
+    private void NewSession_Click(object sender, RoutedEventArgs e)
+    {
+        StartNewSession = true;
+        Close();
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

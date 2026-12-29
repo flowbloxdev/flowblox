@@ -65,6 +65,13 @@ namespace FlowBlox.Core.Models.FlowBlocks
         [FlowBloxUIFileSelection("FlowBlox project (*.fbprj)|*.fbprj|All files (*.*)|*.*")]
         public string ProjectFile { get; set; }
 
+        [Display(
+            Name = "ExecuteProjectFlowBlock_UseParentProjectDirectories",
+            Description = "ExecuteProjectFlowBlock_UseParentProjectDirectories_Tooltip",
+            ResourceType = typeof(FlowBloxTexts),
+            GroupName = "ExecuteProjectFlowBlock_Groups_Project")]
+        public bool UseParentProjectDirectories { get; set; } = true;
+
         private bool IsProjectFileVisible() => string.IsNullOrWhiteSpace(ProjectSpaceGuid);
 
         [ConditionallyRequired]
@@ -333,7 +340,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
 
                 var onnxMaster = FlowBlox.Core.Util.LocalAI.Master.OnnxInferenceClient.GetConnection(runtime);
                 request.OnnxMasterEndpoint = onnxMaster.Endpoint;
-                WriteJson(requestFile, request);
+                FlowBlox.Core.Runner.Serialization.RunnerJson.WriteProtectedRequestFile(requestFile, request);
                 _ = StartRunnerHost(cmd, requestFile, responseFile, runtime, onnxMaster.AccessToken);
 
                 if (!File.Exists(responseFile))
@@ -447,8 +454,12 @@ namespace FlowBlox.Core.Models.FlowBlocks
             var child = GetReferencedProject(runtime.Project)
                 ?? throw new InvalidOperationException("The child project could not be loaded.");
             
+            var shareDirectories = this.Resolve(x => x.UseParentProjectDirectories);
             return new RunnerRequest
             {
+                ParentInputDirectory = shareDirectories ? runtime.Project.ProjectInputDirectory : null,
+                ParentOutputDirectory = shareDirectories ? runtime.Project.ProjectOutputDirectory : null,
+                SessionGuid = runtime.Project.SessionGuid,
                 ProjectFile = child.ProjectFilePath,
                 ProjectSpaceGuid = string.IsNullOrWhiteSpace(child.ProjectFilePath) ? child.ProjectSpaceGuid : null,
                 ProjectSpaceVersion = child.ProjectSpaceVersion,
@@ -460,6 +471,10 @@ namespace FlowBlox.Core.Models.FlowBlocks
                 AbortOnWarning = AbortOnWarning,
                 EnableAppNotifications = runtime.EnableAppNotifications && EnableAppNotifications,
                 UserFields = userFields,
+                PasswordFieldNames = child.UserFields?
+                    .Where(field => field.IsPassword)
+                    .Select(field => field.Name)
+                    .ToList(),
                 OptionOverrides = optionOverrides
             };
         }
@@ -500,11 +515,6 @@ namespace FlowBlox.Core.Models.FlowBlocks
             }
         }
 
-        private static void WriteJson(string path, object obj)
-        {
-            var json = JsonSerializer.Serialize(obj, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(path, json);
-        }
 
         private IReadOnlyList<ProjectFieldMetadata> GetInputFieldMetadata()
         {

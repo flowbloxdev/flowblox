@@ -12,6 +12,15 @@ request still sends its complete required context; FlowBlox does not reuse an ea
 model answer or omit context merely because it was sent before. Cache hits depend on
 the provider, model, minimum prefix length, and cache lifetime.
 
+## JSON messages in prompt fields
+
+The standard prompt and system instruction fields each accept a JSON object with a nonempty
+`messages` array. Use string fields `role` and `content` on every entry. The prompt accepts
+`user` and `assistant` roles, and the system instruction accepts only `system`. The provider
+sends the ordered messages in a single request. Put all required content inside the array.
+Sibling properties and per-message cache flags are ignored. Invalid arrays and ordinary text
+remain a single message in the original field's role.
+
 ## Current provider behavior
 
 - OpenAI and DeepSeek handle prefix caching automatically. Their implementations use

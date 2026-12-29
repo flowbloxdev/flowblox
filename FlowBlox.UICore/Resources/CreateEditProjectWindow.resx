@@ -75,4 +75,5 @@
   <data name="AssistantMetadataHeader" xml:space="preserve">
     <value>AI Assistant</value>
   </data>
+  <data name="EnableSessions" xml:space="preserve"><value>Allow follow-up runs in the same session</value></data>
 </root>

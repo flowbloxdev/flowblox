@@ -12,6 +12,7 @@ using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.DeepCopier;
 using FlowBlox.Core.Util.Fields;
+using FlowBlox.Core.Util.DistributedData;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.Core.Provider.Toolbox;
 using Microsoft.ML.OnnxRuntimeGenAI;
@@ -36,7 +37,26 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         #region Tab: Default
 
-        [Required]
+        [Display(Name = "OnnxRuntimeGenAIFlowBlock_ModelScript", Description = "OnnxRuntimeGenAIFlowBlock_ModelScript_Tooltip",
+            ResourceType = typeof(FlowBloxTexts), Order = 0)]
+        [FlowBloxComboBox]
+        [FlowBloxItemsSource(Method = nameof(GetModelScripts))]
+        [FlowBloxUI(UISelectionButtons.FLD)]
+        [FlowBloxFieldSelection(AllowedFieldSelectionModes = FieldSelectionModes.Fields)]
+        public string ModelScript { get; set; }
+
+        public IEnumerable<string> GetModelScripts() => DistributedDataCatalog.GetPythonScriptNames();
+
+        private bool UseManualSettings() => string.IsNullOrWhiteSpace(ModelScript);
+        private bool UseManualTemplate() => UseManualSettings() && UseChatTemplate;
+
+        public bool ShouldSerializeModelScript() => !UseManualSettings();
+        public bool ShouldSerializeModelFolder() => UseManualSettings();
+        public bool ShouldSerializeChatTemplate() => UseManualSettings();
+        public bool ShouldSerializeUseChatTemplate() => UseManualSettings();
+
+        [ActivationCondition(MemberName = nameof(ModelScript), ActivationMethod = nameof(UseManualSettings))]
+        [ConditionallyRequired]
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_ModelFolder", Description = "OnnxRuntimeGenAIFlowBlock_ModelFolder_Tooltip", ResourceType = typeof(FlowBloxTexts), Order = 1)]
         [FlowBloxUI(UISelectionButtons.FLD | UISelectionButtons.DI)]
         [FlowBloxFieldSelection(AllowedFieldSelectionModes = FieldSelectionModes.ProjectProperties)]
@@ -92,6 +112,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 5)]
         public int TopK { get; set; }
 
+        [ActivationCondition(MemberName = nameof(ModelScript), ActivationMethod = nameof(UseManualSettings))]
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_UseChatTemplate", Description = "OnnxRuntimeGenAIFlowBlock_UseChatTemplate_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 6)]
         public bool UseChatTemplate { get; set; }
@@ -102,7 +123,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         [FlowBloxUI(ToolboxCategory = nameof(FlowBloxToolboxCategory.AIPromptTemplates))]
         public string SystemPrompt { get; set; }
 
-        [ActivationCondition(MemberName = nameof(UseChatTemplate), Value = true)]
+        [ActivationCondition(MemberName = nameof(UseChatTemplate), ActivationMethod = nameof(UseManualTemplate))]
+        [DependsOnProperty(MemberName = nameof(ModelScript))]
         [ConditionallyRequired]
         [Display(Name = "OnnxRuntimeGenAIFlowBlock_ChatTemplate", Description = "OnnxRuntimeGenAIFlowBlock_ChatTemplate_Tooltip",
             GroupName = "OnnxRuntimeGenAIFlowBlock_Groups_ExtendedSettings", ResourceType = typeof(FlowBloxTexts), Order = 8)]
@@ -150,7 +172,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             return Invoke(runtime, data, () =>
             {
 
-                var modelFolder = GetResolvedModelFolder();
+                var settings = ResolveModelSettings();
+                var modelFolder = settings.ModelFolder;
 
                 if (string.IsNullOrWhiteSpace(modelFolder) || !Directory.Exists(modelFolder))
                 {
@@ -172,15 +195,15 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 string userPrompt = this.Resolve(owner => owner.Prompt);
                 string systemPrompt = this.Resolve(owner => owner.SystemPrompt);
 
-                string finalPrompt = this.Resolve(x => x.UseChatTemplate)
-                    ? ApplyChatTemplate(systemPrompt, userPrompt)
-                    : userPrompt;
+                string finalPrompt = settings.ChatTemplate == null
+                    ? userPrompt
+                    : ApplyChatTemplate(settings.ChatTemplate, systemPrompt, userPrompt);
 
                 string result = null;
                 var failed = false;
                 try
                 {
-                    result = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Generate, finalPrompt)).Text;
+                    result = OnnxInferenceClient.Invoke(runtime, CreateRequest(OnnxOperation.Generate, modelFolder, finalPrompt)).Text;
                 }
                 catch (Exception ex) when (OnnxInferenceClient.ShouldHandleOperationFailure(ex))
                 {
@@ -224,11 +247,8 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 : OnnxRuntimeGenAiNotifications.ExecutionFailed;
         }
 
-        private string ApplyChatTemplate(string systemPrompt, string userPrompt)
+        private static string ApplyChatTemplate(string chatTemplate, string systemPrompt, string userPrompt)
         {
-            var chatTemplate = this.Resolve(owner => owner.ChatTemplate);
-            if (string.IsNullOrEmpty(chatTemplate))
-                throw new ArgumentNullException(nameof(this.ChatTemplate));
 
             return chatTemplate
                 .Replace("{SystemPrompt}", systemPrompt ?? string.Empty)
@@ -242,7 +262,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 EnsureModelInitialized(runtime);
         }
 
-        private OnnxInferenceRequest CreateRequest(OnnxOperation operation, string prompt = "")
+        private OnnxInferenceRequest CreateRequest(OnnxOperation operation, string modelFolder, string prompt = "")
         {
             return new OnnxInferenceRequest
             {
@@ -250,7 +270,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 Operation = operation,
                 Source = Name,
                 Provider = AiExecutionProvider,
-                ModelFolder = ResolveModelFolder(),
+                ModelFolder = modelFolder,
                 Prompt = prompt,
                 Generation = operation == OnnxOperation.Load ? new OnnxGenerationOptions() : new OnnxGenerationOptions
                 {
@@ -266,11 +286,33 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         private void EnsureModelInitialized(BaseRuntime runtime)
         {
             OnnxAvailability.EnsureAvailable(this, runtime, OnnxRuntimeGenAiNotifications.PortableUnavailable);
-            OnnxInferenceClient.Preload(runtime, this, CreateRequest(OnnxOperation.Load), OnnxRuntimeGenAiNotifications.SetupRequired);
+            OnnxInferenceClient.Preload(runtime, this, CreateRequest(OnnxOperation.Load, ResolveModelSettings().ModelFolder), OnnxRuntimeGenAiNotifications.SetupRequired);
         }
 
-        private string ResolveModelFolder() =>
-            this.Resolve(owner => owner.ModelFolder);
+        internal sealed class ModelSettings(string modelFolder, string chatTemplate)
+        {
+            public string ModelFolder { get; } = modelFolder;
+            public string ChatTemplate { get; } = chatTemplate;
+        }
+
+        internal ModelSettings ResolveModelSettings()
+        {
+            if (!UseManualSettings())
+            {
+                var model = LocalAIScriptCatalog.RequireGenAI(this.Resolve(x => x.ModelScript));
+                return new ModelSettings(FlowBloxFieldHelper.ReplaceFieldsInString(model.ModelFolder), model.ChatTemplate);
+            }
+
+            var folder = this.Resolve(x => x.ModelFolder);
+            if (!this.Resolve(x => x.UseChatTemplate))
+                return new ModelSettings(folder, null);
+
+            var template = this.Resolve(x => x.ChatTemplate);
+            if (string.IsNullOrEmpty(template))
+                throw new ArgumentNullException(nameof(ChatTemplate));
+
+            return new ModelSettings(folder, template);
+        }
 
         private string GetInitialModelDirectory()
         {
@@ -281,11 +323,10 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
                 : string.Empty;
         }
 
-        private string GetResolvedModelFolder() => ResolveModelFolder();
         public override List<string> GetDisplayableProperties()
         {
             var props = base.GetDisplayableProperties();
-            props.Add(nameof(ModelFolder));
+            props.Add(UseManualSettings() ? nameof(ModelFolder) : nameof(ModelScript));
             return props;
         }
 

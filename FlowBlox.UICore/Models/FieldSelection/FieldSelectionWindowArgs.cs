@@ -13,6 +13,8 @@ namespace FlowBlox.UICore.Models.FieldSelection
 
         public FieldSelectionMode[] AllowedFieldSelectionModes { get; set; } = [FieldSelectionMode.Fields, FieldSelectionMode.ProjectProperties, FieldSelectionMode.Options];
 
+        public bool InputParametersOnly { get; set; }
+
         public bool MultiSelect { get; set; } = true;
 
         public bool IsRequired { get; set; } = true;

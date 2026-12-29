@@ -18,6 +18,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AIRemote
 {
     [FlowBloxUIGroup("AIPromptFlowBlock_Groups_Request", 0)]
     [FlowBloxSpecialExplanation("AIPromptFlowBlock_SpecialExplanation_OutputFormat", Icon = SpecialExplanationIcon.Information)]
+    [FlowBloxSpecialExplanation("AIPromptFlowBlock_SpecialExplanation_Messages", Icon = SpecialExplanationIcon.Information)]
     [Display(Name = "AIPromptFlowBlock_DisplayName", Description = "AIPromptFlowBlock_Description", ResourceType = typeof(FlowBloxTexts))]
     public class AIPromptFlowBlock : BaseSingleResultFlowBlock
     {

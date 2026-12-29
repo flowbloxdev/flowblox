@@ -20,6 +20,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
+using FlowBlox.Core.Provider.Project;
 
 namespace FlowBlox.Core.Models.Components
 {
@@ -379,6 +380,22 @@ namespace FlowBlox.Core.Models.Components
         [FlowBloxUI(UISelectionButtons.None, ReadOnlyMethod = nameof(IsClearOnRuntimeStartReadOnly))]
         [DependsOnProperty(MemberName = nameof(IsRequiredAtRuntimeStartup))]
         public bool ClearOnRuntimeStart { get; set; }
+
+        [ActivationCondition(ActivationMethod = nameof(CanAskOnContinuation))]
+        [Display(Name = "FieldElement_AskOnContinuation", ResourceType = typeof(FlowBloxTexts), GroupName = "FieldElement_Groups_Behavior")]
+        [FlowBloxUI(UISelectionButtons.None)]
+        public bool AskOnContinuation { get; set; }
+
+        public bool CanAskOnContinuation()
+        {
+            return IsUserInputField() && 
+                   FlowBloxProjectManager.Instance.ActiveProject?.EnableSessions == true;
+        }
+
+        public bool ShouldSerializeAskOnContinuation()
+        {
+            return IsUserInputField() && AskOnContinuation;
+        }
 
         private bool _isRequiredAtRuntimeStartup;
 

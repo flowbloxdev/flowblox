@@ -1339,6 +1339,7 @@
 	</data>
 
 	<data name="FloxBloxCategory_LocalAI" xml:space="preserve"><value>Lokale KI</value></data>
+	<data name="FloxBloxCategory_Agents" xml:space="preserve"><value>Agenten</value></data>
 	<data name="FloxBloxCategory_CloudAI" xml:space="preserve"><value>Cloud-KI</value></data>
 
 	<data name="FloxBloxCategory_ControlFlow" xml:space="preserve">
@@ -4015,6 +4016,11 @@
 
 	</data>
 
+	<data name="AIPromptFlowBlock_SpecialExplanation_Messages" xml:space="preserve">
+		<value>Mit einem „messages“-Array senden Sie einen Chatverlauf in einer Anfrage. Im Prompt sind „user“ und „assistant“ erlaubt, in der Systemanweisung nur „system“. Bei einem leeren oder ungültigen Array wird der gesamte Feldinhalt als Text gesendet.
+{"messages":[{"role":"user","content":"Hallo"}]}</value>
+	</data>
+
 	<data name="TypeNames_AIProvider" xml:space="preserve">
 
 			<value>KI-Provider</value>
@@ -4601,6 +4607,14 @@
 
 		<value>Führt Textgenerierung mit ONNX Runtime GenAI aus und verwaltet interne Modell- und Tokenizer-Instanzen für die konfigurierte Laufzeit.</value>
 
+	</data>
+
+	<data name="OnnxRuntimeGenAIFlowBlock_ModelScript" xml:space="preserve">
+		<value>Modellskript (optional)</value>
+	</data>
+
+	<data name="OnnxRuntimeGenAIFlowBlock_ModelScript_Tooltip" xml:space="preserve">
+		<value>Wählen Sie ein mitgeliefertes GenAI-Skript oder ein Feld mit dem Dateinamen. Das Skript bestimmt Modellordner und Chat-Template. Lassen Sie die Auswahl leer, um beides selbst festzulegen.</value>
 	</data>
 
 	<data name="OnnxRuntimeGenAIFlowBlock_ModelFolder" xml:space="preserve">
@@ -10255,6 +10269,10 @@ Setzen Sie AssociatedContextualObject des Index-Flow-Blocks auf den Flow-Block u
 
   <data name="SQL_EnableFullTextSearch_Tooltip" xml:space="preserve"><value>Verwendet automatisch den nativen Volltextindex und die Relevanzbewertung der Datenbank. In einer SELECT-Abfrage auf eine einzelne Tabelle FULLTEXT_MATCH($Field::Keywords) und optional FULLTEXT_RANK() verwenden. Textspalten werden aus der physischen Tabelle ermittelt. Benötigt Rechte zur Indexerstellung und die Volltextfunktion der Datenbank.</value></data>
 
+  <data name="ComparisonOperator_FileWithinDirectory" xml:space="preserve"><value>Datei innerhalb des Verzeichnisses</value></data>
+
+  <data name="ComparisonOperator_FileWithinDirectory_Tooltip" xml:space="preserve"><value>Prüft, ob der relative Pfad auf eine vorhandene Datei im angegebenen Verzeichnis verweist. Übergeordnete Verzeichnisse und symbolische Links sind ausgeschlossen.</value></data>
+
   <data name="ComparisonOperator_FileExists" xml:space="preserve"><value>Datei vorhanden</value></data>
 
   <data name="ComparisonOperator_FileExists_Tooltip" xml:space="preserve"><value>Prüft, ob das Feld den Pfad einer vorhandenen Datei enthält. Ein Vergleichswert ist nicht erforderlich.</value></data>
@@ -11056,6 +11074,49 @@ Lokales Working - Project Space: {1}
   <data name="ContextContributionPassageReducer_DisplayName_Plural" xml:space="preserve"><value>Passagenreduzierer nach Kontextbeitrag</value></data>
   <data name="ContextContributionPassageReducer_Description" xml:space="preserve"><value>Vergleicht denselben Quellausschnitt mit und ohne eine wiederholte Passage. Entfernt die Passage nur, wenn sie den Relevanzscore bei keinem Vorkommen erhöht.</value></data>
   <data name="ContextContributionPassageReducer_SpecialExplanation" xml:space="preserve"><value>Legen Sie am Selektor einen Quellentrenner fest. Längere Ausschnitte nutzen die im Modell angegebene Grenze. Passt eine Seite des Vergleichs nicht vollständig in ein Fenster, bleibt die Passage in allen Quellen erhalten.</value></data>
+  <data name="ExecuteProjectFlowBlock_UseParentProjectDirectories" xml:space="preserve"><value>Ein- und Ausgabeverzeichnis des übergeordneten Projekts verwenden</value></data>
+  <data name="ExecuteProjectFlowBlock_UseParentProjectDirectories_Tooltip" xml:space="preserve"><value>Das Unterprojekt verwendet die aktuellen Verzeichnisse des aufrufenden Projekts. Auch Eingabedateien werden dort synchronisiert.</value></data>
+  <data name="ToolApiDescriptionFlowBlock_DisplayName" xml:space="preserve"><value>Tool-API-Beschreibung</value></data>
+  <data name="ToolApiCallFlowBlock_DisplayName" xml:space="preserve"><value>Tool-API-Aufruf</value></data>
+  <data name="ToolApiCallFlowBlock_AssociatedDescription" xml:space="preserve"><value>Werkzeugkatalog</value></data>
+  <data name="ToolApiCallFlowBlock_ToolName" xml:space="preserve"><value>Werkzeugname</value></data>
+  <data name="ToolApiCallFlowBlock_ToolDescription" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="ToolApiParameter_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="ToolApiParameter_Type" xml:space="preserve"><value>Typ</value></data>
+  <data name="ToolApiParameter_IsArray" xml:space="preserve"><value>Array</value></data>
+  <data name="ToolApiParameter_IsArray_Tooltip" xml:space="preserve"><value>Akzeptiert ein JSON-Array. Verwenden Sie ein Textfeld für die Ausgabe des vollständigen Arrays.</value></data>
+  <data name="ToolApiParameter_IsRequired" xml:space="preserve"><value>Pflichtfeld</value></data>
+  <data name="ToolApiParameter_Description" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="ToolApiParameter_InvalidName" xml:space="preserve"><value>Werkzeugparameter benötigen eindeutige Namen. Der Name darf nicht leer sein.</value></data>
+  <data name="ToolApiCallFlowBlock_Parameters" xml:space="preserve"><value>Parameter</value></data>
+  <data name="ToolApiCallFlowBlock_Example" xml:space="preserve"><value>Beispiel (JSON)</value></data>
+  <data name="ToolApiCallFlowBlock_Instruction" xml:space="preserve"><value>Agentenantwort</value></data>
+  <data name="FieldElement_AskOnContinuation" xml:space="preserve"><value>Bei Sitzungsfortsetzung erneut abfragen</value></data>
+  <data name="FlowBloxInputFile_GenAIModelFolder" xml:space="preserve"><value>GenAI-Modellordner</value></data>
+  <data name="FlowBloxInputFile_GenAIModelFolder_Tooltip" xml:space="preserve"><value>Verzeichnislink, den das ausgewählte GenAI-Skript für das Modell anlegt.</value></data>
+  <data name="FlowBloxInputFile_InvalidScriptField" xml:space="preserve"><value>Wählen Sie für das Eingabefeld {0} ein mitgeliefertes Python-Skript aus.</value></data>
+  <data name="FlowBloxInputFile_InvalidGenAIScript" xml:space="preserve"><value>Das ausgewählte Skript stellt kein GenAI-Modell bereit.</value></data>
+  <data name="ConversationFile_DisplayName" xml:space="preserve"><value>Gesprächsverlauf</value></data>
+  <data name="ConversationFile_Plural" xml:space="preserve"><value>Gesprächsverläufe</value></data>
+  <data name="DsmlToJsonModifier_DisplayName" xml:space="preserve"><value>DSML in JSON umwandeln</value></data>
+  <data name="DsmlToJsonModifier_ValidateAgentResponse" xml:space="preserve"><value>Agentenantwort prüfen</value></data>
+  <data name="ConversationFile_Question" xml:space="preserve"><value>Frage</value></data>
+  <data name="ConversationFile_ToolResult" xml:space="preserve"><value>Werkzeugergebnis</value></data>
+  <data name="ConversationFile_ContinueChat" xml:space="preserve"><value>Gespräch fortsetzen</value></data>
+  <data name="ConversationFile_MaxRounds" xml:space="preserve"><value>Maximale Runden pro Frage</value></data>
+  <data name="ConversationFile_MaxCharacters" xml:space="preserve"><value>Zeichenlimit pro Eingabe (0 für unbegrenzt)</value></data>
+  <data name="ConversationFile_Threshold" xml:space="preserve"><value>Zeichengrenze für Zusammenfassung (0 zum Deaktivieren)</value></data>
+  <data name="ConversationFile_SourceSeparator" xml:space="preserve"><value>Quellentrenner</value></data>
+  <data name="ConversationFile_SourceSeparator_Tooltip" xml:space="preserve"><value>Trennt die Nachrichten im Kontext. Verwenden Sie für die Kontextauswahl denselben Trenner.</value></data>
+  <data name="ConversationFile_Summary" xml:space="preserve"><value>Aktualisierte Zusammenfassung beim Speichern</value></data>
+  <data name="ConversationFile_InvalidLimit" xml:space="preserve"><value>Die Eingabe überschreitet das Zeichenlimit oder das Limit liegt unter 256.</value></data>
+  <data name="ConversationFile_RoundsExceeded" xml:space="preserve"><value>Die maximale Rundenzahl wurde erreicht.</value></data>
+  <data name="ConversationFile_MissingExchange" xml:space="preserve"><value>Lesen Sie vor dem Speichern einer nicht leeren Antwort den Gesprächsverlauf.</value></data>
+  <data name="ConversationFile_Conflict" xml:space="preserve"><value>Der Gesprächsverlauf wurde während der Antwortgenerierung geändert.</value></data>
+  <data name="FileObject_MaxReadBytes" xml:space="preserve"><value>Maximale Lesegröße in Bytes (0 für unbegrenzt)</value></data>
+  <data name="FileObject_ReadLimit" xml:space="preserve"><value>Die Datei überschreitet die eingestellte Lesegrenze.</value></data>
+  <data name="FSDirectoryIterator_SkipLinks" xml:space="preserve"><value>Symbolische Links und Verzeichnisverknüpfungen überspringen</value></data>
+  <data name="ToolApiDescriptionFlowBlock_IncludeTargets" xml:space="preserve"><value>Aktuelle Ziele im Werkzeugbeispiel angeben</value></data>
 </root>
 
 

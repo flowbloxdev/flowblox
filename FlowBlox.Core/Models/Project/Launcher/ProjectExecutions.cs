@@ -80,6 +80,8 @@ public sealed class ProjectExecutions
             request.ProjectFile = shortcut.ProjectFile;
         }
         request.ProjectSpaceGuid = null;
+        if (project.EnableSessions)
+            request.SessionGuid ??= Guid.NewGuid();
         request.PasswordFieldNames = (project.UserFields ?? Enumerable.Empty<FieldElement>())
             .Where(field => field.IsUserInputField() && field.IsPassword)
             .Select(field => field.Name)

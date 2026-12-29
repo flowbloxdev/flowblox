@@ -46,6 +46,7 @@ namespace FlowBlox.Core.Models.Project
         public Guid ProjectGuid { get; set; }
         public string ProjectName { get; set; }
         public string Author { get; set; }
+        public bool EnableSessions { get; set; }
         public string ProjectDescription { get; set; }
         public bool UseProjectDescriptionForProjectSpace { get; set; } = true;
         public AssistantMetadata AssistantMetadata { get; set; } = new();
@@ -62,6 +63,10 @@ namespace FlowBlox.Core.Models.Project
         public List<IManagedObject> ManagedObjects { get; set; }
 
         public List<FieldElement> UserFields { get; set; }
+
+        internal IEnumerable<FieldElement> GetInputFieldsForScripts() =>
+            (_registryInitialized ? FlowBloxRegistry.GetUserFields() : UserFields ?? [])
+                .Where(field => field.IsUserInputField() && !field.IsPassword);
 
         public List<IProjectDependendData> ProjectDependendDataObjects { get; set; }
 
@@ -96,16 +101,25 @@ namespace FlowBlox.Core.Models.Project
         private static readonly ILogger _logger = FlowBloxLogManager.Instance.GetLogger();
 
         /// <summary>
-        /// Gets the input directory derived from options + sanitized project name.
+        /// Uses the caller’s input directory when supplied, otherwise the project’s own directory.
         /// </summary>
         [JsonIgnore]
-        public string ProjectInputDirectory => GetProjectInputDirectory(ProjectName);
+        public string ProjectInputDirectory => ParentInputDirectory ?? GetProjectInputDirectory(ProjectName);
 
         /// <summary>
-        /// Gets the output directory derived from options + sanitized project name.
+        /// Uses the caller’s output directory when supplied, otherwise the project’s own directory.
         /// </summary>
         [JsonIgnore]
-        public string ProjectOutputDirectory => GetProjectOutputDirectory(ProjectName);
+        public string ProjectOutputDirectory => ParentOutputDirectory ?? GetProjectOutputDirectory(ProjectName);
+
+        [JsonIgnore]
+        internal string? ParentInputDirectory { get; set; }
+
+        [JsonIgnore]
+        internal string? ParentOutputDirectory { get; set; }
+
+        [JsonIgnore]
+        public Guid SessionGuid { get; set; } = Guid.NewGuid();
 
         /// <summary>
         /// Gets the absolute path of the local project file.
@@ -181,9 +195,9 @@ namespace FlowBlox.Core.Models.Project
         /// <summary>
         /// Returns a static list of project properties that can be used as placeholders via $Project::{Key}.
         /// </summary>
-        public IReadOnlyList<FlowBloxProjectPropertyElement> GetProjectPropertyElements()
+        public IReadOnlyList<FlowBloxProjectPropertyElement> GetProjectPropertyElements(bool includeStatus = false)
         {
-            return new List<FlowBloxProjectPropertyElement>
+            var elements = new List<FlowBloxProjectPropertyElement>
             {
                 new FlowBloxProjectPropertyElement
                 {
@@ -235,7 +249,38 @@ namespace FlowBlox.Core.Models.Project
                     Value = ProjectDescription ?? string.Empty
                 }
             };
+            if (EnableSessions)
+            {
+                elements.Add(new FlowBloxProjectPropertyElement
+                {
+                    Key = "SessionGuid",
+                    DisplayName = "Session GUID",
+                    Description = "Current execution session, shared with subprojects.",
+                    Value = SessionGuid.ToString("D")
+                });
+            }
+
+            if (includeStatus)
+            {
+                foreach (var block in FlowBloxRegistry.GetFlowBlocks())
+                {
+                    elements.Add(StatusProperty(block.Name, "Success", block.ExecutionSuccess.ToString()));
+                    elements.Add(StatusProperty(block.Name, "Notifications", block.ExecutionNotifications));
+                    elements.Add(StatusProperty(block.Name, "Exceptions", block.ExecutionExceptions));
+                }
+            }
+
+            return elements;
         }
+
+        private static FlowBloxProjectPropertyElement StatusProperty(string name, string key, string value) =>
+            new()
+            {
+                Key = $"Status_{name}_{key}",
+                DisplayName = $"Status - {name} - {key}",
+                Description = $"Latest execution of {name}",
+                Value = value
+            };
 
         /// <summary>
         /// Returns available input file placeholders for command editing.
@@ -485,7 +530,7 @@ namespace FlowBlox.Core.Models.Project
             }
 
             // Materialize managed input files according to their sync modes.
-            FlowBloxInputFileHelper.PrepareInputDirectory(this);
+            FlowBloxInputFileHelper.PrepareInputDirectory(this, deferScriptFields: true);
 
             _registryInitialized = true;
             State.Initialize();

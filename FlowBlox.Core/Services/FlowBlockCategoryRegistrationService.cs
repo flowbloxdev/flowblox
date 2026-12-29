@@ -29,6 +29,7 @@ namespace FlowBlox.Core.Services
                 FlowBlockCategory.AI,
                 FlowBlockCategory.LocalAI,
                 FlowBlockCategory.CloudAI,
+                FlowBlockCategory.Agents,
                 FlowBlockCategory.ShellExecution,
                 FlowBlockCategory.Compression,
                 FlowBlockCategory.Serialization,

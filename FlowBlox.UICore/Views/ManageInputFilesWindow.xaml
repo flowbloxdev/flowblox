@@ -26,6 +26,25 @@
             <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
             <converters:EnumDisplayNameConverter x:Key="EnumDisplayNameConverter"/>
 
+            <Style x:Key="ManageInputFiles.SelectScriptField" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Height" Value="24"/>
+                <Setter Property="Margin" Value="4,0,0,0"/>
+                <Setter Property="ToolTip" Value="{x:Static resources:InsertTextOrFieldWindow.ButtonSelectField}"/>
+                <Setter Property="Visibility" Value="{Binding IsDistributedScript, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsReadOnly, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ManageInputFiles.IconHeader"
+                   TargetType="{x:Type DataGridColumnHeader}"
+                   BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="ToolTip" Value="{Binding Column.Header, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+
             <Style x:Key="ManageInputFiles.Icon.Open"
                    TargetType="{x:Type iconPacks:PackIconMaterial}"
                    BasedOn="{StaticResource FlowBlox.ToolbarIconBase}">
@@ -217,21 +236,30 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTextColumn Header="{x:Static resources:ManageInputFilesWindow.Header_DistributedScript}"
-                                        Binding="{Binding DistributedScriptFileName}" IsReadOnly="True" Width="1.9*">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                                <Setter Property="ToolTip" Value="{Binding DistributedScriptFileName}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsDistributedScript}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.DialogHeader}"/>
-                                        <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Accent}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <DataGridTemplateColumn Header="{x:Static resources:ManageInputFilesWindow.Header_DistributedScript}" Width="1.9*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ManageInputFiles.SelectScriptField}" Click="SelectScriptField_Click">
+                                        <iconPacks:PackIconMaterial Kind="Variable" Width="14" Height="14" Foreground="#2F6DB3"/>
+                                    </Button>
+                                    <TextBlock Text="{Binding DistributedScriptFileName}" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DistributedScriptFileName}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <DockPanel IsEnabled="{Binding IsDistributedScript}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ManageInputFiles.SelectScriptField}" Click="SelectScriptField_Click">
+                                        <iconPacks:PackIconMaterial Kind="Variable" Width="14" Height="14" Foreground="#2F6DB3"/>
+                                    </Button>
+                                    <ComboBox ItemsSource="{Binding AvailableScripts}"
+                                              SelectedItem="{Binding DistributedScriptFileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
 
                     <DataGridCheckBoxColumn x:Name="InheritedColumn" Visibility="Collapsed" Header="{x:Static resources:ManageInputFilesWindow.Header_Inherited}"
                                             Binding="{Binding IsInherited, Mode=OneWay}" IsReadOnly="True" Width="70"/>
@@ -273,25 +301,13 @@
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridCheckBoxColumn Header="{x:Static resources:ManageInputFilesWindow.Header_ExecuteBeforeRuntime}"
-                                            Binding="{Binding ExecuteBeforeRuntime, UpdateSourceTrigger=PropertyChanged}"
-                                            Width="44">
-                        <DataGridCheckBoxColumn.HeaderTemplate>
-                            <DataTemplate>
-                                <iconPacks:PackIconMaterial Kind="TimerPlayOutline"
-                                                            Style="{StaticResource ManageInputFiles.Icon.Create}"
-                                                            ToolTip="{Binding}"/>
-                            </DataTemplate>
-                        </DataGridCheckBoxColumn.HeaderTemplate>
-                    </DataGridCheckBoxColumn>
-
                     <DataGridTemplateColumn Header="{x:Static resources:ManageInputFilesWindow.Header_SyncMode}"
+                                            HeaderStyle="{StaticResource ManageInputFiles.IconHeader}"
                                             Width="184">
                         <DataGridTemplateColumn.HeaderTemplate>
                             <DataTemplate>
                                 <iconPacks:PackIconMaterial Kind="FileSyncOutline"
-                                                            Style="{StaticResource ManageInputFiles.Icon.Open}"
-                                                            ToolTip="{Binding}"/>
+                                                            Style="{StaticResource ManageInputFiles.Icon.Open}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.HeaderTemplate>
                         <DataGridTemplateColumn.CellTemplate>
@@ -313,6 +329,29 @@
                         </DataGridTemplateColumn.CellEditingTemplate>
                     </DataGridTemplateColumn>
 
+                    <DataGridCheckBoxColumn Header="{x:Static resources:ManageInputFilesWindow.Header_ExecuteBeforeRuntime}"
+                                            Binding="{Binding ExecuteBeforeRuntime, UpdateSourceTrigger=PropertyChanged}"
+                                            HeaderStyle="{StaticResource ManageInputFiles.IconHeader}"
+                                            Width="44">
+                        <DataGridCheckBoxColumn.HeaderTemplate>
+                            <DataTemplate>
+                                <iconPacks:PackIconMaterial Kind="TimerPlayOutline"
+                                                            Style="{StaticResource ManageInputFiles.Icon.Create}"/>
+                            </DataTemplate>
+                        </DataGridCheckBoxColumn.HeaderTemplate>
+                    </DataGridCheckBoxColumn>
+
+                    <DataGridCheckBoxColumn Header="{x:Static resources:ManageInputFilesWindow.Header_AllowInheritance}"
+                                            Binding="{Binding AllowInheritance, UpdateSourceTrigger=PropertyChanged}"
+                                            HeaderStyle="{StaticResource ManageInputFiles.IconHeader}"
+                                            Width="44">
+                        <DataGridCheckBoxColumn.HeaderTemplate>
+                            <DataTemplate>
+                                <iconPacks:PackIconMaterial Kind="SourceBranch"
+                                                            Style="{StaticResource ManageInputFiles.Icon.Create}"/>
+                            </DataTemplate>
+                        </DataGridCheckBoxColumn.HeaderTemplate>
+                    </DataGridCheckBoxColumn>
                 </DataGrid.Columns>
             </DataGrid>
 

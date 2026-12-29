@@ -101,6 +101,7 @@ namespace FlowBlox.Core.Models.Components
         public static readonly FlowBlockCategory AI = new(Get("FloxBloxCategory_AI"));
         public static readonly FlowBlockCategory LocalAI = new(Get("FloxBloxCategory_LocalAI"), AI);
         public static readonly FlowBlockCategory CloudAI = new(Get("FloxBloxCategory_CloudAI"), AI);
+        public static readonly FlowBlockCategory Agents = new(Get("FloxBloxCategory_Agents"), AI);
         public static readonly FlowBlockCategory ShellExecution = new(Get("FloxBloxCategory_ShellExecution"));
         public static readonly FlowBlockCategory Extensions = new(Get("FloxBloxCategory_Extensions"));
         public static readonly FlowBlockCategory Compression = new(Get("FloxBloxCategory_Compression"));

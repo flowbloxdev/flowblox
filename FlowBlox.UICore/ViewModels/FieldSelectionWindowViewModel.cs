@@ -216,7 +216,9 @@ namespace FlowBlox.UICore.ViewModels
             var flowBlock = _args.FlowBlock;
 
             // If no field elements were passed, load them from the registry result flow blocks.
-            if (fieldElements == null)
+            if (_args.InputParametersOnly)
+                fieldElements = [];
+            else if (fieldElements == null)
             {
                 IEnumerable<BaseResultFlowBlock> resultElements = _registry.GetResultFlowBlocks();
 
@@ -230,6 +232,9 @@ namespace FlowBlox.UICore.ViewModels
             fieldElements = (fieldElements ?? Enumerable.Empty<FieldElement>())
                 .Concat(_registry.GetUserFields() ?? Enumerable.Empty<FieldElement>())
                 .Distinct();
+
+            if (_args.InputParametersOnly)
+                fieldElements = fieldElements.Where(field => field.IsUserInputField() && !field.IsPassword);
 
             // Determine connection state.
             bool IsConnected(FieldElement fe)
@@ -263,7 +268,7 @@ namespace FlowBlox.UICore.ViewModels
             if (elements == null)
             {
                 var project = FlowBloxProjectManager.Instance.ActiveProject;
-                elements = project?.GetProjectPropertyElements() ?? Enumerable.Empty<FlowBloxProjectPropertyElement>();
+                elements = project?.GetProjectPropertyElements(includeStatus: CanSelectFields && _args.FlowBlock != null) ?? Enumerable.Empty<FlowBloxProjectPropertyElement>();
             }
 
             // Sorting: alphabetical by display name (fallback to key).

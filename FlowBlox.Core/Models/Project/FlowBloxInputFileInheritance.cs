@@ -15,7 +15,7 @@ public static class FlowBloxInputFileInheritance
     {
         foreach (var inputFile in project.InputFiles ?? [])
         {
-            if (inputFile?.IsInherited == true)
+            if (inputFile != null)
                 inputFile.OwnerProject = project;
         }
     }
@@ -31,6 +31,7 @@ public static class FlowBloxInputFileInheritance
     {
         return GetExecuteProjects(project)
             .SelectMany(block => (block.GetReferencedProject(project)?.InputFiles ?? [])
+                .Where(file => file.AllowInheritance)
                 .Select(file => new FlowBloxInputFileSource
                 {
                     ExecuteProject = block,
@@ -94,7 +95,7 @@ public static class FlowBloxInputFileInheritance
         var project = block.GetReferencedProject(owner)
             ?? throw new InvalidOperationException($"Cannot load input file source project '{block.Name}'.");
         var normalized = FlowBloxInputFileHelper.NormalizeRelativePath(relativePath);
-        return (project.InputFiles ?? []).SingleOrDefault(file => string.Equals(
+        return (project.InputFiles ?? []).SingleOrDefault(file => file.AllowInheritance && string.Equals(
             FlowBloxInputFileHelper.NormalizeRelativePath(file.RelativePath), normalized, StringComparison.OrdinalIgnoreCase))
             ?? throw new FileNotFoundException($"Input file '{normalized}' was not found in '{block.Name}'.", normalized);
     }

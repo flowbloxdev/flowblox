@@ -229,4 +229,5 @@
   <data name="Header_DistributedScript" xml:space="preserve"><value>Mitgeliefertes Skript</value></data>
   <data name="Message_NoDistributedScripts" xml:space="preserve"><value>Es sind keine mitgelieferten Python-Skripte verfügbar.</value></data>
   <data name="Message_DistributedScriptPathInUse" xml:space="preserve"><value>Eine Eingabedatei verwendet diesen Pfad bereits. Benennen Sie den vorhandenen Eintrag um oder entfernen Sie ihn, bevor Sie das Skript hinzufügen.</value></data>
+  <data name="Header_AllowInheritance" xml:space="preserve"><value>Vererbung an aufrufende Projekte zulassen</value></data>
 </root>

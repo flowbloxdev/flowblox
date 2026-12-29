@@ -23,7 +23,7 @@ namespace FlowBlox.Core.Provider.Placeholders.InputFile
                 }
             }
 
-            return new List<FlowBloxInputFilePlaceholderElement>
+            var elements = new List<FlowBloxInputFilePlaceholderElement>
             {
                 new FlowBloxInputFilePlaceholderElement
                 {
@@ -40,6 +40,15 @@ namespace FlowBlox.Core.Provider.Placeholders.InputFile
                     Value = relativePath
                 }
             };
+            if (inputFile?.IsDistributedScript == true)
+                elements.Add(new FlowBloxInputFilePlaceholderElement
+                {
+                    Key = "GenAIModelFolder",
+                    DisplayName = FlowBloxTexts.FlowBloxInputFile_GenAIModelFolder,
+                    Description = FlowBloxTexts.FlowBloxInputFile_GenAIModelFolder_Tooltip,
+                    Value = string.Empty
+                });
+            return elements;
         }
     }
 }

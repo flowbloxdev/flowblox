@@ -179,4 +179,7 @@ GUID: {1}</value></data>
   <data name="LocalVersionAvailable_Message" xml:space="preserve"><value>Für {0}, Version {2}, liegt eine lokale Kopie vor. Wählen Sie aus, welche Kopie geöffnet werden soll.</value></data>
   <data name="LocalVersionAvailable_OpenLocal" xml:space="preserve"><value>Lokale Kopie öffnen</value></data>
   <data name="LocalVersionAvailable_Download" xml:space="preserve"><value>Aus Project Space öffnen</value></data>
+  <data name="ContinueSession" xml:space="preserve"><value>Sitzung fortsetzen</value></data>
+  <data name="NewSession" xml:space="preserve"><value>Neue Sitzung</value></data>
+  <data name="SessionHint" xml:space="preserve"><value>Dieses Projekt unterstützt Sitzungen. Nach der Ausführung können Sie die Sitzung fortsetzen.</value></data>
 </root>

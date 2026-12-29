@@ -149,6 +149,8 @@ public sealed class LocalAISetup
             ((OnnxModelFlowBlock)_block).ModelFolder = ModelFolder;
         if (_block is OnnxGenAIFlowBlock genAI)
         {
+            if (!string.IsNullOrWhiteSpace(genAI.ModelScript))
+                genAI.ModelScript = ScriptName;
             genAI.UseChatTemplate = true;
             genAI.ChatTemplate = _metadata.ChatTemplate;
         }

@@ -139,6 +139,9 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
             var fields = project.FlowBloxRegistry.GetUserFields(UserFieldTypes.Input);
             return new ProjectForm
             {
+                SessionGuid = project.EnableSessions 
+                    ? Guid.NewGuid() 
+                    : null,
                 ProjectGuid = project.ProjectGuid,
                 Description = project.ProjectDescription ?? string.Empty,
                 Notice = project.Notice ?? string.Empty,
@@ -155,6 +158,36 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
             };
         }
         finally { FlowBloxProjectManager.Instance.CloseScopedProject(project); }
+    }
+
+    public async Task<ProjectForm> ContinueSessionAsync(string id, Guid executionId)
+    {
+        var entry = GetExecution(executionId);
+        if (!ProjectShortcutIdentity.Matches(entry.Project, GetProject(id).Shortcut) || entry.IsRunning ||
+            entry.Request.SessionGuid == null)
+            throw new InvalidOperationException("The selected execution cannot be continued.");
+
+        var form = await LoadFormAsync(id);
+        if (form.SessionGuid == null)
+            throw new InvalidOperationException("Sessions are disabled for this project.");
+
+        form.SessionGuid = entry.Request.SessionGuid;
+        form.SessionStartedUtc = Executions.GetAll()
+            .Where(item => item.Request.SessionGuid == form.SessionGuid)
+            .Select(item => item.StartedUtc)
+            .DefaultIfEmpty(entry.StartedUtc)
+            .Min();
+
+        foreach (var field in form.Fields)
+        {
+            if (field.AskOnContinuation)
+                form.Values[field.Name] = string.Empty;
+            else if (entry.Request.UserFields.TryGetValue(field.Name, out var value))
+                form.Values[field.Name] = value;
+        }
+
+        form.Overrides = new(entry.Request.OptionOverrides, StringComparer.OrdinalIgnoreCase);
+        return form;
     }
 
     public IReadOnlyList<OptionElement> AvailableOptions => FlowBloxOptions.GetOptionInstance().OptionCollection.Values
@@ -187,6 +220,7 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
                     throw new InvalidOperationException("Option override is not available to the web dashboard.");
                 var request = new RunnerRequest
                 {
+                    SessionGuid = project.EnableSessions ? form.SessionGuid : null,
                     UserFields = fields.ToDictionary(field => field.Name, field => form.Values.GetValueOrDefault(field.Name) ?? string.Empty, StringComparer.OrdinalIgnoreCase),
                     OptionOverrides = new(form.Overrides, StringComparer.OrdinalIgnoreCase)
                 };

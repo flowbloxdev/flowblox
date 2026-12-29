@@ -963,5 +963,38 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("LocalVersionAvailable_Download", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die This project supports sessions. You can continue the session after the run. ähnelt.
+        /// </summary>
+        public static string SessionHint
+        {
+            get
+            {
+                return ResourceManager.GetString("SessionHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Continue session ähnelt.
+        /// </summary>
+        public static string ContinueSession
+        {
+            get
+            {
+                return ResourceManager.GetString("ContinueSession", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die New session ähnelt.
+        /// </summary>
+        public static string NewSession
+        {
+            get
+            {
+                return ResourceManager.GetString("NewSession", resourceCulture);
+            }
+        }
     }
 }

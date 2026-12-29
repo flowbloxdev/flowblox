@@ -4,9 +4,20 @@ Use these guidelines when a developer asks for a new flow or changes to an exist
 Read [AGENT_CONVENTIONS.md](../AGENT_CONVENTIONS.md) and follow the developer's current scope,
 layout, verification and publication instructions.
 
+## Solve the task in the flow first
+
+Before changing application code, inspect relevant `.fbprj` examples in `FlowBlox.Build/data/example_project`,
+existing local projects and the corresponding tests in `FlowBloxTest/FlowBlocks`. Check how they combine
+blocks, field conditions, modifiers, managed objects and subflows. Reuse those patterns and verify the
+result in the project. For example, assemble structured prompts with the JSON object, writer and output
+blocks and pass the results to the existing prompt and system instruction fields.
+
+Only add code for a concrete capability missing from the available components. Explain the gap and
+keep the implementation reusable across projects. Keep business rules and example data in the flow.
+
 ## Make the graph explain the workflow
 
-Prefer existing FlowBlocks and managed objects. Give blocks names that describe their purpose.
+Give blocks names that describe their purpose.
 Use branches for alternative processing paths and a common continuation for shared work.
 Introduce modes only when they represent necessary behavior; remove obsolete planning and routing steps.
 

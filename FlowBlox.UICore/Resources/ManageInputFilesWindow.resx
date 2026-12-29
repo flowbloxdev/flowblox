@@ -209,4 +209,5 @@
   <data name="Header_DistributedScript" xml:space="preserve"><value>Distributed script</value></data>
   <data name="Message_NoDistributedScripts" xml:space="preserve"><value>No bundled Python scripts are available.</value></data>
   <data name="Message_DistributedScriptPathInUse" xml:space="preserve"><value>An input file already uses this path. Rename or remove that entry before adding the script.</value></data>
+  <data name="Header_AllowInheritance" xml:space="preserve"><value>Allow calling projects to inherit this file</value></data>
 </root>

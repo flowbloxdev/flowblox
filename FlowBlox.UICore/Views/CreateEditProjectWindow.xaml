@@ -92,6 +92,8 @@
                 <StackPanel DockPanel.Dock="Top">
                     <Label Content="{x:Static texts:CreateEditProjectWindow.ProjectName}" Target="{Binding ElementName=ProjectNameInput}" />
                     <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}" />
+                    <CheckBox Content="{x:Static texts:CreateEditProjectWindow.EnableSessions}"
+                              IsChecked="{Binding EnableSessions}" Margin="0,8,0,0" />
                     <Label Content="{x:Static texts:CreateEditProjectWindow.InputDirectory}" Target="{Binding ElementName=InputPath}"
                            ToolTip="{x:Static texts:CreateEditProjectWindow.InputDirectoryTooltip}" />
                     <DockPanel>

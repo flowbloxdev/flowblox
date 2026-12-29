@@ -6,6 +6,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using FlowBlox.Core.Attributes;
+using FlowBlox.Core.Models.FlowBlocks.AI;
+using FlowBlox.Core.Util.DistributedData;
+using FlowBlox.UICore.Utilities;
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.FlowBlocks;
 using FlowBlox.UICore.Factory.Adapter;
@@ -15,8 +18,44 @@ namespace FlowBlox.Avalonia.IntegrationTests;
 
 internal sealed partial class WorkspaceIntegrationChecks
 {
+    private static async Task CheckModelScriptEditorAsync(Action<bool, string> check)
+    {
+        var block = new OnnxGenAIFlowBlock();
+        var window = new Window { Width = 700, Height = 300, ShowInTaskbar = false };
+        var resolver = new PropertyControlResolver(window);
+        var context = new PropertyControlBindingContext(block);
+        var script = resolver.Resolve(typeof(OnnxGenAIFlowBlock).GetProperty(nameof(block.ModelScript)), block, false, null, context);
+        var folder = resolver.Resolve(typeof(OnnxGenAIFlowBlock).GetProperty(nameof(block.ModelFolder)), block, false, null, context);
+        var template = resolver.Resolve(typeof(OnnxGenAIFlowBlock).GetProperty(nameof(block.ChatTemplate)), block, false, null, context);
+        window.Content = script.Control;
+        try
+        {
+            window.Show();
+            await Task.Delay(100);
+            window.UpdateLayout();
+            var selector = FindFieldSelectionVisual<SelectionDropDownControl>(script.Control);
+            check(selector != null && !selector.IsSuggestion && selector.SelectedValue == null
+                && selector.ItemsSource.Any(item => item.Value == null)
+                && selector.ItemsSource.Select(item => item.Value).OfType<string>()
+                    .SequenceEqual(DistributedDataCatalog.GetPythonScriptNames()),
+                "Model script offers the bundled filenames and defaults to an empty choice");
+            var name = DistributedDataCatalog.GetPythonScriptNames().First();
+            selector.SetCurrentValue(SelectionDropDownControl.SelectedValueProperty, name);
+            check(block.ModelScript == name && !folder.IsActive && !template.IsActive,
+                "Selecting a script hides the manual model folder and chat template");
+            selector.SetCurrentValue(SelectionDropDownControl.SelectedValueProperty, null);
+            check(string.IsNullOrEmpty(block.ModelScript) && folder.IsActive && template.IsActive,
+                "Clearing the script restores the manual settings");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private async Task CheckEnabledFieldSelectionEditorsAsync(Action<bool, string> check)
     {
+        await CheckModelScriptEditorAsync(check);
         var settings = new SimplePropertyFieldSelectionSettings();
         var resolver = new PropertyControlResolver(null);
         var context = new PropertyControlBindingContext(settings);
