@@ -107,6 +107,9 @@ namespace FlowBlox.Core.Constants
         public const string RuntimeWindowLogStatus = "Runtime.Window.LogStatus";
 
         public const string SQLAllowDestructiveStatements = "SQL.AllowDestructiveStatements";
+        public const string SQLAllowUpdateStatements = "SQL.AllowUpdateStatements";
+        public const string PathsDistributedDataDirectory = "Paths.DistributedDataDirectory";
+        public const string PathsSkillProjectDirectory = "Paths.SkillProjectDirectory";
 
         public const string SampleExtensionFlowBlockDefaultOutputText = "SampleExtensionFlowBlock.DefaultOutputText";
 

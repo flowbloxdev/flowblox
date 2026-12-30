@@ -28,6 +28,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList(),
+                metadata.Outputs,
                 projectFile == null ? string.Empty : Path.GetFullPath(projectFile),
                 metadata.InputFields
                     .Where(field => field.ListOfValues.Count > 0)
@@ -46,6 +47,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
         string Description,
         IReadOnlyList<string> InputFields,
         IReadOnlyList<string> OutputFields,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> Outputs,
         string ProjectFile,
         IReadOnlyDictionary<string, IReadOnlyList<string>> InputFieldListOfValues,
         IReadOnlyDictionary<string, ProjectFieldMetadata> InputFieldMetadata,

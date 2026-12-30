@@ -1,0 +1,13 @@
+# Project session management
+
+- Call UpdateProjectMetadata with `enableSessions: true` to enable the project setting `EnableSessions`. Verify it with
+  GetProjectMetadata. Each new launch receives a fresh `$Project::SessionGuid`. To carry context forward, open the completed
+  execution and choose Continue Session. FlowBlox opens a new execution form with that execution's session and option overrides.
+- Mark question-like input fields with `AskOnContinuation` using UpdateManagedObject with the fully qualified field name
+  (for example `$User::Input_Question`) and `path=/AskOnContinuation`. The continuation discards the previous input
+  for those fields and uses the configured default when present. Leave the default empty when the user must enter a fresh question.
+  Other input fields are carried forward from the selected execution.
+- `ConversationFile` persists the model exchanges as `<session-guid-without-hyphens>.json` in the output directory.
+  Keep the output directory stable for the entire session, including inside the model-round subflow.
+  Pass the original `Question` and the current `ToolResult` on recursive calls. Use `ContinueChat=true` to retain history on
+  the next user turn. The first round of a new user turn has an empty `ToolResult`.

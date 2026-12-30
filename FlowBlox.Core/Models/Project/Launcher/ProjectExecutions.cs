@@ -32,6 +32,12 @@ public sealed class ProjectExecutions
     public IReadOnlyList<ProjectExecutionEntry> GetAll() => _store.Read()
         .OrderByDescending(x => x.StartedUtc).ToList();
 
+    public DateTime GetSessionStartUtc(ProjectExecutionEntry execution) => GetAll()
+        .Where(entry => execution.Request.SessionGuid.HasValue && entry.Request.SessionGuid == execution.Request.SessionGuid)
+        .Select(entry => entry.StartedUtc)
+        .Append(execution.StartedUtc)
+        .Min();
+
     public static Dictionary<string, List<ProjectOutputDatasetDto>> ReadOutputs(ProjectExecutionEntry entry)
     {
         // The original response also preserves values from older history entries serialized as JsonElement metadata.

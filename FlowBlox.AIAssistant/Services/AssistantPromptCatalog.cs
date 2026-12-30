@@ -35,6 +35,8 @@ namespace FlowBlox.AIAssistant.Services
         public const string SpecialTaskSchedulingKey = "explaining_task_scheduling";
         public const string SpecialUserInterfaceKey = "explaining_user_interface";
         public const string SpecialSkillsKey = "explaining_skills";
+        public const string SpecialBuildingAgentsKey = "explaining_building_agents";
+        public const string SpecialSessionManagementKey = "explaining_session_management";
         public const string SpecialSkillProjectEditingKey = "explaining_skill_project_editing";
         public const string VersionNotesKey = "explaining_version_notes";
 
@@ -211,6 +213,20 @@ namespace FlowBlox.AIAssistant.Services
                     "FlowBlox.AIAssistant.Prompts.ExplainingSkills.txt",
                     "Finding existing Skills in Distributed Data or the session, inspecting their inputs/outputs, and executing them",
                     false),
+                [SpecialBuildingAgentsKey] = new PromptEntryDefinition(
+                    SpecialBuildingAgentsKey,
+                    "Building Agent Flows",
+                    "FlowBlox.AIAssistant.Prompts.ExplainingBuildingAgents.txt",
+                    "Build a local or cloud agent that calls flow tools and continues across conversation turns",
+                    false,
+                    AssistantScope.Project),
+                [SpecialSessionManagementKey] = new PromptEntryDefinition(
+                    SpecialSessionManagementKey,
+                    "Project Session Management",
+                    "FlowBlox.AIAssistant.Prompts.ExplainingSessionManagement.txt",
+                    "Continue a finished project execution, reuse conversation state, and refresh per-turn inputs",
+                    false,
+                    AssistantScope.Project),
                 [SpecialSkillProjectEditingKey] = new PromptEntryDefinition(
                     SpecialSkillProjectEditingKey,
                     "Creating and Editing Skill Projects",

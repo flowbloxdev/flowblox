@@ -998,7 +998,7 @@
 
 	<data name="ExecuteSQLFlowBlock_Description" xml:space="preserve">
 
-		<value>Executes an SQL command on an external database connection.</value>
+		<value>Executes an SQL command on an external database connection. Set SQL.AllowDestructiveStatements and SQL.AllowUpdateStatements to false to block DELETE and UPDATE, respectively.</value>
 
 	</data>
 
@@ -2684,7 +2684,7 @@
 
 	<data name="SQLTable_SQLStatement_Tooltip" xml:space="preserve">
 
-		<value>The SQL query used to read the table data. Parameters can be defined via fields.</value>
+		<value>The SQL query used to read the table data. Parameters can be defined via fields. Set SQL.AllowDestructiveStatements and SQL.AllowUpdateStatements to false to block DELETE and UPDATE, respectively.</value>
 
 	</data>
 

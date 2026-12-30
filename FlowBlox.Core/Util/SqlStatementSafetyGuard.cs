@@ -13,18 +13,25 @@ namespace FlowBlox.Core.Util
 
         public static void EnsureAllowed(string sqlStatement)
         {
-            var option = FlowBloxOptions.GetOptionInstance()
-                .GetOption(OptionsConstants.SQLAllowDestructiveStatements);
-            if (option != null && bool.TryParse(option.Value, out var allowed) && allowed)
+            var allowDestructive = IsEnabled(OptionsConstants.SQLAllowDestructiveStatements);
+            var allowUpdate = IsEnabled(OptionsConstants.SQLAllowUpdateStatements);
+            if (allowDestructive && allowUpdate)
                 return;
 
-            var keyword = SqlUnquotedTokensReader.Read(sqlStatement).FirstOrDefault(DestructiveKeywords.Contains);
-            if (keyword == null)
-                return;
-
-            throw new NotSupportedException(
-                $"Destructive SQL statement '{keyword.ToUpperInvariant()}' is disabled by application option " +
-                $"'{OptionsConstants.SQLAllowDestructiveStatements}'. Enable this option manually in FlowBlox only when the operation is intended.");
+            foreach (var keyword in SqlUnquotedTokensReader.Read(sqlStatement))
+            {
+                if (!allowDestructive && DestructiveKeywords.Contains(keyword))
+                    Reject(keyword, OptionsConstants.SQLAllowDestructiveStatements);
+                if (!allowUpdate && string.Equals(keyword, "UPDATE", StringComparison.OrdinalIgnoreCase))
+                    Reject(keyword, OptionsConstants.SQLAllowUpdateStatements);
+            }
         }
+
+        private static bool IsEnabled(string name) =>
+            bool.TryParse(FlowBloxOptions.GetOptionInstance().GetOption(name)?.Value, out var enabled) && enabled;
+
+        private static void Reject(string keyword, string option) => throw new NotSupportedException(
+            $"SQL statement '{keyword.ToUpperInvariant()}' is disabled by application option '{option}'. " +
+            "Enable this option manually in FlowBlox only when the operation is intended.");
     }
 }

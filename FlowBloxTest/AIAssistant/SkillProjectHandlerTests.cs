@@ -133,7 +133,10 @@ namespace FlowBloxTest.AIAssistant
                 ["mode"] = "session"
             });
             Assert.IsTrue(singleProject.Ok, singleProject.Error);
-            Assert.IsTrue(JToken.DeepEquals(discoveredProject, singleProject.Result));
+            var inspectedProject = (JObject)singleProject.Result.DeepClone();
+            Assert.IsTrue(inspectedProject["outputs"] is JObject { Count: 0 });
+            inspectedProject.Remove("outputs");
+            Assert.IsTrue(JToken.DeepEquals(discoveredProject, inspectedProject));
             StringAssert.Contains(File.ReadAllText(saved.Result.Value<string>("projectFile")), "SkillStart");
             Assert.IsFalse(mainMetadata.Result.Value<bool>("isSkillProject"));
             Assert.AreEqual("Main", mainMetadata.Result.Value<string>("projectName"));
@@ -223,11 +226,13 @@ namespace FlowBloxTest.AIAssistant
         }
 
         [TestMethod]
-        [DataRow("executesqlquery")]
-        [DataRow("GetFileContent")]
-        [DataRow("SearchJiraTickets")]
-        [DataRow("GetJiraTicket")]
-        public async Task GetExternalProject_ResolvesBootstrapNameWithSameParameterContractAsCatalog(string skillProjectName)
+        [DataRow("executesqlquery", "ProjectOutput_QueryResult")]
+        [DataRow("GetFileContent", "Output")]
+        [DataRow("SearchJiraTickets", "Output,Page")]
+        [DataRow("GetJiraTicket", "Output,Comments")]
+        public async Task GetExternalProject_ResolvesBootstrapNameWithSameParameterContractAsCatalog(
+            string skillProjectName,
+            string expectedOutputGroups)
         {
             var api = new DefaultToolApi();
             var single = await Execute(api, "GetExternalProject", new JObject
@@ -241,7 +246,13 @@ namespace FlowBloxTest.AIAssistant
             });
             var listed = catalog.Result["skillProjects"]!.Single(project => string.Equals(
                 project!.Value<string>("skillProjectName"), skillProjectName, StringComparison.OrdinalIgnoreCase));
-            Assert.IsTrue(JToken.DeepEquals(listed, single.Result));
+            var inspected = (JObject)single.Result.DeepClone();
+            var outputGroups = (JObject)inspected["outputs"]!;
+            CollectionAssert.AreEquivalent(expectedOutputGroups.Split(','), outputGroups.Properties().Select(group => group.Name).ToArray());
+            var groupedFields = outputGroups.Properties().SelectMany(group => group.Value.Values<string>()).Distinct().ToArray();
+            CollectionAssert.AreEquivalent(single.Result["outputFields"]!.Values<string>().ToArray(), groupedFields);
+            inspected.Remove("outputs");
+            Assert.IsTrue(JToken.DeepEquals(listed, inspected));
             Assert.IsTrue(File.Exists(single.Result.Value<string>("projectFile")));
             Assert.IsTrue(single.Result["inputFieldListOfValues"] is JObject);
             Assert.IsTrue(single.Result["outputFields"]!.Any());

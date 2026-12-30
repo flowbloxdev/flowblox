@@ -184,21 +184,25 @@
             Style="{StaticResource FlowBlox.NotificationBox.Information}" Visibility="Collapsed">
       <DockPanel>
         <icons:PackIconMaterial Kind="InformationOutline" Style="{StaticResource FlowBlox.NotificationIcon}" />
-        <TextBlock Text="{x:Static resources:ProjectLauncher.SessionHint}" Style="{StaticResource FlowBlox.NotificationText}" />
+        <TextBlock x:Name="SessionHintText" Text="{x:Static resources:ProjectLauncher.SessionHint}" Style="{StaticResource FlowBlox.NotificationText}" />
       </DockPanel>
     </Border>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
       <Border BorderBrush="{DynamicResource MahApps.Brushes.Gray5}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
         <DockPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <StackPanel x:Name="SessionActions" Orientation="Horizontal" Visibility="Collapsed">
-              <Button Content="{x:Static resources:ProjectLauncher.ContinueSession}" Click="ContinueSession_Click"
-                      Style="{StaticResource FlowBlox.WindowActionButton}" />
-              <Button Content="{x:Static resources:ProjectLauncher.NewSession}" Click="NewSession_Click"
-                      Style="{StaticResource FlowBlox.WindowActionButton.Back}" />
-            </StackPanel>
             <Button Content="{x:Static resources:ProjectLauncher.Close}" IsCancel="True"
                     Style="{StaticResource FlowBlox.WindowActionButton.Back}" Click="Close_Click" />
+            <StackPanel x:Name="SessionActions" Orientation="Horizontal" Visibility="Collapsed">
+              <Button Content="{x:Static resources:ProjectLauncher.NewSession}" Click="NewSession_Click"
+                      Style="{StaticResource FlowBlox.WindowActionButton.Back}" />
+              <Button Click="ContinueSession_Click" Style="{StaticResource FlowBlox.WindowActionButton}">
+                <StackPanel Orientation="Horizontal">
+                  <icons:PackIconMaterial Kind="ArrowRightBoldCircleOutline" Style="{StaticResource FlowBlox.WindowActionIcon.Apply}" />
+                  <AccessText Text="{x:Static resources:ProjectLauncher.ContinueSession}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
             <Button x:Name="ExecuteButton" Style="{StaticResource FlowBlox.WindowActionButton}"
                     IsDefault="True" IsEnabled="False" Click="Execute_Click">
               <StackPanel Orientation="Horizontal">

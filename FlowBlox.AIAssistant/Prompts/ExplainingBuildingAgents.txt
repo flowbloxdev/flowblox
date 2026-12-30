@@ -1,0 +1,33 @@
+# Building agent flows
+
+- Find the public Function named Local AI Agent or Cloud AI Agent with GetPSProjects and inspect its inputs and outputs with
+  GetExternalProject. Set its GUID in Execute Project's `ProjectSpaceGuid`, leave `ProjectFile` empty, and set
+  `UseParentProjectDirectories=true`. Inspect the matching private AI Agent Showcase with GetExternalProjectJson if you need
+  a reference for the caller's tool catalogue, routing and response handling.
+  Reference other Project Space functions by GUID as well. Keep the input directory for data and other non-project resources.
+- AI Tool API Description (`ToolApiDescriptionFlowBlock`) produces the catalogue. Add one AI Tool API Call (`ToolApiCallFlowBlock`)
+  per capability. Set `AssociatedDescription`, `ToolName`, `ToolDescription`, `Example`, and `Parameters`. Each `ToolApiParameter`
+  declares `Name`, `Description`, `IsRequired`, `IsArray`, and a typed output `Field`. The call reads the agent's `Reply` using
+  `Instruction` and exposes the selected call's arguments through those fields. Use CreateField on the tool block, then assign
+  the returned field reference to the parameter's `Field`. Connect the actual operation after that call.
+- Pass `Question`, the tool `Catalogue`, `SystemInstruction`, `ContinueChat`, and the previous `ToolResult` to Execute Project.
+  Follow the reference for prompt-budget inputs. For local inference pass a distributed Python script filename as `ModelScript`
+  (discover scripts with GetDistributedData). For cloud inference pass `Provider` as `DeepSeek`, `Anthropic`, or `OpenAI`
+  and a Vault reference in `ApiKey`. The cloud function selects the matching prompt branch and merges its populated reply internally.
+- The subflow performs one model round. It uses a managed `ConversationFile` to load and update conversation history.
+  After Execute Project, use `ProjectOutputIteratorFlowBlock` with `AssociatedExecuteProjectFlowBlock`, the reported `OutputName`,
+  and `OutputMappings` to expose `Reply` as a field. Read `$.final` as `IsFinal`, `$.assistantMessage` as `Message`,
+  and `$.answerExpected` as `AnswerExpected`.
+  Finalize with `Message` when `IsFinal` is true. A final message can ask the user a follow-up when `AnswerExpected` is true.
+  Require the JSON reply shape on every turn, including ordinary follow-up questions.
+- When `IsFinal` is false, route the single `toolCalls` entry. After the tool runs, use `InjectionFlowBlock` to transfer its
+  serialized result into the earlier result block's output (the Showcase uses `PreviousResult.Text`). The successor
+  Execute Project receives that value as `ToolResult` and runs the next round. Keep the question, session, and output directory
+  the same through all rounds. Load `explaining_flow_recursion` for injection mapping and retain the subflow's round limit.
+  When a tool returns multiple output rows, collect the rows into one tool result before the injection, so the model runs once.
+- Load `explaining_session_management` to enable continuation from a completed execution. Load `explaining_skills` for bundled
+  operations. Discover the skill that fits the operation and inspect its contract before mapping inputs and outputs.
+  Reference a distributed skill by its filename under `$Options::Paths.SkillProjectDirectory`.
+- For database question answering, use a SELECT-only account. In SQLTable and Execute SQL, set flow option overrides
+  `SQL.AllowDestructiveStatements=false` and `SQL.AllowUpdateStatements=false` as additional checks.
+  When using Execute Project for an SQL skill, set both via parameter mappings with `TargetType=Option` on that call.

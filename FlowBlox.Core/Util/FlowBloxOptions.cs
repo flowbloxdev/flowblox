@@ -127,6 +127,10 @@ namespace FlowBlox.Core.Util
                 new OptionElement("Paths.ToolboxDir", @"$Options::Paths.DocumentsDir\toolbox", "Toolbox directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ToolboxUserFile", @"$Options::Paths.ToolboxDir\userToolbox.json", "Toolbox user file path.", OptionElement.OptionType.Text),
                 new OptionElement("Paths.ProjectDir", @"$Options::Paths.DocumentsDir\projects", "Project directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement(OptionsConstants.PathsDistributedDataDirectory, "",
+                    "Root directory for distributed FlowBlox files.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement(OptionsConstants.PathsSkillProjectDirectory, "$Options::Paths.DistributedDataDirectory/" + DistributedData.DistributedDataCatalog.SkillProjectType,
+                    "Directory for skill projects referenced by Execute Project.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.InputDir", @"$Options::Paths.DocumentsDir\input", "Input directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.OutputDir", @"$Options::Paths.DocumentsDir\output", "Output directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
                 new OptionElement("Paths.ExtensionsDir", @"$Options::Paths.LocalAppDataDir\extensions", "Extensions directory path.", OptionElement.OptionType.Text),
@@ -157,6 +161,7 @@ namespace FlowBlox.Core.Util
                 new OptionElement("Runtime.ProblemTracing.MaxFieldValueLength", "200", "With this option you can specify the maximum field value length recorded. Set to a low value for performance/memory reasons.", OptionElement.OptionType.Integer),
 
                 new OptionElement("SQL.AllowDestructiveStatements", "false", "Allow destructive SQL statements such as DELETE, DROP, and TRUNCATE. Keep disabled unless such operations are explicitly intended.", OptionElement.OptionType.Boolean, "Allow destructive SQL statements"),
+                new OptionElement(OptionsConstants.SQLAllowUpdateStatements, "true", "Allow SQL UPDATE statements. Disable this option for flows that must reject updates.", OptionElement.OptionType.Boolean, "Allow SQL UPDATE statements"),
 
                 new OptionElement("Grid.DefaultSize", "3000,1000", "When a new project is created, the grid size width, height is set to this value by default.", OptionElement.OptionType.Text),
                 new OptionElement("Grid.ResetNotificationsOnRuntimeFinish", "true", "Controls whether flow-block notifications (warning/error) are reset when runtime execution finishes.", OptionElement.OptionType.Boolean),
@@ -306,6 +311,9 @@ namespace FlowBlox.Core.Util
 
         private static string NormalizeResolvedOptionValue(OptionElement option, string value)
         {
+            if (option.Name == OptionsConstants.PathsDistributedDataDirectory && string.IsNullOrWhiteSpace(value))
+                return DistributedData.DistributedDataCatalog.DefaultDataDirectory;
+
             if (option.Name == OptionsConstants.AIOnnxProvider)
                 return LocalAI.OnnxExecutionProviderSettings.TryParse(value, out var provider)
                     ? provider.ToString()

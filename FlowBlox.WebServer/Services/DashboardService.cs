@@ -172,17 +172,11 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
             throw new InvalidOperationException("Sessions are disabled for this project.");
 
         form.SessionGuid = entry.Request.SessionGuid;
-        form.SessionStartedUtc = Executions.GetAll()
-            .Where(item => item.Request.SessionGuid == form.SessionGuid)
-            .Select(item => item.StartedUtc)
-            .DefaultIfEmpty(entry.StartedUtc)
-            .Min();
+        form.SessionStartedUtc = Executions.GetSessionStartUtc(entry);
 
         foreach (var field in form.Fields)
         {
-            if (field.AskOnContinuation)
-                form.Values[field.Name] = string.Empty;
-            else if (entry.Request.UserFields.TryGetValue(field.Name, out var value))
+            if (!field.AskOnContinuation && entry.Request.UserFields.TryGetValue(field.Name, out var value))
                 form.Values[field.Name] = value;
         }
 

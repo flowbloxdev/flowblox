@@ -33,27 +33,18 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public ExampleProjectsViewModel(ExampleProjectsWindow window)
+        public ExampleProjectsViewModel(ExampleProjectsWindow window, bool selectSkill)
         {
             _window = window ?? throw new ArgumentNullException(nameof(window));
             BackCommand = new RelayCommand(() => _window.DialogResult = false);
             OpenCommand = new RelayCommand(OpenSelectedProject, () => SelectedProject != null);
-            LoadProjects();
+            LoadProjects(selectSkill);
         }
 
-        private void LoadProjects()
+        private void LoadProjects(bool selectSkill)
         {
-            var dataType = DistributedDataCatalog.GetDataTypes()
-                .FirstOrDefault(x => string.Equals(
-                    x.Name,
-                    DistributedDataCatalog.ExampleProjectType,
-                    StringComparison.OrdinalIgnoreCase));
-            if (dataType == null)
-                return;
-
-            foreach (var fileName in dataType.FileNames)
+            foreach (var projectFile in GetProjectFiles(selectSkill))
             {
-                var projectFile = DistributedDataCatalog.ResolvePath(dataType.Name, fileName);
                 if (string.IsNullOrWhiteSpace(projectFile))
                     continue;
 
@@ -61,15 +52,15 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     var projectJson = JObject.Parse(File.ReadAllText(projectFile));
                     Projects.Add(new ExampleProjectItem(
-                        projectJson.Value<string>("ProjectName")?.Trim() ?? Path.GetFileNameWithoutExtension(fileName),
-                        projectJson.Value<string>("ProjectDescription")?.Trim() ?? string.Empty,
-                        File.GetCreationTime(projectFile),
+                        projectJson.Value<string>("ProjectName")?.Trim() ?? Path.GetFileNameWithoutExtension(projectFile),
+                        GetDescription(projectJson),
+                        selectSkill ? null : File.GetCreationTime(projectFile),
                         projectFile));
                 }
                 catch (Exception ex)
                 {
                     FlowBloxLogManager.Instance.GetLogger().Error(
-                        $"Failed to read example project metadata from '{projectFile}'.",
+                        $"Failed to read project catalogue metadata from '{projectFile}'.",
                         ex);
                 }
             }
@@ -80,6 +71,22 @@ namespace FlowBlox.UICore.ViewModels
             Projects.Clear();
             foreach (var project in orderedProjects)
                 Projects.Add(project);
+        }
+
+        private static string GetDescription(JObject project)
+        {
+            var description = project.Value<string>("ProjectDescription")?.Trim();
+            return !string.IsNullOrEmpty(description)
+                ? description
+                : project.SelectToken("AssistantMetadata.ShortDescription")?.Value<string>()?.Trim() ?? string.Empty;
+        }
+
+        private static IEnumerable<string?> GetProjectFiles(bool selectSkill)
+        {
+            var typeName = selectSkill ? DistributedDataCatalog.SkillProjectType : DistributedDataCatalog.ExampleProjectType;
+            var dataType = DistributedDataCatalog.GetDataTypes()
+                .FirstOrDefault(type => type.Name == typeName);
+            return dataType?.FileNames.Select(name => DistributedDataCatalog.ResolvePath(dataType.Name, name)) ?? [];
         }
 
         private void OpenSelectedProject()
@@ -100,6 +107,6 @@ namespace FlowBlox.UICore.ViewModels
     public sealed record ExampleProjectItem(
         string Name,
         string Description,
-        DateTime CreatedAt,
+        DateTime? CreatedAt,
         string ProjectFile);
 }

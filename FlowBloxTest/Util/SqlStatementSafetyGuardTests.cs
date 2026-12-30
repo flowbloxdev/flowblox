@@ -9,6 +9,7 @@ namespace FlowBloxTest.Util
     public sealed class SqlStatementSafetyGuardTests
     {
         private string _originalValue = null!;
+        private string _originalUpdateValue = null!;
 
         [TestInitialize]
         public void Initialize()
@@ -17,6 +18,9 @@ namespace FlowBloxTest.Util
                 .GetOption(OptionsConstants.SQLAllowDestructiveStatements)!;
             _originalValue = option.Value;
             option.Value = "false";
+            var update = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.SQLAllowUpdateStatements)!;
+            _originalUpdateValue = update.Value;
+            update.Value = "true";
         }
 
         [TestCleanup]
@@ -25,6 +29,9 @@ namespace FlowBloxTest.Util
             FlowBloxOptions.GetOptionInstance()
                 .GetOption(OptionsConstants.SQLAllowDestructiveStatements)!
                 .Value = _originalValue;
+            FlowBloxOptions.GetOptionInstance()
+                .GetOption(OptionsConstants.SQLAllowUpdateStatements)!
+                .Value = _originalUpdateValue;
         }
 
         [TestMethod]
@@ -66,6 +73,23 @@ namespace FlowBloxTest.Util
                 .GetOption(OptionsConstants.SQLAllowDestructiveStatements)!
                 .Value = "true";
 
+            SqlStatementSafetyGuard.EnsureAllowed("DELETE FROM Customers");
+        }
+
+        [TestMethod]
+        public void EnsureAllowed_ControlsUpdatesIndependentlyOfDestructiveStatements()
+        {
+            const string update = "UPDATE Customers SET Name = 'Updated'";
+            SqlStatementSafetyGuard.EnsureAllowed(update);
+
+            var options = FlowBloxOptions.GetOptionInstance();
+            options.GetOption(OptionsConstants.SQLAllowDestructiveStatements)!.Value = "true";
+            options.GetOption(OptionsConstants.SQLAllowUpdateStatements)!.Value = "false";
+
+            var exception = Assert.ThrowsExactly<NotSupportedException>(() =>
+                SqlStatementSafetyGuard.EnsureAllowed("SELECT 1; " + update));
+            StringAssert.Contains(exception.Message, OptionsConstants.SQLAllowUpdateStatements);
+            SqlStatementSafetyGuard.EnsureAllowed("SELECT 'UPDATE' AS Example /* UPDATE comment */");
             SqlStatementSafetyGuard.EnsureAllowed("DELETE FROM Customers");
         }
     }

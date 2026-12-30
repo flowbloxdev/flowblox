@@ -10,6 +10,10 @@ namespace FlowBlox.Core.Util.DistributedData
         public const string ExampleProjectType = "example_project";
         public const string UtilityProjectType = "utility_project";
 
+        internal static string DefaultDataDirectory => GetApplicationDataDirectories()
+            .FirstOrDefault(directory => Directory.Exists(Path.Combine(directory, SkillProjectType))) ??
+            Path.Combine(GlobalPaths.CurrentDirectory, "data");
+
         private static readonly IReadOnlyDictionary<string, string> FormerPythonScriptNames =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -68,8 +72,8 @@ namespace FlowBlox.Core.Util.DistributedData
 
             if (string.Equals(type.Key, PythonType, StringComparison.OrdinalIgnoreCase))
                 fileName = CanonicalPythonScriptName(fileName);
-            return GetApplicationDataDirectories()
-                .Select(x => Path.Combine(x, type.Key, fileName))
+            return GetTypeDirectories(type.Key)
+                .Select(directory => Path.Combine(directory, fileName))
                 .FirstOrDefault(File.Exists);
         }
 
@@ -82,7 +86,7 @@ namespace FlowBlox.Core.Util.DistributedData
                 return false;
 
             var fullPath = Path.GetFullPath(path);
-            return GetApplicationDataDirectories().Any(directory =>
+            return GetDataDirectories().Concat(GetTypeDirectories(SkillProjectType)).Any(directory =>
             {
                 var directoryPath = Path.GetFullPath(directory)
                     .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
@@ -98,8 +102,7 @@ namespace FlowBlox.Core.Util.DistributedData
             value is not "." and not "..";
 
         private static IReadOnlyList<string> FindFiles(string dataType, string extension) =>
-            GetApplicationDataDirectories()
-                .Select(x => Path.Combine(x, dataType))
+            GetTypeDirectories(dataType)
                 .Where(Directory.Exists)
                 .SelectMany(x => Directory.EnumerateFiles(x, $"*{extension}", SearchOption.TopDirectoryOnly))
                 .Select(Path.GetFileName)
@@ -110,6 +113,26 @@ namespace FlowBlox.Core.Util.DistributedData
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                 .ToList()!;
+
+        private static IEnumerable<string> GetTypeDirectories(string dataType)
+        {
+            if (dataType == SkillProjectType)
+            {
+                var skillDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsSkillProjectDirectory)?.Value;
+                return string.IsNullOrWhiteSpace(skillDirectory) ? [] : [skillDirectory];
+            }
+
+            return GetDataDirectories().Select(directory => Path.Combine(directory, dataType));
+        }
+
+        private static IEnumerable<string> GetDataDirectories()
+        {
+            var distributedDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsDistributedDataDirectory)?.Value;
+            return GetApplicationDataDirectories()
+                .Prepend(distributedDirectory)
+                .Where(directory => !string.IsNullOrWhiteSpace(directory))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+        }
 
         private static bool IsLocalizedPromptFileName(string fileName)
         {

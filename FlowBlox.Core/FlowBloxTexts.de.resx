@@ -998,7 +998,7 @@
 
 	<data name="ExecuteSQLFlowBlock_Description" xml:space="preserve">
 
-		<value>Führt einen SQL-Befehl auf einer externen Datenbankverbindung aus.</value>
+		<value>Führt einen SQL-Befehl auf einer externen Datenbankverbindung aus. Mit SQL.AllowDestructiveStatements und SQL.AllowUpdateStatements auf false lassen sich DELETE bzw. UPDATE sperren.</value>
 
 	</data>
 
@@ -2674,7 +2674,7 @@
 
 	<data name="SQLTable_SQLStatement_Tooltip" xml:space="preserve">
 
-		<value>Die SQL-Abfrage, mit der die Tabellendaten ausgelesen werden. Parameter können über Felder definiert werden.</value>
+		<value>Die SQL-Abfrage, mit der die Tabellendaten ausgelesen werden. Parameter können über Felder definiert werden. Mit SQL.AllowDestructiveStatements und SQL.AllowUpdateStatements auf false lassen sich DELETE bzw. UPDATE sperren.</value>
 
 	</data>
 

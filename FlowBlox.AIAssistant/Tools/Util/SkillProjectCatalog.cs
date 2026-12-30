@@ -10,17 +10,17 @@ namespace FlowBlox.AIAssistant.Tools.Util
             string.Equals(mode, "session", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(mode, "distributedData", StringComparison.OrdinalIgnoreCase);
 
-        public static IEnumerable<JObject> GetProjects(string mode) =>
+        public static IEnumerable<JObject> GetProjects(string mode, bool includeOutputGroups = false) =>
             string.Equals(mode, "distributedData", StringComparison.OrdinalIgnoreCase)
-                ? GetDistributedProjects()
-                : GetSessionProjects();
+                ? GetDistributedProjects(includeOutputGroups)
+                : GetSessionProjects(includeOutputGroups);
 
-        private static IEnumerable<JObject> GetSessionProjects()
+        private static IEnumerable<JObject> GetSessionProjects(bool includeOutputGroups)
         {
             var sessionId = ToolHandlerUtilities.CurrentSessionGuid;
             var projects = SkillProjectSessionStore
                 .GetProjects(sessionId)
-                .Select(x => ToSessionJson(SkillProjectMetadataReader.Read(x.ProjectFile), isOpen: false))
+                .Select(x => ToSessionJson(SkillProjectMetadataReader.Read(x.ProjectFile), isOpen: false, includeOutputGroups))
                 .ToList();
 
             if (SkillProjectSessionStore.TryGetActiveProjectInfo(
@@ -34,13 +34,14 @@ namespace FlowBlox.AIAssistant.Tools.Util
                     StringComparison.OrdinalIgnoreCase));
                 projects.Add(ToSessionJson(
                     SkillProjectMetadataReader.Read(activeProject, activeProjectFile),
-                    isOpen: true));
+                    isOpen: true,
+                    includeOutputGroups));
             }
 
             return projects;
         }
 
-        private static IEnumerable<JObject> GetDistributedProjects()
+        private static IEnumerable<JObject> GetDistributedProjects(bool includeOutputGroups)
         {
             var projects = DistributedDataCatalog.GetDataTypes()
                 .Single(x => string.Equals(
@@ -58,28 +59,29 @@ namespace FlowBlox.AIAssistant.Tools.Util
                 .Where(x => x.ProjectFile != null)
                 .Select(x => ToDistributedDataJson(
                     SkillProjectMetadataReader.Read(x.ProjectFile!),
-                    x.FileName));
+                    x.FileName,
+                    includeOutputGroups));
 
             return projects;
         }
 
-        private static JObject ToSessionJson(SkillProjectMetadata metadata, bool isOpen)
+        private static JObject ToSessionJson(SkillProjectMetadata metadata, bool isOpen, bool includeOutputGroups)
         {
-            var result = ToJson(metadata);
+            var result = ToJson(metadata, includeOutputGroups);
             result["projectFile"] = metadata.ProjectFile;
             result["isOpen"] = isOpen;
             return result;
         }
 
-        private static JObject ToDistributedDataJson(SkillProjectMetadata metadata, string fileName)
+        private static JObject ToDistributedDataJson(SkillProjectMetadata metadata, string fileName, bool includeOutputGroups)
         {
-            var result = ToJson(metadata);
+            var result = ToJson(metadata, includeOutputGroups);
             result["fileName"] = fileName;
             result["projectFile"] = metadata.ProjectFile;
             return result;
         }
 
-        internal static JObject ToJson(SkillProjectMetadata metadata)
+        internal static JObject ToJson(SkillProjectMetadata metadata, bool includeOutputGroups = false)
         {
             var result = new JObject
             {
@@ -89,6 +91,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
                 ["inputFields"] = new JArray(metadata.InputFields),
                 ["outputFields"] = new JArray(metadata.OutputFields)
             };
+            if (includeOutputGroups)
+                result["outputs"] = JObject.FromObject(metadata.Outputs);
 
             if (metadata.InputFieldListOfValues.Count > 0)
                 result["inputFieldListOfValues"] = JObject.FromObject(metadata.InputFieldListOfValues);

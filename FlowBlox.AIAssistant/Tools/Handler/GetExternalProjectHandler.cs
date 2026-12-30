@@ -10,7 +10,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
 
         public override ToolDefinition Definition => ToolHandlerUtilities.CreateDefinition(
             Name,
-            "Returns the input/output contract of a local Skill by exact name or a Project Space project by GUID. " +
+            "Returns the input fields and named output groups of a local Skill by exact name or a Project Space project by GUID. " +
             "Execute or debug a supplied Skill using its returned projectFile. " +
             "Input metadata defaultValue applies when its input parameter is omitted or empty.",
             new JObject
@@ -34,10 +34,10 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                     if (!string.IsNullOrWhiteSpace(args.Value<string>("skillProjectName")))
                         return ToolHandlerUtilities.Fail("Provide either skillProjectName or projectSpaceGuid, not both.");
                     var project = await ProjectSpaceToolClient.LoadAsync(args, ct).ConfigureAwait(false);
-                    var result = SkillProjectCatalog.ToJson(SkillProjectMetadataReader.Read(project, null));
+                    var result = SkillProjectCatalog.ToJson(
+                        SkillProjectMetadataReader.Read(project, null), includeOutputGroups: true);
                     result["projectSpaceGuid"] = project.ProjectSpaceGuid;
                     result["projectSpaceVersion"] = project.ProjectSpaceVersion;
-                    result["outputs"] = JObject.FromObject(Core.Util.Projects.ProjectMetadataReader.Read(project).Outputs);
                     return ToolHandlerUtilities.Ok(result);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
@@ -56,7 +56,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                     $"Skill project mode '{mode}' is not supported. Supported modes: session, distributedData.");
             }
 
-            var matches = SkillProjectCatalog.GetProjects(mode)
+            var matches = SkillProjectCatalog.GetProjects(mode, includeOutputGroups: true)
                 .Where(project => string.Equals(
                     project.Value<string>("skillProjectName"),
                     skillProjectName,

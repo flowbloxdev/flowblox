@@ -635,13 +635,14 @@ public partial class ProjectExecutionWindow : MetroWindow
             return;
 
         _sessionGuid = entry.Request.SessionGuid;
+        SessionHintText.Text = string.Format(
+            Text(nameof(Texts.ContinuingSession)),
+            _sessionGuid.Value.ToString("N")[..8],
+            _executions.GetSessionStartUtc(entry).ToLocalTime());
         foreach (var field in _fields)
         {
             if (field.AskOnContinuation)
-            {
-                field.DefaultValue = null;
                 field.StringValue = string.Empty;
-            }
             else if (entry.Request.UserFields.TryGetValue(field.Name, out var value))
                 field.StringValue = value;
 

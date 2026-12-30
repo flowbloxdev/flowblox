@@ -30,5 +30,8 @@ namespace FlowBlox.UICore.Resources
         public static string Header_Description => ResourceManager.GetString("Header_Description", resourceCulture)!;
         public static string Header_Title => ResourceManager.GetString("Header_Title", resourceCulture)!;
         public static string Title => ResourceManager.GetString("Title", resourceCulture)!;
+        public static string Skill_Description => ResourceManager.GetString(nameof(Skill_Description), Culture) ?? nameof(Skill_Description);
+        public static string Skill_Select => ResourceManager.GetString(nameof(Skill_Select), Culture) ?? nameof(Skill_Select);
+        public static string Skill_Title => ResourceManager.GetString(nameof(Skill_Title), Culture) ?? nameof(Skill_Title);
     }
 }

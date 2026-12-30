@@ -996,5 +996,6 @@ namespace FlowBlox.UICore.Resources
                 return ResourceManager.GetString("NewSession", resourceCulture);
             }
         }
+        public static string ContinuingSession => ResourceManager.GetString(nameof(ContinuingSession), Culture) ?? nameof(ContinuingSession);
     }
 }

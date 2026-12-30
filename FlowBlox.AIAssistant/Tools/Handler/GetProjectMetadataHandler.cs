@@ -25,6 +25,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 ["author"] = project.Author ?? string.Empty,
                 ["description"] = project.ProjectDescription ?? string.Empty,
                 ["notice"] = project.Notice ?? string.Empty,
+                ["enableSessions"] = project.EnableSessions,
                 ["isSkillProject"] = ToolHandlerUtilities.IsSkillProjectActive()
             }));
         }

@@ -31,7 +31,7 @@ else
     @if (_form.SessionStartedUtc is DateTime started)
     {
         <div class="toolbar">
-            <span>@T["SessionStarted"] @started.ToLocalTime().ToString("g")</span>
+            <span title="@_form.SessionGuid">@T["SessionStarted"] @started.ToLocalTime().ToString("g")</span>
             <a class="button" href="@($"/projects/{Id}")">@T["NewSession"]</a>
         </div>
     }

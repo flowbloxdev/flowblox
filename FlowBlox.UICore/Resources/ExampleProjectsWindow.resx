@@ -9,4 +9,7 @@
   <data name="Header_Description" xml:space="preserve"><value>Select an included FlowBlox example project. Example projects open read-only for regular saving; use Save as to create an editable copy.</value></data>
   <data name="Button_Back" xml:space="preserve"><value>Back</value></data>
   <data name="Button_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Skill_Title" xml:space="preserve"><value>Select skill project</value></data>
+  <data name="Skill_Description" xml:space="preserve"><value>Choose a skill to use in Execute Project.</value></data>
+  <data name="Skill_Select" xml:space="preserve"><value>Select</value></data>
 </root>

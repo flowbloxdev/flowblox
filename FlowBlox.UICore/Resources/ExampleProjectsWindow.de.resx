@@ -9,4 +9,7 @@
   <data name="Header_Description" xml:space="preserve"><value>Wählen Sie ein enthaltenes FlowBlox-Beispielprojekt aus. Das normale Speichern ist für Beispielprojekte deaktiviert; mit Speichern unter erstellen Sie eine bearbeitbare Kopie.</value></data>
   <data name="Button_Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="Button_Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Skill_Title" xml:space="preserve"><value>Skill-Projekt auswählen</value></data>
+  <data name="Skill_Description" xml:space="preserve"><value>Wählen Sie einen Skill für Projekt ausführen aus.</value></data>
+  <data name="Skill_Select" xml:space="preserve"><value>Auswählen</value></data>
 </root>

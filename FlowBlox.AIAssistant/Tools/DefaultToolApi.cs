@@ -369,59 +369,63 @@ namespace FlowBlox.AIAssistant.Tools
         {
             return
             [
+                // Initial tool contracts
                 new GetToolDefinitionsHandler(GetToolDefinitions),
-                new GetProjectJsonHandler(),
+                new GetProjectJsonHandler(), // Project only
                 new LoadExplanationHandler(),
-                new GetDistributedDataHandler(),
-                new GetDistributedDataContentHandler(),
-                new GetProjectMetadataHandler(),
-                new GetSkillProjectsHandler(),
-                new GetPSProjectsHandler(),
-                new GetExternalProjectHandler(),
-                new GetExternalProjectJsonHandler(),
-                new CreateOrUpdateSkillProjectHandler(),
-                new SkillProjectEditingHandler(),
+                new GetProjectMetadataHandler(), // Project only
                 new GetRootCategoriesHandler(),
                 new GetCategoryChildrenHandler(),
                 new SearchFlowBlockHandler(),
-                new SearchOptionsHandler(),
-                new SetOptionValueHandler(),
                 new GetComponentSnapshotHandler(),
-                new CreateFlowBlockHandler(),
+                new CreateFlowBlockHandler(), // Project only
                 new UpdateFlowBlockHandler(),
-                new GetNotificationSettingsHandler(),
-                new UpdateNotificationSettingsHandler(),
-                new DeleteFlowBlockHandler(),
+                new DeleteFlowBlockHandler(), // Project only
                 new ConnectFlowBlocksHandler(),
                 new DisconnectFlowBlocksHandler(),
                 new CreateManagedObjectHandler(),
-                new CreateUserFieldHandler(),
+                new CreateUserFieldHandler(), // Project only
                 new UpdateManagedObjectHandler(),
-                new DeleteManagedObjectHandler(),
+                new DeleteManagedObjectHandler(), // Project only
                 new GetManagedObjectsTypesHandler(),
                 new GetSupportedTypesHandler(),
                 new GetTypeKindsInfoHandler(),
                 new GetManagedObjectKindsInfoHandler(),
                 new ResolveAssociatedFlowBlockHandler(),
                 new GetPlaceholdersHandler(),
+                new CreateFieldHandler(),
+                new RunProjectDebugTestHandler(quickStartService), // Project only
+                new GetLastDebugArtefactHandler(), // Project only
+                new InspectFieldValueHandler(), // Project only
+                new BatchExecuteToolRequestsHandler(ExecuteBatchRequestAsync),
+
+                // On-demand tool contracts
+                new GetDistributedDataHandler(),
+                new GetDistributedDataContentHandler(),
+                new UpdateProjectMetadataHandler(), // Project only
+                new GetSkillProjectsHandler(),
+                new GetPSProjectsHandler(), // Project only
+                new GetExternalProjectHandler(),
+                new GetExternalProjectJsonHandler(), // Project only
+                new CreateOrUpdateSkillProjectHandler(), // Project only
+                new SkillProjectEditingHandler(), // Project only
+                new SearchOptionsHandler(),
+                new SetOptionValueHandler(), // Project only
+                new GetNotificationSettingsHandler(),
+                new UpdateNotificationSettingsHandler(),
                 new GetToolboxEntriesHandler(),
                 new GetInputFilesHandler(),
                 new GetInputFileContentHandler(),
                 new GetOutputFileContentHandler(),
-                new CreateFieldHandler(),
-                new CreateOrUpdateInputFileHandler(),
-                new ExecuteInputFileCommandHandler(),
-                new DeleteInputFileHandler(),
-                new RunProjectDebugTestHandler(quickStartService),
+                new CreateOrUpdateInputFileHandler(), // Project only
+                new ExecuteInputFileCommandHandler(), // Project only
+                new DeleteInputFileHandler(), // Project only
                 new ExecuteExternalProjectHandler(),
-                new RunTestDefinitionHandler(),
+                new RunTestDefinitionHandler(), // Project only
                 new RunGenerationStrategiesHandler(),
-                new GetLastDebugArtefactHandler(),
-                new InspectFieldValueHandler(),
                 new GetLatestTestExecutionArtifactHandler(),
                 new InspectExecutedTestFieldValueHandler(),
                 new InspectOutputFieldValueHandler(),
-                new BatchExecuteToolRequestsHandler(ExecuteBatchRequestAsync)
             ];
         }
     }
