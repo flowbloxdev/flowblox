@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+using FlowBlox.Core.Util;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace FlowBlox.Core.Runner.Serialization
@@ -14,6 +15,7 @@ namespace FlowBlox.Core.Runner.Serialization
 
         public static T ReadFile<T>(string path)
         {
+            path = IOUtil.NormalizeDirectorySeparators(path);
             var json = File.ReadAllText(path);
             var value = JsonSerializer.Deserialize<T>(json, Options);
             if (value is Contracts.RunnerRequest request)
@@ -28,8 +30,9 @@ namespace FlowBlox.Core.Runner.Serialization
 
         public static void WriteFile<T>(string path, T obj)
         {
+            path = IOUtil.NormalizeDirectorySeparators(path);
             var json = JsonSerializer.Serialize(obj, Options);
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            Directory.CreateDirectory(Path.GetDirectoryName(IOUtil.GetFullPath(path))!);
             File.WriteAllText(path, json);
         }
 

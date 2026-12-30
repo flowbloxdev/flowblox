@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+		<value>Project Space speichern</value>
+	</data>
+  <data name="Header_Title" xml:space="preserve">
+		<value>Im Project Space speichern</value>
+	</data>
+  <data name="Header_Description" xml:space="preserve">
+		<value>Speichern Sie das aktuelle Projekt in Ihrem Project Space. Falls das Projekt bereits existiert, werden Metadaten und Inhalt aktualisiert.</value>
+	</data>
+  <data name="Label_ProjectGuid" xml:space="preserve">
+		<value>Project GUID</value>
+	</data>
+  <data name="Label_ProjectName" xml:space="preserve">
+		<value>Projektname</value>
+	</data>
+  <data name="Placeholder_ProjectName" xml:space="preserve">
+		<value>z.B. Contoso.Demo.Flow</value>
+	</data>
+  <data name="Label_ProjectDescription" xml:space="preserve">
+		<value>Beschreibung</value>
+	</data>
+  <data name="Placeholder_ProjectDescription" xml:space="preserve">
+		<value>Beschreiben Sie kurz den Zweck und die Nutzung des Projekts…</value>
+	</data>
+  <data name="Label_Visibility" xml:space="preserve">
+		<value>Sichtbarkeit</value>
+	</data>
+  <data name="Visibility_Private" xml:space="preserve">
+		<value>Privat</value>
+	</data>
+  <data name="Visibility_Public" xml:space="preserve">
+		<value>Öffentlich</value>
+	</data>
+  <data name="Label_CreatedAt" xml:space="preserve">
+		<value>Erstellt am</value>
+	</data>
+  <data name="Label_UpdatedAt" xml:space="preserve">
+		<value>Zuletzt aktualisiert am</value>
+	</data>
+  <data name="Button_Back" xml:space="preserve">
+		<value>Zurück</value>
+	</data>
+  <data name="Button_Save" xml:space="preserve">
+		<value>Speichern</value>
+	</data>
+  <data name="Error_NotLoggedIn" xml:space="preserve">
+		<value>Sie müssen angemeldet sein, um im Project Space speichern zu können.</value>
+	</data>
+  <data name="Error_CreateFailed" xml:space="preserve">
+		<value>Projekt konnte nicht im Project Space angelegt werden.</value>
+	</data>
+  <data name="Error_UpdateFailed" xml:space="preserve">
+		<value>Projekt-Metadaten konnten nicht aktualisiert werden.</value>
+	</data>
+  <data name="Error_UploadFailed" xml:space="preserve">
+		<value>Projektinhalt konnte nicht hochgeladen werden.</value>
+	</data>
+  <data name="Message_SaveSuccessful" xml:space="preserve">
+		<value>Projekt wurde erfolgreich im Project Space gespeichert.</value>
+	</data>
+  <data name="Error_RefreshMetadataFailed" xml:space="preserve">
+		<value>Die Metadaten des Projekts konnten nach dem Speichern nicht aktualisiert werden.</value>
+	</data>
+  <data name="Button_UpdateExistingProject" xml:space="preserve">
+		<value>Aktuelles Projekt aktualisieren</value>
+	</data>
+  <data name="Tooltip_UpdateExistingProject" xml:space="preserve">
+		<value>Verwendet die vorhandene ProjectSpace-GUID und aktualisiert das bestehende ProjectSpace-Projekt.</value>
+	</data>
+  <data name="Button_CreateNewProject" xml:space="preserve">
+		<value>Neues Projekt anlegen</value>
+	</data>
+  <data name="Tooltip_CreateNewProject" xml:space="preserve">
+		<value>Leert die aktuelle ProjectSpace-GUID. Beim Speichern wird ein neues ProjectSpace-Projekt mit einer neuen GUID erstellt.</value>
+	</data>
+  <data name="CreateOrUpdatePSProjectWindow_Message_LoginRequired" xml:space="preserve">
+		<value>Sie sind nicht angemeldet. Öffnen Sie "Extras" → "Projekte verwalten" und klicken Sie dort auf "Anmelden".</value>
+	</data>
+  <data name="Tab_CreateNewProject" xml:space="preserve">
+		<value>Neues Projekt anlegen</value>
+	</data>
+  <data name="Tab_UpdateExistingProject" xml:space="preserve">
+		<value>Bestehendes Projekt aktualisieren</value>
+	</data>
+  <data name="Tooltip_Tab_CreateNewProject" xml:space="preserve">
+		<value>Lege ein neues Projekt im Project Space an und lade anschließend den Inhalt hoch.</value>
+	</data>
+  <data name="Tooltip_Tab_UpdateExistingProject" xml:space="preserve">
+		<value>Aktualisiere ein bereits vorhandenes Projekt im Project Space (benötigt eine Projekt-GUID).</value>
+	</data>
+  <data name="CreateOrUpdatePSProjectWindow_Warning_ExternalProjectReferences" xml:space="preserve">
+		<value>Achtung: Es wurden {0} ExecuteProject-FlowBlocks gefunden, die andere Projektdateien über einen Dateipfad referenzieren (ProjectFile). Beim Upload in den Project Space können diese Referenzen verloren gehen.
+
+Bitte stelle sicher, dass alle referenzierten Projekte ebenfalls im Project Space verfügbar sind und die Referenzen auf Project-Space-GUIDs umgestellt werden.
+
+Beispiele (max. {1}):
+{2}</value>
+	</data>
+  <data name="Placeholder_ProjectGuid" xml:space="preserve">
+    <value>GUID wird nach dem Speichern vergeben</value>
+  </data>
+  <data name="Loading_SaveInProgress" xml:space="preserve">
+    <value>Projekt wird gespeichert und Inhalt hochgeladen. Bitte warten...</value>
+  </data>
+  <data name="Hint_ProjectNotFound" xml:space="preserve"><value>Unter der GUID {0} wurde kein Projekt im Project Space gefunden. Es wurde möglicherweise gelöscht. Zum Speichern mit einer neuen GUID auf „{1}“ wechseln.</value></data>
+  <data name="Loading_FreeServiceNotice" xml:space="preserve">
+    <value>Unsere Cloud-API stellen wir kostenlos bereit. Deshalb kann ein Upload gelegentlich etwas länger dauern. Ihre Sicherheit steht an erster Stelle: Alle hochgeladenen Dateien werden auf Viren geprüft. Auch dafür nutzen wir einen kostenlosen Dienst, der etwas mehr Zeit benötigen kann. Vielen Dank für Ihre Geduld!</value>
+  </data>
+  <data name="UseProjectDescription" xml:space="preserve"><value>Projektbeschreibung verwenden</value></data>
+  <data name="UseProjectDescriptionTooltip" xml:space="preserve"><value>Verwendet die im Projekt definierte Beschreibung im Project Space. Die Beschreibung bleibt ein Pflichtfeld. Diese Einstellung wird im Projekt gespeichert.</value></data>
+  <data name="Error_NameDescriptionRequired" xml:space="preserve"><value>Projektname und Beschreibung sind erforderlich. Trage eine Projektbeschreibung ein oder deaktiviere die automatische Übernahme und gib eine Project-Space-Beschreibung an.</value></data>
+</root>

@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <DrawingImage x:Key="AssistantDebug.Image.InformationOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Assistant/information-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.TextBoxOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/text-box-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.ArchiveOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/archive-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.MessageTextOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/message-text-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.CurrencyUsd"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Assistant/currency-usd.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.CashMultiple"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/cash-multiple.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.PiggyBankOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Assistant/piggy-bank-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.Percent"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/percent.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.Gauge"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/gauge.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.Download"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/download.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.DatabaseCheck"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/database-check.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.DatabaseOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/ProjectPanel/database-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.ContentSaveOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/content-save-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.Upload"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/upload.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.Sigma"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/sigma.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.ChartBar"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/chart-bar.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.CashRemove"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebug/cash-remove.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="AssistantDebug.Image.AlertCircleOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/alert-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

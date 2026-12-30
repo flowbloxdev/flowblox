@@ -12,6 +12,7 @@ namespace FlowBlox.Core.Util
         /// <returns>List of file names (without path) in the given directory.</returns>
         public static List<string> GetFilesInDirectory(string directory, string fileFilter = "*.*")
         {
+            directory = NormalizeDirectorySeparators(directory);
             List<string> result = new List<string>();
 
             DirectoryInfo di = new DirectoryInfo(directory);
@@ -34,19 +35,21 @@ namespace FlowBlox.Core.Util
         /// This is used internally to build the relative paths.
         /// </param>
         /// <returns>
-        /// A list of relative file paths (using backslashes), based on the initial <paramref name="directory"/>.
+        /// A list of relative file paths using the current platform's separators.
         /// </returns>
         public static List<string> GetFilesInDirectoryRecursive(string directory, string fileFilter = "*.*", string parentDirectory = "")
         {
             var result = new List<string>();
 
             var filesInDirectory = GetFilesInDirectory(directory, fileFilter);
-            result.AddRange(filesInDirectory.Select(x => string.Join("\\", new string[] { parentDirectory, x }.ExceptNullOrEmpty())));
+            parentDirectory = NormalizeDirectorySeparators(parentDirectory) ?? string.Empty;
+            directory = NormalizeDirectorySeparators(directory);
+            result.AddRange(filesInDirectory.Select(x => Path.Combine(parentDirectory, x)));
 
             foreach (var subDirectory in Directory.GetDirectories(directory))
             {
                 var subDirectoryName = Path.GetFileName(subDirectory);
-                var newParentDirectory = string.Join("\\", new string[] { parentDirectory, subDirectoryName }.ExceptNullOrEmpty());
+                var newParentDirectory = Path.Combine(parentDirectory, subDirectoryName);
                 result.AddRange(GetFilesInDirectoryRecursive(subDirectory, fileFilter, newParentDirectory));
             }
 
@@ -65,6 +68,8 @@ namespace FlowBlox.Core.Util
 
         public static void CopyDirectory(string source, string target)
         {
+            source = NormalizeDirectorySeparators(source);
+            target = NormalizeDirectorySeparators(target);
             var stack = new Stack<Folders>();
             stack.Push(new Folders(source, target));
 
@@ -87,14 +92,25 @@ namespace FlowBlox.Core.Util
             }
         }
 
+        /// <summary>
+        /// Normalizes configured separators before asking the platform for an absolute path.
+        /// Invalid paths retain Path.GetFullPath's exception behavior.
+        /// </summary>
+        public static string GetFullPath(string path) =>
+            Path.GetFullPath(NormalizeDirectorySeparators(path));
+
+        /// <summary>
+        /// Resolves a configured relative path against a native absolute base directory.
+        /// </summary>
+        public static string GetFullPath(string path, string basePath) =>
+            Path.GetFullPath(NormalizeDirectorySeparators(path), NormalizeDirectorySeparators(basePath));
+
         public static string NormalizePath(string path, bool trimTrailingDirectorySeparator = false)
         {
             if (string.IsNullOrWhiteSpace(path))
                 return string.Empty;
 
-            var replacedSeparators = path
-                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
-                .Trim();
+            var replacedSeparators = NormalizeDirectorySeparators(path).Trim();
 
             string normalizedPath;
             try
@@ -107,14 +123,32 @@ namespace FlowBlox.Core.Util
             }
 
             return trimTrailingDirectorySeparator
-                ? normalizedPath.TrimEnd(Path.DirectorySeparatorChar)
+                ? Path.TrimEndingDirectorySeparator(normalizedPath)
                 : normalizedPath;
+        }
+
+        /// <summary>
+        /// Accepts either separator in configured filesystem paths without making relative paths absolute.
+        /// Do not apply to shell commands, URLs, regular expressions or archive entry names.
+        /// </summary>
+        public static string NormalizeDirectorySeparators(string path) =>
+            NormalizeDirectorySeparators(path, Path.DirectorySeparatorChar);
+
+        internal static string NormalizeDirectorySeparators(string path, char directorySeparator)
+        {
+            if (directorySeparator != '/' && directorySeparator != '\\')
+                throw new ArgumentOutOfRangeException(nameof(directorySeparator));
+
+            var alternateSeparator = directorySeparator == '/' ? '\\' : '/';
+            return path?.Replace(alternateSeparator, directorySeparator);
         }
 
         public static string EnsureTrailingDirectorySeparator(string directoryPath)
         {
             if (string.IsNullOrWhiteSpace(directoryPath))
                 return directoryPath;
+
+            directoryPath = NormalizeDirectorySeparators(directoryPath);
 
             return directoryPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal)
                 ? directoryPath

@@ -1,27 +1,33 @@
-﻿using PropertyViewSchemaResolverResources = FlowBlox.UICore.Resources.ClassResources.PropertyViewSchemaResolver;
+﻿using PropertyViewSchemaResolverResources = FlowBlox.UICore.Shared.Resources.PropertySchemaTexts;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
-using System.Windows;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.ViewModels.PropertyView;
 
 namespace FlowBlox.UICore.Resolver
 {
-    public class PropertyViewSchemaResolver
+    public class PropertyViewSchemaResolver : IDisposable
     {
-        private readonly PropertyControlResolver _controlResolver;
-        private Window _window;
+        private readonly PropertyControlResolverBase _controlResolver;
+        private PropertyControlBindingContext _bindingContext;
+        private readonly bool _trackModelChanges;
+        private readonly Action<Action> _dispatch;
 
-        public PropertyViewSchemaResolver(Window window, object parent = null)
+        public PropertyViewSchemaResolver(PropertyControlResolverBase controlResolver, bool trackModelChanges = true, Action<Action> dispatch = null)
         {
-            this._window = window;
-            this._controlResolver = new PropertyControlResolver(window, parent);
+            _controlResolver = controlResolver ?? throw new ArgumentNullException(nameof(controlResolver));
+            _trackModelChanges = trackModelChanges;
+            _dispatch = dispatch;
         }
+
+        public void Dispose() => _bindingContext?.Dispose();
 
         public IEnumerable<TabViewModel> ResolveTabs(object target, bool readOnly, object preselectedInstance)
         {
-            var bindingContext = new PropertyControlBindingContext(target);
+            Dispose();
+            var bindingContext = new PropertyControlBindingContext(target, _trackModelChanges, _dispatch);
+            _bindingContext = bindingContext;
 
             var groupAttributes = target.GetType()
                 .GetCustomAttributes<FlowBloxUIGroupAttribute>(true)

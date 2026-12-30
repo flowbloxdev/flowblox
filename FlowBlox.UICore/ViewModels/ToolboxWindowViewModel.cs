@@ -4,10 +4,10 @@ using System.Windows.Input;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Enums;
 using FlowBlox.UICore.Repositories;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.Core.Util;
-using System.Windows;
-using FlowBlox.UICore.Resources;
+
+using ToolboxWindow = FlowBlox.UICore.Shared.Resources.ToolboxTexts;
 using FlowBlox.UICore.Models.Toolbox;
 using FlowBlox.UICore.Events;
 
@@ -17,10 +17,11 @@ namespace FlowBlox.UICore.ViewModels
     {
         private ToolboxElement _selectedToolboxElement;
         private bool _isSelectionMode;
+        public bool IsSelectionMode => _isSelectionMode;
         private string? _passedToolboxType;
         private ToolboxRepository _repository;
-        private Visibility _noToolboxElementsFoundVisibility;
-        private Visibility _detailViewVisibility;
+        private bool _noToolboxElementsFoundVisible;
+        private bool _detailViewVisible;
         private List<FlowBloxToolboxCategoryItem> _toolboxTypes;
         private ToolboxScope _toolboxScope;
         private List<ToolboxScope> _toolboxScopes;
@@ -49,7 +50,7 @@ namespace FlowBlox.UICore.ViewModels
                 .Cast<ToolboxScope>()
                 .ToList();
 
-            _detailViewVisibility = Visibility.Collapsed;
+            _detailViewVisible = false;
 
             ToolboxElements.CollectionChanged += ToolboxElements_CollectionChanged;
 
@@ -58,8 +59,8 @@ namespace FlowBlox.UICore.ViewModels
 
         private void ToolboxElements_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
-            _noToolboxElementsFoundVisibility = this.ToolboxElements.Count > 0 ? Visibility.Hidden : Visibility.Visible;
-            OnPropertyChanged(nameof(NoToolboxElementsFoundVisibility));
+            _noToolboxElementsFoundVisible = this.ToolboxElements.Count > 0 ? false : true;
+            OnPropertyChanged(nameof(NoToolboxElementsFoundVisible));
         }
 
         public ToolboxWindowViewModel(bool isSelectionMode, string? passedToolboxType)
@@ -81,7 +82,7 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged(nameof(CanRemove));
                 OnPropertyChanged(nameof(CanSave));
                 OnPropertyChanged(nameof(CanSelect));
-                DetailViewVisibility = _selectedToolboxElement != null ? Visibility.Visible : Visibility.Collapsed;
+                DetailViewVisible = _selectedToolboxElement != null ? true : false;
             }
         }
 
@@ -116,23 +117,23 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public Visibility NoToolboxElementsFoundVisibility
+        public bool NoToolboxElementsFoundVisible
         {
-            get => _noToolboxElementsFoundVisibility;
+            get => _noToolboxElementsFoundVisible;
             set
             {
-                _noToolboxElementsFoundVisibility = value;
-                OnPropertyChanged(nameof(NoToolboxElementsFoundVisibility));
+                _noToolboxElementsFoundVisible = value;
+                OnPropertyChanged(nameof(NoToolboxElementsFoundVisible));
             }
         }
 
-        public Visibility DetailViewVisibility
+        public bool DetailViewVisible
         {
-            get => _detailViewVisibility;
+            get => _detailViewVisible;
             set
             {
-                _detailViewVisibility = value;
-                OnPropertyChanged(nameof(DetailViewVisibility));
+                _detailViewVisible = value;
+                OnPropertyChanged(nameof(DetailViewVisible));
             }
         }
 
@@ -206,7 +207,7 @@ namespace FlowBlox.UICore.ViewModels
             if (SelectedToolboxElement != null)
             {
                 _repository.Update(SelectedToolboxElement);
-                ShowNotification?.Invoke(this, new NotificationEventArgs(ToolboxWindow.Message_SaveSuccessful));
+                ShowNotification?.Invoke(this, new NotificationEventArgs(ToolboxWindow.Get("Message_SaveSuccessful")));
             }
         }
 

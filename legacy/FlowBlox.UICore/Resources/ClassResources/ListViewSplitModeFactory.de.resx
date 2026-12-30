@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ContinueEditingButton" xml:space="preserve"><value>Weiter bearbeiten</value></data>
+  <data name="DiscardChangesButton" xml:space="preserve"><value>Änderungen verwerfen</value></data>
+  <data name="DiscardChangesMessage" xml:space="preserve"><value>Das ausgewählte Element enthält ungespeicherte Änderungen. Möchten Sie diese verwerfen?</value></data>
+  <data name="DiscardChangesTitle" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+  <data name="NoElementSelectedText" xml:space="preserve"><value>Bitte wählen Sie ein Element in der Liste aus, um die Details anzuzeigen.</value></data>
+  <data name="Buttons_Apply" xml:space="preserve">
+		<value>Übernehmen</value>
+	</data>
+</root>

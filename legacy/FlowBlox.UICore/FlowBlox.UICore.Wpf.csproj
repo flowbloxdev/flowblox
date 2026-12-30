@@ -1,0 +1,856 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>FlowBlox.UICore</AssemblyName>
+    <RootNamespace>FlowBlox.UICore</RootNamespace>
+    <AssemblyTitle>FlowBlox.UICore</AssemblyTitle>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0</Version>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="PopUp\Provider\ComponentPopupCatalog.cs" />
+    <Compile Remove="PopUp\Provider\IComponentPopupProvider.cs;PopUp\Provider\ComponentPopupProviderBase.cs;PopUp\Provider\ComponentPopupItem.cs;PopUp\Provider\ComponentPopupContent.cs;PopUp\Provider\ComponentPopupEvent.cs;PopUp\Utilities\PopUpImageResourceHelper.cs" />
+    <Compile Remove="PopUp\Implementations\*.cs" />
+    <Compile Include="PopUp\Implementations\Wpf*.cs" />
+    <Compile Remove="PopUp\Resources\*.Designer.cs" />
+    <EmbeddedResource Remove="PopUp\Resources\*.resx" />
+    <Compile Remove="Resources\ClassResources\VectorStoreQuickStartTexts.cs" />
+    <EmbeddedResource Remove="Resources\ClassResources\VectorStoreQuickStartTexts*.resx" />
+    <Compile Remove="ViewModels\PropertyView\PropertyViewModel.cs" />
+    <Compile Remove="Manager\PropertyViewTransactionManager.cs;Manager\FlowBloxTransactionEventHandler.cs;Enums\PropertyWindowCommitStatus.cs;Factory\Base\PropertyFactoryBase.cs" />
+    <Compile Remove="Resolver\PropertyControlResolverBase.cs;Resolver\PropertyViewSchemaResolver.cs;Resolver\PropertyControlBindingContext.cs;ViewModels\PropertyView\PropertyControlViewModel.cs;ViewModels\PropertyView\TabViewModel.cs;Interfaces\IPropertyViewNestedTransaction.cs;Events\AssociationBeforeLinkEventArgs.cs;PropertyView\Resolver\SelectionFilterDependencyResolver.cs;PropertyView\Resolver\SelectionItemsSourceResolver.cs;PropertyView\Resolver\SelectionMemberResolutionResult.cs;PropertyView\Resolver\SelectionMemberResolverBase.cs;PropertyView\Resolver\SelectionMethodResolutionResult.cs;PropertyView\Resolver\SelectionMethodResolver.cs;PropertyView\Resolver\SelectionPropertyResolutionResult.cs" />
+    <Compile Update="Resources\ExampleProjectsWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ExampleProjectsWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\DemoPromptsWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>DemoPromptsWindow.resx</DependentUpon>
+    </Compile>
+    <None Remove="Resources\Highlighting\SQL.xshd" />
+    <None Remove="Resources\Highlighting\JQL.xshd" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Highlighting\SQL.xshd" />
+    <EmbeddedResource Include="Resources\Highlighting\JQL.xshd" />
+    <Resource Include="Resources\Images\FlowBloxLogo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="MahApps.Metro" Version="2.4.11" />
+    <PackageReference Include="MahApps.Metro.IconPacks" Version="6.2.1" />
+    <PackageReference Include="MdXaml" Version="1.27.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\FlowBlox.AIAssistant\FlowBlox.AIAssistant.csproj" />
+    <ProjectReference Include="..\..\FlowBlox.Core\FlowBlox.Core.csproj" />
+    <ProjectReference Include="..\..\FlowBlox.UICore\FlowBlox.UICore.csproj" />
+    <Compile Remove="ViewModels\ProjectPanel\*.cs;Interfaces\IFlowBloxUIElement.cs;Utilities\FlowBloxDefinedManagedObjectsChangeSubscription.cs" />
+    <Compile Remove="ViewModels\AIAssistantViewModel.cs;ViewModels\AiAssistantChatViewModel.cs;ViewModels\AiAssistantHistoryViewModel.cs" />
+    <Compile Remove="ViewModels\Options\*.cs" />
+    <Compile Remove="ViewModels\AboutViewModel.cs" />
+    <Compile Remove="ViewModels\ProblemsViewModel.cs;ViewModels\ProblemsView\ProblemTraceEntryViewModel.cs" />
+    <Compile Remove="ViewModels\FieldViewModel.cs;ViewModels\FieldView\FieldEntryViewModel.cs" />
+    <Compile Remove="ViewModels\TestViewModel.cs;ViewModels\TestView\*.cs" />
+    <Compile Remove="ViewModels\ManagedObjectsViewModel.cs;ViewModels\ManagedObjects\*.cs" />
+    <Compile Remove="Provider\UIActionsProviderBase.cs;Attributes\UIActionMetadataAttribute.cs;Interfaces\IComponentUIActions.cs" />
+    <Compile Remove="Utilities\FlowBloxComponentChangeSubscription.cs;Utilities\FlowBloxComponentIconCache.cs" />
+    <Compile Remove="ViewModels\ComponentLibrary\*.cs" />
+    <Compile Remove="ViewModels\RuntimeViewModel.cs;Interfaces\IRuntimeStateService.cs;Events\RuntimeStateChangedEventArgs.cs" />
+    <Compile Remove="SubFlows\SubFlowViewModel.cs;SubFlows\SubFlowNodeViewModel.cs;SubFlows\SubFlowReference.cs;SubFlows\SubFlowProject.cs;SubFlows\SubFlowProjectResolver.cs;SubFlows\SubFlowGraph.cs;SubFlows\SubFlowGraphNode.cs;SubFlows\SubFlowGraphEdge.cs;SubFlows\SubFlowGraphCache.cs;SubFlows\SubFlowGraphBuilder.cs" />
+    <Compile Remove="Interfaces\IFlowBloxProjectComponentProvider.cs;Models\ProjectChangelist.cs" />
+    <Compile Remove="ViewModels\TransactionMonitorViewModel.cs;ViewModels\TransactionMonitorEntryViewModel.cs" />
+    <Compile Remove="ViewModels\ManageNotificationSuppressionsViewModel.cs" />
+    <Compile Remove="ViewModels\DemoPromptsViewModel.cs" />
+    <Compile Remove="ViewModels\MultiValueSelectionDialogViewModel.cs;Utilities\GenericSelectionHandler.cs" />
+    <Compile Remove="ViewModels\ProjectPanelGridSettingsViewModel.cs" />
+    <Compile Remove="Models\Dashboard\DashboardSectionVisibility.cs" />
+    <Compile Remove="Interfaces\IFlowBloxMessageBoxService.cs;Enums\FlowBloxMessageBoxDialogResult.cs;Enums\FlowBloxMessageBoxTypes.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\DemoPromptsWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>DemoPromptsWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\DemoPromptsWindow.de.resx">
+      <DependentUpon>DemoPromptsWindow.resx</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="PopUp\Resources\OnnxQAPopUpImages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>OnnxQAPopUpImages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\OnnxQAPopUpTexts.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>OnnxQAPopUpTexts.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\OnnxGenAIPopUpImages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>OnnxGenAIPopUpImages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\OnnxGenAIPopUpTexts.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>OnnxGenAIPopUpTexts.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\WebBrowserPopUpImages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>WebBrowserPopUpImages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\WebBrowserPopUpTexts.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>WebBrowserPopUpTexts.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\SequenceDetectionPopUpImages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>SequenceDetectionPopUpImages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\ComponentValidationFailedPopUpImages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ComponentValidationFailedPopUpImages.resx</DependentUpon>
+    </Compile>
+    <Compile Update="PopUp\Resources\ComponentValidationFailedPopUpTexts.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ComponentValidationFailedPopUpTexts.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\AiAssistantControl.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AiAssistantControl.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\AiAssistantChatView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AiAssistantChatView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\AiAssistantHistoryView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AiAssistantHistoryView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\CreateExtensionVersionWindow.Designer.cs">
+      <DependentUpon>CreateExtensionVersionWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\CreateExtensionWindow.Designer.cs">
+      <DependentUpon>CreateExtensionWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\CreateOrUpdatePSProjectWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>CreateOrUpdatePSProjectWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ComponentLibraryView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ComponentLibraryView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\CreateProjectVersionWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>CreateProjectVersionWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\EditContentView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>EditContentView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\EditProjectMetadataWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>EditProjectMetadataWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\EditProjectVersionMetadataWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>EditProjectVersionMetadataWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\EditValueWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>EditValueWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\EditUserPropertiesWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>EditUserPropertiesWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ExtensionsWindow.Designer.cs">
+      <DependentUpon>ExtensionsWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\FieldView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>FieldView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\FieldSelectionWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>FieldSelectionWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\FlowBloxTaskManagementWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>FlowBloxTaskManagementWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\GenerationView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>GenerationView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\InsightWindow.Designer.cs">
+      <DependentUpon>InsightWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\InsertTextOrFieldWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>InsertTextOrFieldWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\LoginWindow.Designer.cs">
+      <DependentUpon>LoginWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\ManageInputFilesWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ManageInputFilesWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ManagedObjectsView.Designer.cs">
+      <DependentUpon>ManagedObjectsView.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\ManageNotificationsWindow.Designer.cs">
+      <DependentUpon>ManageNotificationsWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\ManageUserExtensionsWindow.Designer.cs">
+      <DependentUpon>ManageUserExtensionsWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\MultiValueSelectionDialog.Designer.cs">
+      <DependentUpon>MultiValueSelectionDialog.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\OptionsWindow.Designer.cs">
+      <DependentUpon>OptionsWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\PasswordResetWindow.Designer.cs">
+      <DependentUpon>PasswordResetWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\ProblemTraceWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ProblemTraceWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ProblemsView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ProblemsView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ProjectPanelGridSettingsWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ProjectPanelGridSettingsWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ProjectPanel.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ProjectPanel.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\RuntimeView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>RuntimeView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\PropertyView.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertyView.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\PropertyWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertyWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AsposeWordToPdfFlowBlockUIActions.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AsposeWordToPdfFlowBlockUIActions.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\MemoryObjectUIActions.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>MemoryObjectUIActions.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\SimplePropertyInputControlWithOptionalButtonsCreator.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>SimplePropertyInputControlWithOptionalButtonsCreator.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\TextBoxWithOptionalButtonsCreator.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>TextBoxWithOptionalButtonsCreator.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\MessageBoxHelper.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>MessageBoxHelper.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\PropertyViewControlFactoryBase.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertyViewControlFactoryBase.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\ActivationConditionAwareTextboxColumnFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ActivationConditionAwareTextboxColumnFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AssociationControlFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AssociationControlFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\ListFactoryBase.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ListFactoryBase.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\ListViewFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ListViewFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\WpfPropertyViewControlFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>WpfPropertyViewControlFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AssociatedFlowBlockResolvableCustomHintTextResolver.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AssociatedFlowBlockResolvableCustomHintTextResolver.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AssociatedFlowBlockResolvableHintTextResolver.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AssociatedFlowBlockResolvableHintTextResolver.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AssociationControlTextConverter.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AssociationControlTextConverter.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\AssociationConverter.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AssociationConverter.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\WpfPropertyWindowProvider.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>WpfPropertyWindowProvider.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\DataGridFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>DataGridFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\UIActionsProviderBase.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>UIActionsProviderBase.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\TestDefinitionViewFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>TestDefinitionViewFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\ClassResources\ListViewSplitModeFactory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ListViewSplitModeFactory.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\PSProjectsWindow.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PSProjectsWindow.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Resources\RegistrationWindow.Designer.cs">
+      <DependentUpon>RegistrationWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\TestDefinitionView.Designer.cs">
+      <DependentUpon>TestDefinitionView.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\TransactionMonitorWindow.Designer.cs">
+      <DependentUpon>TransactionMonitorWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\TestView.Designer.cs">
+      <DependentUpon>TestView.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Resources\ToolboxWindow.Designer.cs">
+      <DependentUpon>ToolboxWindow.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="PopUp\Resources\SequenceDetectionPopUpTexts.Designer.cs">
+      <DependentUpon>SequenceDetectionPopUpTexts.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="PopUp\Resources\ComponentPopupWindowResources.Designer.cs">
+      <DependentUpon>ComponentPopupWindowResources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="Views\PropertyWindow.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="PopUp\Resources\OnnxQAPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnnxQAPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\OnnxQAPopUpTexts.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnnxQAPopUpTexts.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\OnnxGenAIPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnnxGenAIPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\OnnxGenAIPopUpTexts.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>OnnxGenAIPopUpTexts.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\WebBrowserPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>WebBrowserPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\SequenceDetectionPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>SequenceDetectionPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\AiAssistantControl.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AiAssistantControl.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\AiAssistantChatView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AiAssistantChatView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\AiAssistantHistoryView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AiAssistantHistoryView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\CreateExtensionVersionWindow.resx">
+      <LastGenOutput>CreateExtensionVersionWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\CreateExtensionWindow.resx">
+      <LastGenOutput>CreateExtensionWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\CreateOrUpdatePSProjectWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>CreateOrUpdatePSProjectWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ComponentLibraryView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ComponentLibraryView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\CreateProjectVersionWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>CreateProjectVersionWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\EditContentView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>EditContentView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\EditProjectMetadataWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>EditProjectMetadataWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\EditProjectVersionMetadataWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>EditProjectVersionMetadataWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\EditValueWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>EditValueWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\EditUserPropertiesWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>EditUserPropertiesWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ExtensionsWindow.resx">
+      <LastGenOutput>ExtensionsWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\FieldView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>FieldView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\FieldSelectionWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>FieldSelectionWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\FlowBloxTaskManagementWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>FlowBloxTaskManagementWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\GenerationView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>GenerationView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\InsightWindow.resx">
+      <LastGenOutput>InsightWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\InsertTextOrFieldWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>InsertTextOrFieldWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\LoginWindow.resx">
+      <LastGenOutput>LoginWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ManageInputFilesWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ManageInputFilesWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ManagedObjectsView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ManagedObjectsView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ManageNotificationsWindow.resx">
+      <LastGenOutput>ManageNotificationsWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ManageUserExtensionsWindow.resx">
+      <LastGenOutput>ManageUserExtensionsWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\MultiValueSelectionDialog.resx">
+      <LastGenOutput>MultiValueSelectionDialog.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PasswordResetWindow.resx">
+      <LastGenOutput>PasswordResetWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\OptionsWindow.resx">
+      <LastGenOutput>OptionsWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ProblemTraceWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProblemTraceWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\ComponentValidationFailedPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ComponentValidationFailedPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\ComponentValidationFailedPopUpTexts.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ComponentValidationFailedPopUpTexts.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ProblemsView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProblemsView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ProjectPanelGridSettingsWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ProjectPanelGridSettingsWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\RuntimeView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>RuntimeView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PropertyView.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PropertyView.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PropertyWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PropertyWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AsposeWordToPdfFlowBlockUIActions.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AsposeWordToPdfFlowBlockUIActions.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AsposeWordToPdfFlowBlockUIActions.de.resx">
+      <DependentUpon>AsposeWordToPdfFlowBlockUIActions.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\MemoryObjectUIActions.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>MemoryObjectUIActions.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\MemoryObjectUIActions.de.resx">
+      <DependentUpon>MemoryObjectUIActions.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\SimplePropertyInputControlWithOptionalButtonsCreator.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>SimplePropertyInputControlWithOptionalButtonsCreator.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\SimplePropertyInputControlWithOptionalButtonsCreator.de.resx">
+      <DependentUpon>SimplePropertyInputControlWithOptionalButtonsCreator.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\TextBoxWithOptionalButtonsCreator.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>TextBoxWithOptionalButtonsCreator.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\TextBoxWithOptionalButtonsCreator.de.resx">
+      <DependentUpon>TextBoxWithOptionalButtonsCreator.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\MessageBoxHelper.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>MessageBoxHelper.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\MessageBoxHelper.de.resx">
+      <DependentUpon>MessageBoxHelper.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\PropertyViewControlFactoryBase.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PropertyViewControlFactoryBase.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\PropertyViewControlFactoryBase.de.resx">
+      <DependentUpon>PropertyViewControlFactoryBase.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ActivationConditionAwareTextboxColumnFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ActivationConditionAwareTextboxColumnFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ActivationConditionAwareTextboxColumnFactory.de.resx">
+      <DependentUpon>ActivationConditionAwareTextboxColumnFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationControlFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AssociationControlFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationControlFactory.de.resx">
+      <DependentUpon>AssociationControlFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListFactoryBase.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ListFactoryBase.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListFactoryBase.de.resx">
+      <DependentUpon>ListFactoryBase.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListViewFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ListViewFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListViewFactory.de.resx">
+      <DependentUpon>ListViewFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\WpfPropertyViewControlFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>WpfPropertyViewControlFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\WpfPropertyViewControlFactory.de.resx">
+      <DependentUpon>WpfPropertyViewControlFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociatedFlowBlockResolvableCustomHintTextResolver.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AssociatedFlowBlockResolvableCustomHintTextResolver.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociatedFlowBlockResolvableCustomHintTextResolver.de.resx">
+      <DependentUpon>AssociatedFlowBlockResolvableCustomHintTextResolver.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociatedFlowBlockResolvableHintTextResolver.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AssociatedFlowBlockResolvableHintTextResolver.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociatedFlowBlockResolvableHintTextResolver.de.resx">
+      <DependentUpon>AssociatedFlowBlockResolvableHintTextResolver.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationControlTextConverter.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AssociationControlTextConverter.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationControlTextConverter.de.resx">
+      <DependentUpon>AssociationControlTextConverter.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationConverter.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AssociationConverter.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\AssociationConverter.de.resx">
+      <DependentUpon>AssociationConverter.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\WpfPropertyWindowProvider.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>WpfPropertyWindowProvider.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\WpfPropertyWindowProvider.de.resx">
+      <DependentUpon>WpfPropertyWindowProvider.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\DataGridFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>DataGridFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\DataGridFactory.de.resx">
+      <DependentUpon>DataGridFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\UIActionsProviderBase.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>UIActionsProviderBase.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\UIActionsProviderBase.de.resx">
+      <DependentUpon>UIActionsProviderBase.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\TestDefinitionViewFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>TestDefinitionViewFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\TestDefinitionViewFactory.de.resx">
+      <DependentUpon>TestDefinitionViewFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListViewSplitModeFactory.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ListViewSplitModeFactory.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\ListViewSplitModeFactory.de.resx">
+      <DependentUpon>ListViewSplitModeFactory.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PSProjectsWindow.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PSProjectsWindow.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\RegistrationWindow.resx">
+      <LastGenOutput>RegistrationWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\TestDefinitionView.resx">
+      <LastGenOutput>TestDefinitionView.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\TransactionMonitorWindow.resx">
+      <LastGenOutput>TransactionMonitorWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\TestView.resx">
+      <LastGenOutput>TestView.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ToolboxWindow.resx">
+      <LastGenOutput>ToolboxWindow.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\SequenceDetectionPopUpTexts.resx">
+      <LastGenOutput>SequenceDetectionPopUpTexts.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\WebBrowserPopUpTexts.resx">
+      <LastGenOutput>WebBrowserPopUpTexts.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\ComponentPopupWindowResources.resx">
+      <LastGenOutput>ComponentPopupWindowResources.Designer.cs</LastGenOutput>
+      <Generator>PublicResXFileCodeGenerator</Generator>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Resources\ClassResources\PropertyViewSchemaResolver.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertyViewSchemaResolver.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Resources\ClassResources\PropertyViewSchemaResolver.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PropertyViewSchemaResolver.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\ClassResources\PropertyViewSchemaResolver.de.resx">
+      <DependentUpon>PropertyViewSchemaResolver.resx</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="PopUp\Resources\AIPromptPopUpTexts.Designer.cs">
+      <DependentUpon>AIPromptPopUpTexts.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Update="PopUp\Resources\AIPromptPopUpImages.Designer.cs">
+      <DependentUpon>AIPromptPopUpImages.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <EmbeddedResource Update="PopUp\Resources\AIPromptPopUpTexts.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AIPromptPopUpTexts.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\AIPromptPopUpTexts.de.resx">
+      <DependentUpon>AIPromptPopUpTexts.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="PopUp\Resources\AIPromptPopUpImages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>AIPromptPopUpImages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Views\PropertyWindowArgs.cs;ViewModels\FieldSelectionWindowViewModel.cs;Models\FieldSelection\*.cs;ViewModels\FieldSelection\*.cs;Enums\FieldSelectionMode.cs" />
+  </ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ToolboxWindowViewModel.cs;Repositories\ToolboxRepository.cs;Models\Toolbox\*.cs;Events\NotificationEventArgs.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\InnerContentViewModel.cs;Formatting\*.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\DeletionConfirmation\*.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\CreateEditProjectViewModel.cs;Utilities\InputDirectoryErrorReporter.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\GenerationViewModel.cs;ViewModels\InsightViewModel.cs;Models\RuntimeLog.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\LocalAI\*.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\AiAssistantDebug*.cs;ViewModels\AiAssistantUsageMetric.cs;ViewModels\AiAssistantSystemMessageFilters.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ManageInputFilesViewModel.cs;Utilities\ApiErrorMessageHelper.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\LoginWindowViewModel.cs;ViewModels\Login\FlowBloxLoginDataStorage.cs;ViewModels\RegistrationViewModel.cs;ViewModels\PasswordResetViewModel.cs;ViewModels\EditUserPropertiesViewModel.cs;Models\ConvertedCaptchaResponse.cs;Utilities\ApiMetadataHelper.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\CreateProjectVersionViewModel.cs;ViewModels\EditProjectMetadataViewModel.cs;ViewModels\EditProjectVersionMetadataViewModel.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\PSProjectsViewModel.cs;ViewModels\PSProjects\PSProjectSelection.cs;Utilities\ProjectSpaceUserNameCache.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\CreateOrUpdatePSProjectViewModel.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\CreateExtensionViewModel.cs;ViewModels\CreateExtensionVersionViewModel.cs;Utilities\LibraryMetadataExtractor.cs;Utilities\LibraryMetadataResult.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ManageUserExtensionsViewModel.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ExtensionsViewModel.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="Enums\EditMode.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\FlowBloxTaskManagementViewModel.cs;ViewModels\FlowBloxTaskItemViewModel.cs;ViewModels\FlowBloxTaskInputParameterViewModel.cs;ViewModels\FlowBloxTaskOptionOverrideViewModel.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="Enums\FileOpenMode.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ExampleProjectsViewModel.cs;ViewModels\ExampleProjectItem.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\VaultViewModel.cs;ViewModels\VaultItem.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\ProjectInputConfigurationItem.cs" /></ItemGroup>
+  <ItemGroup><Compile Remove="ViewModels\TestDefinitionViewModel.cs" /></ItemGroup>
+</Project>

@@ -291,4 +291,6 @@ Status: Konfiguriert.</value>
     <value>Ein ausgeführter Flow-Block benötigt diesen zugeordneten Flow-Block.
 Status: Ausführung aktiviert. Der erforderliche Laufzeitzustand wird initialisiert.</value>
   </data>
+  <data name="Empty_TestResults" xml:space="preserve"><value>Es liegen noch keine Testergebnisse vor.</value></data>
+  <data name="Empty_RuntimeLogs" xml:space="preserve"><value>Es liegen noch keine Laufzeitprotokolle vor.</value></data>
 </root>

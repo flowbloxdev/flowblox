@@ -12,28 +12,29 @@ using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.AvaloniaDesktop.Providers;
 using FlowBlox.UICore.Interfaces;
-using FlowBlox.UICore.Views;
+using Avalonia.Input.Platform;
+using FlowBlox.UICore.Avalonia.Views;
+using FlowBlox.UICore.Shared.Interfaces;
+using FlowBlox.UICore.ViewModels.ProjectPanel;
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.Linq;
 using System.Threading;
 
 
 namespace FlowBlox.AppWindow.Contents
 {
-    public partial class ProjectPanel : WpfPanel
+    public partial class ProjectPanel : NativePanel
     {
         private const int RuntimeFocusUpdateThrottleMilliseconds = 50;
 
-        private readonly ProjectPanelWpfControl _projectPanelWpfControl;
+        private readonly ProjectPanelControl _projectPanelControl;
         private readonly IRuntimeStateService _runtimeStateService;
         private readonly RuntimeFocusUpdateThrottler _runtimeFocusUpdateThrottler;
         private FlowBloxRuntime _runtime;
         private Thread _runtimeThread;
         private bool _disposed;
 
-        internal ProjectPanelWpfControl WpfControl => _projectPanelWpfControl;
+        internal ProjectPanelControl GraphControl => _projectPanelControl;
 
         public bool IsRuntimeActive => _runtimeStateService?.IsRuntimeActive ?? (_runtime?.Running == true && !_runtime.Aborted);
         public bool IsExternalProjectEditActive => _runtimeStateService?.IsExternalProjectEditActive == true;
@@ -54,16 +55,23 @@ namespace FlowBlox.AppWindow.Contents
             Name = Text;
 
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
-            _projectPanelWpfControl = new ProjectPanelWpfControl();
+            _projectPanelControl = new ProjectPanelControl(new ProjectPanelViewModel(
+                FlowBloxServiceLocator.Instance.GetService<IProjectPanelDialogs>(),
+                text => AppWindow.Instance.Clipboard.SetTextAsync(text),
+                Dispatch));
+            _projectPanelControl.TransactionMonitorRequested += ProjectPanel_TransactionMonitorRequested;
+            _projectPanelControl.IterationHelpRequested += ProjectPanel_IterationHelpRequested;
+            _projectPanelControl.UndoRequested += ProjectPanel_UndoRequested;
+            _projectPanelControl.RedoRequested += ProjectPanel_RedoRequested;
             _runtimeFocusUpdateThrottler = new RuntimeFocusUpdateThrottler(
-                this,
-                _projectPanelWpfControl.MarkRuntimeFocus,
+                Dispatch,
+                _projectPanelControl.MarkRuntimeFocus,
                 RuntimeFocusUpdateThrottleMilliseconds);
-            _projectPanelWpfControl.ViewModel.ExecuteRuntimeRequested += WpfProjectPanel_ExecuteRuntimeRequested;
-            _projectPanelWpfControl.ViewModel.PauseRuntimeRequested += WpfProjectPanel_PauseRuntimeRequested;
-            _projectPanelWpfControl.ViewModel.StopRuntimeRequested += WpfProjectPanel_StopRuntimeRequested;
+            _projectPanelControl.ViewModel.ExecuteRuntimeRequested += ProjectPanel_ExecuteRuntimeRequested;
+            _projectPanelControl.ViewModel.PauseRuntimeRequested += ProjectPanel_PauseRuntimeRequested;
+            _projectPanelControl.ViewModel.StopRuntimeRequested += ProjectPanel_StopRuntimeRequested;
 
-            Child = _projectPanelWpfControl;
+            Content = _projectPanelControl;
 
 
         }
@@ -84,61 +92,62 @@ namespace FlowBlox.AppWindow.Contents
                 return;
 
             _disposed = true;
-            _projectPanelWpfControl.ViewModel.ExecuteRuntimeRequested -= WpfProjectPanel_ExecuteRuntimeRequested;
-            _projectPanelWpfControl.ViewModel.PauseRuntimeRequested -= WpfProjectPanel_PauseRuntimeRequested;
-            _projectPanelWpfControl.ViewModel.StopRuntimeRequested -= WpfProjectPanel_StopRuntimeRequested;
-            _projectPanelWpfControl.ViewModel.Dispose();
+            _projectPanelControl.ViewModel.ExecuteRuntimeRequested -= ProjectPanel_ExecuteRuntimeRequested;
+            _projectPanelControl.ViewModel.PauseRuntimeRequested -= ProjectPanel_PauseRuntimeRequested;
+            _projectPanelControl.ViewModel.StopRuntimeRequested -= ProjectPanel_StopRuntimeRequested;
+            _projectPanelControl.TransactionMonitorRequested -= ProjectPanel_TransactionMonitorRequested;
+            _projectPanelControl.IterationHelpRequested -= ProjectPanel_IterationHelpRequested;
+            _projectPanelControl.UndoRequested -= ProjectPanel_UndoRequested;
+            _projectPanelControl.RedoRequested -= ProjectPanel_RedoRequested;
             _runtimeFocusUpdateThrottler.Dispose();
         }
 
         public void UpdateUI(bool gridUpdate = true, bool appWindowUpdate = false)
         {
-            if (InvokeRequired)
+            if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
             {
-                BeginInvoke(new Action(() => UpdateUI(gridUpdate, appWindowUpdate)));
+                Dispatch(() => UpdateUI(gridUpdate, appWindowUpdate));
                 return;
             }
 
-            _projectPanelWpfControl.UpdateRuntimeState(
+            _projectPanelControl.UpdateRuntimeState(
                 IsRuntimeActive,
                 _runtime?.Pause == true,
                 IsExternalProjectEditActive);
             if (gridUpdate)
-                _projectPanelWpfControl.RefreshProject();
+                _projectPanelControl.RefreshProject();
 
             if (appWindowUpdate)
                 AppWindow.Instance.UpdateUI();
         }
 
-        internal void AfterProjectFullyInitialized() => _projectPanelWpfControl.RefreshProject();
+        internal void AfterProjectFullyInitialized() => _projectPanelControl.RefreshProject();
 
-        internal void OnAfterProjectCreated() => _projectPanelWpfControl.RefreshProject();
+        internal void OnAfterProjectCreated() => _projectPanelControl.RefreshProject();
 
-        internal void OnAfterProjectOpened(FlowBloxProject project) => _projectPanelWpfControl.RefreshProject();
+        internal void OnAfterProjectOpened(FlowBloxProject project) => _projectPanelControl.RefreshProject();
 
-        internal void OnAfterProjectClosed() => _projectPanelWpfControl.RefreshProject();
+        internal void OnAfterProjectClosed() => _projectPanelControl.RefreshProject();
 
-        internal void SyncNodeSizesToModel() => _projectPanelWpfControl.SyncNodeSizesToModel();
+        internal void SyncNodeSizesToModel() => _projectPanelControl.SyncNodeSizesToModel();
 
         internal void PrepareProjectForSave(FlowBloxProject project)
         {
-            _projectPanelWpfControl.PrepareNodeLocationForStorage();
+            _projectPanelControl.PrepareNodeLocationForStorage();
         }
 
         internal void RestoreProjectAfterSaveAttempt(FlowBloxProject project)
         {
-            _projectPanelWpfControl.RestoreNodeLocationAfterStorage();
+            _projectPanelControl.RestoreNodeLocationAfterStorage();
         }
 
         internal void SaveInnerPanelBitmap(string fileName)
         {
-            var visual = _projectPanelWpfControl;
-            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(Math.Max(1, (int)visual.ActualWidth), Math.Max(1, (int)visual.ActualHeight), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            var visual = _projectPanelControl;
+            using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(
+                Math.Max(1, (int)Math.Ceiling(visual.Bounds.Width)), Math.Max(1, (int)Math.Ceiling(visual.Bounds.Height))));
             bitmap.Render(visual);
-            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
-            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
-            using var stream = System.IO.File.Create(fileName);
-            encoder.Save(stream);
+            bitmap.Save(fileName);
         }
 
         internal void Undo()
@@ -161,13 +170,25 @@ namespace FlowBlox.AppWindow.Contents
             UpdateUI(appWindowUpdate: true);
         }
 
-        private void WpfProjectPanel_ExecuteRuntimeRequested(object sender, EventArgs e)
+        private void ProjectPanel_TransactionMonitorRequested(object sender, EventArgs e) =>
+            FlowBloxServiceLocator.Instance.GetService<FlowBlox.UICore.Shared.Interfaces.ITransactionMonitorWindowService>()?.Show();
+
+        private void ProjectPanel_UndoRequested(object sender, EventArgs e) => Undo();
+
+        private void ProjectPanel_RedoRequested(object sender, EventArgs e) => Redo();
+
+        private void ProjectPanel_IterationHelpRequested(object sender, EventArgs e) =>
+            _ = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance
+                .GetService<FlowBlox.UICore.Shared.Interfaces.IComponentGuidanceService>()
+                .ShowContentAsync(FlowBlox.UICore.PopUp.Implementations.IterationContextQuickStartContent.CreateContent());
+
+        private void ProjectPanel_ExecuteRuntimeRequested(object sender, EventArgs e)
             => ExecuteRuntime();
 
-        private void WpfProjectPanel_PauseRuntimeRequested(object sender, EventArgs e)
+        private void ProjectPanel_PauseRuntimeRequested(object sender, EventArgs e)
             => PauseRuntime();
 
-        private void WpfProjectPanel_StopRuntimeRequested(object sender, EventArgs e)
+        private void ProjectPanel_StopRuntimeRequested(object sender, EventArgs e)
             => StopRuntime();
 
         private void StopRuntime()
@@ -243,9 +264,9 @@ namespace FlowBlox.AppWindow.Contents
 
         private void Runtime_Finish(object result)
         {
-            if (InvokeRequired)
+            if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
             {
-                BeginInvoke(new BaseRuntime.FinishedEventHandler(Runtime_Finish), result);
+                Dispatch(() => Runtime_Finish(result));
                 return;
             }
 
@@ -253,10 +274,10 @@ namespace FlowBlox.AppWindow.Contents
                 FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.GridResetNotificationsOnRuntimeFinish)?.GetValueBoolean() ?? true;
 
             if (resetNotificationsOnRuntimeFinish)
-                _projectPanelWpfControl.ResetNotifications(_runtime);
+                _projectPanelControl.ResetNotifications(_runtime);
 
             _runtimeFocusUpdateThrottler.ClearPending();
-            _projectPanelWpfControl.RefreshProject();
+            _projectPanelControl.RefreshProject();
 
             if (result is Exception exception && exception is not RuntimeCancellationException)
             {

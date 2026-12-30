@@ -99,7 +99,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         public OnnxQAFlowBlock()
         {
-            ModelFolder = $"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}\\{DefaultModelFolderName}";
+            ModelFolder = Path.Combine($"$Options::{OptionsConstants.AIOnnxQAModelRootDirectory}", DefaultModelFolderName);
             AiExecutionProvider = AiExecutionProviders.Default;
             MaxSequenceLength = 384;
             DocumentStride = 128;
@@ -116,7 +116,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         {
             defaults.Add(new OptionElement(
                 "AI.Onnx.QA.ModelRootDirectory",
-                @"$Options::Paths.GlobalDataDir\onnx\qa",
+                Path.Combine("$Options::Paths.GlobalDataDir", "onnx", "qa"),
                 "User-specific root directory for ONNX question-answering models.",
                 OptionElement.OptionType.Text,
                 "ONNX QA: Model root directory",

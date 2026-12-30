@@ -1,12 +1,10 @@
 using FlowBlox.Core;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Models.Components;
-using FlowBlox.UICore.Utilities;
-using MahApps.Metro.IconPacks;
+using SkiaSharp;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Windows.Media;
 
 namespace FlowBlox.UICore.ViewModels.FieldView
 {
@@ -86,9 +84,7 @@ namespace FlowBlox.UICore.ViewModels.FieldView
 
         public bool IsUserField => FieldElement?.UserField == true;
 
-        public PackIconMaterialKind IconKind => IsUserField ? PackIconMaterialKind.Account : PackIconMaterialKind.LinkVariant;
-
-        public ImageSource IconSource { get; private set; }
+        public SKImage? Icon => IsUserField ? FieldElement.Icon16 : FieldElement?.Source?.Icon16;
 
         public bool IsFlowBlockSelected
         {
@@ -126,17 +122,6 @@ namespace FlowBlox.UICore.ViewModels.FieldView
             _fieldValue = GetDisplayFieldValue(_rawFieldValue, _isPendingValue, _singleLineFieldValues, fieldElement?.IsPassword == true);
             _shortenedText = GetShortenedText(_fieldValue, _maxDisplayLength);
 
-            if (IsUserField)
-            {
-                IconSource = SkiaWpfImageHelper.ConvertToImageSource(fieldElement.Icon16);
-            }
-            else
-            {
-                var icon16 = fieldElement?.Source?.Icon16;
-                IconSource = icon16 != null
-                    ? SkiaWpfImageHelper.ConvertToImageSource(icon16)
-                    : WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.CubeOutline, 14);
-            }
         }
 
         public void UpdateName()
@@ -151,8 +136,7 @@ namespace FlowBlox.UICore.ViewModels.FieldView
             _isPendingValue = pending;
             if (IsUserField)
             {
-                IconSource = SkiaWpfImageHelper.ConvertToImageSource(FieldElement.Icon16);
-                OnPropertyChanged(nameof(IconSource));
+                OnPropertyChanged(nameof(Icon));
             }
             FieldValue = GetDisplayFieldValue(_rawFieldValue, _isPendingValue, _singleLineFieldValues, FieldElement?.IsPassword == true);
         }

@@ -20,7 +20,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FlowBlox.SequenceDetection"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FlowBlox.SequenceDetectionTests", "FlowBlox.SequenceDetection.Tests\FlowBlox.SequenceDetectionTests.csproj", "{F4659A92-9BAA-4E62-B48D-31214CAA09B8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBlox.UICore", "FlowBlox.UICore\FlowBlox.UICore.csproj", "{ABCB7262-C687-4827-A1FA-977779F40683}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBlox.UICore.Wpf", "legacy\FlowBlox.UICore\FlowBlox.UICore.Wpf.csproj", "{ABCB7262-C687-4827-A1FA-977779F40683}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBloxSampleExtension.UI", "FlowBloxSampleExtension.UI\FlowBloxSampleExtension.UI.csproj", "{EE0BF1AF-E5DB-4B4E-B7B8-CF1761BA79C8}"
 EndProject
@@ -37,6 +37,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBlox.Avalonia.IntegrationTests", "FlowBlox.Avalonia.IntegrationTests\FlowBlox.Avalonia.IntegrationTests.csproj", "{E1A89F10-6E14-4779-9591-39F441D03A09}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBlox.WebServer", "FlowBlox.WebServer\FlowBlox.WebServer.csproj", "{8A519910-66CA-4802-8579-7F70452E6B4F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBlox.UICore", "FlowBlox.UICore\FlowBlox.UICore.csproj", "{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -402,6 +404,30 @@ Global
 		{8A519910-66CA-4802-8579-7F70452E6B4F}.Release|x64.Build.0 = Release|Any CPU
 		{8A519910-66CA-4802-8579-7F70452E6B4F}.Release|x86.ActiveCfg = Release|Any CPU
 		{8A519910-66CA-4802-8579-7F70452E6B4F}.Release|x86.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|ARM.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|x64.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Debug|x86.Build.0 = Debug|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|ARM.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|ARM.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|ARM64.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|x64.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|x64.Build.0 = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|x86.ActiveCfg = Release|Any CPU
+		{0D1949A5-DBEE-4A2E-A284-C3EA1E06D3D9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

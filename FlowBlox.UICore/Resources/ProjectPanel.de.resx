@@ -159,4 +159,5 @@
   <data name="Toolbar_ConnectIterationContext_Tooltip" xml:space="preserve">
     <value>Iterationskontext verbinden: vom Block, der den Kontext ben?tigt, zu einem verf?gbaren vorgelagerten Block ziehen. Unzul?ssige Ziele werden abgeblendet.</value>
   </data>
+  <data name="Gesture_Delete" xml:space="preserve"><value>Entf</value></data>
 </root>

@@ -1,0 +1,64 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.DeletionConfirmation;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.DeletionConfirmationWindow" x:DataType="vm:ConfirmationViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Title="{Binding Title}"
+        Width="980" Height="640" MinWidth="720" MinHeight="400" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader DockPanel.Dock="Top" Title="{Binding HeaderTitle}" Description="{Binding Description}" IconResource="FlowBlox.Image.Header.AlertCircleOutline" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Content="{Binding BackText}" IsCancel="True" />
+      <Button x:Name="DeleteButton" Classes="dialog-action delete" Content="{Binding DeleteText}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="3*,12,5*">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding RootTargetsHeader}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding SelectionHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+        <ListBox x:Name="RootCards" ItemsSource="{Binding RootTargets}" SelectedItem="{Binding SelectedRoot, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RootCard">
+              <Border Classes="flowblox-card" Background="{Binding CardBackground}" BorderBrush="{Binding CardBorder}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Background="{Binding IconBackground}" Width="34" Height="34" CornerRadius="17" Margin="0,0,10,0" VerticalAlignment="Top">
+                    <ContentControl Classes="deletion-icon" Content="{Binding}" />
+                  </Border>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding ObjectType}" Foreground="{Binding Accent}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ObjectName}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Summary}" Margin="0,6,0,0">
+                      <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding MessagesHeader}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <Grid>
+          <chrome:EmptyState Text="{Binding EmptyStateText}" IsVisible="{Binding !HasEntries}" />
+          <ItemsControl x:Name="Messages" ItemsSource="{Binding Entries}" IsVisible="{Binding HasEntries}">
+            <ItemsControl.Template><ControlTemplate><ScrollViewer><ItemsPresenter /></ScrollViewer></ControlTemplate></ItemsControl.Template>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ConfirmationEntry">
+                <Border Classes="flowblox-card" Margin="0,0,0,6" Background="{Binding CardBackground}" BorderBrush="{Binding CardBorder}">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding ObjectType}" Foreground="{Binding Accent}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ObjectName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding PropertyLabel}" Foreground="{Binding Accent}" />
+                    <TextBlock Text="{Binding Property}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ImpactLabel}" Foreground="{Binding Accent}" />
+                    <TextBlock Text="{Binding Impact}" TextWrapping="Wrap" />
+                    <Border Background="{Binding StatusBackground}" Padding="5"><TextBlock Text="{Binding Status}" TextWrapping="Wrap" /></Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -8,7 +8,7 @@ using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels;
 using FlowBlox.UICore.ViewModels.ManagedObjects;
-using FlowBlox.UICore.ViewModels.PropertyWindow;
+using FlowBlox.UICore.Shared.Models;
 using FlowBlox.UICore.Views;
 using MahApps.Metro.IconPacks;
 
@@ -29,10 +29,10 @@ internal sealed partial class WorkspaceIntegrationChecks
             check(!button.IsEnabled, "Managed-object Actions dropdown is disabled without available actions");
             var invoked = false;
             var entry = new ManagedObjectEntryViewModel(null, null) { Name = "FileObject0" };
-            entry.Actions.Add(new UIActionViewModel
+        entry.Actions.Add(new WorkspaceAction
             {
                 DisplayName = "Open",
-                Icon = WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.FileEditOutline, 16),
+                Icon = FlowBlox.Core.Util.Resources.FlowBloxIconUtil.CreateFromSVG(FlowBlox.Core.FlowBloxIcons.file_document_outline, 16),
                 Command = new RelayCommand(() => invoked = true)
             });
             model.ManagedObjects.Add(entry);

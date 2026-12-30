@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tool_DownloadHeadline" xml:space="preserve"><value>Install FFmpeg on Linux</value></data>
+  <data name="Tool_DownloadDescription" xml:space="preserve"><value>Install FFmpeg from your distribution or use the Linux packages linked on the [FFmpeg download page]({1}). Verify that both `ffmpeg` and `ffprobe` are installed.</value></data>
+  <data name="Tool_PathDescription" xml:space="preserve"><value>Set **Binary directory** to the directory containing both executables, for example `/usr/bin` when installed there by your distribution.</value></data>
+</root>

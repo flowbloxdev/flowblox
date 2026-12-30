@@ -1,4 +1,5 @@
 ﻿using FlowBlox.Core.DependencyInjection;
+using FlowBlox.UICore.Avalonia;
 using FlowBlox.UICore.Interfaces;
 using FlowBloxSampleExtension.Models.FlowBlocks.SampleCategory;
 using FlowBloxSampleExtension.UI.Views;
@@ -12,15 +13,16 @@ namespace FlowBloxSampleExtension.UI.Operations
 
         public bool CanSampleAction()
         {
-            return true;
+            var runtime = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
+            return runtime?.IsRuntimeActive != true && runtime?.IsExternalProjectEditActive != true;
         }
 
         [Display(Name = "SampleExtensionFlowBlockUIActions_SampleAction", ResourceType = typeof(SampleExtensionResources))]
-        public void SampleAction()
+        public async Task SampleAction()
         {
-            var window = new SampleWindow(Component);
-            var dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
-            dialogService.ShowWPFDialog(window);
+            var dialogs = FlowBloxServiceLocator.Instance.GetService<IComponentWindowService>();
+            if (dialogs != null && CanSampleAction())
+                await dialogs.ShowAsync(new SampleWindow(Component));
         }
     }
 }

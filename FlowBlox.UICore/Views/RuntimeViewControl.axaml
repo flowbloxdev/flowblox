@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             x:Class="FlowBlox.UICore.Avalonia.Views.RuntimeViewControl" x:DataType="vm:RuntimeViewModel" Classes="flowblox-dark">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxDarkTheme.axaml" />
+    <Style Selector="CheckBox"><Setter Property="MinHeight" Value="22" /><Setter Property="FontSize" Value="11" /></Style>
+  </UserControl.Styles>
+  <ThemeVariantScope RequestedThemeVariant="Dark">
+    <Grid RowDefinitions="25,*,29" Background="{DynamicResource FlowBlox.Dark.Log}">
+      <Border Background="{DynamicResource FlowBlox.Dark.Toolbar}" BorderBrush="{DynamicResource FlowBlox.Dark.Border}" BorderThickness="0,0,0,1">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Classes="dark-toolbar" Command="{Binding OpenLogFileCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.OpenLog}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_OpenLogFile}" />
+          </StackPanel></Button>
+          <Button x:Name="ClearOutputButton" Classes="dark-toolbar" Click="Clear_Click"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.ClearOutput}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_ClearOutput}" />
+          </StackPanel></Button>
+          <Button Classes="dark-toolbar" Command="{Binding RefreshCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.Refresh}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_Refresh}" />
+          </StackPanel></Button>
+          <Border Width="1" Margin="4" Background="{DynamicResource FlowBlox.Dark.Border}" />
+          <Button x:Name="ContinueButton" Classes="dark-toolbar" Command="{Binding ContinueCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.Continue}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_Continue}" />
+          </StackPanel></Button>
+          <Button x:Name="PauseButton" Classes="dark-toolbar" Command="{Binding PauseCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.Pause}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_Pause}" />
+          </StackPanel></Button>
+          <Button x:Name="StopButton" Classes="dark-toolbar" Command="{Binding StopCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.Stop}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_StopExecution}" />
+          </StackPanel></Button>
+          <Border Width="1" Margin="4" Background="{DynamicResource FlowBlox.Dark.Border}" />
+          <Button Classes="dark-toolbar" Command="{Binding OpenExportDirectoryCommand}"><StackPanel Orientation="Horizontal" Spacing="5">
+            <Image Source="{DynamicResource FlowBlox.Image.OutputFolder}" Width="12" Height="12" />
+            <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Button_ExportDirectory}" />
+          </StackPanel></Button>
+        </StackPanel>
+      </Border>
+      <ScrollViewer x:Name="LogScroll" Grid.Row="1" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Auto">
+        <SelectableTextBlock x:Name="LogOutput" FontFamily="JetBrains Mono,Consolas,monospace" FontSize="11" LineHeight="14"
+                             Foreground="{DynamicResource FlowBlox.Dark.Text}" TextWrapping="NoWrap" />
+      </ScrollViewer>
+      <Border Grid.Row="2" Background="{DynamicResource FlowBlox.Dark.Controls}" BorderBrush="{DynamicResource FlowBlox.Dark.Border}" BorderThickness="0,1,0,0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6" Margin="4,0">
+          <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Label_DebuggingSpeedSlow}" VerticalAlignment="Center" FontSize="11" />
+          <Slider x:Name="DebuggingStepTimeunitSlider" Minimum="20" Maximum="1000" Width="150" Value="{Binding DebuggingStepTimeunit, Mode=OneWay}"
+                  FlowDirection="RightToLeft" IsSnapToTickEnabled="True" TickFrequency="5" Height="22"
+                  PointerReleased="Speed_PointerReleased" KeyUp="Speed_KeyUp" />
+          <TextBlock Text="{text:ViewText {x:Type resources:RuntimeTexts}, Label_DebuggingSpeedFast}" VerticalAlignment="Center" FontSize="11" />
+          <TextBlock Text="{Binding DebuggingStepTimeunitText}" MinWidth="42" TextAlignment="Right" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" />
+          <Border Width="1" Margin="4" Background="{DynamicResource FlowBlox.Dark.Border}" />
+          <CheckBox x:Name="StopOnWarningToggle" IsChecked="{Binding StopOnWarning}" Content="{text:ViewText {x:Type resources:RuntimeTexts}, CheckBox_StopOnWarning}" />
+          <CheckBox x:Name="StepwiseToggle" IsChecked="{Binding StepwiseExecution}" Content="{text:ViewText {x:Type resources:RuntimeTexts}, CheckBox_StepwiseExecution}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

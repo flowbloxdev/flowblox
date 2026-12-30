@@ -153,7 +153,7 @@ itmDockablePanels.Click += itmDockablePanels_Click;
 itmResetDockablePanels.Click += itmResetDockablePanels_Click;
 itmToolbox.Click += itmToolbox_Click;
 itmVault.Text = "Vault";
-itmVault.Click += (_, _) => FlowBlox.AvaloniaDesktop.Interop.Wpf.WpfDialogHost.ShowDialog(new FlowBlox.UICore.Views.VaultWindow(), this);
+itmVault.Click += async (_, _) => await FlowBlox.AvaloniaDesktop.Services.NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.VaultWindow());
 itmVisitOnline.Click += itmVisitOnline_Click;
 itmGitHub.Click += itmGitHub_Click;
 itmCheckForNewVersion.Click += itmCheckForNewVersion_Click;

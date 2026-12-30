@@ -1,0 +1,120 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+ xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+ xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+ xmlns:api="clr-namespace:FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;assembly=FlowBlox.Core"
+ xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+ x:Class="FlowBlox.UICore.Avalonia.Views.ExtensionsWindow" x:DataType="vm:ExtensionsViewModel"
+ Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1100" Height="760" MinWidth="850" MinHeight="500"
+ WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:ExtensionTexts}, ExtensionsWindow_Title}">
+ <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+ <Window.Resources><ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ExtensionsWindowIcons.axaml" /></ResourceDictionary.MergedDictionaries>
+  <converters:ProjectCreatorNameConverter x:Key="CreatorName" />
+ </ResourceDictionary></Window.Resources>
+ <DockPanel Margin="12">
+  <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+   <Button Classes="dialog-action back" IsCancel="True" Command="{Binding CloseCommand}" Content="{text:ViewText {x:Type r:ExtensionTexts}, Button_Back}" />
+   <Button x:Name="ReloadButton" Command="{Binding ReloadExtensionsCommand}" Classes="dialog-action" IsDefault="True" IsVisible="{Binding HasProjectReference}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Refresh}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_ReloadExtensions}" VerticalAlignment="Center" /></StackPanel></Button>
+  </StackPanel>
+  <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+   <chrome:DialogHeader  Title="{text:ViewText {x:Type r:ExtensionTexts}, Header_Title}" Description="{text:ViewText {x:Type r:ExtensionTexts}, Header_DescriptionMain}" IconResource="FlowBlox.Image.Header.PuzzleOutline" />
+   <Expander Header="{text:ViewText {x:Type r:ExtensionTexts}, Expander_Hints_Header}" MaxHeight="220">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"><ItemsControl x:Name="Hints"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,8" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+   </Expander>
+  </StackPanel>
+  <TabControl x:Name="ExtensionTabs">
+   <TabItem x:Name="OnlineTab"><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource Extensions.Image.Online}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Tab_Online}" /></StackPanel></TabItem.Header>
+    <Grid RowDefinitions="Auto,*">
+     <Border Classes="flowblox-panel" Padding="4" Margin="0,0,0,10"><WrapPanel>
+      <Button x:Name="LoginButton" Command="{Binding LoginCommand}" IsVisible="{Binding CanLogin}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Login}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Login}" VerticalAlignment="Center" /></StackPanel></Button>
+      <Button x:Name="RegisterButton" Command="{Binding RegisterCommand}" IsVisible="{Binding CanRegister}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Register}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Register}" VerticalAlignment="Center" /></StackPanel></Button>
+      <Button x:Name="LogoutButton" Command="{Binding LogoutCommand}" IsVisible="{Binding CanLogout}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Logout}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Logout}" VerticalAlignment="Center" /></StackPanel></Button>
+      <Button x:Name="ManageButton" Command="{Binding ManageOwnExtensionsCommand}" IsVisible="{Binding CanManageOwnExtensions}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Settings}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_ManageOwnExtensions}" VerticalAlignment="Center" /></StackPanel></Button>
+      <TextBlock Text="{Binding ActiveUser.UserName}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" />
+     </WrapPanel></Border>
+     <Grid Grid.Row="1" ColumnDefinitions="2*,6,*">
+      <Grid RowDefinitions="Auto,*">
+       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" KeyDown="SearchKeyDown" Margin="0,0,6,0" />
+        <Button x:Name="SearchButton" Command="{Binding SearchCommand}" Grid.Column="1"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Search}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Search}" VerticalAlignment="Center" /></StackPanel></Button>
+       </Grid>
+       <Grid Grid.Row="1">
+        <ListBox x:Name="ExtensionCards" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedExtension, Mode=TwoWay}">
+         <ListBox.ItemTemplate><DataTemplate x:DataType="api:FbExtensionResult">
+          <Border Classes="flowblox-card" Margin="0,0,0,6">
+           <Grid ColumnDefinitions="Auto,*">
+            <Image Source="{DynamicResource FlowBlox.Image.Extensions}" Width="26" Height="26" VerticalAlignment="Top" Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Spacing="6">
+             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Description}" />
+             <WrapPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,12,0"><Image Source="{DynamicResource FlowBlox.Image.Download}" Width="16" Height="16" /><TextBlock Text="{Binding DownloadCount}" ToolTip.Tip="{text:ViewText {x:Type r:ExtensionTexts}, Downloads}" /></StackPanel>
+              <TextBlock Margin="0,0,12,0"><TextBlock.Text><MultiBinding Converter="{StaticResource CreatorName}">
+               <Binding Path="CreatedBy" /><ReflectionBinding Path="DataContext.CreatorNames" RelativeSource="{RelativeSource AncestorType={x:Type Window}}" />
+              </MultiBinding></TextBlock.Text></TextBlock>
+              <TextBlock Text="{Binding Versions[0].Version, StringFormat=v{0}}" Margin="0,0,12,0" ToolTip.Tip="{text:ViewText {x:Type r:ExtensionTexts}, Header_LatestVersion}" />
+              <TextBlock Text="{Binding UpdatedAt, StringFormat={}{0:g}}" ToolTip.Tip="{text:ViewText {x:Type r:ExtensionTexts}, UpdatedAt}" />
+             </WrapPanel>
+            </StackPanel>
+           </Grid>
+          </Border>
+         </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Text_NoSearchResults}" IsVisible="{Binding !HasSearchResults}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+       </Grid>
+      </Grid>
+      <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+      <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" Padding="12,0,0,0">
+       <StackPanel IsVisible="{Binding IsExtensionSelected}" Spacing="8">
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_ExtensionName}" FontWeight="SemiBold" /><TextBlock Text="{Binding SelectedExtension.Name}" TextWrapping="Wrap" />
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_ExtensionDescription}" FontWeight="SemiBold" /><TextBlock Text="{Binding SelectedExtension.Description}" TextWrapping="Wrap" />
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_Version}" FontWeight="SemiBold" />
+        <ComboBox x:Name="VersionPicker" ItemsSource="{Binding SelectedExtension.Versions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" HorizontalAlignment="Stretch">
+         <ComboBox.ItemTemplate><DataTemplate x:DataType="api:FbVersionResult"><TextBlock Text="{Binding Version}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Downloads}" /><TextBlock Text="{Binding SelectedVersion.DownloadCount}" ToolTip.Tip="{text:ViewText {x:Type r:ExtensionTexts}, VersionDownloads}" /></StackPanel>
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, RuntimeVersion}" FontWeight="SemiBold" /><TextBlock Text="{Binding SelectedVersion.RuntimeVersion}" />
+        <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_Changes}" FontWeight="SemiBold" /><TextBlock Text="{Binding SelectedVersion.Changes}" TextWrapping="Wrap" />
+        <WrapPanel IsVisible="{Binding HasProjectReference}">
+         <Button x:Name="AddButton" Command="{Binding AddExtensionCommand}" ><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Add}" VerticalAlignment="Center" /></StackPanel></Button>
+         <Button x:Name="UpdateButton" Command="{Binding UpdateExtensionCommand}" ><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Refresh}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Update}" VerticalAlignment="Center" /></StackPanel></Button>
+         <Button x:Name="RemoveButton" Command="{Binding RemoveExtensionCommand}" ><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Remove}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Remove}" VerticalAlignment="Center" /></StackPanel></Button>
+        </WrapPanel>
+       </StackPanel>
+      </ScrollViewer>
+     </Grid>
+    </Grid>
+   </TabItem>
+   <TabItem x:Name="OfflineTab" IsVisible="{Binding HasProjectReference}"><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource Extensions.Image.Offline}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Tab_Offline}" /></StackPanel></TabItem.Header>
+    <Grid RowDefinitions="Auto,Auto,*">
+     <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_ManageLocalExtensions}" Margin="0,0,0,8" />
+     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+      <Button x:Name="AddOfflineButton" Command="{Binding AddOfflineExtensionCommand}" ><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Add}" VerticalAlignment="Center" /></StackPanel></Button>
+      <Button x:Name="RemoveOfflineButton" Command="{Binding RemoveOfflineExtensionCommand}" CommandParameter="{Binding #OfflineGrid.SelectedItem}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Remove}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Remove}" VerticalAlignment="Center" /></StackPanel></Button>
+      <Button x:Name="SelectFileButton" Command="{Binding SelectFilePathCommand}" CommandParameter="{Binding #OfflineGrid.SelectedItem}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Folder}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_SelectFilePath}" VerticalAlignment="Center" /></StackPanel></Button>
+     </StackPanel>
+     <DataGrid Grid.Row="2" x:Name="OfflineGrid" ItemsSource="{Binding OfflineExtensions}" AutoGenerateColumns="False">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Name}" Binding="{ReflectionBinding Name}" Width="*" IsReadOnly="True" /><DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Version}" Binding="{ReflectionBinding Version}" Width="Auto" IsReadOnly="True" />
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_FilePath}" Binding="{ReflectionBinding OfflineExtensionPath, Mode=TwoWay}" Width="2*" />
+       <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_DebugMode}" Binding="{ReflectionBinding DebugMode, Mode=TwoWay}" Width="Auto" />
+      </DataGrid.Columns>
+     </DataGrid>
+    </Grid>
+   </TabItem>
+   <TabItem x:Name="InstalledTab" IsVisible="{Binding HasProjectReference}"><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource Extensions.Image.Installed}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Tab_Installed}" /></StackPanel></TabItem.Header>
+    <Grid RowDefinitions="Auto,Auto,*">
+     <TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Label_InstalledExtensions}" Margin="0,0,0,8" />
+     <Button x:Name="UninstallButton" Command="{Binding UninstallExtensionCommand}" Grid.Row="1" HorizontalAlignment="Left" Margin="0,0,0,8" CommandParameter="{Binding #InstalledGrid.SelectedItem}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:ExtensionTexts}, Button_Uninstall}" VerticalAlignment="Center" /></StackPanel></Button>
+     <DataGrid Grid.Row="2" x:Name="InstalledGrid" ItemsSource="{Binding InstalledExtensions}" AutoGenerateColumns="False" IsReadOnly="True">
+      <DataGrid.Columns>
+       <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Online}" Binding="{ReflectionBinding Online}" Width="Auto" />
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Guid}" Binding="{ReflectionBinding ExtensionGuid}" Width="*" IsReadOnly="True" /><DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Name}" Binding="{ReflectionBinding Name}" Width="*" IsReadOnly="True" /><DataGridTextColumn Header="{text:ViewText {x:Type r:ExtensionTexts}, Header_Version}" Binding="{ReflectionBinding Version}" Width="Auto" IsReadOnly="True" />
+      </DataGrid.Columns>
+     </DataGrid>
+    </Grid>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
+</Window>

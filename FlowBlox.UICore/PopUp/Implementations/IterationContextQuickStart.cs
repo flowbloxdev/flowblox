@@ -2,12 +2,10 @@ using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Resources;
 using FlowBlox.UICore.PopUp.Utilities;
-using FlowBlox.UICore.PopUp.Views;
-using System.Windows;
 
 namespace FlowBlox.UICore.PopUp.Implementations
 {
-    public static class IterationContextQuickStart
+    public static class IterationContextQuickStartContent
     {
         public static IReadOnlyList<ComponentPopupItem> CreateItems() =>
             Enumerable.Range(1, 5)
@@ -19,17 +17,7 @@ namespace FlowBlox.UICore.PopUp.Implementations
                         $"IterationContextQuickStart_{step}")))
                 .ToList();
 
-        public static void Show(Window? owner)
-        {
-            var window = new ComponentPopupWindow(Text("Window_Title"), CreateItems())
-            {
-                Owner = owner,
-                WindowStartupLocation = owner != null
-                    ? WindowStartupLocation.CenterOwner
-                    : WindowStartupLocation.CenterScreen
-            };
-            window.ShowDialog();
-        }
+        public static ComponentPopupContent CreateContent() => new(Text("Window_Title"), CreateItems());
 
         private static string Text(string key) =>
             FlowBloxResourceUtil.GetLocalizedString(key, typeof(IterationContextPopUpTexts));

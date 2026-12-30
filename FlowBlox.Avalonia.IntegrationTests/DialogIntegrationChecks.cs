@@ -39,13 +39,9 @@ internal sealed partial class WorkspaceIntegrationChecks
     private async Task CheckDesktopDialogsAsync(Action<bool, string> check, string directory)
     {
         check(!_window.GetType().Assembly.GetReferencedAssemblies().Any(assembly =>
-                assembly.Name is "System.Windows.Forms" or "WindowsFormsIntegration"),
-            "Main application assembly has no WinForms or WindowsFormsIntegration references");
-        check(HostedKeyboard.KeyFromVirtualKey(0x43) == global::Avalonia.Input.Key.C &&
-              HostedKeyboard.KeyFromVirtualKey(0x25) == global::Avalonia.Input.Key.Left &&
-              HostedKeyboard.KeyFromVirtualKey(0xA2) == global::Avalonia.Input.Key.LeftCtrl &&
-              HostedKeyboard.KeyFromVirtualKey(0xA0) == global::Avalonia.Input.Key.LeftShift,
-            "Hosted keyboard boundary translates command keys to Avalonia key types");
+                assembly.Name is "System.Windows.Forms" or "WindowsFormsIntegration" or
+                    "PresentationFramework" or "PresentationCore" or "WindowsBase" or "FlowBlox.UICore"),
+            "Main application assembly has no WinForms, WPF or legacy UICore references");
         var service = FlowBloxServiceLocator.Instance.GetService<IMessageBoxService>();
         var result = service.ShowAsync(
             "Wollen Sie das Projekt wirklich schlie\u00dfen?\r\n\r\n:::box info alert\r\n" +
@@ -133,18 +129,18 @@ internal sealed partial class WorkspaceIntegrationChecks
                     var cards = (System.Windows.Controls.ListBox)vault.FindName("EntriesList");
                     var editor = (System.Windows.FrameworkElement)vault.FindName("EntryEditor");
                     var emptyHint = (System.Windows.FrameworkElement)vault.FindName("NoSelectionHint");
-                    check(!vault.HasSelection && !editor.IsVisible && emptyHint.IsVisible,
+                    check(!vault.ViewModel.HasSelection && !editor.IsVisible && emptyHint.IsVisible,
                         "Vault shows a hint instead of the editor when no card is selected");
                     cards.SelectedIndex = 0;
                     vault.UpdateLayout();
-                    check(vault.HasSelection && !vault.IsDirty, "Selecting a Vault card leaves the view unchanged");
+                    check(vault.ViewModel.HasSelection && !vault.ViewModel.IsDirty, "Selecting a Vault card leaves the view unchanged");
                     check(editor.IsVisible && !emptyHint.IsVisible,
                         "Selecting a Vault card reveals the editor and hides the hint");
                     check(((System.Windows.Controls.TextBox)vault.FindName("ValueEditor")).Visibility == System.Windows.Visibility.Collapsed,
                         "Vault password card uses the masked editor");
                     cards.SelectedIndex = -1;
                     vault.UpdateLayout();
-                    check(!editor.IsVisible && emptyHint.IsVisible && !vault.IsDirty,
+                    check(!editor.IsVisible && emptyHint.IsVisible && !vault.ViewModel.IsDirty,
                         "Clearing the Vault selection restores the hint without changing entries");
                 }
                 catch (Exception exception) { failure = exception; }

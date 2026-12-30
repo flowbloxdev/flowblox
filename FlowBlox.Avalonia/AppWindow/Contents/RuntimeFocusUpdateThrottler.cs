@@ -8,7 +8,7 @@ namespace FlowBlox.AppWindow.Contents
 {
     internal sealed class RuntimeFocusUpdateThrottler : IDisposable
     {
-        private readonly WpfPanel _dispatcher;
+        private readonly Action<Action> _dispatch;
         private readonly Action<BaseFlowBlock> _applyFocus;
         private readonly int _throttleMilliseconds;
         private readonly object _sync = new();
@@ -21,11 +21,11 @@ namespace FlowBlox.AppWindow.Contents
         private bool _disposed;
 
         public RuntimeFocusUpdateThrottler(
-            WpfPanel dispatcher,
+            Action<Action> dispatch,
             Action<BaseFlowBlock> applyFocus,
             int throttleMilliseconds)
         {
-            _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+            _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
             _applyFocus = applyFocus ?? throw new ArgumentNullException(nameof(applyFocus));
             _throttleMilliseconds = Math.Max(0, throttleMilliseconds);
             _timer = new System.Threading.Timer(Timer_Tick, null, Timeout.Infinite, Timeout.Infinite);
@@ -36,7 +36,7 @@ namespace FlowBlox.AppWindow.Contents
             if (_disposed)
                 return;
 
-            if (!_dispatcher.InvokeRequired)
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
             {
                 _lastUpdateTimestamp = Stopwatch.GetTimestamp();
                 _applyFocus(flowBlock);
@@ -96,12 +96,12 @@ namespace FlowBlox.AppWindow.Contents
 
         private void BeginInvoke(int version)
         {
-            if (_disposed || _dispatcher.IsDisposed || !_dispatcher.IsHandleCreated)
+            if (_disposed)
                 return;
 
             try
             {
-                _dispatcher.BeginInvoke(new Action(() => ApplyPending(version)));
+                _dispatch(() => ApplyPending(version));
             }
             catch (ObjectDisposedException ex)
             {

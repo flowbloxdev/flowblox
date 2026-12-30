@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Extensions;
@@ -25,7 +26,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
         protected string ResolveBinaryDirectory()
         {
             var directory = this.Resolve(tool => tool.BinaryDirectory).Trim();
-            return string.IsNullOrWhiteSpace(directory) ? string.Empty : Path.GetFullPath(directory);
+            return string.IsNullOrWhiteSpace(directory) ? string.Empty : IOUtil.GetFullPath(directory);
         }
     }
 }

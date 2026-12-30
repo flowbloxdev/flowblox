@@ -1,9 +1,6 @@
-using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Runtime;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Interfaces;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.ViewModels.ProblemsView;
-using FlowBlox.UICore.Views;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
@@ -12,12 +9,16 @@ namespace FlowBlox.UICore.ViewModels
 {
     public class ProblemsViewModel : INotifyPropertyChanged
     {
-        private readonly IDialogService _dialogService;
+        private readonly Action<ProblemTrace> _openDetails;
         private ProblemTraceEntryViewModel _selectedProblemTrace;
 
-        public ProblemsViewModel()
+        public ProblemsViewModel() : this(null)
         {
-            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
+        }
+
+        public ProblemsViewModel(Action<ProblemTrace> openDetails)
+        {
+            _openDetails = openDetails;
             OpenProblemTraceCommand = new RelayCommand(OpenSelectedProblemTrace, CanOpenSelectedProblemTrace);
             ClearProblemTracesCommand = new RelayCommand(ClearProblemTraces, () => HasProblemTraces);
         }
@@ -34,7 +35,7 @@ namespace FlowBlox.UICore.ViewModels
 
                 _selectedProblemTrace = value;
                 OnPropertyChanged(nameof(SelectedProblemTrace));
-                CommandManager.InvalidateRequerySuggested();
+                InvalidateCommands();
             }
         }
 
@@ -51,7 +52,7 @@ namespace FlowBlox.UICore.ViewModels
 
             ProblemTraces.Add(new ProblemTraceEntryViewModel(problemTrace));
             OnPropertyChanged(nameof(HasProblemTraces));
-            CommandManager.InvalidateRequerySuggested();
+            InvalidateCommands();
         }
 
         public void ClearProblemTraces()
@@ -62,12 +63,12 @@ namespace FlowBlox.UICore.ViewModels
             SelectedProblemTrace = null;
             ProblemTraces.Clear();
             OnPropertyChanged(nameof(HasProblemTraces));
-            CommandManager.InvalidateRequerySuggested();
+            InvalidateCommands();
         }
 
         private bool CanOpenSelectedProblemTrace()
         {
-            return SelectedProblemTrace?.ProblemTrace != null;
+            return SelectedProblemTrace?.ProblemTrace != null && _openDetails != null;
         }
 
         private void OpenSelectedProblemTrace()
@@ -76,11 +77,13 @@ namespace FlowBlox.UICore.ViewModels
             if (problemTrace == null)
                 return;
 
-            var window = new ProblemTraceWindow(problemTrace);
-            if (_dialogService != null)
-                _dialogService.ShowWPFDialog(window, true);
-            else
-                window.ShowDialog();
+            _openDetails?.Invoke(problemTrace);
+        }
+
+        private void InvalidateCommands()
+        {
+            ((RelayCommand)OpenProblemTraceCommand).Invalidate();
+            ((RelayCommand)ClearProblemTracesCommand).Invalidate();
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

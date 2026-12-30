@@ -51,7 +51,11 @@ internal sealed partial class WorkspaceIntegrationChecks
         bool singleLineEditorsOnly = false,
         bool updatesOnly = false,
         bool notificationOptionsOnly = false,
-        bool projectOpenErrorsOnly = false)
+        bool projectOpenErrorsOnly = false,
+        bool nativeOptionsOnly = false,
+        bool nativeViewsOnly = false,
+        bool nativeHostedOnly = false,
+        string nativeHostedView = null)
     {
         var results = new List<string>();
         string error = null;
@@ -64,6 +68,131 @@ internal sealed partial class WorkspaceIntegrationChecks
         }
         try
         {
+            if (nativeHostedOnly)
+            {
+                var defaultHostedViews = new[] { "problems", "fields", "subflows", "runtime", "library", "objects", "tests", "assistant", "project" };
+                var requestedHostedViews = nativeHostedView == null ? defaultHostedViews : new[] { nativeHostedView };
+                if (requestedHostedViews.Any(view => !defaultHostedViews.Contains(view) && view is not "fields-clipboard" and not "library-wire" and not "docking" and not "properties" and not "properties-compat" and not "property-dialogs" and not "property-deletions" and not "accounts" and not "tasks" and not "vault" and not "outputs" and not "execution" and not "test-definition" and not "component-assistant" and not "guidance" and not "extension-action"))
+                    throw new ArgumentException("Unknown native hosted view filter.", nameof(nativeHostedView));
+
+                foreach (var hostedView in requestedHostedViews)
+                {
+                    InitializeNativeHostedProject(directory);
+                    switch (hostedView)
+                    {
+                        case "extension-action":
+                            await CheckNativeExtensionActionAsync(Check);
+                            break;
+                        case "guidance":
+                            await CheckNativeGuidanceAsync(Check, directory);
+                            break;
+                        case "component-assistant":
+                            await CheckNativeComponentAssistantAsync(Check, directory);
+                            break;
+                        case "test-definition":
+                            await CheckNativeTestDefinitionAsync(Check, directory);
+                            break;
+                        case "execution":
+                            await CheckNativeProjectExecutionAsync(Check, directory);
+                            break;
+                        case "outputs":
+                            await CheckNativeProjectOutputsAsync(Check, directory);
+                            break;
+                        case "vault":
+                            await CheckNativeVaultAsync(Check, directory);
+                            break;
+                        case "tasks":
+                            await CheckNativeTaskManagementAsync(Check, directory);
+                            break;
+                        case "accounts":
+                            await CheckNativeAccountsAsync(Check, directory);
+                            await CheckNativeProjectMetadataAsync(Check, directory);
+                            await CheckNativeProjectSpaceAsync(Check, directory);
+                            await CheckNativeProjectPublishAsync(Check, directory);
+                            await CheckNativeExtensionFormsAsync(Check, directory);
+                            await CheckNativeExtensionManagementAsync(Check, directory);
+                            await CheckNativeExtensionsAsync(Check, directory);
+                            break;
+                        case "properties":
+                            await RunNativePropertyChecksAsync(Check, directory);
+                            break;
+                        case "properties-compat":
+                            await RunNativePropertyChecksAsync(Check, directory, compatibilityOnly: true);
+                            break;
+                        case "property-dialogs":
+                            await RunNativePropertyChecksAsync(Check, directory, dialogsOnly: true);
+                            break;
+                        case "property-deletions":
+                            await RunNativePropertyChecksAsync(Check, directory, deletionOnly: true);
+                            break;
+                        case "problems":
+                            await CheckNativeProblemsAsync(Check, directory);
+                            break;
+                        case "fields":
+                            await CheckNativeFieldsAsync(Check, directory);
+                            break;
+                        case "fields-clipboard":
+                            await CheckNativeFieldsAsync(Check, directory, verifyClipboard: true);
+                            break;
+                        case "subflows":
+                            await CheckNativeSubFlowsAsync(Check, directory);
+                            break;
+                        case "runtime":
+                            await CheckNativeRuntimeAsync(Check, directory);
+                            break;
+                        case "library":
+                            await CheckNativeLibraryAsync(Check, directory);
+                            break;
+                        case "library-wire":
+                            await CheckNativeLibraryTransferAsync(Check, directory);
+                            break;
+                        case "objects":
+                            await CheckNativeManagedObjectsAsync(Check, directory);
+                            break;
+                        case "tests":
+                            await CheckNativeTestsAsync(Check, directory);
+                            break;
+                        case "assistant":
+                            await CheckNativeAssistantAsync(Check, directory);
+                            break;
+                        case "project":
+                            await CheckNativeProjectAsync(Check, directory);
+                            break;
+                        case "docking":
+                            await CheckAutomaticLayoutSaveAsync(directory, Check);
+                            break;
+                    }
+                }
+                return true;
+            }
+            if (nativeViewsOnly)
+            {
+                await CheckNativeAboutAsync(Check, directory);
+                await CheckNativeProjectFormAsync(Check, directory);
+                await CheckNativeInsightAsync(Check, directory);
+                await CheckNativeGenerationAsync(Check, directory);
+                await CheckNativeInputFilesAsync(Check, directory);
+                await CheckNativeLocalAISetupAsync(Check, directory);
+                await CheckNativeExampleProjectsAsync(Check, directory);
+                await CheckNativeVaultAsync(Check, directory);
+                await CheckNativeExecutionApprovalAsync(Check, directory);
+                await CheckNativeExecutionIndexAsync(Check, directory);
+                await CheckNativeDashboardVisibilityAsync(Check, directory);
+                await CheckNativeGridSettingsAsync(Check, directory);
+                await CheckNativeGenericSelectionAsync(Check, directory);
+                await CheckNativeDemoPromptsAsync(Check, directory);
+                await CheckNativeUnusedFieldsAsync(Check, directory);
+                await CheckNativeNotificationSettingsAsync(Check, directory);
+                await CheckNativeTransactionMonitorAsync(Check, directory);
+                return true;
+            }
+            if (nativeOptionsOnly)
+            {
+                await CheckNativeOptionsEditAsync(Check, directory);
+                await CheckNativeOptionsInputTypesAsync(Check, directory);
+                return true;
+            }
+
             if (workspaceSurfacesOnly)
             {
                 await CheckWorkspaceSurfacesAsync(Check, directory);
@@ -129,7 +258,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             }
             if (quickStartsOnly)
             {
-                CheckQuickStartMenu(Check, directory);
+                await CheckNativeGuidanceAsync(Check, directory, checkOnboarding: false);
                 return true;
             }
 
@@ -163,7 +292,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             await CheckEnabledFieldSelectionEditorsAsync(Check);
             await CheckLiteralGridRenderingAsync(Check);
             await CheckManageInputFilesRemovalAsync(Check);
-            CheckQuickStartMenu(Check, directory);
+            await CheckNativeGuidanceAsync(Check, directory, checkOnboarding: false);
             await CheckManagedObjectActionsDropDownAsync(directory, Check);
             await CheckAssistantProviderSelectionAsync(Check);
             CheckAssistantEmptyHistory(Check, directory);
@@ -198,28 +327,8 @@ internal sealed partial class WorkspaceIntegrationChecks
             _window.UpdateUI();
             _window.UpdateUI_ProjectName();
             Check(_window.itmSaveProject.Enabled && _window.itmCloseProject.Enabled, "Commands enabled with project");
-            foreach (var panel in _window.Panels())
-            {
-                _window.ActivatePanel(panel);
-                for (var attempt = 0; attempt < 30; attempt++)
-                {
-                    _window.UpdateLayout();
-                    await Task.Delay(100);
-                    if (panel.Handle != IntPtr.Zero && panel.WpfContent.IsLoaded && panel.WpfContent.ActualWidth > 0) break;
-                }
-                var panelModel = _window.WorkspaceFactory.GetDockable<IDockable>(panel.GetType().Name);
-                Check(panel.Handle != IntPtr.Zero, panel.GetType().Name + $" HWND created (Owner={panelModel?.Owner?.Id}, Active={(panelModel?.Owner as IDock)?.ActiveDockable?.Id}, Factory={panelModel?.Factory != null}, Content={ReferenceEquals((panelModel as PanelTool)?.Content ?? (panelModel as PanelDocument)?.Content, panel)}, Parent={panel.GetVisualParent()?.GetType().Name})");
-                var content = panel.WpfContent;
-                File.WriteAllText(Path.Combine(directory, panel.GetType().Name + "-layout.txt"), $"Self={panel.IsVisible}, Desired={panel.DesiredSize}, Measure={panel.IsMeasureValid}, Arrange={panel.IsArrangeValid}, Alignment={panel.HorizontalAlignment}/{panel.VerticalAlignment}\n" + string.Join("\n", panel.GetVisualAncestors().Select(x => x.GetType().Name + " " + x.Bounds + " " + x.IsVisible)));
-                Check(content.IsLoaded && content.ActualWidth > 0 && content.ActualHeight > 0, panel.GetType().Name + $" WPF layout loaded (Loaded={content.IsLoaded}, Size={content.ActualWidth}x{content.ActualHeight}, Host={panel.Bounds})");
-                var image = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                image.Render(content);
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(image));
-                using var file = File.Create(Path.Combine(directory, panel.GetType().Name + ".png"));
-                encoder.Save(file);
-            }
-            await CheckConnectionPreviewBeforeMessageAsync(Check);
+            Check(_window.Panels().All(panel => panel is NativePanel), "The workspace contains only native Avalonia panels");
+            await CheckNativeConnectionCancellationAsync(Check);
             await CheckHostedFocusAsync(Check);
             await CheckEditorPopupsAsync(directory, Check);
             await CheckContextMenusAsync(directory, Check);

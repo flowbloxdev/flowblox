@@ -1,27 +1,18 @@
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Rendering;
-using System.Windows.Media;
+using Avalonia.Media;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Rendering;
 
-namespace FlowBlox.UICore.Factory.PropertyView.Colorizer
+namespace FlowBlox.UICore.Avalonia.Factory.PropertyView.Colorizer;
+
+/// <summary>
+/// Retains the existing subdued foreground when the document displays its fallback value.
+/// </summary>
+public sealed class DefaultValueColorizer(Func<string?> getDefaultValue) : DocumentColorizingTransformer
 {
-    public sealed class DefaultValueColorizer : DocumentColorizingTransformer
+    protected override void ColorizeLine(DocumentLine line)
     {
-        private readonly Func<string> _getDefaultValue;
-
-        public DefaultValueColorizer(Func<string> getDefaultValue)
-        {
-            _getDefaultValue = getDefaultValue;
-        }
-
-        protected override void ColorizeLine(DocumentLine line)
-        {
-            var defaultValue = _getDefaultValue();
-            if (string.IsNullOrEmpty(defaultValue)
-                || !string.Equals(CurrentContext.Document.Text, defaultValue, StringComparison.Ordinal))
-                return;
-
-            ChangeLinePart(line.Offset, line.EndOffset,
-                element => element.TextRunProperties.SetForegroundBrush(Brushes.SlateGray));
-        }
+        var value = getDefaultValue();
+        if (!string.IsNullOrEmpty(value) && string.Equals(CurrentContext.Document.Text, value, StringComparison.Ordinal))
+            ChangeLinePart(line.Offset, line.EndOffset, element => element.TextRunProperties.SetForegroundBrush(Brushes.SlateGray));
     }
 }

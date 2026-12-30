@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 namespace FlowBlox.Core.Models.Project.Launcher;
 
 /// <summary>
@@ -12,8 +13,8 @@ public static class ProjectShortcutIdentity
             return !string.IsNullOrWhiteSpace(first.ProjectFile)
                 && !string.IsNullOrWhiteSpace(second.ProjectFile)
                 && string.Equals(
-                    Path.GetFullPath(first.ProjectFile),
-                    Path.GetFullPath(second.ProjectFile),
+                    IOUtil.GetFullPath(first.ProjectFile),
+                    IOUtil.GetFullPath(second.ProjectFile),
                     StringComparison.OrdinalIgnoreCase);
         }
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Dashboard verwalten</value></data>
+  <data name="Description" xml:space="preserve"><value>Wählen Sie, welche Boxen im Dashboard erscheinen. Leere Boxen bleiben automatisch ausgeblendet. Sie können diese Einstellungen jederzeit ändern.</value></data>
+  <data name="Visible" xml:space="preserve"><value>Sichtbar</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Ausgeblendet</value></data>
+  <data name="Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Save" xml:space="preserve"><value>Speichern</value></data>
+</root>

@@ -1,9 +1,10 @@
+#nullable enable
+
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.DistributedData;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Views;
+using FlowBlox.UICore.Shared.Commands;
 using Newtonsoft.Json.Linq;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -15,7 +16,7 @@ namespace FlowBlox.UICore.ViewModels
 {
     public sealed class DemoPromptsViewModel : INotifyPropertyChanged
     {
-        private readonly DemoPromptsWindow _window;
+        private readonly Action<string?> _complete;
         private DemoPromptItem? _selectedPrompt;
 
         public ObservableCollection<DemoPromptItem> Prompts { get; } = new();
@@ -36,12 +37,20 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public DemoPromptsViewModel(DemoPromptsWindow window)
+        public DemoPromptsViewModel(Action<string?> complete, IEnumerable<DemoPromptItem>? prompts = null)
         {
-            _window = window ?? throw new ArgumentNullException(nameof(window));
-            BackCommand = new RelayCommand(() => _window.DialogResult = false);
+            _complete = complete ?? throw new ArgumentNullException(nameof(complete));
+            BackCommand = new RelayCommand(() => _complete(null));
             UseCommand = new RelayCommand(UseSelectedPrompt, () => SelectedPrompt != null);
-            LoadPrompts();
+            if (prompts == null)
+            {
+                LoadPrompts();
+            }
+            else
+            {
+                foreach (var prompt in prompts)
+                    Prompts.Add(prompt);
+            }
         }
 
         private void LoadPrompts()
@@ -164,8 +173,7 @@ namespace FlowBlox.UICore.ViewModels
             if (SelectedPrompt == null)
                 return;
 
-            _window.SelectedPrompt = SelectedPrompt.Content;
-            _window.DialogResult = true;
+            _complete(SelectedPrompt.Content);
         }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
@@ -174,8 +182,4 @@ namespace FlowBlox.UICore.ViewModels
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 
-    public sealed record DemoPromptItem(
-        string Title,
-        string Content,
-        DateTime CreatedAt);
 }

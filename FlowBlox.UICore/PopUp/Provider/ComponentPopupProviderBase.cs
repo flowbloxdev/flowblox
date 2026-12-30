@@ -1,8 +1,6 @@
 using FlowBlox.Core.Util.Execution;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.PopUp.Views;
-using System.Windows;
 
 namespace FlowBlox.UICore.PopUp.Provider
 {
@@ -34,50 +32,32 @@ namespace FlowBlox.UICore.PopUp.Provider
         /// Manual guidance is independent of a configured component and does not change onboarding state.
         /// Override CreateQuickStartItems when guidance normally depends on instance data.
         /// </summary>
-        public Window CreateQuickStartWindow()
+        public ComponentPopupContent CreateQuickStartContent()
         {
             if (!IsQuickStart)
                 return null;
 
             var items = CreateQuickStartItems();
-            return items.Count == 0 ? null : CreateWindow(items, null);
+            return items.Count == 0 ? null : new ComponentPopupContent(WindowTitle, items);
         }
 
         protected virtual IReadOnlyList<ComponentPopupItem> CreateQuickStartItems() => CreateItems(default);
 
-        public bool Show(object target, Window owner = null, bool force = false)
+        public ComponentPopupContent CreateContent(object target, bool force = false)
         {
             if (target is not TTarget typedTarget)
-                return false;
+                return null;
 
             var options = FlowBloxOptions.GetOptionInstance();
             var option = EnsureOption(options);
             if (!force && option.GetValueBoolean())
-                return false;
+                return null;
 
             var items = CreateItems(typedTarget);
             if (items.Count == 0)
-                return false;
+                return null;
 
-            var window = CreateWindow(items, owner);
-
-            var completed = window.ShowDialog() == true;
-            if (completed && !option.GetValueBoolean())
-            {
-                option.Value = bool.TrueString;
-                options.Save();
-            }
-
-            return true;
-        }
-
-        protected virtual ComponentPopupWindow CreateWindow(IReadOnlyList<ComponentPopupItem> items, Window owner)
-        {
-            return new ComponentPopupWindow(WindowTitle, items)
-            {
-                Owner = owner ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive),
-                WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen
-            };
+            return new ComponentPopupContent(WindowTitle, items, OptionKey);
         }
 
         private OptionElement EnsureOption(FlowBloxOptions options)

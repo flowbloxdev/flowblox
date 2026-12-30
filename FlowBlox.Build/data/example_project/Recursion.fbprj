@@ -19,9 +19,15 @@
         },
         "UserField": true,
         "UserFieldType": "Memory",
+        "Index": null,
         "StringValue": "https://quotes.toscrape.com/",
-        "StoreValueLocally": false,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": true,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -35,10 +41,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
-        "Version": "1.0.0.0",
-        "LoVType": "Suggestion",
-        "IsRequiredAtRuntimeStartup": true,
-        "ClearOnRuntimeStart": false
+        "Version": "1.0.0.0"
       }
     ]
   },
@@ -60,8 +63,14 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
@@ -103,12 +112,26 @@
           },
           "UserName": null,
           "Password": null,
+          "OAuthConnection": null,
           "WindowHandle": null,
           "OutputIgnoreDuplicates": false,
           "OutputBehavior": "All",
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "8",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "4"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
@@ -122,7 +145,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "8",
+                "$id": "9",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.SequenceFlow.StartFlowBlock, FlowBlox.Core",
                 "OverriddenNotificationEntries": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
@@ -172,10 +195,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "9",
+                "$id": "10",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "8"
+                  "$ref": "9"
                 },
                 "Behavior": "Cross"
               }
@@ -218,11 +241,11 @@
         "$ref": "2"
       },
       {
-        "$id": "10",
+        "$id": "11",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "NextPageRelativeUrl",
         "FieldType": {
-          "$id": "11",
+          "$id": "12",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -232,20 +255,26 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "12",
+          "$id": "13",
           "$type": "FlowBlox.Core.Models.FlowBlocks.Selection.StartEndPatternSelectorFlowBlock, FlowBlox.Core",
           "StartEndPatterns": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Selection.StartEndPattern, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "13",
+                "$id": "14",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Selection.StartEndPattern, FlowBlox.Core",
                 "StartPattern": "<li class=\"next\">",
                 "EndPattern": "</li>",
@@ -253,7 +282,7 @@
                 "ReturnOptions": null
               },
               {
-                "$id": "14",
+                "$id": "15",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Selection.StartEndPattern, FlowBlox.Core",
                 "StartPattern": "href=\"",
                 "EndPattern": "\"",
@@ -267,7 +296,7 @@
           },
           "Name": "StartEndPatternSelector_NextPageRelativeUrl",
           "ResultField": {
-            "$ref": "10"
+            "$ref": "11"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -275,11 +304,24 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "16",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "11"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "876, 273",
+          "Location": "876, 278",
           "ExecutionIndex": 1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -298,7 +340,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "15",
+                "$id": "17",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "6"
@@ -341,11 +383,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "16",
+        "$id": "18",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "NextPageUrl",
         "FieldType": {
-          "$id": "17",
+          "$id": "19",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -355,25 +397,31 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "18",
+          "$id": "20",
           "$type": "FlowBlox.Core.Models.FlowBlocks.TextOperations.ConcatUriFlowBlock, FlowBlox.Core",
           "UriParts": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.TextOperations.UriPartDefinition, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "19",
+                "$id": "21",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.TextOperations.UriPartDefinition, FlowBlox.Core",
                 "Value": "$User::Memory_MainUrl"
               },
               {
-                "$id": "20",
+                "$id": "22",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.TextOperations.UriPartDefinition, FlowBlox.Core",
                 "Value": "$StartEndPatternSelector_NextPageRelativeUrl::NextPageRelativeUrl"
               }
@@ -381,7 +429,7 @@
           },
           "Name": "ConcatUri_NextPageUrl",
           "ResultField": {
-            "$ref": "16"
+            "$ref": "18"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -389,11 +437,24 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "23",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "18"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "1284, 225",
+          "Location": "1284, 230",
           "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -401,7 +462,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "12"
+                "$ref": "13"
               }
             ]
           },
@@ -412,10 +473,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "21",
+                "$id": "24",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "12"
+                  "$ref": "13"
                 },
                 "Behavior": "Cross"
               }
@@ -441,7 +502,7 @@
                 "$ref": "2"
               },
               {
-                "$ref": "10"
+                "$ref": "11"
               }
             ]
           },
@@ -458,11 +519,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "22",
+        "$id": "25",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "Content",
         "FieldType": {
-          "$id": "23",
+          "$id": "26",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -472,14 +533,20 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "24",
+          "$id": "27",
           "$type": "FlowBlox.Core.Models.FlowBlocks.Web.WebRequestFlowBlock, FlowBlox.Core",
           "Url": "$ConcatUri_NextPageUrl::NextPageUrl",
           "HTTPAction": "GET",
@@ -488,10 +555,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.ResultFieldByEnumValue`1[[FlowBlox.Core.Models.FlowBlocks.Web.InternalWebRequest.WebRequestDestinations, FlowBlox.Core]], FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "25",
+                "$id": "28",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.ResultFieldByEnumValue`1[[FlowBlox.Core.Models.FlowBlocks.Web.InternalWebRequest.WebRequestDestinations, FlowBlox.Core]], FlowBlox.Core",
                 "ResultField": {
-                  "$ref": "22"
+                  "$ref": "25"
                 },
                 "EnumValue": "Content"
               }
@@ -515,17 +582,31 @@
           },
           "UserName": null,
           "Password": null,
+          "OAuthConnection": null,
           "WindowHandle": null,
           "OutputIgnoreDuplicates": false,
           "OutputBehavior": "All",
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "29",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "25"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "1692, 273",
+          "Location": "1692, 278",
           "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -534,7 +615,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "18"
+                "$ref": "20"
               }
             ]
           },
@@ -545,10 +626,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "26",
+                "$id": "30",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "18"
+                  "$ref": "20"
                 },
                 "Behavior": "Cross"
               }
@@ -571,7 +652,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "16"
+                "$ref": "18"
               }
             ]
           },
@@ -588,11 +669,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "27",
+        "$id": "31",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "QuoteText",
         "FieldType": {
-          "$id": "28",
+          "$id": "32",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Text",
           "DateFormat": "dd.MM.yyyy HH:mm:ss",
@@ -602,14 +683,20 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "29",
+          "$id": "33",
           "$type": "FlowBlox.Core.Models.FlowBlocks.Selection.SequenceDetectionFlowBlock, FlowBlox.Core",
           "MaxSequenceGenerationRuntimeSeconds": 15,
           "SequenceDetectionPattern": "{\r\n  \"Sequence\": \"text\\\">“\",\r\n  \"ValueTerminationSequence\": \"”</\",\r\n  \"IterationTerminationSequence\": \"simile\",\r\n  \"Parent\": null,\r\n  \"Next\": null,\r\n  \"TotalLength\": 7,\r\n  \"HasIterationTerminationSequence\": true\r\n}",
@@ -618,7 +705,7 @@
           },
           "Name": "SequenceDetection_QuoteText",
           "ResultField": {
-            "$ref": "27"
+            "$ref": "31"
           },
           "ResultFieldFieldType": "Text",
           "OutputIgnoreDuplicates": false,
@@ -626,11 +713,24 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "34",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "31"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "876, 722",
+          "Location": "876, 714",
           "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -649,7 +749,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "30",
+                "$id": "35",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "6"
@@ -667,13 +767,13 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.FlowBloxTestDefinition, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "31",
+                "$id": "36",
                 "$type": "FlowBlox.Core.Models.Testing.FlowBloxTestDefinition, FlowBlox.Core",
                 "Entries": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core]], System.ObjectModel",
                   "$values": [
                     {
-                      "$id": "32",
+                      "$id": "37",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": null,
                       "Execute": false,
@@ -681,7 +781,7 @@
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "33",
+                            "$id": "38",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
                               "$ref": "2"
@@ -698,7 +798,7 @@
                       }
                     },
                     {
-                      "$id": "34",
+                      "$id": "39",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": {
                         "$ref": "6"
@@ -708,7 +808,7 @@
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "35",
+                            "$id": "40",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
                               "$ref": "4"
@@ -725,20 +825,20 @@
                       }
                     },
                     {
-                      "$id": "36",
+                      "$id": "41",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": {
-                        "$ref": "29"
+                        "$ref": "33"
                       },
                       "Execute": true,
                       "FlowBloxTestConfigurations": {
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "37",
+                            "$id": "42",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
-                              "$ref": "27"
+                              "$ref": "31"
                             },
                             "SelectionMode": "UserInput_ExpectedValue",
                             "UserInput": "It takes a great deal of bravery to stand up to our enemies, but just as much to stand up to our friends.",
@@ -746,7 +846,7 @@
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.ExpectationCondition, FlowBlox.Core]], System.ObjectModel",
                               "$values": [
                                 {
-                                  "$id": "38",
+                                  "$id": "43",
                                   "$type": "FlowBlox.Core.Models.Testing.ExpectationCondition, FlowBlox.Core",
                                   "ExpectationConditionTarget": "NumberOfDatasets",
                                   "Index": 0,
@@ -771,13 +871,13 @@
                 "Version": "1.0.0.0"
               },
               {
-                "$id": "39",
+                "$id": "44",
                 "$type": "FlowBlox.Core.Models.Testing.FlowBloxTestDefinition, FlowBlox.Core",
                 "Entries": {
                   "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core]], System.ObjectModel",
                   "$values": [
                     {
-                      "$id": "40",
+                      "$id": "45",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": null,
                       "Execute": false,
@@ -785,7 +885,7 @@
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "41",
+                            "$id": "46",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
                               "$ref": "2"
@@ -802,7 +902,7 @@
                       }
                     },
                     {
-                      "$id": "42",
+                      "$id": "47",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": {
                         "$ref": "6"
@@ -812,7 +912,7 @@
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "43",
+                            "$id": "48",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
                               "$ref": "4"
@@ -829,20 +929,20 @@
                       }
                     },
                     {
-                      "$id": "44",
+                      "$id": "49",
                       "$type": "FlowBlox.Core.Models.Testing.FlowBlockTestDataset, FlowBlox.Core",
                       "FlowBlock": {
-                        "$ref": "29"
+                        "$ref": "33"
                       },
                       "Execute": true,
                       "FlowBloxTestConfigurations": {
                         "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core]], System.Private.CoreLib",
                         "$values": [
                           {
-                            "$id": "45",
+                            "$id": "50",
                             "$type": "FlowBlox.Core.Models.Testing.FlowBloxFieldTestConfiguration, FlowBlox.Core",
                             "FieldElement": {
-                              "$ref": "27"
+                              "$ref": "31"
                             },
                             "SelectionMode": "UserInput_ExpectedValue",
                             "UserInput": "The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.",
@@ -850,7 +950,7 @@
                               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.ExpectationCondition, FlowBlox.Core]], System.ObjectModel",
                               "$values": [
                                 {
-                                  "$id": "46",
+                                  "$id": "51",
                                   "$type": "FlowBlox.Core.Models.Testing.ExpectationCondition, FlowBlox.Core",
                                   "ExpectationConditionTarget": "NumberOfDatasets",
                                   "Index": 0,
@@ -880,14 +980,14 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Generators.FlowBloxGenerationStrategyBase, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "47",
+                "$id": "52",
                 "$type": "FlowBlox.Core.Models.Generators.SequenceDetectionGenerationStrategy, FlowBlox.Core",
                 "InputField": {
                   "$ref": "4"
                 },
                 "Name": "SequenceDetectionGenerationStrategy_0",
                 "Source": {
-                  "$ref": "29"
+                  "$ref": "33"
                 }
               }
             ]
@@ -910,7 +1010,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
           "$values": [
             {
-              "$id": "48",
+              "$id": "53",
               "$type": "FlowBlox.Core.Models.Components.Modifier.HttpEncodeDecodeModifier, FlowBlox.Core",
               "Mode": "HTML",
               "Direction": "Decode"
@@ -920,46 +1020,52 @@
         "Version": "1.0.0.0"
       },
       {
-        "$ref": "31"
+        "$ref": "36"
       },
       {
-        "$ref": "39"
+        "$ref": "44"
       },
       {
-        "$id": "49",
+        "$id": "54",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
-        "Name": "Field0",
+        "Name": "Success",
         "FieldType": {
-          "$id": "50",
+          "$id": "55",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
-          "FieldType": "Text",
-          "DateFormat": "dd.MM.yyyy HH:mm:ss",
-          "DecimalSeparator": ",",
-          "GroupSeparator": ".",
+          "FieldType": "Boolean",
+          "DateFormat": "M/d/yyyy h:mm:ss tt",
+          "DecimalSeparator": ".",
+          "GroupSeparator": ",",
           "IsNullable": true
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "51",
-          "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonObjectOutputFlowBlock, FlowBlox.Core",
+          "$id": "56",
+          "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonObjectWriterFlowBlock, FlowBlox.Core",
           "AssociatedJsonObject": {
-            "$id": "52",
+            "$id": "57",
             "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonObjectFlowBlock, FlowBlox.Core",
             "JsonContent": "{ \r\n\tquotes: [] \r\n}",
             "Name": "JsonObject_0",
             "ResultField": {
-              "$id": "53",
+              "$id": "58",
               "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
               "Name": "Success",
               "FieldType": {
-                "$id": "54",
+                "$id": "59",
                 "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
                 "FieldType": "Boolean",
                 "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -969,14 +1075,20 @@
               },
               "UserField": false,
               "UserFieldType": "None",
-              "StoreValueLocally": false,
+              "Index": null,
+              "ClearOnRuntimeStart": false,
+              "IsRequiredAtRuntimeStartup": false,
+              "DisplayMode": "SingleLine",
+              "ListSeparator": "\\n",
               "IsPassword": false,
+              "SyntaxHighlighting": "Text",
+              "LoVType": "Suggestion",
               "ListOfValues": {
                 "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
                 "$values": []
               },
               "Source": {
-                "$ref": "52"
+                "$ref": "57"
               },
               "Conditions": {
                 "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.ComparisonCondition, FlowBlox.Core]], System.ObjectModel",
@@ -994,11 +1106,24 @@
             "StartValue": null,
             "StartIndex": null,
             "EndIndex": null,
+            "OutputSorting": {
+              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+              "$values": [
+                {
+                  "$id": "60",
+                  "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                  "Field": {
+                    "$ref": "58"
+                  },
+                  "Direction": "None"
+                }
+              ]
+            },
             "OverriddenNotificationEntries": {
               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
               "$values": []
             },
-            "Location": "468, 40",
+            "Location": "468, 60",
             "ExecutionIndex": 0,
             "IsNotExecuted": false,
             "BreakPoint": false,
@@ -1006,7 +1131,7 @@
               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
               "$values": [
                 {
-                  "$ref": "8"
+                  "$ref": "9"
                 }
               ]
             },
@@ -1017,10 +1142,10 @@
               "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
               "$values": [
                 {
-                  "$id": "55",
+                  "$id": "61",
                   "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                   "FlowBlock": {
-                    "$ref": "8"
+                    "$ref": "9"
                   },
                   "Behavior": "Cross"
                 }
@@ -1045,148 +1170,58 @@
             },
             "Version": "1.0.0.0"
           },
-          "EncodingName": "Default",
-          "Indented": true,
-          "NullValueHandling": "Include",
-          "DateFormatHandling": "IsoDateFormat",
-          "Name": "JsonObjectOutput_0",
-          "ResultField": {
-            "$ref": "49"
+          "AssociatedJsonObjectWriter": null,
+          "Assignments": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Json.JsonPropertyValueAssignment, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "62",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonPropertyValueAssignment, FlowBlox.Core",
+                "PropertyName": "text",
+                "Value": "$SequenceDetection_QuoteText::QuoteText",
+                "FieldValue": null,
+                "IsArray": false
+              }
+            ]
           },
-          "ResultFieldFieldType": "Text",
+          "Path": "quotes",
+          "IsArray": true,
+          "Name": "JsonObjectWriter_0",
+          "ResultField": {
+            "$ref": "54"
+          },
+          "ResultFieldFieldType": "Boolean",
           "OutputIgnoreDuplicates": false,
           "OutputBehavior": "All",
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "63",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "54"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "1692, 722",
-          "ExecutionIndex": 1,
+          "Location": "1284, 642",
+          "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
           "ReferencedFlowBlocks": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "56",
-                "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonObjectWriterFlowBlock, FlowBlox.Core",
-                "AssociatedJsonObject": {
-                  "$ref": "52"
-                },
-                "AssociatedJsonObjectWriter": null,
-                "Assignments": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Json.JsonPropertyValueAssignment, FlowBlox.Core]], System.ObjectModel",
-                  "$values": [
-                    {
-                      "$id": "57",
-                      "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonPropertyValueAssignment, FlowBlox.Core",
-                      "PropertyName": "text",
-                      "Value": "$SequenceDetection_QuoteText::QuoteText",
-                      "FieldValue": null,
-                      "IsArray": false
-                    }
-                  ]
-                },
-                "Path": "quotes",
-                "IsArray": true,
-                "Name": "JsonObjectWriter_0",
-                "ResultField": {
-                  "$id": "58",
-                  "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
-                  "Name": "Success",
-                  "FieldType": {
-                    "$id": "59",
-                    "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
-                    "FieldType": "Boolean",
-                    "DateFormat": "M/d/yyyy h:mm:ss tt",
-                    "DecimalSeparator": ".",
-                    "GroupSeparator": ",",
-                    "IsNullable": true
-                  },
-                  "UserField": false,
-                  "UserFieldType": "None",
-                  "StoreValueLocally": false,
-                  "IsPassword": false,
-                  "ListOfValues": {
-                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
-                    "$values": []
-                  },
-                  "Source": {
-                    "$ref": "56"
-                  },
-                  "Conditions": {
-                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.ComparisonCondition, FlowBlox.Core]], System.ObjectModel",
-                    "$values": []
-                  },
-                  "Modifiers": {
-                    "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
-                    "$values": []
-                  },
-                  "Version": "1.0.0.0"
-                },
-                "ResultFieldFieldType": "Boolean",
-                "OutputIgnoreDuplicates": false,
-                "OutputBehavior": "All",
-                "StartValue": null,
-                "StartIndex": null,
-                "EndIndex": null,
-                "OverriddenNotificationEntries": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
-                  "$values": []
-                },
-                "Location": "1284, 650",
-                "ExecutionIndex": -1,
-                "IsNotExecuted": false,
-                "BreakPoint": false,
-                "ReferencedFlowBlocks": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
-                  "$values": [
-                    {
-                      "$ref": "29"
-                    }
-                  ]
-                },
-                "AssociatedIterationContext": null,
-                "InputIgnoreDuplicates": false,
-                "AutomaticInputBehaviorAssignment": true,
-                "InputBehaviorAssignments": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
-                  "$values": [
-                    {
-                      "$id": "60",
-                      "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
-                      "FlowBlock": {
-                        "$ref": "29"
-                      },
-                      "Behavior": "Cross"
-                    }
-                  ]
-                },
-                "InheritRequirementsNotMet": true,
-                "ActivationConditions": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.LogicalCondition, FlowBlox.Core]], System.ObjectModel",
-                  "$values": []
-                },
-                "TestDefinitions": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.FlowBloxTestDefinition, FlowBlox.Core]], System.ObjectModel",
-                  "$values": []
-                },
-                "GenerationStrategies": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Generators.FlowBloxGenerationStrategyBase, FlowBlox.Core]], System.ObjectModel",
-                  "$values": []
-                },
-                "RequiredFields": {
-                  "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
-                  "$values": [
-                    {
-                      "$ref": "27"
-                    }
-                  ]
-                },
-                "Version": "1.0.0.0"
+                "$ref": "33"
               }
             ]
           },
@@ -1197,7 +1232,132 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "61",
+                "$id": "64",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
+                "FlowBlock": {
+                  "$ref": "33"
+                },
+                "Behavior": "Cross"
+              }
+            ]
+          },
+          "InheritRequirementsNotMet": true,
+          "ActivationConditions": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.LogicalCondition, FlowBlox.Core]], System.ObjectModel",
+            "$values": []
+          },
+          "TestDefinitions": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Testing.FlowBloxTestDefinition, FlowBlox.Core]], System.ObjectModel",
+            "$values": []
+          },
+          "GenerationStrategies": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Generators.FlowBloxGenerationStrategyBase, FlowBlox.Core]], System.ObjectModel",
+            "$values": []
+          },
+          "RequiredFields": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$ref": "31"
+              }
+            ]
+          },
+          "Version": "1.0.0.0"
+        },
+        "Conditions": {
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Additions.ComparisonCondition, FlowBlox.Core]], System.ObjectModel",
+          "$values": []
+        },
+        "Modifiers": {
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.Modifier.ModifierBase, FlowBlox.Core]], System.ObjectModel",
+          "$values": []
+        },
+        "Version": "1.0.0.0"
+      },
+      {
+        "$id": "65",
+        "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
+        "Name": "Field0",
+        "FieldType": {
+          "$id": "66",
+          "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
+          "FieldType": "Text",
+          "DateFormat": "dd.MM.yyyy HH:mm:ss",
+          "DecimalSeparator": ",",
+          "GroupSeparator": ".",
+          "IsNullable": true
+        },
+        "UserField": false,
+        "UserFieldType": "None",
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
+        "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
+        "ListOfValues": {
+          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
+          "$values": []
+        },
+        "Source": {
+          "$id": "67",
+          "$type": "FlowBlox.Core.Models.FlowBlocks.Json.JsonObjectOutputFlowBlock, FlowBlox.Core",
+          "AssociatedJsonObject": {
+            "$ref": "57"
+          },
+          "EncodingName": "Default",
+          "Indented": true,
+          "NullValueHandling": "Include",
+          "DateFormatHandling": "IsoDateFormat",
+          "Name": "JsonObjectOutput_0",
+          "ResultField": {
+            "$ref": "65"
+          },
+          "ResultFieldFieldType": "Text",
+          "OutputIgnoreDuplicates": false,
+          "OutputBehavior": "All",
+          "StartValue": null,
+          "StartIndex": null,
+          "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "68",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "65"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
+          "OverriddenNotificationEntries": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
+            "$values": []
+          },
+          "Location": "1692, 714",
+          "ExecutionIndex": 1,
+          "IsNotExecuted": false,
+          "BreakPoint": false,
+          "ReferencedFlowBlocks": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$ref": "56"
+              }
+            ]
+          },
+          "AssociatedIterationContext": null,
+          "InputIgnoreDuplicates": false,
+          "AutomaticInputBehaviorAssignment": true,
+          "InputBehaviorAssignments": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "69",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
                   "$ref": "56"
@@ -1236,28 +1396,11 @@
         "Version": "1.0.0.0"
       },
       {
-        "$id": "62",
-        "$type": "FlowBlox.Core.Models.Components.IO.FileObject, FlowBlox.Core",
-        "FilePath": "$Project::OutputDirectory\\Quotes_RecursionExample.json",
-        "Name": "FileObject0",
-        "RequiredFields": {
-          "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
-          "$values": []
-        },
-        "Version": "1.0.0.0"
-      },
-      {
-        "$ref": "53"
-      },
-      {
-        "$ref": "58"
-      },
-      {
-        "$id": "63",
+        "$id": "70",
         "$type": "FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core",
         "Name": "Success",
         "FieldType": {
-          "$id": "64",
+          "$id": "71",
           "$type": "FlowBlox.Core.Models.Components.TypeElement, FlowBlox.Core",
           "FieldType": "Boolean",
           "DateFormat": "M/d/yyyy h:mm:ss tt",
@@ -1267,25 +1410,39 @@
         },
         "UserField": false,
         "UserFieldType": "None",
-        "StoreValueLocally": false,
+        "Index": null,
+        "ClearOnRuntimeStart": false,
+        "IsRequiredAtRuntimeStartup": false,
+        "DisplayMode": "SingleLine",
+        "ListSeparator": "\\n",
         "IsPassword": false,
+        "SyntaxHighlighting": "Text",
+        "LoVType": "Suggestion",
         "ListOfValues": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.ValueItem, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
         "Source": {
-          "$id": "65",
+          "$id": "72",
           "$type": "FlowBlox.Core.Models.FlowBlocks.IO.FileWriterFlowBlock, FlowBlox.Core",
           "DataSource": {
-            "$ref": "62"
+            "$id": "73",
+            "$type": "FlowBlox.Core.Models.Components.IO.FileObject, FlowBlox.Core",
+            "FilePath": "$Project::OutputDirectory\\Quotes_RecursionExample.json",
+            "Name": "FileObject0",
+            "RequiredFields": {
+              "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
+              "$values": []
+            },
+            "Version": "1.0.0.0"
           },
           "EncodingName": "Default",
           "InputField": {
-            "$ref": "49"
+            "$ref": "65"
           },
           "Name": "FileWriter_0",
           "ResultField": {
-            "$ref": "63"
+            "$ref": "70"
           },
           "ResultFieldFieldType": "Boolean",
           "OutputIgnoreDuplicates": false,
@@ -1293,11 +1450,24 @@
           "StartValue": null,
           "StartIndex": null,
           "EndIndex": null,
+          "OutputSorting": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core]], System.ObjectModel",
+            "$values": [
+              {
+                "$id": "74",
+                "$type": "FlowBlox.Core.Models.FlowBlocks.Base.OutputSortRule, FlowBlox.Core",
+                "Field": {
+                  "$ref": "70"
+                },
+                "Direction": "None"
+              }
+            ]
+          },
           "OverriddenNotificationEntries": {
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
             "$values": []
           },
-          "Location": "2100, 698",
+          "Location": "2100, 690",
           "ExecutionIndex": -1,
           "IsNotExecuted": false,
           "BreakPoint": false,
@@ -1305,7 +1475,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "51"
+                "$ref": "67"
               }
             ]
           },
@@ -1316,10 +1486,10 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$id": "66",
+                "$id": "75",
                 "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
                 "FlowBlock": {
-                  "$ref": "51"
+                  "$ref": "67"
                 },
                 "Behavior": "Cross"
               }
@@ -1342,7 +1512,7 @@
             "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.Components.FieldElement, FlowBlox.Core]], System.ObjectModel",
             "$values": [
               {
-                "$ref": "49"
+                "$ref": "65"
               }
             ]
           },
@@ -1357,6 +1527,12 @@
           "$values": []
         },
         "Version": "1.0.0.0"
+      },
+      {
+        "$ref": "73"
+      },
+      {
+        "$ref": "58"
       }
     ]
   },
@@ -1364,31 +1540,31 @@
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.Private.CoreLib",
     "$values": [
       {
-        "$ref": "8"
+        "$ref": "9"
       },
       {
         "$ref": "6"
       },
       {
-        "$ref": "12"
+        "$ref": "13"
       },
       {
-        "$ref": "18"
+        "$ref": "20"
       },
       {
-        "$ref": "24"
+        "$ref": "27"
       },
       {
-        "$id": "67",
+        "$id": "76",
         "$type": "FlowBlox.Core.Models.FlowBlocks.ControlFlow.InjectionFlowBlock, FlowBlox.Core",
         "FieldTransferConfigs": {
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.ControlFlow.InvocationFieldTransferConfig, FlowBlox.Core]], System.ObjectModel",
           "$values": [
             {
-              "$id": "68",
+              "$id": "77",
               "$type": "FlowBlox.Core.Models.FlowBlocks.ControlFlow.InvocationFieldTransferConfig, FlowBlox.Core",
               "TransferFrom": {
-                "$ref": "22"
+                "$ref": "25"
               },
               "TransferTo": {
                 "$ref": "4"
@@ -1400,7 +1576,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.BaseFlowBlock, FlowBlox.Core]], System.ObjectModel",
           "$values": [
             {
-              "$ref": "24"
+              "$ref": "27"
             }
           ]
         },
@@ -1411,7 +1587,7 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.OverriddenNotificationEntry, FlowBlox.Core]], System.ObjectModel",
           "$values": []
         },
-        "Location": "1692, 443",
+        "Location": "1692, 448",
         "ExecutionIndex": -1,
         "IsNotExecuted": false,
         "BreakPoint": false,
@@ -1423,10 +1599,10 @@
           "$type": "System.Collections.ObjectModel.ObservableCollection`1[[FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core]], System.ObjectModel",
           "$values": [
             {
-              "$id": "69",
+              "$id": "78",
               "$type": "FlowBlox.Core.Models.FlowBlocks.Base.InputBehaviorAssignment, FlowBlox.Core",
               "FlowBlock": {
-                "$ref": "24"
+                "$ref": "27"
               },
               "Behavior": "Cross"
             }
@@ -1452,19 +1628,19 @@
         "Version": "1.0.0.0"
       },
       {
-        "$ref": "29"
+        "$ref": "33"
       },
       {
         "$ref": "56"
       },
       {
-        "$ref": "51"
+        "$ref": "67"
       },
       {
-        "$ref": "65"
+        "$ref": "72"
       },
       {
-        "$ref": "52"
+        "$ref": "57"
       }
     ]
   },
@@ -1472,9 +1648,15 @@
   "ProjectName": "quotes.toscrape.com - Recursion",
   "Author": "",
   "ProjectDescription": "Follows the pagination links on quotes.toscrape.com and extracts quote text from each page. An injection block recursively feeds the next page back into the existing flow, and the collected quotes are written to a JSON file in the project's output directory.",
+  "UseProjectDescriptionForProjectSpace": true,
+  "AssistantMetadata": {
+    "$id": "79",
+    "$type": "FlowBlox.Core.Models.Project.AssistantMetadata, FlowBlox.Core",
+    "ShortDescription": ""
+  },
   "Notice": "",
   "GridSizeX": 3428,
-  "GridSizeY": 1282,
+  "GridSizeY": 1624,
   "AutoIncreaseGridSize": true,
   "ProjectDependendDataObjects": {
     "$type": "System.Collections.Generic.List`1[[FlowBlox.Core.Interfaces.IProjectDependendData, FlowBlox.Core]], System.Private.CoreLib",

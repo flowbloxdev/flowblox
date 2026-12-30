@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.ProjectPanel;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             x:Class="FlowBlox.UICore.Avalonia.Views.FlowBlockCard" x:DataType="vm:FlowBlockNodeViewModel"
+             Classes="flowblox-node" Classes.selected="{Binding IsSelected}" Classes.reference="{Binding IsReference}"
+             Classes.running="{Binding IsRuntimeFocused}" Classes.disabled="{Binding IsNotExecuted}"
+             Classes.warning="{Binding HasWarning}" Classes.error="{Binding HasError}" Classes.blocked="{Binding IsConnectionTargetBlocked}"
+             Classes.completed="{Binding IsIterationCompleted}" Height="{Binding Height}" Foreground="#FFFFFF" FontSize="11">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ProjectPanelIcons.axaml" /></ResourceDictionary.MergedDictionaries>
+      <converters:CoreImageConverter x:Key="CoreImageConverter" />
+      <LinearGradientBrush x:Key="NodeSurface" StartPoint="0%,0%" EndPoint="35%,100%"><GradientStop Color="#344854" Offset="0" /><GradientStop Color="#2C3D49" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeHover" StartPoint="0%,0%" EndPoint="35%,100%"><GradientStop Color="#3A515E" Offset="0" /><GradientStop Color="#324651" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeSelected" StartPoint="0%,0%" EndPoint="35%,100%"><GradientStop Color="#36515F" Offset="0" /><GradientStop Color="#2D4552" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeDisabled" StartPoint="0%,0%" EndPoint="35%,100%"><GradientStop Color="#4A4049" Offset="0" /><GradientStop Color="#403842" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeOutline" StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#527F8C" Offset="0" /><GradientStop Color="#406773" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeHeader" StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#405866" Offset="0" /><GradientStop Color="#38505D" Offset="1" /></LinearGradientBrush>
+      <LinearGradientBrush x:Key="NodeSelectedHeader" StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#245D6D" Offset="0" /><GradientStop Color="#285364" Offset="1" /></LinearGradientBrush>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border#NodeFrame"><Setter Property="Background" Value="{StaticResource NodeSurface}" /><Setter Property="BorderBrush" Value="{StaticResource NodeOutline}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node:pointerover Border#NodeFrame"><Setter Property="Background" Value="{StaticResource NodeHover}" /><Setter Property="BorderBrush" Value="#76A8B5" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.selected Border#NodeFrame"><Setter Property="Background" Value="{StaticResource NodeSelected}" /><Setter Property="BorderBrush" Value="#35CEDD" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.reference Border#NodeFrame"><Setter Property="BorderBrush" Value="#B09AD8" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.running Border#NodeFrame"><Setter Property="BorderBrush" Value="#5AD9AC" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.disabled Border#NodeFrame"><Setter Property="Background" Value="{StaticResource NodeDisabled}" /><Setter Property="BorderBrush" Value="#C58A8A" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.warning Border#NodeFrame"><Setter Property="BorderBrush" Value="#E3B869" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.error Border#NodeFrame"><Setter Property="BorderBrush" Value="#E9968C" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector="Border#Header"><Setter Property="Background" Value="{StaticResource NodeHeader}" /><Setter Property="BorderBrush" Value="#496C7C" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.selected Border#Header"><Setter Property="Background" Value="{StaticResource NodeSelectedHeader}" /><Setter Property="BorderBrush" Value="#35CEDD" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.blocked Grid#CardContent"><Setter Property="Opacity" Value="0.35" /></Style>
+    <Style Selector="Border#Notification"><Setter Property="Background" Value="#F3C66A" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.error Border#Notification"><Setter Property="Background" Value="#D98578" /></Style>
+    <Style Selector=":is(UserControl).flowblox-node.completed Border#IterationProgress"><Setter Property="Background" Value="#315D4B" /><Setter Property="BorderBrush" Value="#39D98A" /></Style>
+  </UserControl.Styles>
+  <StackPanel Orientation="Horizontal">
+  <Border x:Name="NodeFrame" Width="{Binding Width}" CornerRadius="6" Padding="1" ClipToBounds="True">
+    <Grid>
+    <Grid x:Name="CardContent" RowDefinitions="26,*,Auto">
+      <Border x:Name="Header" CornerRadius="5,5,0,0" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="26,*,Auto">
+          <Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" />
+          <TextBlock Grid.Column="1" Text="{Binding Title}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="4,0">
+            <Image IsVisible="{Binding HasBreakpoint}" Width="13" Height="13" Source="{DynamicResource ProjectPanel.Image.Breakpoint}" Margin="3,0" />
+            <Image IsVisible="{Binding HasOverriddenNotifications}" Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Override}" Margin="3,0" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !IsNote}">
+        <StackPanel>
+          <TextBlock IsVisible="{Binding HasExecutionIndex}" Text="{Binding ExecutionIndexText}" Margin="8,3" />
+          <ItemsControl x:Name="RowsList" ItemsSource="{Binding Rows}" />
+        </StackPanel>
+      </ScrollViewer>
+      <Border Grid.Row="1" IsVisible="{Binding IsNote}" Background="FloralWhite" BorderBrush="#D6B767" BorderThickness="0,1,0,0" CornerRadius="0,0,5,5" Padding="9,7">
+        <TextBox Text="{Binding NoteText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Foreground="#2B2416" FontSize="12" Padding="0" />
+      </Border>
+      <Border x:Name="Notification" Grid.Row="2" Height="30" IsVisible="{Binding HasNotification}" ToolTip.Tip="{Binding NotificationMessage}" Padding="8,2">
+        <Grid ColumnDefinitions="22,*">
+          <Image IsVisible="{Binding HasWarning}" Width="15" Height="15" Source="{DynamicResource ProjectPanel.Image.Warning}" />
+          <Image IsVisible="{Binding HasError}" Width="15" Height="15" Source="{DynamicResource ProjectPanel.Image.Error}" />
+          <TextBlock Grid.Column="1" Text="{Binding NotificationMessage}" Foreground="#1F1F1F" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </Grid>
+      <Border IsVisible="{Binding IsConnectionTargetBlocked}" IsHitTestVisible="False" CornerRadius="5" Background="#24D76C6C" BorderBrush="#99D98585" BorderThickness="1">
+        <Image Width="30" Height="30" Source="{DynamicResource ProjectPanel.Image.Blocked}" Opacity="0.85" />
+      </Border>
+    </Grid>
+  </Border>
+  <Border x:Name="IterationProgress" IsVisible="{Binding HasIterationProgress}" Height="26" MaxWidth="70" VerticalAlignment="Top" Margin="2,1,0,0" Padding="5,0" CornerRadius="0,4,4,0" Background="#59636B" BorderBrush="#9ED7E6" BorderThickness="1" ToolTip.Tip="{Binding IterationProgressToolTip}">
+    <Grid ColumnDefinitions="12,*">
+      <Image Width="12" Height="12" IsVisible="{Binding !IsIterationCompleted}" Source="{DynamicResource ProjectPanel.Image.Sync}" />
+      <Image Width="12" Height="12" IsVisible="{Binding IsIterationCompleted}" Source="{DynamicResource ProjectPanel.Image.Completed}" />
+      <TextBlock Grid.Column="1" Text="{Binding IterationProgressText}" FontSize="10" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </Grid>
+  </Border>
+  </StackPanel>
+</UserControl>

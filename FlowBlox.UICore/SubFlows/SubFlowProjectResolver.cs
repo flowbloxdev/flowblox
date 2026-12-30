@@ -5,6 +5,7 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.FlowBlocks;
 using FlowBlox.Core.Models.Project;
+using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util;
 using System.IO;
 using System.Collections.Concurrent;
@@ -20,7 +21,10 @@ public sealed class SubFlowProjectResolver
     public SubFlowProject FromProject(FlowBloxProject project)
     {
         var endpoint = string.IsNullOrWhiteSpace(project.ProjectSpaceEndpointUri) ? DefaultEndpoint : project.ProjectSpaceEndpointUri;
-        var children = project.FlowBlocks.OfType<ExecuteProjectFlowBlock>()
+        var blocks = ReferenceEquals(project, FlowBloxProjectManager.Instance.ActiveProject)
+            ? project.FlowBloxRegistry.GetFlowBlocks()
+            : project.FlowBlocks ?? project.FlowBloxRegistry.GetFlowBlocks();
+        var children = blocks.OfType<ExecuteProjectFlowBlock>()
             .Select(block => GetReference(block, project, endpoint))
             .ToList();
         return new SubFlowProject
@@ -100,7 +104,7 @@ public sealed class SubFlowProjectResolver
             var file = block.ProjectFile.Replace("${ProjectDir}", project.ProjectDirectory, StringComparison.OrdinalIgnoreCase)
                 .Replace("$Project::Directory", project.ProjectDirectory, StringComparison.OrdinalIgnoreCase);
             if (!file.Contains('$'))
-                return new SubFlowReference { FilePath = Path.GetFullPath(file, string.IsNullOrEmpty(project.ProjectDirectory) ? Environment.CurrentDirectory : project.ProjectDirectory) };
+                return new SubFlowReference { FilePath = IOUtil.GetFullPath(file, string.IsNullOrEmpty(project.ProjectDirectory) ? Environment.CurrentDirectory : project.ProjectDirectory) };
         }
 
         return new SubFlowReference { DynamicName = project.ProjectGuid.ToString("N") + ":" + block.Name };

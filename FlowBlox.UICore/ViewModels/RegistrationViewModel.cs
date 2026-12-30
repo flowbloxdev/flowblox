@@ -1,15 +1,14 @@
 ﻿using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Models;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
 using System.ComponentModel;
 using System.IO;
-using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 
 namespace FlowBlox.UICore.ViewModels
 {
@@ -26,6 +25,8 @@ namespace FlowBlox.UICore.ViewModels
         private ConvertedCaptchaResponse _captchaResponse;
         private string _errorText;
         private bool _canRegister;
+
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.RegistrationWindowTexts), "Title");
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -80,7 +81,7 @@ namespace FlowBlox.UICore.ViewModels
         public ConvertedCaptchaResponse CaptchaResponse
         {
             get => _captchaResponse;
-            set { _captchaResponse = value; OnPropertyChanged(nameof(CaptchaResponse)); }
+            set { _captchaResponse = value; OnPropertyChanged(nameof(CaptchaResponse)); ValidateInput(); }
         }
 
         public string ErrorText
@@ -105,9 +106,9 @@ namespace FlowBlox.UICore.ViewModels
             CloseCommand = new RelayCommand(Close, () => true);
         }
 
-        public RegistrationViewModel(Window window, string apiUrl) : this()
+        public RegistrationViewModel(Action<bool> complete, string apiUrl) : this()
         {
-            this._window = window;
+            this._complete = complete;
             this._apiUrl = apiUrl;
             this._flowBloxWebApiService = new Lazy<FlowBloxWebApiService>(() =>
             {
@@ -122,7 +123,7 @@ namespace FlowBlox.UICore.ViewModels
         private void ValidateInput()
         {
             ErrorText = string.Empty;
-            CanRegister = !string.IsNullOrEmpty(Email) &&
+            CanRegister = CaptchaResponse != null && !string.IsNullOrEmpty(Email) &&
                           !string.IsNullOrEmpty(EmailRepeat) &&
                           !string.IsNullOrEmpty(Password) &&
                           !string.IsNullOrEmpty(PasswordRepeat) &&
@@ -130,30 +131,17 @@ namespace FlowBlox.UICore.ViewModels
 
             if (Email != EmailRepeat)
             {
-                ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_EmailMismatch", typeof(Resources.RegistrationWindow));
+                ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_EmailMismatch", typeof(Shared.Resources.RegistrationWindowTexts));
                 CanRegister = false;
             }
             else if (Password != PasswordRepeat)
             {
-                ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_PasswordMismatch", typeof(Resources.RegistrationWindow));
+                ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_PasswordMismatch", typeof(Shared.Resources.RegistrationWindowTexts));
                 CanRegister = false;
             }
 
             // Aktualisieren des RegisterCommand-CanExecute-Status
             ((RelayCommand)RegisterCommand).Invalidate();
-        }
-
-        public static BitmapImage ConvertBase64ToBitmapImage(string base64Data)
-        {
-            byte[] imageBytes = Convert.FromBase64String(base64Data);
-            MemoryStream ms = new MemoryStream(imageBytes);
-            BitmapImage bitmapImage = new BitmapImage();
-            bitmapImage.BeginInit();
-            bitmapImage.StreamSource = ms;
-            bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
-            bitmapImage.EndInit();
-            bitmapImage.Freeze();
-            return bitmapImage;
         }
 
         private async void LoadCaptcha()
@@ -162,9 +150,9 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!resp.Success || resp.ResultObject == null)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadCaptchaFailed", typeof(Resources.RegistrationWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadCaptchaFailed", typeof(Shared.Resources.RegistrationWindowTexts)),
                         resp.ErrorMessage));
 
                 return;
@@ -175,19 +163,18 @@ namespace FlowBlox.UICore.ViewModels
             this.CaptchaResponse = new ConvertedCaptchaResponse
             {
                 CaptchaId = result.CaptchaId,
-                CaptchaImage = ConvertBase64ToBitmapImage(result.CaptchaImageBase64)
+                CaptchaImage = Convert.FromBase64String(result.CaptchaImageBase64)
             };
         }
 
 
         private Lazy<FlowBloxWebApiService> _flowBloxWebApiService;
-        private Window _window;
+        private Action<bool> _complete;
         private string _apiUrl;
 
         private void Close()
         {
-            _window.DialogResult = false;
-            _window.Close();
+            _complete?.Invoke(false);
         }
 
         private async void Register()
@@ -206,9 +193,9 @@ namespace FlowBlox.UICore.ViewModels
             var result = await _flowBloxWebApiService.Value.Register(registrationData);
             if (result.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Notification,
-                    FlowBloxResourceUtil.GetLocalizedString("Message_Success", typeof(Resources.RegistrationWindow)));
-                _window.DialogResult = true;
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information,
+                    FlowBloxResourceUtil.GetLocalizedString("Message_Success", typeof(Shared.Resources.RegistrationWindowTexts)));
+                _complete?.Invoke(true);
             }
             else
             {
@@ -217,7 +204,7 @@ namespace FlowBlox.UICore.ViewModels
                     case "UsernameAlreadyExists":
                         {
                             this.ErrorText = string.Format(
-                                FlowBloxResourceUtil.GetLocalizedString("Message_UsernameExists", typeof(Resources.RegistrationWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("UsernameExists", typeof(Shared.Resources.RegistrationWindowTexts)),
                                 this.UserName);
                             LoadCaptcha();
                             break;
@@ -225,20 +212,20 @@ namespace FlowBlox.UICore.ViewModels
                     case "EMailAlreadyExists":
                         {
                             this.ErrorText = string.Format(
-                                FlowBloxResourceUtil.GetLocalizedString("Message_EmailExists", typeof(Resources.RegistrationWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Message_EmailExists", typeof(Shared.Resources.RegistrationWindowTexts)),
                                 this.Email);
                             LoadCaptcha();
                             break;
                         }
                     case "InvalidCaptcha":
                         {
-                            this.ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_InvalidCaptcha", typeof(Resources.RegistrationWindow));
+                            this.ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_InvalidCaptcha", typeof(Shared.Resources.RegistrationWindowTexts));
                             LoadCaptcha();
                             break;
                         }
                     default:
                         {
-                            this.ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_ServiceError", typeof(Resources.RegistrationWindow)) + result.ErrorMessage;
+                            this.ErrorText = FlowBloxResourceUtil.GetLocalizedString("Message_ServiceError", typeof(Shared.Resources.RegistrationWindowTexts)) + result.ErrorMessage;
                             break;
                         }
                 }

@@ -1,4 +1,5 @@
-﻿using FlowBlox.Core.Enums;
+using FlowBlox.Core.Util;
+using FlowBlox.Core.Enums;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Runtime;
 using System.Runtime.InteropServices;
@@ -80,7 +81,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             // Best-effort preload remaining native libraries
             foreach (var file in EnumerateNativeLibraries(nativeDir))
             {
-                if (Path.GetFullPath(file).Equals(Path.GetFullPath(ortPath), StringComparison.OrdinalIgnoreCase))
+                if (IOUtil.GetFullPath(file).Equals(IOUtil.GetFullPath(ortPath), StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 try

@@ -13,28 +13,35 @@ using Newtonsoft.Json;
 using System;
 using System.Threading.Tasks;
 
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
+using NativeAssistantControl = FlowBlox.UICore.Avalonia.Views.AIAssistantControl;
+using NativeDebugView = FlowBlox.UICore.Avalonia.Views.AiAssistantDebugView;
 
 namespace FlowBlox.AppWindow.Contents
 {
-    public class AIAssistantView : WpfPanel
+    public class AIAssistantView : NativePanel
     {
-        private readonly AIAssistantControl _assistantControl;
+        private readonly NativeAssistantControl _assistantControl;
         private readonly AIAssistantViewModel _viewModel;
-        private AiAssistantDebugView _debugWindow;
+        private NativeDebugView _debugWindow;
+        private bool _quickStartScheduled;
 
         public AIAssistantView()
         {
             Text = "AI Assistant";
             Name = nameof(AIAssistantView);
 
-            _assistantControl = new AIAssistantControl();
-            Child = _assistantControl;
+            FlowBloxServiceLocator.Instance.RegisterServicesFromCurrentAppDomain();
+            FlowBloxOptions.GetOptionInstance().InitDefaults(false);
+            _viewModel = new AIAssistantViewModel(Dispatch);
+            _assistantControl = new NativeAssistantControl(_viewModel);
+            Content = _assistantControl;
 
 
             _assistantControl.ConfigurationRequested += AssistantControl_ConfigurationRequested;
+            _assistantControl.QuickStartRequested += AssistantControl_QuickStartRequested;
+            _assistantControl.AttachedToVisualTree += AssistantControl_Attached;
+            _viewModel.PropertyChanged += AssistantViewModel_PropertyChanged;
 
-            _viewModel = _assistantControl.DataContext as AIAssistantViewModel;
             if (_viewModel != null)
             {
                 _viewModel.ConfigureProjectStateAccess(CaptureCurrentProjectState, RestoreProjectStateAsync);
@@ -63,12 +70,14 @@ namespace FlowBlox.AppWindow.Contents
                 return;
             }
 
-            _debugWindow = new AiAssistantDebugView(_viewModel.ChatViewModel.CreateDebugViewModel());
+            _debugWindow = new NativeDebugView(_viewModel.ChatViewModel);
             _debugWindow.Closed += (_, _) => _debugWindow = null;
             var owner = AppWindow.Instance;
+            _debugWindow.Icon = owner?.Icon;
             if (owner != null)
-                new System.Windows.Interop.WindowInteropHelper(_debugWindow).Owner = owner.Handle;
-            _debugWindow.Show();
+                _debugWindow.Show(owner);
+            else
+                _debugWindow.Show();
         }
 
         private void ChatViewModel_DebugToolsRequested(object sender, EventArgs e) => ShowDebugTools();
@@ -125,33 +134,48 @@ namespace FlowBlox.AppWindow.Contents
             {
                 _debugWindow?.Close();
                 _assistantControl.ConfigurationRequested -= AssistantControl_ConfigurationRequested;
+                _assistantControl.QuickStartRequested -= AssistantControl_QuickStartRequested;
+                _assistantControl.AttachedToVisualTree -= AssistantControl_Attached;
+                _viewModel.PropertyChanged -= AssistantViewModel_PropertyChanged;
                 if (_viewModel != null)
                 {
                     _viewModel.ChatViewModel.DebugToolsRequested -= ChatViewModel_DebugToolsRequested;
-                    _viewModel.Dispose();
                 }
             }
 
             base.Dispose(disposing);
         }
 
-        protected override void OnLoad(EventArgs e)
+        private async void AssistantControl_QuickStartRequested(object sender, EventArgs e) =>
+            await FlowBloxServiceLocator.Instance.GetService<FlowBlox.UICore.Shared.Interfaces.IComponentGuidanceService>()
+                .ShowAsync(_viewModel.ChatViewModel, force: true);
+
+        private void AssistantControl_Attached(object sender, Avalonia.VisualTreeAttachmentEventArgs e) => QueueAssistantQuickStart();
+
+        private void AssistantViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            base.OnLoad(e);
-            FlowBloxServiceLocator.Instance.RegisterServicesFromCurrentAppDomain();
-            FlowBloxOptions.GetOptionInstance().InitDefaults(false);
+            if (e.PropertyName == nameof(AIAssistantViewModel.IsChatVisible))
+                QueueAssistantQuickStart();
         }
 
-        private void AssistantControl_ConfigurationRequested(object sender, EventArgs e)
+        private void QueueAssistantQuickStart()
+        {
+            if (_quickStartScheduled || !_viewModel.IsChatVisible)
+                return;
+            _quickStartScheduled = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _quickStartScheduled = false;
+                if (!IsDisposed && _assistantControl.IsLoaded && _assistantControl.IsEffectivelyVisible && _viewModel.IsChatVisible)
+                    _ = FlowBloxServiceLocator.Instance.GetService<FlowBlox.UICore.Shared.Interfaces.IComponentGuidanceService>()
+                        .ShowAsync(_viewModel.ChatViewModel);
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
+
+        private async void AssistantControl_ConfigurationRequested(object sender, EventArgs e)
         {
             if (_viewModel == null)
             {
-                return;
-            }
-
-            if (InvokeRequired)
-            {
-                BeginInvoke(new Action(() => AssistantControl_ConfigurationRequested(sender, e)));
                 return;
             }
 
@@ -165,7 +189,7 @@ namespace FlowBlox.AppWindow.Contents
                 return;
             }
 
-            var propertyWindow = new FlowBlox.UICore.Views.PropertyWindow(new PropertyWindowArgs(
+            var propertyWindow = new FlowBlox.UICore.Avalonia.Views.PropertyWindow(new PropertyWindowArgs(
                 configuration,
                 readOnly: false,
                 canSave: true,
@@ -176,10 +200,7 @@ namespace FlowBlox.AppWindow.Contents
                 Width = 980
             };
 
-            var owner = AppWindow.Instance;
-            WpfDialogHost.ShowDialog(propertyWindow, owner);
-
-            if (propertyWindow.DialogResult != true)
+            if (!await FlowBlox.AvaloniaDesktop.Services.NativeDialogHost.ShowAsync(propertyWindow))
             {
                 return;
             }

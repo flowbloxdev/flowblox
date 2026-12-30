@@ -1,0 +1,41 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        x:Class="FlowBlox.UICore.Avalonia.Views.CreateOrUpdatePSProjectWindow" x:DataType="vm:CreateOrUpdatePSProjectViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="900" Height="650" MinWidth="720" MinHeight="480"
+        Title="{text:ViewText {x:Type r:ProjectPublishTexts}, Title}" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources>
+    <DataTemplate x:Key="ProjectForm" x:DataType="vm:CreateOrUpdatePSProjectViewModel"><views:ProjectSpaceProjectFormControl /></DataTemplate>
+  </Window.Resources>
+  <Grid>
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="18">
+      <chrome:DialogHeader  Title="{text:ViewText {x:Type r:ProjectPublishTexts}, Header_Title}" Description="{text:ViewText {x:Type r:ProjectPublishTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.CloudUploadOutline" />
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+        <TabControl x:Name="ModeTabs" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+          <TabItem Header="{text:ViewText {x:Type r:ProjectPublishTexts}, Tab_CreateNewProject}"
+                   ToolTip.Tip="{text:ViewText {x:Type r:ProjectPublishTexts}, Tooltip_Tab_CreateNewProject}"
+                   Content="{Binding}" ContentTemplate="{StaticResource ProjectForm}" />
+          <TabItem Header="{text:ViewText {x:Type r:ProjectPublishTexts}, Tab_UpdateExistingProject}" IsVisible="{Binding ShowUpdateTab}" IsEnabled="{Binding CanSelectUpdateTab}"
+                   ToolTip.Tip="{text:ViewText {x:Type r:ProjectPublishTexts}, Tooltip_Tab_UpdateExistingProject}"
+                   Content="{Binding}" ContentTemplate="{StaticResource ProjectForm}" />
+        </TabControl>
+      </ScrollViewer>
+      <TextBlock Grid.Row="3" Text="{Binding MissingProjectHint}" TextWrapping="Wrap" />
+      <TextBlock Grid.Row="4" Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+      <StackPanel Classes="dialog-footer" Grid.Row="5">
+        <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:ProjectPublishTexts}, Button_Back}" />
+        <Button x:Name="SaveButton" Classes="dialog-action save" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Content="{text:ViewText {x:Type r:ProjectPublishTexts}, Button_Save}" />
+      </StackPanel>
+    </Grid>
+    <Border Background="#EFFFFFFF" IsVisible="{Binding IsBusy}" Padding="30">
+      <StackPanel VerticalAlignment="Center" Spacing="12">
+        <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Loading_SaveInProgress}" HorizontalAlignment="Center" FontWeight="SemiBold" />
+        <ProgressBar IsIndeterminate="True" />
+        <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Loading_FreeServiceNotice}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

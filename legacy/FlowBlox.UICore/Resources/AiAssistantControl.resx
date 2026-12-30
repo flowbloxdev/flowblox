@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Header_Title" xml:space="preserve"><value>AI Assistant</value></data>
+  <data name="Tooltip_NewHistory" xml:space="preserve"><value>Start new chat</value></data>
+  <data name="Tooltip_BackToHistory" xml:space="preserve"><value>Back to histories</value></data>
+  <data name="Tooltip_Undo" xml:space="preserve"><value>Undo last AI project state change</value></data>
+  <data name="Tooltip_Redo" xml:space="preserve"><value>Redo last AI project state change</value></data>
+  <data name="Tooltip_OpenCommunicationProtocolDirectory" xml:space="preserve"><value>Open communication protocol directory</value></data>
+  <data name="Tooltip_OpenDebugTools" xml:space="preserve"><value>AI-Assistant Debugging Tools</value></data>
+  <data name="Tooltip_Configure" xml:space="preserve"><value>Configure AI Assistant</value></data>
+  <data name="Tooltip_QuickStart" xml:space="preserve"><value>AI Assistant: how it works, setup, and model recommendations</value></data>
+</root>

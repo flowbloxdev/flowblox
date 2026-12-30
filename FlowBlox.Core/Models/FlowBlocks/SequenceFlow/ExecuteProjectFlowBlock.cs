@@ -533,7 +533,7 @@ namespace FlowBlox.Core.Models.FlowBlocks
             }
 
             if (!string.IsNullOrWhiteSpace(projectFile))
-                return $"FILE|{Path.GetFullPath(projectFile)}";
+                return $"FILE|{IOUtil.GetFullPath(projectFile)}";
 
             return string.Empty;
         }

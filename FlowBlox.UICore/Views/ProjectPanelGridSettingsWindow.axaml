@@ -1,0 +1,38 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ProjectPanelGridSettingsWindow"
+        x:DataType="vm:ProjectPanelGridSettingsViewModel" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type resources:GridSettingsTexts}, Title}"
+        Width="700" Height="500" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <Grid Margin="10" RowDefinitions="Auto,Auto,*,Auto">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type resources:GridSettingsTexts}, Header_Title}" Description="{text:ViewText {x:Type resources:GridSettingsTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.CogBox" />
+    <StackPanel Grid.Row="2" Spacing="8">
+      <TextBlock Text="{text:ViewText {x:Type resources:GridSettingsTexts}, Label_GridWidth}" />
+      <TextBox x:Name="GridWidthTextBox" Text="{Binding GridWidth, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type resources:GridSettingsTexts}, Label_GridHeight}" Margin="0,8,0,0" />
+      <TextBox x:Name="GridHeightTextBox" Text="{Binding GridHeight, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type resources:GridSettingsTexts}, Label_AutoIncreaseGridSize}" Margin="0,8,0,0" />
+      <ToggleSwitch x:Name="AutoIncreaseToggle" IsChecked="{Binding AutoIncreaseGridSize, Mode=TwoWay}"
+                    OnContent="{text:ViewText {x:Type resources:GridSettingsTexts}, Toggle_On}"
+                    OffContent="{text:ViewText {x:Type resources:GridSettingsTexts}, Toggle_Off}"
+                    ToolTip.Tip="{text:ViewText {x:Type resources:GridSettingsTexts}, Tooltip_AutoIncreaseGridSize}" />
+      <TextBlock Text="{text:ViewText {x:Type resources:GridSettingsTexts}, Label_ResetNotifications}" Margin="0,8,0,0" />
+      <ToggleSwitch x:Name="ResetNotificationsToggle" IsChecked="{Binding ResetNotificationsOnRuntimeFinish, Mode=TwoWay}"
+                    OnContent="{text:ViewText {x:Type resources:GridSettingsTexts}, Toggle_On}"
+                    OffContent="{text:ViewText {x:Type resources:GridSettingsTexts}, Toggle_Off}"
+                    ToolTip.Tip="{text:ViewText {x:Type resources:GridSettingsTexts}, Tooltip_ResetNotifications}" />
+    </StackPanel>
+    <StackPanel Classes="dialog-footer" Grid.Row="3">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type resources:GridSettingsTexts}, Button_Back}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" Click="Save_Click"
+              Content="{text:ViewText {x:Type resources:GridSettingsTexts}, Button_Save}" />
+    </StackPanel>
+  </Grid>
+</Window>

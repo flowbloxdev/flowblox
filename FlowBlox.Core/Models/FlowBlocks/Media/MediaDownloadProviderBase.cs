@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Enums;
@@ -118,7 +119,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
             return new MediaDownloadResult
             {
                 Success = success,
-                FilePath = success ? Path.GetFullPath(result.FilePath) : string.Empty,
+                FilePath = success ? IOUtil.GetFullPath(result.FilePath) : string.Empty,
                 SourceUrl = string.IsNullOrWhiteSpace(result.SourceUrl) ? sourceUrl : result.SourceUrl,
                 ExecutionEnvironmentPrerequisiteFailure = result.ExecutionEnvironmentPrerequisiteFailure,
                 FailureReason = failureReason,

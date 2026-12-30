@@ -17,7 +17,7 @@ namespace FlowBlox.Core.Models.Project
             if (relativePath == null)
                 return string.Empty;
 
-            return relativePath.Replace('\\', '/').Trim('/');
+            return IOUtil.NormalizeDirectorySeparators(relativePath, '/').Trim('/');
         }
 
         /// <summary>
@@ -29,7 +29,9 @@ namespace FlowBlox.Core.Models.Project
             if (string.IsNullOrWhiteSpace(relativePath))
                 throw new InvalidOperationException("RelativePath is empty.");
 
-            if (Path.IsPathRooted(relativePath))
+            var nativePath = IOUtil.NormalizeDirectorySeparators(relativePath);
+            var hasWindowsDrive = relativePath.Length >= 2 && char.IsAsciiLetter(relativePath[0]) && relativePath[1] == ':';
+            if (Path.IsPathRooted(nativePath) || hasWindowsDrive)
                 throw new InvalidOperationException("RelativePath must not be rooted.");
 
             var normalized = NormalizeRelativePath(relativePath);

@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:rows="clr-namespace:FlowBlox.UICore.ViewModels.TestView;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core"
+             xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             x:Class="FlowBlox.UICore.Avalonia.Views.TestViewControl" x:DataType="vm:TestViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="DataGridRow" x:DataType="rows:TestCaseEntryViewModel">
+      <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/TestViewIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <converters:TestStatusImageConverter x:Key="TestStatusImageConverter" None="{StaticResource TestView.Image.None}" Running="{StaticResource TestView.Image.Running}"
+                                           Failed="{StaticResource TestView.Image.Failed}" Succeeded="{StaticResource TestView.Image.Succeeded}" />
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="8">
+      <Border Classes="flowblox-panel" Padding="4" Margin="0,0,0,6">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button x:Name="CreateButton" Classes="icon-action" Command="{Binding CreateCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Create_Tooltip}"><Image Source="{DynamicResource FlowBlox.Image.AddObject}" Width="16" Height="16" /></Button>
+          <Button x:Name="EditButton" Classes="icon-action" Command="{Binding EditCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Edit_Tooltip}"><Image Source="{DynamicResource FlowBlox.Image.Edit}" Width="16" Height="16" /></Button>
+          <Button x:Name="DeleteButton" Classes="icon-action" Command="{Binding DeleteCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Delete_Tooltip}"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /></Button>
+          <Button x:Name="RunButton" Classes="icon-action" Command="{Binding RunCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Run_Tooltip}">
+            <Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Run}" />
+          </Button>
+          <Button x:Name="OpenProtocolButton" Classes="icon-action" Command="{Binding OpenProtocolCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_OpenProtocol_Tooltip}"><Image Source="{DynamicResource FlowBlox.Image.OpenProtocol}" Width="16" Height="16" /></Button>
+          <Button x:Name="ResetStatusButton" Classes="icon-action" Command="{Binding ResetStatusCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:TestTexts}, Toolbar_ResetStatus_Tooltip}"><Image Source="{DynamicResource FlowBlox.Image.Refresh}" Width="16" Height="16" /></Button>
+        </StackPanel>
+      </Border>
+      <Grid Grid.Row="1">
+        <DataGrid x:Name="TestCasesListView" ItemsSource="{Binding TestCases}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  SelectionMode="Extended" SelectionChanged="List_SelectionChanged" DoubleTapped="List_DoubleTapped" KeyDown="List_KeyDown">
+          <DataGrid.KeyBindings>
+            <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
+            <KeyBinding Gesture="F6" Command="{Binding RunCommand}" />
+          </DataGrid.KeyBindings>
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Create_Tooltip}" Command="{Binding CreateCommand}" />
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Edit_Tooltip}" Command="{Binding EditCommand}" />
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Delete_Tooltip}" Command="{Binding DeleteCommand}" />
+              <Separator />
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_Run_Tooltip}" Command="{Binding RunCommand}" />
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_OpenProtocol_Tooltip}" Command="{Binding OpenProtocolCommand}" />
+              <MenuItem Header="{text:ViewText {x:Type resources:TestTexts}, Toolbar_ResetStatus_Tooltip}" Command="{Binding ResetStatusCommand}" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="rows:TestCaseEntryViewModel">
+              <Image Source="{Binding Status, Converter={StaticResource TestStatusImageConverter}}" Width="16" Height="16" />
+            </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:TestTexts}, Col_Name}" Binding="{ReflectionBinding Name}" Width="240" />
+            <DataGridTemplateColumn Header="{text:ViewText {x:Type resources:TestDefinitionTexts}, Label_RequiredForExecution}" Width="165"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="rows:TestCaseEntryViewModel">
+              <Grid>
+                <Image Source="{StaticResource TestView.Image.Required}" Width="16" Height="16" IsVisible="{Binding RequiredForExecution}" />
+                <Image Source="{StaticResource TestView.Image.Optional}" Width="16" Height="16" IsVisible="{Binding !RequiredForExecution}" />
+              </Grid>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:TestTexts}, Col_RequiredFor}" Binding="{ReflectionBinding RequiredFor}" Width="360" />
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:TestTexts}, Col_DefinedAt}" Binding="{ReflectionBinding DefinedAt}" Width="360" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <chrome:EmptyState Margin="24,56,24,0" VerticalAlignment="Top" IsVisible="{Binding !HasTestCases}" IsHitTestVisible="False" Text="{text:ViewText {x:Type resources:TestTexts}, EmptyState_NoTests}"  />
+      </Grid>
+      <Border Grid.Row="2" Classes="flowblox-panel" Padding="8,6" Margin="0,6,0,0"><TextBlock Text="{Binding SummaryText}" /></Border>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

@@ -1,0 +1,51 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        x:Class="FlowBlox.UICore.Avalonia.Views.UnusedRequiredFieldsWindow" x:DataType="vm:UnusedRequiredFieldsViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="900" Height="620" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/UnusedRequiredFieldsWindowIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Header_Title}" Description="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.ClipboardAlertOutline" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+      <Button x:Name="SelectAllButton" IsEnabled="{Binding CanSelectAll}" Click="SelectAll_Click">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Image Source="{DynamicResource FlowBlox.Image.SelectAll}" Width="16" Height="16" />
+          <TextBlock Text="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Toolbar_SelectAll}" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="DeselectAllButton" IsEnabled="{Binding CanDeselectAll}" Click="DeselectAll_Click">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Image Source="{DynamicResource FlowBlox.Image.DeselectAll}" Width="16" Height="16" />
+          <TextBlock Text="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Toolbar_DeselectAll}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <DataGrid x:Name="FieldsGrid" Grid.Row="3" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="False">
+      <DataGrid.Columns>
+        <DataGridCheckBoxColumn Width="70" Binding="{ReflectionBinding IsSelected, Mode=TwoWay}">
+          <DataGridCheckBoxColumn.Header>
+            <CheckBox x:Name="SelectAllCheckBox" Content="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Column_Select}"
+                      IsThreeState="True" IsChecked="{Binding AllSelected, Mode=TwoWay}" />
+          </DataGridCheckBoxColumn.Header>
+        </DataGridCheckBoxColumn>
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Column_FieldName}" Binding="{ReflectionBinding FieldName}" Width="220" IsReadOnly="True" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Column_QualifiedName}" Binding="{ReflectionBinding FullyQualifiedName}" Width="420" IsReadOnly="True" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Column_FieldType}" Binding="{ReflectionBinding FieldType}" Width="140" IsReadOnly="True" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <StackPanel Classes="dialog-footer" Grid.Row="4">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click" Content="{text:ViewText {x:Type resources:UnusedFieldsTexts}, Button_Back}" />
+      <Button x:Name="ContinueButton" Classes="dialog-action apply" IsDefault="True" Click="Continue_Click" Content="{Binding ContinueText}" />
+    </StackPanel>
+  </Grid>
+</Window>

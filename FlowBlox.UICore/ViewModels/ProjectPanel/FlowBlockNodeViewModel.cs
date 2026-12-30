@@ -10,21 +10,23 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
+using SkiaSharp;
+using FlowBlox.UICore.Shared.Utilities;
 
 namespace FlowBlox.UICore.ViewModels.ProjectPanel
 {
     public sealed class FlowBlockNodeViewModel : INotifyPropertyChanged, IFlowBloxUIElement, IDisposable
     {
-        internal const double FixedWidth = 328d;
+        public const double FixedWidth = 328d;
         private const double HeaderHeight = 26d;
         private const double NoteHeight = 150d;
         private const double RowHeight = 24d;
         private const double NotificationHeight = 30d;
-        internal const double MaxBlockHeight = 300d;
+        public const double MaxBlockHeight = 300d;
         private static int _nextLayoutTraceId;
 
-        private readonly SynchronizationContext _uiContext;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
         private bool _isSelected;
         private bool _isConnectionTargetBlocked;
         private bool _isReference;
@@ -37,9 +39,9 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         private readonly FlowBloxComponentChangeSubscription _componentChangeSubscription;
         private readonly FlowBloxDefinedManagedObjectsChangeSubscription _definedManagedObjectsChangeSubscription;
 
-        public FlowBlockNodeViewModel(BaseFlowBlock flowBlock)
+        public FlowBlockNodeViewModel(BaseFlowBlock flowBlock, Action<Action> dispatch = null)
         {
-            _uiContext = SynchronizationContext.Current;
+            _dispatch = dispatch ?? UiDispatch.Capture();
             InternalFlowBlock = flowBlock ?? throw new ArgumentNullException(nameof(flowBlock));
             LayoutTraceId = Interlocked.Increment(ref _nextLayoutTraceId);
             _centerPreservationGuard = new FlowBlockNodeCenterPreservationGuard(this);
@@ -114,7 +116,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         public bool IsNote => InternalFlowBlock is NoteFlowBlock;
         public string NoteText => (InternalFlowBlock as NoteFlowBlock)?.Note ?? string.Empty;
         public string Title => FlowBloxComponentHelper.GetDisplayName(InternalFlowBlock);
-        public ImageSource Icon => SkiaWpfImageHelper.ConvertToImageSource(InternalFlowBlock.Icon16);
+        public SKImage Icon => InternalFlowBlock.Icon16;
         public string Name => InternalFlowBlock.Name;
         public bool HasBreakpoint => InternalFlowBlock.BreakPoint;
         public bool HasOverriddenNotifications => InternalFlowBlock.HasOverriddenNotifications;
@@ -154,7 +156,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
                     : resultFlowBlock.OutputDataset_CurrentlyProcessingIndex;
                 var format = FlowBloxResourceUtil.GetLocalizedString(
                     "Tooltip_IterationProgress",
-                    typeof(Resources.ProjectPanel));
+                    typeof(FlowBlox.UICore.Shared.Resources.ProjectPanelTexts));
                 return string.Format(format, current, total);
             }
         }
@@ -263,7 +265,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         }
 
         private void FlowBlock_OnComponentChanged()
-            => SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            => Dispatch(() =>
             {
                 _definedManagedObjectsChangeSubscription.Rebind();
 
@@ -273,7 +275,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             });
 
         private void DefinedManagedObjectChanged()
-            => SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            => Dispatch(() =>
             {
                 LogRefreshRowsRequested("DefinedManagedObject.PropertyChanged");
                 RefreshRows();
@@ -284,7 +286,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (runtime?.ExecutionFlowEnabled == false)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () => SetWarning(message));
+            Dispatch(() => SetWarning(message));
         }
 
         private void FlowBlock_OnError(BaseRuntime runtime, string message)
@@ -292,7 +294,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (runtime?.ExecutionFlowEnabled == false)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () => SetError(message));
+            Dispatch(() => SetError(message));
         }
 
         private void FlowBlock_OnUndoWarn(BaseRuntime runtime)
@@ -300,7 +302,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (runtime?.ExecutionFlowEnabled == false)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () => SetWarning(string.Empty));
+            Dispatch(() => SetWarning(string.Empty));
         }
 
         private void FlowBlock_OnUndoError(BaseRuntime runtime)
@@ -308,7 +310,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (runtime?.ExecutionFlowEnabled == false)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () => SetError(string.Empty));
+            Dispatch(() => SetError(string.Empty));
         }
 
         private void ResultFlowBlock_OutputDatasetProcessingChanged(BaseRuntime runtime)
@@ -316,7 +318,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             if (runtime?.ExecutionFlowEnabled == false)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, NotifyIterationProgressChanged);
+            Dispatch(NotifyIterationProgressChanged);
         }
 
         private void NotifyIterationProgressChanged()
@@ -327,7 +329,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
             OnPropertyChanged(nameof(IterationProgressToolTip));
         }
 
-        internal void SetStorageLayoutPropertyChangeSuppressed(bool suppressed)
+        public void SetStorageLayoutPropertyChangeSuppressed(bool suppressed)
             => _suppressStorageLayoutPropertyChanges = suppressed;
 
         private void FlowBlock_PropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -336,7 +338,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
                 e.PropertyName == nameof(BaseFlowBlock.Location))
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () => HandleFlowBlockPropertyChanged(e));
+            Dispatch(() => HandleFlowBlockPropertyChanged(e));
         }
 
         private void HandleFlowBlockPropertyChanged(PropertyChangedEventArgs e)
@@ -414,6 +416,17 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         private void UpdatePreservingCenter(Action update)
             => _centerPreservationGuard.PreserveCenter(update);
 
+        private void Dispatch(Action action)
+        {
+            if (_disposed)
+                return;
+            _dispatch(() =>
+            {
+                if (!_disposed)
+                    action();
+            });
+        }
+
         private void LogRefreshRowsRequested(string reason)
             => LogLayoutTrace(
                 $"Node refresh requested, reason={reason}, node={FormatLayoutTraceNode()}, y={Y:0.##}, height={Height:0.##}, rows={Rows.Count}");
@@ -429,6 +442,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         public void Dispose()
         {
+            _disposed = true;
             LogLayoutTrace(
                 $"Node VM disposed, node={FormatLayoutTraceNode()}, y={Y:0.##}, height={Height:0.##}, rows={Rows.Count}");
             InternalFlowBlock.PropertyChanged -= FlowBlock_PropertyChanged;

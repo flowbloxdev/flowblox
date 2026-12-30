@@ -1,7 +1,7 @@
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util.DistributedData;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Views;
+using FlowBlox.UICore.Shared.Commands;
+
 using Newtonsoft.Json.Linq;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -12,7 +12,7 @@ namespace FlowBlox.UICore.ViewModels
 {
     public sealed class ExampleProjectsViewModel : INotifyPropertyChanged
     {
-        private readonly ExampleProjectsWindow _window;
+        private readonly Action<bool, string?> _complete;
         private ExampleProjectItem? _selectedProject;
 
         public ObservableCollection<ExampleProjectItem> Projects { get; } = new();
@@ -33,12 +33,13 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public ExampleProjectsViewModel(ExampleProjectsWindow window)
+        public ExampleProjectsViewModel(Action<bool, string?> complete, bool loadProjects = true)
         {
-            _window = window ?? throw new ArgumentNullException(nameof(window));
-            BackCommand = new RelayCommand(() => _window.DialogResult = false);
+            _complete = complete ?? throw new ArgumentNullException(nameof(complete));
+            BackCommand = new RelayCommand(() => _complete(false, null));
             OpenCommand = new RelayCommand(OpenSelectedProject, () => SelectedProject != null);
-            LoadProjects();
+            if (loadProjects)
+                LoadProjects();
         }
 
         private void LoadProjects()
@@ -87,8 +88,7 @@ namespace FlowBlox.UICore.ViewModels
             if (SelectedProject == null)
                 return;
 
-            _window.Tag = SelectedProject.ProjectFile;
-            _window.DialogResult = true;
+            _complete(true, SelectedProject.ProjectFile);
         }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
@@ -97,9 +97,4 @@ namespace FlowBlox.UICore.ViewModels
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 
-    public sealed record ExampleProjectItem(
-        string Name,
-        string Description,
-        DateTime CreatedAt,
-        string ProjectFile);
 }

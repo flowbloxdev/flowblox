@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ProjectSpaceProjectFormControl" x:DataType="vm:CreateOrUpdatePSProjectViewModel">
+  <UserControl.Resources><converters:EnumDisplayNameConverter x:Key="EnumDisplayName" /></UserControl.Resources>
+  <Grid ColumnDefinitions="*,*" Margin="10">
+    <StackPanel Spacing="8" Margin="0,0,12,0">
+      <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_ProjectGuid}" />
+      <TextBox Text="{Binding ProjectGuid}" IsReadOnly="True" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_ProjectName}" />
+        <TextBlock Text="*" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+      </StackPanel>
+      <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Classification}" />
+      <ComboBox ItemsSource="{Binding ClassificationValues}" SelectedItem="{Binding Classification, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, ClassificationTooltip}">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDisplayName}}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_Visibility}" />
+      <ComboBox ItemsSource="{Binding VisibilityValues}" SelectedItem="{Binding Visibility, Mode=TwoWay}" HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDisplayName}}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="8">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_ProjectDescription}" />
+        <TextBlock Text="*" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+      </StackPanel>
+      <CheckBox x:Name="UseDescriptionToggle" IsChecked="{Binding UseProjectDescriptionForProjectSpace, Mode=TwoWay}"
+                Content="{text:ViewText {x:Type r:ProjectPublishTexts}, UseProjectDescription}"
+                ToolTip.Tip="{text:ViewText {x:Type r:ProjectPublishTexts}, UseProjectDescriptionTooltip}" />
+      <TextBox x:Name="ProjectDescriptionInput" Text="{Binding ProjectDescription, Mode=TwoWay}" IsReadOnly="{Binding UseProjectDescriptionForProjectSpace}"
+               AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" />
+      <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_CreatedAt}" />
+      <TextBox Text="{Binding CreatedAtText}" IsReadOnly="True" />
+      <TextBlock Text="{text:ViewText {x:Type r:ProjectPublishTexts}, Label_UpdatedAt}" />
+      <TextBox Text="{Binding UpdatedAtText}" IsReadOnly="True" />
+    </StackPanel>
+  </Grid>
+</UserControl>

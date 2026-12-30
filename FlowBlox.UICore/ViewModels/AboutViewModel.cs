@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using Texts = FlowBlox.UICore.Resources.AboutWindow;
+using Texts = FlowBlox.UICore.Shared.Resources.AboutTexts;
 
 namespace FlowBlox.UICore.ViewModels;
 
@@ -14,11 +14,11 @@ public sealed class AboutViewModel
         ProductName = assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? "FlowBlox";
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                       ?? assembly.GetName().Version?.ToString() ?? string.Empty;
-        Version = string.Format(Texts.Version, FlowBloxVersionHelper.GetDisplayVersion(version));
-        Description = FlowBloxResourceUtil.GetLocalizedString("Tagline", typeof(Resources.SplashWindow));
+        Version = string.Format(Texts.Get("Version"), FlowBloxVersionHelper.GetDisplayVersion(version));
+        Description = FlowBloxResourceUtil.GetLocalizedString("Tagline", typeof(FlowBlox.UICore.Shared.Resources.SplashTexts));
         var copyright = assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright;
         copyright = string.IsNullOrWhiteSpace(copyright)
-            ? string.Format(Texts.DefaultCopyright, DateTime.Now.Year) : copyright;
+            ? string.Format(Texts.Get("DefaultCopyright"), DateTime.Now.Year) : copyright;
         Copyright = Regex.Replace(Regex.Replace(copyright, @"(©\s*\d{4})\s+", "$1" + Environment.NewLine),
             @"\.\s+", "." + Environment.NewLine);
     }

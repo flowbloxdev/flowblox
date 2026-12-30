@@ -1,12 +1,12 @@
 using FlowBlox.AvaloniaDesktop.Resources;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Views;
+using FlowBlox.UICore.Avalonia.Views;
 
 
 namespace FlowBlox.AppWindow.Contents
 {
-    public class ProblemsView : WpfPanel
+    public class ProblemsView : NativePanel
     {
         private readonly ProblemsViewControl _problemsViewControl;
 
@@ -16,14 +16,14 @@ namespace FlowBlox.AppWindow.Contents
             Name = Text;
 
             _problemsViewControl = new ProblemsViewControl();
-            Child = _problemsViewControl;
+            Content = _problemsViewControl;
 
 
         }
 
         internal void Append(ProblemTrace problemTrace)
         {
-            _problemsViewControl.Append(problemTrace);
+            Dispatch(() => _problemsViewControl.Append(problemTrace));
         }
     }
 }

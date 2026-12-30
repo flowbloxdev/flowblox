@@ -1,0 +1,76 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.TransactionMonitorWindow" x:DataType="vm:TransactionMonitorViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1050" Height="600" MinWidth="760" MinHeight="380"
+        WindowStartupLocation="CenterScreen" KeyDown="Window_KeyDown"
+        Title="{text:ViewText {x:Type resources:TransactionTexts}, Title}">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="DataGridRow.current">
+      <Setter Property="Background" Value="#DCEAF7" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/TransactionMonitorWindowIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid Margin="10" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+    <chrome:DialogHeader Title="{text:ViewText {x:Type resources:TransactionTexts}, Header}" Description="{text:ViewText {x:Type resources:TransactionTexts}, Description}" IconResource="TransactionMonitor.Image.Header" />
+    <Grid Grid.Row="2" ColumnDefinitions="190,12,*" Margin="0,10">
+      <Border Background="#E6F0F8" CornerRadius="4" Padding="12">
+        <StackPanel>
+          <TextBlock Text="{text:ViewText {x:Type resources:TransactionTexts}, ActiveTransactions}" Foreground="#65737E" />
+          <TextBlock Text="{Binding ActiveTransactionCount}" FontSize="24" FontWeight="SemiBold" Foreground="#2F6DB3" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Background="#E6F0F8" CornerRadius="4" Padding="12">
+        <StackPanel>
+          <TextBlock Text="{text:ViewText {x:Type resources:TransactionTexts}, CurrentTransaction}" Foreground="#65737E" />
+          <TextBlock Text="{Binding CurrentTransaction}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Border>
+    </Grid>
+    <Border Grid.Row="3" Background="#FFF8E1" BorderBrush="#FFE0B2" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+      <TextBlock Text="{text:ViewText {x:Type resources:TransactionTexts}, RootExplanation}" Foreground="#6D5A21" TextWrapping="Wrap" />
+    </Border>
+    <DataGrid x:Name="TransactionsGrid" Grid.Row="4" ItemsSource="{Binding Transactions}" AutoGenerateColumns="False"
+              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" LoadingRow="Grid_LoadingRow"
+              GridLinesVisibility="Horizontal" SelectionMode="Single">
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem x:Name="ClearInactiveMenuItem" Header="{text:ViewText {x:Type resources:TransactionTexts}, ContextMenu_ClearInactiveTransactions}"
+                    Command="{Binding ClearInactiveTransactionsCommand}">
+            <MenuItem.Icon><Image Source="{DynamicResource TransactionMonitor.Image.Clear}" Width="16" Height="16" /></MenuItem.Icon>
+          </MenuItem>
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Width="38">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:TransactionMonitorEntryViewModel">
+              <Image Source="{DynamicResource TransactionMonitor.Image.Current}" Width="18" Height="18" IsVisible="{Binding IsCurrent}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="#" Binding="{ReflectionBinding Id}" Width="55" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Target}" Binding="{ReflectionBinding Target}" Width="2*" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Registry}" Binding="{ReflectionBinding RegistryType}" Width="2*" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Mode}" Binding="{ReflectionBinding Mode}" Width="95" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Type}" Binding="{ReflectionBinding TransactionType}" Width="85" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Depth}" Binding="{ReflectionBinding Depth}" Width="65" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Opened}" Binding="{ReflectionBinding OpenedAt}" Width="110" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_Closed}" Binding="{ReflectionBinding ClosedAt}" Width="110" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:TransactionTexts}, Column_State}" Binding="{ReflectionBinding State}" Width="105" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <Button x:Name="BackButton" Grid.Row="5" Classes="dialog-action back" Content="{text:OptionText Button_Back}"
+            IsCancel="True" Click="Back_Click" HorizontalAlignment="Right" Margin="0,10,0,0" />
+  </Grid>
+</Window>

@@ -1,7 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
-using MahApps.Metro.IconPacks;
 
 namespace FlowBlox.UICore.ViewModels.LocalAI;
 
@@ -12,10 +10,10 @@ public sealed class LocalAISetupStepViewModel : INotifyPropertyChanged
     public string Status { get; private set; } = string.Empty;
     public bool CanOverwrite { get; init; }
     public bool OverwriteExisting { get; set; }
-    public PackIconMaterialKind Icon { get; private set; } = PackIconMaterialKind.ClockOutline;
-    public Brush Color { get; private set; } = Brushes.SlateGray;
+    public string Icon { get; private set; } = "ClockOutline";
+    public string Color { get; private set; } = "#708090";
 
-    public void Update(string status, PackIconMaterialKind icon, Brush color)
+    public void Update(string status, string icon, string color)
     {
         Status = status;
         Icon = icon;

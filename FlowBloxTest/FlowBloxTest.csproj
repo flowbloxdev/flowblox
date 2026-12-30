@@ -27,7 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FlowBlox.AIAssistant\FlowBlox.AIAssistant.csproj" />
     <ProjectReference Include="..\FlowBlox.Core\FlowBlox.Core.csproj" />
-    <ProjectReference Include="..\FlowBlox.UICore\FlowBlox.UICore.csproj" />
+    <ProjectReference Include="..\legacy\FlowBlox.UICore\FlowBlox.UICore.Wpf.csproj" />
   </ItemGroup>
 
 </Project>

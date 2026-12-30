@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.EditContentView" x:DataType="vm:InnerContentViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1000" Height="700"
+        WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Content="{text:ViewText {x:Type r:EditContentTexts}, Button_Back}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" IsVisible="{Binding !IsReadOnly}" Content="{text:ViewText {x:Type r:EditContentTexts}, Button_Save}" />
+    </StackPanel>
+    <views:InnerContentView x:Name="ContentEditor" />
+  </DockPanel>
+</Window>

@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.ProjectPanel;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ProjectPanelControl" x:DataType="vm:ProjectPanelViewModel" Classes="flowblox-dark" FontSize="11">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxDarkTheme.axaml" />
+    <Style Selector="ToggleButton.dark-toolbar:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#35586A" /><Setter Property="BorderBrush" Value="#638C9C" /><Setter Property="BorderThickness" Value="1" /></Style>
+  </UserControl.Styles>
+  <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ProjectPanelIcons.axaml" />
+  </ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Dark">
+    <Grid RowDefinitions="30,30,*,26">
+      <Border Grid.RowSpan="2" Background="{DynamicResource FlowBlox.Dark.Toolbar}" BorderBrush="{DynamicResource FlowBlox.Dark.Border}" BorderThickness="0,0,0,1" />
+      <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" HorizontalAlignment="Stretch">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Classes="dark-toolbar" Command="{Binding GridSettingsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Settings}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource FlowBlox.Image.Settings}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Settings}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding ManageInputFieldsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_InputFields}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Input}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_InputFields}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding ManageMemoryFieldsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_MemoryFields}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Memory}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_MemoryFields}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding AutoLayoutCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_AutoLayout}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.AutoLayout}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_AutoLayout}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding ResetNotificationsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_ResetNotifications}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Notifications}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_ResetNotifications}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding ExecuteRuntimeCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Execute}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource FlowBlox.Image.Continue}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Execute}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding PauseRuntimeCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Pause}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource FlowBlox.Image.Pause}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Pause}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding StopRuntimeCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Stop}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource FlowBlox.Image.Stop}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Stop}" /></StackPanel></Button>
+            <DropDownButton Classes="dark-toolbar" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_TransactionMonitor}">
+              <Button.Flyout><MenuFlyout><MenuItem Header="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_TransactionMonitor}" Click="TransactionMonitor_Click" /></MenuFlyout></Button.Flyout>
+            </DropDownButton>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+            <ToggleButton Classes="dark-toolbar" Command="{Binding SelectModeCommand}" IsChecked="{Binding IsSelectionMode, Mode=OneWay}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Select}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Select}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Select}" /></StackPanel></ToggleButton>
+            <ToggleButton Classes="dark-toolbar" Command="{Binding ConnectionModeCommand}" IsChecked="{Binding IsFlowConnectionMode, Mode=OneWay}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Connect}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Connect}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_Connect}" /></StackPanel></ToggleButton>
+            <ToggleButton Classes="dark-toolbar" Command="{Binding IterationContextConnectionModeCommand}" IsChecked="{Binding IsIterationContextConnectionMode, Mode=OneWay}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_ConnectIterationContext}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Iteration}" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_ConnectIterationContext}" /></StackPanel></ToggleButton>
+            <Button Classes="dark-toolbar" Command="{Binding SelectLeftCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_SelectLeft}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Left}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding SelectRightCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_SelectRight}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Right}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding SelectUpCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_SelectUp}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Up}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding SelectDownCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_SelectDown}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.Down}" /></StackPanel></Button>
+            <Button Classes="dark-toolbar" Command="{Binding SelectAllCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Toolbar_SelectAll}"><StackPanel Orientation="Horizontal" Spacing="5"><Image Width="14" Height="14" Source="{DynamicResource ProjectPanel.Image.SelectAll}" /></StackPanel></Button>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="CanvasScrollViewer" Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+        <views:ProjectGraphCanvas x:Name="GraphCanvas" />
+      </ScrollViewer>
+      <Border Grid.Row="3" Background="{DynamicResource FlowBlox.Dark.Toolbar}" BorderBrush="{DynamicResource FlowBlox.Dark.Border}" BorderThickness="0,1,0,0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5" Margin="8,0">
+          <TextBlock Text="→" Foreground="#FFF0F5" VerticalAlignment="Center" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_Invoke}" VerticalAlignment="Center" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_Invoke_Tooltip}" />
+          <TextBlock Text="→" Foreground="#9370DB" VerticalAlignment="Center" Margin="10,0,0,0" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_IterationContext}" VerticalAlignment="Center" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_IterationContext_Tooltip}" />
+          <Button Classes="dark-toolbar" Click="IterationHelp_Click" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_IterationContext_QuickStart_Tooltip}" Padding="3" MinWidth="20" MinHeight="20"><Image Source="{DynamicResource FlowBlox.Image.Help}" Width="14" Height="14" /></Button>
+          <TextBlock Text="→" Foreground="#DAA520" VerticalAlignment="Center" Margin="10,0,0,0" /><TextBlock Text="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_RecursiveCall}" VerticalAlignment="Center" ToolTip.Tip="{text:ViewText {x:Type resources:ProjectPanelTexts}, Legend_RecursiveCall_Tooltip}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

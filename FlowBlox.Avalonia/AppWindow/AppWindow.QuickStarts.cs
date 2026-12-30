@@ -1,5 +1,5 @@
 using System.Linq;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
+using FlowBlox.UICore.Shared.Interfaces;
 using FlowBlox.AvaloniaDesktop.ViewModels;
 using FlowBlox.Core;
 using FlowBlox.Core.DependencyInjection;
@@ -47,10 +47,9 @@ public partial class AppWindow
 
     }
 
-    private void ShowQuickStart(IComponentPopupProvider provider)
+    private async void ShowQuickStart(IComponentPopupProvider provider)
     {
-        var window = provider.CreateQuickStartWindow();
-        if (window != null)
-            WpfDialogHost.ShowDialog(window, this);
+        await FlowBloxServiceLocator.Instance.GetService<IComponentGuidanceService>()
+            .ShowContentAsync(provider.CreateQuickStartContent());
     }
 }

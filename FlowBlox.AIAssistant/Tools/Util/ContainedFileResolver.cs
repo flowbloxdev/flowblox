@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Models.Project;
 
 namespace FlowBlox.AIAssistant.Tools.Util
@@ -10,11 +11,11 @@ namespace FlowBlox.AIAssistant.Tools.Util
             if (string.IsNullOrWhiteSpace(baseDirectory))
                 throw new InvalidOperationException("Project output directory is not configured.");
 
-            var fullBaseDirectory = Path.GetFullPath(baseDirectory);
+            var fullBaseDirectory = IOUtil.GetFullPath(baseDirectory);
             var normalizedRelativePath = FlowBloxInputFileHelper
                 .NormalizeRelativePath(relativePath)
                 .Replace('/', Path.DirectorySeparatorChar);
-            var candidate = Path.GetFullPath(Path.Combine(fullBaseDirectory, normalizedRelativePath));
+            var candidate = IOUtil.GetFullPath(Path.Combine(fullBaseDirectory, normalizedRelativePath));
 
             EnsureContained(fullBaseDirectory, candidate);
             if (!File.Exists(candidate))
@@ -28,8 +29,8 @@ namespace FlowBlox.AIAssistant.Tools.Util
 
         private static void EnsureContained(string baseDirectory, string candidate)
         {
-            var normalizedBase = Path.TrimEndingDirectorySeparator(Path.GetFullPath(baseDirectory));
-            var normalizedCandidate = Path.GetFullPath(candidate);
+            var normalizedBase = Path.TrimEndingDirectorySeparator(IOUtil.GetFullPath(baseDirectory));
+            var normalizedCandidate = IOUtil.GetFullPath(candidate);
             var basePrefix = normalizedBase + Path.DirectorySeparatorChar;
 
             if (!normalizedCandidate.StartsWith(basePrefix, StringComparison.OrdinalIgnoreCase))
@@ -43,7 +44,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
             if (depth > 64)
                 throw new IOException("Too many symbolic-link levels while resolving the output file path.");
 
-            var fullPath = Path.GetFullPath(path);
+            var fullPath = IOUtil.GetFullPath(path);
             var root = Path.GetPathRoot(fullPath)
                 ?? throw new InvalidOperationException($"Path '{path}' has no filesystem root.");
             var current = root;
@@ -63,7 +64,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
                     : ResolveLinks(target.FullName, depth + 1);
             }
 
-            return Path.GetFullPath(current);
+            return IOUtil.GetFullPath(current);
         }
     }
 }

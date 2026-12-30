@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Button_CreateExtension" xml:space="preserve">
+    <value>Erweiterung erstellen</value>
+  </data>
+  <data name="Button_CreateVersion" xml:space="preserve">
+    <value>Version anlegen</value>
+  </data>
+  <data name="Button_DeleteExtension" xml:space="preserve">
+    <value>Erweiterung entfernen</value>
+  </data>
+  <data name="Button_DeleteVersion" xml:space="preserve">
+    <value>Version entfernen</value>
+  </data>
+  <data name="Button_PublishVersion" xml:space="preserve">
+    <value>Veröffentlichen</value>
+  </data>
+  <data name="Button_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="CheckBox_ExtensionVersion_Active" xml:space="preserve">
+    <value>Version ist aktiv</value>
+  </data>
+  <data name="CheckBox_Extension_Active" xml:space="preserve">
+    <value>Erweiterung ist aktiv</value>
+  </data>
+  <data name="Column_Dependency_ExtensionName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Column_Dependency_Guid" xml:space="preserve">
+    <value>Guid</value>
+  </data>
+  <data name="Column_Dependency_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Label_ArchivePath" xml:space="preserve">
+    <value>Pfad zum Archiv (*.zip)</value>
+  </data>
+  <data name="Label_Changes" xml:space="preserve">
+    <value>Änderungen</value>
+  </data>
+  <data name="Label_Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="Label_ExtensionName" xml:space="preserve">
+    <value>Name der Erweiterung</value>
+  </data>
+  <data name="Label_Guid" xml:space="preserve">
+    <value>Guid</value>
+  </data>
+  <data name="Label_RuntimeVersion" xml:space="preserve">
+    <value>Laufzeit Version</value>
+  </data>
+  <data name="Label_Version" xml:space="preserve">
+    <value>Versionsnummer</value>
+  </data>
+  <data name="Message_ExtensionNotResolvable" xml:space="preserve">
+    <value>Die Erweiterung für die ausgewählte Version konnte nicht aufgelöst werden.</value>
+  </data>
+  <data name="Message_UnableToLocateExtension" xml:space="preserve">
+    <value>Es konnte keine Erweiterung mit dem Namen "{0}" gefunden werden.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Eigene Erweiterungen verwalten</value>
+  </data>
+  <data name="VersionView_Expander_Header" xml:space="preserve">
+    <value>Abhängigkeiten</value>
+  </data>
+  <data name="Message_SaveChangesSuccessful" xml:space="preserve">
+    <value>Die Änderungen wurden erfolgreich gespeichert.</value>
+  </data>
+  <data name="Button_CreateExtension_Tooltip" xml:space="preserve">
+    <value>Eine neue Erweiterung erstellen.</value>
+  </data>
+  <data name="Button_DeleteExtension_Tooltip" xml:space="preserve">
+    <value>Die ausgewählte Erweiterung löschen. Veröffentlichten Versionen können nicht gelöscht werden.</value>
+  </data>
+  <data name="Button_CreateVersion_Tooltip" xml:space="preserve">
+    <value>Eine neue Version für die ausgewählte Erweiterung erstellen.</value>
+  </data>
+  <data name="Button_DeleteVersion_Tooltip" xml:space="preserve">
+    <value>Die ausgewählte Version löschen, wenn sie nicht veröffentlicht wurde.</value>
+  </data>
+  <data name="Button_PublishVersion_Tooltip" xml:space="preserve">
+    <value>Eine Version kann erst veröffentlicht werden, wenn der Version ein gültiger Inhalt zugewiesen wurde.</value>
+  </data>
+  <data name="Button_Apply_Tooltip" xml:space="preserve">
+    <value>Speichert die Änderungen, ohne den Dialog zu schließen.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Header" xml:space="preserve">
+    <value>Was ist beim Hochladen einer Version zu beachten?</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note1" xml:space="preserve">
+    <value>Der Inhalt einer Version wird als *.zip Archiv gespeichert.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note2" xml:space="preserve">
+    <value>Der Name der Erweiterung muss mit dem Dateinamen der *.DLL übereinstimmen.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note3" xml:space="preserve">
+    <value>Die *.DLL muss kompatibel mit .NET 10 sein.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note4" xml:space="preserve">
+    <value>Es muss eine *.deps.json beiliegen, welche die Abhängigkeiten von der Extension enthält.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note5" xml:space="preserve">
+    <value>Die Versionsnummer der DLL muss mit der Version der Extension übereinstimmen.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note6" xml:space="preserve">
+    <value>Wurde eine hochgeladene Version veröffentlicht, kann die Version selbst nicht mehr entfernt oder der Inhalt verändert werden.</value>
+  </data>
+  <data name="VersionView_Expander_Notes_Note7" xml:space="preserve">
+    <value>Bitte nutzen Sie das Aktiv-Kennzeichen, um die weitere Verbreitung der Version zu verhindern.</value>
+  </data>
+  <data name="CheckBox_ExtensionVersion_BackwardsCompatible" xml:space="preserve">
+    <value>Abwärtskompatibel zur vorherigen Version</value>
+  </data>
+  <data name="Header_Title" xml:space="preserve">
+  <value>Eigene Erweiterungen verwalten</value>
+</data>
+  <data name="Header_Description" xml:space="preserve">
+  <value>
+Hier können Sie Ihre eigenen Erweiterungen (Flow-Blocks) verwalten.
+Sie können Erweiterungen hinzufügen, bearbeiten, deaktivieren oder entfernen sowie neue Versionen anlegen und bestehende Versionen verwalten.
+  </value>
+</data>
+  <data name="Error_LoadExtensionsFailed" xml:space="preserve">
+    <value>Die Erweiterungen konnten nicht vom Server geladen werden.</value>
+  </data>
+  <data name="Watermark_Changes" xml:space="preserve">
+    <value>Welche Änderung gab es in dieser zur letzten Version?</value>
+  </data>
+  <data name="Watermark_RuntimeVersion" xml:space="preserve">
+    <value>Automatisch ermittelt über Archiv-ZIP</value>
+  </data>
+  <data name="Loading_SaveInProgress" xml:space="preserve">
+    <value>Aenderungen werden gespeichert und Erweiterungsinhalt hochgeladen. Bitte warten...</value>
+  </data>
+  <data name="Button_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Title_SaveVersionFile" xml:space="preserve"><value>Versionsarchiv speichern</value></data>
+  <data name="Message_VersionPublished" xml:space="preserve"><value>Version erfolgreich veroeffentlicht.</value></data>
+  <data name="Error_NoVersionSelected" xml:space="preserve"><value>Keine Version zum Herunterladen ausgewaehlt.</value></data>
+  <data name="Error_DownloadVersionContentFailed" xml:space="preserve"><value>Das Versionsarchiv konnte nicht heruntergeladen werden.</value></data>
+  <data name="Error_DownloadVersionContentEmpty" xml:space="preserve"><value>Das Versionsarchiv ist leer.</value></data>
+  <data name="Message_DownloadVersionFileSuccessful" xml:space="preserve"><value>Das Versionsarchiv wurde erfolgreich gespeichert.</value></data>
+  <data name="Error_InvalidBase64Content" xml:space="preserve"><value>Die heruntergeladenen Archivdaten sind ungueltig.</value></data>
+  <data name="Error_SaveFileFailed" xml:space="preserve"><value>Das Versionsarchiv konnte nicht gespeichert werden.</value></data>
+</root>

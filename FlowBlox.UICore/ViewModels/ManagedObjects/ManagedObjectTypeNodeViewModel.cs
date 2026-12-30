@@ -1,7 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
 
 namespace FlowBlox.UICore.ViewModels.ManagedObjects
 {
@@ -11,7 +10,7 @@ namespace FlowBlox.UICore.ViewModels.ManagedObjects
 
         public string DisplayName { get; }
 
-        public ImageSource Icon { get; }
+        public byte[] Icon { get; }
 
         public bool CanCreateInstance { get; }
 
@@ -38,7 +37,7 @@ namespace FlowBlox.UICore.ViewModels.ManagedObjects
         public ManagedObjectTypeNodeViewModel(
             Type managedObjectType,
             string displayName,
-            ImageSource icon,
+            byte[] icon,
             bool canCreateInstance,
             bool isCategoryOnly = false,
             bool isAllManagedObjectsRoot = false,

@@ -117,7 +117,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
 
         public OnnxGenAIFlowBlock()
         {
-            ModelFolder = $"$Options::{OptionsConstants.AIOnnxGenAIModelRootDirectory}\\{DefaultModelFolderName}";
+            ModelFolder = Path.Combine($"$Options::{OptionsConstants.AIOnnxGenAIModelRootDirectory}", DefaultModelFolderName);
             MaxNewTokens = 200;
 
             Temperature = 0.0f;
@@ -135,7 +135,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
         {
             defaults.Add(new OptionElement(
                 "AI.Onnx.GenAI.ModelRootDirectory",
-                @"$Options::Paths.GlobalDataDir\onnx\genai",
+                Path.Combine("$Options::Paths.GlobalDataDir", "onnx", "genai"),
                 "User-specific root directory for ONNX Runtime GenAI models.",
                 OptionElement.OptionType.Text,
                 "ONNX GenAI: Model root directory",

@@ -1,6 +1,5 @@
 using System.Globalization;
 using FlowBlox.AIAssistant.Models;
-using MahApps.Metro.IconPacks;
 
 namespace FlowBlox.UICore.ViewModels;
 
@@ -13,7 +12,7 @@ public sealed record AiAssistantDebugCard(
     string Type,
     long EstimatedTokens,
     bool IsPinned,
-    PackIconMaterialKind Icon,
+    string Icon,
     string Status)
 {
     public AssistantSystemMessageKind? SystemMessageKind { get; init; }

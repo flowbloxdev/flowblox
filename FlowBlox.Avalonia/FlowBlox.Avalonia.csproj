@@ -3,7 +3,6 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>FlowBlox</AssemblyName>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <UseWPF>true</UseWPF>
     <RootNamespace>FlowBlox.AvaloniaDesktop</RootNamespace>
     <StartupObject>FlowBlox.AvaloniaDesktop.Program</StartupObject>
     <ApplicationIcon>Assets\App.ico</ApplicationIcon>

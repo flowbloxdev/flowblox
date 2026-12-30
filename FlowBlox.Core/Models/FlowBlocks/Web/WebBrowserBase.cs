@@ -1,4 +1,5 @@
 using FlowBlox.Core.Util.Downloads;
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Models.FlowBlocks.Web.InternalWebBrowser;
 using FlowBlox.Core.Models.FlowBlocks.Web;
 using Newtonsoft.Json;
@@ -325,6 +326,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
 
         public virtual WebBrowserActionResult UploadFile(string selector, WebEventSelectionMode mode, string filePath)
         {
+            filePath = IOUtil.NormalizeDirectorySeparators(filePath);
             return this.Invoke(() =>
             {
                 IWebElement fileInput = null;

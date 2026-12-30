@@ -89,7 +89,7 @@ namespace FlowBlox.UICore.ViewModels
             if (GridWidth < MinimumGridWidth)
             {
                 validationMessage = string.Format(
-                    Resources.ProjectPanelGridSettingsWindow.Validation_InvalidWidth_Message,
+                    Shared.Resources.GridSettingsTexts.Get("Validation_InvalidWidth_Message"),
                     MinimumGridWidth);
                 return false;
             }
@@ -97,7 +97,7 @@ namespace FlowBlox.UICore.ViewModels
             if (GridHeight < MinimumGridHeight)
             {
                 validationMessage = string.Format(
-                    Resources.ProjectPanelGridSettingsWindow.Validation_InvalidHeight_Message,
+                    Shared.Resources.GridSettingsTexts.Get("Validation_InvalidHeight_Message"),
                     MinimumGridHeight);
                 return false;
             }

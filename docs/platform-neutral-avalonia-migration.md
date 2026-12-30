@@ -1,6 +1,10 @@
 # Platform-neutral FlowBlox and native Avalonia migration
 
-Status: implementation concept; no application migration is implemented by this document.
+Status: migration in progress on `linux-port`. The native UICore, built-in dialogs, property editor and all nine hosted views are implemented.
+The source-tree handoff places the native project at `FlowBlox.UICore` and the WPF and WinForms projects under `legacy`.
+The Windows compatibility paths and Linux integration remain tracked separately. See [the handoff](migration-learnings/017-source-tree-handoff.md).
+See [hosted-view learnings](migration-learnings/005-hosted-views.md) and [feature coverage](migration-learnings/ui-feature-coverage.md)
+for verified Windows workflows and open physical-input, clipboard, extension and Linux acceptance.
 Repository and external-source review: 2026-12-02.
 
 ## Decisions and scope
@@ -121,7 +125,7 @@ as references. Renaming files alone does not migrate behavior.
 
 Prefer existing Avalonia controls plus a small FlowBlox theme. Do not introduce a full
 replacement UI toolkit merely to obtain a few MahApps controls. Preserve semantic theme
-keys from [FlowBloxTheme](../FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml),
+keys from [FlowBloxTheme](../legacy/FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml),
 existing shared styles and [UI feedback conventions](ui-feedback.md).
 
 | Existing dependency or control | Preferred direction | Required proof |
@@ -279,7 +283,7 @@ rules. Reuse the framework-free parts of `PropertyViewControlFactoryBase` and ex
 association/transaction behavior. Replace concrete control factories and WPF owner types;
 do not replace FlowBlox's annotation architecture with an unrelated property-grid product.
 
-[PropertyEditorBinding](../FlowBlox.UICore/Utilities/PropertyEditorBinding.cs) currently
+[PropertyEditorBinding](../legacy/FlowBlox.UICore/Utilities/PropertyEditorBinding.cs) currently
 uses WPF source-update events to distinguish successful user writeback from model refresh.
 This is an important behavior contract. Implement an explicit native editor adapter/commit
 path with validation, equality checks and reentrancy handling. An initial binding refresh
@@ -300,7 +304,7 @@ must not mark a project modified. Reuse the existing
 
 Use AvaloniaEdit as the first candidate because it is a direct port, rather than replacing
 the editor with a different syntax engine. Port the integration only in this final group.
-The [existing factory](../FlowBlox.UICore/Factory/PropertyView/AvalonEditTextBoxFactory.cs)
+The [existing factory](../legacy/FlowBlox.UICore/Factory/PropertyView/AvalonEditTextBoxFactory.cs)
 and [soft-wrap renderer](../FlowBlox.UICore/Rendering/SoftWrapContinuationRenderer.cs)
 define FlowBlox-specific requirements beyond the editor package itself.
 
@@ -427,88 +431,88 @@ arbitrary command text, connection strings or project placeholders by replacing 
 
 ### Input Files and Shell Execute: shared OS selection
 
-The current [Input File model](../FlowBlox.Core/Models/Project/FlowBloxInputFile.cs) has
-one `Command`; [ShellExecuteFlowBlock](../FlowBlox.Core/Models/FlowBlocks/ShellExecution/ShellExecuteFlowBlock.cs)
-also has one command. Both already use
-[FlowBloxShellExecutor](../FlowBlox.Core/Util/ShellExecution/FlowBloxShellExecutor.cs),
-which selects `cmd.exe` on Windows and `/bin/bash` on other systems. Selecting a shell
-does not make the configured command or script portable.
+Decision updated on 2026-12-03: use manually maintained commands for every supported OS.
+The proposed runtime translation was explicitly discarded. No translation checkbox, AI
+translation, PowerShell prerequisite or command-translator package is part of this design.
+FlowBlox launches a shell and passes the command; it does not manage a Python interpreter.
 
-Use one shared target-OS value internally, preferably flags for Windows and Linux, with
-exactly these localized **dropdown** choices: **Windows**, **Linux**, **Windows & Linux**.
-Do not add a multiselect UI. An empty/unknown target is invalid. The two-OS combination is
-explicit, not a wildcard that automatically opts into future operating systems.
+Reuse a PlatformCommand class derived from FlowBloxReactiveObject and an
+ObservableCollection<PlatformCommand> on both Input Files and ShellExecuteFlowBlock.
+Synchronize the entries with one central list of supported platforms through the existing
+after-load/synchronization lifecycle. Initially that list contains Windows and Linux.
+There is exactly one entry per supported OS; its OS is fixed, without an OS-selection
+dropdown, combined Windows & Linux flag or user-managed platform rows. Preserve configured
+values during repeated synchronization and add newly supported platforms as empty entries.
+Each entry contains Command and, where needed by Shell Execute, WorkingDirectory.
+Timeout, output policy and result-field configuration remain owner-level.
 
-Introduce a reusable `PlatformCommand` class derived from `FlowBloxReactiveObject` and an
-`ObservableCollection<PlatformCommand>` on both owners. Each entry contains `TargetOS`
-and `Command`; include per-variant `WorkingDirectory` where required by Shell Execute.
-Timeout, output policy and result-field configuration remain owner-level unless a concrete
-scenario requires per-variant differences. Use the existing reactive collection/editor
-conventions and annotation-driven UI; do not introduce another reactive framework.
-
-| Configuration | Meaning |
+| Variant | Meaning |
 | --- | --- |
-| One command, Windows | Run only on Windows. |
-| One command, Linux | Run only on Linux. |
-| One command, Windows & Linux | The same command is intentionally valid on both systems. |
-| Windows entry plus Linux entry | Select the OS-specific command at execution time. |
-| Windows & Linux entry plus Windows entry | Invalid overlap; no first-match or override behavior. |
+| Windows | Manually maintained command passed to cmd.exe. |
+| Linux | Manually maintained command passed to the documented Linux shell, initially Bash. |
+| Empty execution-host variant | Clear configuration failure when execution is requested; no fallback to another OS. |
 
-Add the same `TargetOS` dropdown to each Input File. File applicability and command
-applicability are separate: shared JSON/data can target both systems while its preparation
-commands differ. Different script bytes normally use separate `.cmd` and `.sh` files with
-their corresponding target. A shared file must not be duplicated just to change its command.
-Command targets must be a subset of the owning file's target.
+Use a grid for the Shell Execute variants. For Input Files, put command management on the
+right with a command tab and one OS tab/editor per supported platform. Reuse the native
+code editor with appropriate cmd/batch or Bash syntax highlighting and the shared LightBlue
+layout. Do not duplicate shared files solely to change their preparation command.
+Existing file content, SyncMode, startup execution flag, execution order and content-only
+inheritance stay unchanged. Commands are not inherited implicitly. This simplified design
+does not introduce per-file OS filtering or disjoint same-relative-path file variants.
 
-Selection and materialization rules:
+Select using the actual execution-host OS, including remote/RunnerHost execution, rather
+than the UI host. Resolve that variant's placeholders and execute the resulting command
+without translating its syntax. A Python script may be portable while its invocation is
+manually configured as python on Windows and python3 on Linux. Those commands must exist
+on the execution host's PATH; a Python-specific service is not introduced for shell commands.
+Keep structured process arguments and the common FlowBloxShellExecutor. Assess the current
+Bash -lc login-profile behavior separately before changing it.
 
-1. Resolve the actual execution-host OS, including remote/RunnerHost execution; do not use
-   the OS of the UI editing the project. Initially support Windows and Linux explicitly.
-2. Validate target values and overlapping command assignments through the existing
-   DataAnnotations/object-validation pipeline. Select exactly one applicable command for
-   Shell Execute; a missing variant is a clear unsupported-target configuration failure.
-3. Materialize only applicable Input Files, then run their selected startup commands.
-   An inapplicable file is intentionally absent. An applicable file with startup execution
-   enabled must have exactly one command for the execution OS. Disabled startup execution
-   does not prevent an explicitly requested supported manual command.
-4. Preserve `SyncMode`, execution order and content-only inheritance. Commands are not
-   inherited implicitly. Include OS in source lookup where relative paths have variants.
-5. Allow same-relative-path file variants only for disjoint OS targets; reject collisions
-   under the target filesystem's comparison rules. Apply selection consistently to
-   synchronization, inheritance, placeholders, manual execution and runtime startup.
-6. Do not delete arbitrary existing user input files when the selected OS changes. Any
-   cleanup must distinguish managed materialized files from user-created input.
+Migration must be versioned and idempotent. Import a legacy single Command and its existing
+WorkingDirectory into the Windows entry only when the new representation is absent. Add
+an empty Linux entry and retain placeholders, timeouts and all other original behavior.
+Never infer Linux compatibility from an extension or a command that looks portable.
+Cover Input Files as well as FlowBlock component migration, change tracking, cloning,
+serialization, AI schema/quick updates and card summaries. Define minimum-reader behavior
+so older applications cannot silently ignore the new variants. Keep one editable source
+of truth rather than old and new command properties side by side.
 
-For example, `settings.json` can target Windows & Linux, `prepare.cmd` only Windows and
-`prepare.sh` only Linux. Shell Execute can hold a Windows command and a Linux command,
-or one explicitly shared command if its executable and syntax work in both environments.
-There is no automatic command translation and no Windows-command fallback on Linux.
+Regression cases: legacy import and repeated synchronization, manual Windows/Linux values,
+missing variants, host-specific selection, startup/manual execution and ordering, inheritance,
+spaces/quotes/Unicode in placeholders, stdout/stderr, exit codes, working directories,
+cancellation and process-tree cleanup. No real Linux run has been established by the
+Windows UI tests or by deterministic tests of the two separator conventions.
 
-Migration is versioned and idempotent. Convert every legacy Input File's missing OS to
-**Windows**. Convert legacy single commands to one Windows `PlatformCommand`, preserving
-placeholders, working directory, timeout and other behavior exactly. Never infer portability
-from an extension or a command that looks simple. Newly created items also need an explicit,
-predictable default; Windows is the initial default for continuity, editable by the author.
+### Filesystem separators and relative path composition
 
-Use the existing project/component migration and serialization infrastructure, but verify
-that it covers Input Files as well as FlowBlock components; Input Files currently have their
-own model. Import legacy fields only when the new representation is absent, avoid duplicate
-entries on repeated load, and write the new representation consistently. Define minimum
-reader/version handling so an older application cannot silently ignore new variants.
-Update change tracking, cloning, AI schema/quick updates and card summaries for the new
-collection rather than exposing both old and new editable sources of truth.
+Decision updated on 2026-12-03: normalize configured filesystem paths centrally using
+IOUtil.NormalizeDirectorySeparators. It accepts both separators and returns the current
+host's directory separator without turning a relative value into an absolute path.
+Normalize configured relative parts before Path.Combine; Combine does not reinterpret an
+embedded backslash on Linux. Prefer Path.Combine over literal separator concatenation.
 
-Keep process handling shared. Extract an `IShellPlatform` strategy if shell selection and
-quoting require it: Windows preserves current `cmd.exe` behavior; Linux chooses a documented
-POSIX shell or Bash prerequisite. The current Bash `-lc` behavior must be assessed for
-login-profile side effects before changing it. Start the shell with structured arguments;
-its command remains explicitly shell syntax. Test placeholders containing spaces/quotes,
-Unicode, stdout/stderr, exit codes, working directories, cancellation and process-tree cleanup.
-Do not silently rewrite arbitrary user-authored shell syntax or its quoting rules.
+The central typed Resolve pipeline normalizes string properties marked with file/directory
+selection (UISelectionButtons.FL or DI) after resolving placeholders. FLD alone is not a
+path marker: ordinary text, regex and shell commands also support field selection.
+Preserve the stored property/field value and normalize only the consumed value. Audit
+filesystem consumers outside that pipeline: project roots and paths, options, Runner path
+templates, materialization, plugin/source directories, UI file actions and service inputs.
+Reuse the same helper there; avoid independent replacement implementations in each caller.
 
-Required regression cases include legacy import, repeated migration, shared commands,
-separate commands, overlap rejection, missing variants, disjoint same-path files,
-inheritance, startup ordering, manual execution and remote-host OS selection.
+Absolute paths retain their OS-local meaning. Separator conversion does not map drive
+letters, UNC shares or Linux mount points. No automatic drive-mapping architecture is
+required for this task. Avoid rewriting URLs, archive entry names, regex, command syntax,
+connection strings and arbitrary user text. Managed Input File relative keys may retain
+canonical forward slashes; their actual filesystem targets use native separators.
+
+### Platform-specific setup guidance (deferred)
+
+Review all installation/setup popups after the remaining view ports. Python, Chrome,
+WebDriver and similar prerequisites need OS-appropriate instructions and download links.
+Keep existing View.resx (English) and View.de.resx (German) unchanged. Add separate
+View.linux.resx (English) and View.linux.de.resx (German) resource bases where instructions
+differ. A small central selector chooses the Linux resource base with fallback to the
+existing texts; OS is not a culture. Reuse the guidance renderer and owner-specific resources. Verify actual links and installation behavior when implementing this group.
 
 ### Secure storage and platform-only APIs
 
@@ -578,3 +582,30 @@ the expected native route and acceptance scenarios. It must state whether platfo
 work is in scope. Read accumulated learnings first and append only verified new findings.
 If tests or required parity are incomplete, report that explicitly and leave the item open.
 The final outcome is one native UI, not two permanently maintained UI stacks.
+
+## Final source-tree handoff (after view parity)
+
+Keep this as the final migration step, after remaining native routes and acceptance tests:
+
+1. Inventory original-to-native source pairs, including split adapters, resource owners and
+   XAML-to-AXAML replacements. Preserve original filenames and relative folders where the
+   native framework does not give a concrete reason to differ. Preserve resource key and
+   translation ownership; avoid leaving renamed duplicate resources behind.
+2. Move the retained WPF UICore and retired WinForms host into a consistent `legacy` tree.
+   Update their references explicitly if they remain buildable as migration references.
+3. Move native UICore into the original `FlowBlox.UICore` project location. Fold the
+   temporary Shared project's classes and resources into this final UICore and remove
+   the Shared project, linked compile items and project references. The final active
+   tree must have one source for every component; Shared is not a permanent UI layer.
+   Update solution/project references, namespaces, XAML bindings, resource identifiers,
+   build scripts and tests together. Preserve native Avalonia conventions such as `.axaml`.
+4. Inspect the complete original-to-final diff with Git rename/copy detection. Git derives
+   renames from content similarity, including after `git mv`; a move command alone does
+   not guarantee the intended presentation. Record source mappings for heavily rewritten
+   files that cannot be shown reliably as a rename. Do not mix unrelated reformatting into
+   this handoff. Compare ViewModels, views, factories and resource translations explicitly.
+5. Build and rerun affected Windows/Linux acceptance suites from the final tree. Remove
+   active WPF references only after native/custom/extension routes are accounted for.
+
+The project moves and Shared consolidation are implemented on `linux-port`. See
+[the handoff](migration-learnings/017-source-tree-handoff.md) for verified paths and remaining platform work.

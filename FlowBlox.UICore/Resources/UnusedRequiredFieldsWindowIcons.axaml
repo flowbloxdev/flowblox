@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <DrawingImage x:Key="UnusedRequiredFields.Image.Header">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/UnusedRequiredFields/clipboard-alert-outline.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

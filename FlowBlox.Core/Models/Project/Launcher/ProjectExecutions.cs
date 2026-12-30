@@ -26,7 +26,7 @@ public sealed class ProjectExecutions
     public ProjectExecutions(string path)
     {
         _store = new LauncherJsonStore<ProjectExecutionEntry>(path);
-        _directory = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "executions");
+        _directory = Path.Combine(Path.GetDirectoryName(IOUtil.GetFullPath(path))!, "executions");
     }
 
     public IReadOnlyList<ProjectExecutionEntry> GetAll() => _store.Read()
@@ -337,10 +337,10 @@ public sealed class ProjectExecutions
 
     public bool IsArtifactDirectoryInUse(string directory)
     {
-        var output = Path.GetFullPath(directory).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+        var output = IOUtil.GetFullPath(directory).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
         return GetAll().Where(CanTerminate).Any(entry =>
         {
-            var activeOutput = Path.GetFullPath(entry.OutputDirectory).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            var activeOutput = IOUtil.GetFullPath(entry.OutputDirectory).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             return output.StartsWith(activeOutput, StringComparison.OrdinalIgnoreCase)
                 || activeOutput.StartsWith(output, StringComparison.OrdinalIgnoreCase);
         });

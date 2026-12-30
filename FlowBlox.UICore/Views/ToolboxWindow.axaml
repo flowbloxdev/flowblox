@@ -1,0 +1,44 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:models="clr-namespace:FlowBlox.UICore.Models.Toolbox;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ToolboxWindow" x:DataType="vm:ToolboxWindowViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="900" Height="640" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:ToolboxTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader DockPanel.Dock="Top" Title="{text:ViewText {x:Type r:ToolboxTexts}, Title}" Description="{text:ViewText {x:Type r:ToolboxTexts}, Description}" IconResource="FlowBlox.Image.Header.ToolboxOutline" />
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+      <Button x:Name="AddButton" Command="{Binding AddCommand}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.AddObject}" /></Button>
+      <Button x:Name="RemoveButton" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanRemove}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Delete}" /></Button>
+      <ComboBox ItemsSource="{Binding ToolboxScopes}" SelectedItem="{Binding ToolboxScope, Mode=TwoWay}" MinWidth="130" />
+    </StackPanel>
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Content="{text:ViewText {x:Type r:ToolboxTexts}, Button_Back}" />
+      <Button x:Name="SelectButton" Classes="dialog-action apply" IsVisible="{Binding IsSelectionMode}" IsEnabled="{Binding CanSelect}"
+              Content="{text:ViewText {x:Type r:ToolboxTexts}, Button_Select}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="2*,3*">
+      <TextBlock Text="{text:ViewText {x:Type r:ToolboxTexts}, Message_NoToolboxElementsFound}"
+                 IsVisible="{Binding NoToolboxElementsFoundVisible}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <DataGrid x:Name="Elements" ItemsSource="{Binding ToolboxElements}" SelectedItem="{Binding SelectedToolboxElement, Mode=TwoWay}"
+                AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="{text:ViewText {x:Type r:ToolboxTexts}, GridView_Column_Type}" Binding="{Binding ToolboxCategoryDisplayName}" Width="*" />
+          <DataGridTextColumn Header="{text:ViewText {x:Type r:ToolboxTexts}, GridView_Column_Name}" Binding="{Binding Name}" Width="*" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <Grid Grid.Column="1" Margin="12,0,0,0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" IsVisible="{Binding DetailViewVisible}">
+        <TextBlock Text="{text:ViewText {x:Type r:ToolboxTexts}, Label_ToolboxType}" />
+        <ComboBox x:Name="Category" Grid.Row="1" ItemsSource="{Binding ToolboxTypes}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Row="2" Text="{text:ViewText {x:Type r:ToolboxTexts}, Label_Name}" />
+        <TextBox x:Name="ElementName" Grid.Row="3" Text="{Binding SelectedToolboxElement.Name, Mode=TwoWay}" />
+        <TextBlock Grid.Row="4" Text="{text:ViewText {x:Type r:ToolboxTexts}, Label_Content}" />
+        <TextBox x:Name="ElementContent" Grid.Row="5" Text="{Binding SelectedToolboxElement.Content, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" />
+        <Button x:Name="ApplyButton" Grid.Row="6" HorizontalAlignment="Right" Classes="dialog-action apply" Margin="0,8,0,0"
+                Content="{text:ViewText {x:Type r:ToolboxTexts}, Button_Save}" />
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

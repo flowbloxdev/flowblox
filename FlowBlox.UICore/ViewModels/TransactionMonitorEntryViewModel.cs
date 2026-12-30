@@ -1,5 +1,5 @@
 using FlowBlox.Core.Provider.Registry;
-using FlowBlox.UICore.Resources;
+using Texts = FlowBlox.UICore.Shared.Resources.TransactionTexts;
 
 namespace FlowBlox.UICore.ViewModels
 {
@@ -33,15 +33,15 @@ namespace FlowBlox.UICore.ViewModels
                 Id = snapshot.Id,
                 IsCurrent = snapshot.IsCurrent,
                 Target = string.IsNullOrWhiteSpace(snapshot.Target)
-                    ? TransactionMonitorWindow.Target_Unknown
+                    ? Texts.Get("Target_Unknown")
                     : snapshot.Target,
                 RegistryType = snapshot.RegistryType,
                 Mode = snapshot.IsDetached
-                    ? TransactionMonitorWindow.Mode_Detached
-                    : TransactionMonitorWindow.Mode_Standard,
+                    ? Texts.Get("Mode_Detached")
+                    : Texts.Get("Mode_Standard"),
                 TransactionType = snapshot.IsNested
-                    ? TransactionMonitorWindow.Type_Nested
-                    : TransactionMonitorWindow.Type_Regular,
+                    ? Texts.Get("Type_Nested")
+                    : Texts.Get("Type_Regular"),
                 Depth = snapshot.Depth,
                 OpenedAt = snapshot.OpenedAt.ToString("HH:mm:ss.fff"),
                 ClosedAt = snapshot.ClosedAt?.ToString("HH:mm:ss.fff") ?? "-",
@@ -51,9 +51,9 @@ namespace FlowBlox.UICore.ViewModels
 
         private static string GetStateText(FlowBloxRegistryTransactionState state) => state switch
         {
-            FlowBloxRegistryTransactionState.Active => TransactionMonitorWindow.State_Active,
-            FlowBloxRegistryTransactionState.Committed => TransactionMonitorWindow.State_Committed,
-            FlowBloxRegistryTransactionState.Cancelled => TransactionMonitorWindow.State_Cancelled,
+            FlowBloxRegistryTransactionState.Active => Texts.Get("State_Active"),
+            FlowBloxRegistryTransactionState.Committed => Texts.Get("State_Committed"),
+            FlowBloxRegistryTransactionState.Cancelled => Texts.Get("State_Cancelled"),
             _ => state.ToString()
         };
     }

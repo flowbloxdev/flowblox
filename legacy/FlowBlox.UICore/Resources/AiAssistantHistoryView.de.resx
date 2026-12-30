@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="History_Title" xml:space="preserve"><value>Assistenten-Verläufe</value></data>
+  <data name="Button_NewHistory" xml:space="preserve"><value>Neuer Chat</value></data>
+  <data name="Button_OpenHistory" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>Noch keine Chat-Verläufe</value></data>
+  <data name="Empty_Description" xml:space="preserve"><value>Für dieses Projekt wurden noch keine Chat-Verläufe angelegt. Nutzen Sie die Plus-Schaltfläche, um einen neuen Chat zu beginnen.</value></data>
+  <data name="ContextMenu_DeleteHistory" xml:space="preserve"><value>Chat l&#xF6;schen</value></data>
+  <data name="Message_DeleteHistory_Confirm_Title" xml:space="preserve"><value>Chat-Verlauf l&#xF6;schen?</value></data>
+  <data name="Message_DeleteHistory_Confirm_Description" xml:space="preserve"><value>M&#xF6;chten Sie diesen vollst&#xE4;ndigen Chat-Verlauf wirklich l&#xF6;schen? Dies kann nicht r&#xFC;ckg&#xE4;ngig gemacht werden.</value></data>
+  <data name="Message_DeleteHistory_Failed_Title" xml:space="preserve"><value>Chat-Verlauf l&#xF6;schen</value></data>
+  <data name="Message_DeleteHistory_Failed_Description" xml:space="preserve"><value>Der Chat-Verlauf konnte nicht gel&#xF6;scht werden. Details: {0}</value></data>
+</root>

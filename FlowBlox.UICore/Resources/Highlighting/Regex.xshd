@@ -11,25 +11,25 @@
   <RuleSet ignoreCase="false">
     <!-- Escaped characters like \d \w \s \b -->
     <Rule color="SpecialChar">
-      <Regex>\\[dDsSwWbB]</Regex>
+      \\[dDsSwWbB]
     </Rule>
 
     <!-- Anchors ^ $ \A \z -->
     <Rule color="Anchor">
-      <Regex>(\^|\$|\\A|\\z)</Regex>
+      (\^|\$|\\A|\\z)
     </Rule>
 
     <!-- Quantifiers: *, +, ?, {n}, {n,}, {n,m} -->
     <Rule color="Quantifier">
-      <Regex>(\*|\+|\?|\{\d+(,\d*)?\})</Regex>
+      (\*|\+|\?|\{\d+(,\d*)?\})
     </Rule>
 
     <!-- Grouping: ( ), (?: ), (?= ), (?! ) -->
     <Rule color="Group">
-      <Regex>\(\?[:=!]</Regex>
+      \(\?[:=!]
     </Rule>
     <Rule color="Group">
-      <Regex>[\(\)]</Regex>
+      [\(\)]
     </Rule>
 
     <!-- Comments in verbose mode -->
@@ -37,7 +37,7 @@
 
     <!-- Character classes -->
     <Rule color="SpecialChar">
-      <Regex>\[[^\]]+\]</Regex>
+      \[[^\]]+\]
     </Rule>
   </RuleSet>
 </SyntaxDefinition>

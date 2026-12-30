@@ -1,9 +1,8 @@
 ﻿using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -11,7 +10,7 @@ namespace FlowBlox.UICore.ViewModels
 {
     public class EditProjectVersionMetadataViewModel : INotifyPropertyChanged
     {
-        private readonly MetroWindow _window;
+        private readonly Action<bool> _complete;
         private readonly FlowBloxWebApiService _webApiService;
         private readonly string _userToken;
         private readonly FbProjectResult _project;
@@ -50,18 +49,18 @@ namespace FlowBlox.UICore.ViewModels
 
         public EditProjectVersionMetadataViewModel()
         {
-            CloseCommand = new RelayCommand(() => _window?.Close());
+            CloseCommand = new RelayCommand(() => _complete?.Invoke(false));
             SaveCommand = new RelayCommand(async () => await SaveAsync(), () => CanSave);
         }
 
         public EditProjectVersionMetadataViewModel(
-            MetroWindow window,
+            Action<bool> complete,
             FlowBloxWebApiService webApiService,
             string userToken,
             FbProjectResult project,
             FbProjectVersionResult version) : this()
         {
-            _window = window ?? throw new ArgumentNullException(nameof(window));
+            _complete = complete;
             _webApiService = webApiService ?? throw new ArgumentNullException(nameof(webApiService));
             _userToken = userToken;
             _project = project ?? throw new ArgumentNullException(nameof(project));
@@ -84,7 +83,7 @@ namespace FlowBlox.UICore.ViewModels
             if (resp == null || !resp.Success)
             {
                 ErrorText = ApiErrorMessageHelper.BuildErrorMessage(
-                    FlowBloxResourceUtil.GetLocalizedString("Error_EditProjectVersion_SaveFailed", typeof(Resources.EditProjectVersionMetadataWindow)),
+                    FlowBloxResourceUtil.GetLocalizedString("Error_EditProjectVersion_SaveFailed", typeof(Shared.Resources.EditProjectVersionMetadataTexts)),
                     resp?.ErrorMessage);
 
                 return;
@@ -93,8 +92,7 @@ namespace FlowBlox.UICore.ViewModels
             // Update locally
             _version.Comment = Comment;
 
-            _window.DialogResult = true;
-            _window.Close();
+_complete?.Invoke(true);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

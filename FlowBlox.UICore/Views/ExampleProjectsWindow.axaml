@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ExampleProjectsWindow" x:DataType="vm:ExampleProjectsViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="820" Height="620" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:ExampleProjectsTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ExampleProjectsWindowIcons.axaml" />
+  </ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,10"
+                         Title="{text:ViewText {x:Type r:ExampleProjectsTexts}, Header_Title}"
+                         Description="{text:ViewText {x:Type r:ExampleProjectsTexts}, Header_Description}"
+                         IconResource="ExampleProjects.Image.Presentation" />
+    <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Command="{Binding BackCommand}"
+              Content="{text:ViewText {x:Type r:ExampleProjectsTexts}, Button_Back}" />
+      <Button x:Name="OpenButton" Classes="dialog-action" IsDefault="True" Command="{Binding OpenCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource ExampleProjects.Image.Presentation}" Width="16" Height="16" />
+          <TextBlock Text="{text:ViewText {x:Type r:ExampleProjectsTexts}, Button_Open}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <ListBox x:Name="ProjectsList" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}"
+             DoubleTapped="ProjectsDoubleTapped">
+      <ListBox.ItemTemplate><DataTemplate x:DataType="vm:ExampleProjectItem">
+        <Border Classes="flowblox-card" Margin="0,0,0,8">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="42" Height="42" Background="#1400D4FF" CornerRadius="21" Margin="0,0,12,0">
+              <Image Source="{DynamicResource ExampleProjects.Image.Presentation}" Width="23" Height="23" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="{Binding CreatedAt, StringFormat={}{0:g}}" FontSize="11" Margin="12,2,0,0" />
+          </Grid>
+        </Border>
+      </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

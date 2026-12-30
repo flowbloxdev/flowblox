@@ -1,0 +1,18 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ProjectNoticeWindow" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type r:ProjectNoticeTexts}, Title}" Width="780" Height="640" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader x:Name="ProjectDescription" DockPanel.Dock="Top" Margin="0,0,0,8" Title="{text:ViewText {x:Type r:ProjectNoticeTexts}, Title}" IconResource="FlowBlox.Image.Header.NoteTextOutline" />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <CheckBox x:Name="ReadNotice" Content="{text:ViewText {x:Type r:ProjectNoticeTexts}, MarkRead}" />
+      <Button x:Name="ContinueButton" Grid.Column="1" Classes="dialog-action apply" IsDefault="True"
+              Content="{text:ViewText {x:Type r:ProjectNoticeTexts}, Continue}" />
+    </Grid>
+    <md:MarkdownScrollViewer x:Name="NoticeMarkdown" SelectionEnabled="True" />
+  </DockPanel>
+</Window>

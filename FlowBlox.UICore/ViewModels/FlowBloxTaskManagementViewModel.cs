@@ -1,3 +1,5 @@
+using RelayCommand = FlowBlox.UICore.Shared.Commands.RelayCommand;
+using FlowBlox.UICore.Shared.Utilities;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Models.Project;
@@ -9,13 +11,9 @@ using FlowBlox.Core.Runner.Serialization;
 using FlowBlox.Core.TaskManagement;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.PSProjects;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
-using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -23,13 +21,12 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public sealed class FlowBloxTaskManagementViewModel : INotifyPropertyChanged
+    public abstract class FlowBloxTaskManagementViewModelBase : INotifyPropertyChanged, IDisposable
     {
-        private readonly Window _ownerWindow;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.TaskManagementTexts), "Title");
         private readonly ITaskManagementService _taskManagementService;
         private readonly IReadOnlyList<string> _optionKeys;
         private readonly Dictionary<string, ObservableCollection<FlowBloxScheduledSession>> _sessionsCache = new(StringComparer.OrdinalIgnoreCase);
@@ -164,10 +161,9 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public FlowBloxTaskManagementViewModel(Window ownerWindow)
+        protected FlowBloxTaskManagementViewModelBase(ITaskManagementService service = null, bool deferInitialization = false)
         {
-            _ownerWindow = ownerWindow;
-            _taskManagementService = TaskManagementProvider.GetService();
+            _taskManagementService = service ?? TaskManagementProvider.GetService();
             _optionKeys = FlowBloxOptions.GetOptionInstance()
                 .GetOptions()
                 .Select(x => x.Name)
@@ -193,9 +189,10 @@ namespace FlowBlox.UICore.ViewModels
             OpenSessionLogFileCommand = new RelayCommand(OpenSessionLogFile, () => IsSessionSelected && !string.IsNullOrWhiteSpace(SelectedSession?.LogFilePath));
             AddOptionOverrideCommand = new RelayCommand(AddOptionOverride, CanAddOptionOverride);
             RemoveOptionOverrideCommand = new RelayCommand(RemoveOptionOverride, () => IsTaskSelected && SelectedOptionOverride != null);
-            CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
+            CloseCommand = new RelayCommand(RequestClose, () => !IsBusy);
 
-            LoadTasks(confirmDiscardChanges: false);
+            if (!deferInitialization)
+                Initialize();
         }
 
         private async void ReloadTasks()
@@ -212,9 +209,9 @@ namespace FlowBlox.UICore.ViewModels
         {
             try
             {
-                if (confirmDiscardChanges && IsDirty && _ownerWindow is MetroWindow mw)
+                if (confirmDiscardChanges && IsDirty)
                 {
-                    var discard = await MessageBoxHelper.ShowQuestionAsync(mw, L("Message_DiscardChangesQuestion"));
+                    var discard = await _messages.QuestionAsync(L("Title"), L("Message_DiscardChangesQuestion"), Shared.Resources.OptionsTexts.Get("Value_Yes"), Shared.Resources.OptionsTexts.Get("Value_No"));
                     if (discard != true)
                         return;
                 }
@@ -244,7 +241,7 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private void AddProjectFile()
+        private async void AddProjectFile()
         {
             var initialDirectory = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsProjectDir)?.Value;
             if (!string.IsNullOrWhiteSpace(initialDirectory))
@@ -253,19 +250,14 @@ namespace FlowBlox.UICore.ViewModels
                 Directory.CreateDirectory(initialDirectory);
             }
 
-            var ofd = new OpenFileDialog
-            {
-                Filter = "FlowBlox Project (*.fbprj)|*.fbprj|All files (*.*)|*.*",
-                InitialDirectory = initialDirectory
-            };
-
-            if (ofd.ShowDialog() != true)
+            var file = await SelectProjectFileAsync(initialDirectory);
+            if (string.IsNullOrEmpty(file))
                 return;
 
             try
             {
-                var project = FlowBloxProject.FromFile(ofd.FileName);
-                AddTask(project.ProjectName, projectFile: ofd.FileName, projectSpaceGuid: null, projectSpaceVersion: null);
+                var project = FlowBloxProject.FromFile(file);
+                AddTask(project.ProjectName, projectFile: file, projectSpaceGuid: null, projectSpaceVersion: null);
             }
             catch (Exception ex)
             {
@@ -273,18 +265,11 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private void AddProjectSpace()
+        private async void AddProjectSpace()
         {
-            var dialog = new PSProjectsWindow
-            {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            if (dialog.ShowDialog() != true)
-                return;
-
-            if (dialog.Tag is not PSProjectSelection selection || string.IsNullOrWhiteSpace(selection.Project?.Guid))
+            var dialogs = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IProjectSpaceDialogs>();
+            var selection = await dialogs.SelectProjectAsync();
+            if (string.IsNullOrWhiteSpace(selection?.Project?.Guid))
                 return;
 
             AddTask(selection.Project.Name, null, selection.Project.Guid, selection.Version?.VersionNumber);
@@ -519,7 +504,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             var baseDir = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.PathsScheduledTasksDir)?.Value;
             if (string.IsNullOrWhiteSpace(baseDir))
-                baseDir = @"%localappdata%\FlowBlox\tasks";
+                baseDir = Path.Combine(GlobalPaths.UserDataDirectory, "tasks");
 
             baseDir = Environment.ExpandEnvironmentVariables(baseDir);
             return Path.Combine(baseDir, safeProjectName);
@@ -914,39 +899,34 @@ namespace FlowBlox.UICore.ViewModels
             OpenDirectory(SelectedSession.SessionDirectory);
         }
 
-        private void OpenSessionLogFile()
+        private async void OpenSessionLogFile()
         {
             if (SelectedSession == null || string.IsNullOrWhiteSpace(SelectedSession.LogFilePath) || !File.Exists(SelectedSession.LogFilePath))
                 return;
 
-            FlowBloxEditingHelper.OpenFileWithSelection(SelectedSession.LogFilePath, _ownerWindow);
+            await OpenLogFileAsync(SelectedSession.LogFilePath);
         }
 
-        private static void OpenDirectory(string path)
+        public void Initialize() => LoadTasks(confirmDiscardChanges: false);
+
+        protected abstract void RequestClose();
+        protected abstract Task<string> SelectProjectFileAsync(string initialDirectory);
+        protected abstract Task OpenLogFileAsync(string path);
+        protected abstract void OpenDirectory(string path);
+
+        public void Dispose()
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{path}\"",
-                UseShellExecute = true
-            });
+            UnsubscribeTaskItems();
+            foreach (var task in Tasks)
+                foreach (var parameter in task.InputParameters)
+                    parameter.PropertyChanged -= InputParameter_PropertyChanged;
         }
 
-        private Task ShowNotification(string resourceKey)
-        {
-            if (_ownerWindow is MetroWindow mw)
-                return MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Notification, L(resourceKey));
+        private Task ShowNotification(string resourceKey) =>
+            _messages.ShowAsync(FlowBloxMessageBoxTypes.Information, L(resourceKey));
 
-            return Task.CompletedTask;
-        }
-
-        private Task ShowError(string resourceKey, string details)
-        {
-            if (_ownerWindow is MetroWindow mw)
-                return MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error, ApiErrorMessageHelper.BuildErrorMessage(L(resourceKey), details));
-
-            return Task.CompletedTask;
-        }
+        private Task ShowError(string resourceKey, string details) =>
+            _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, ApiErrorMessageHelper.BuildErrorMessage(L(resourceKey), details));
 
         private Task ShowSchedulerError(string fallbackResourceKey, Exception exception)
         {
@@ -975,10 +955,20 @@ namespace FlowBlox.UICore.ViewModels
             return false;
         }
 
-        private static string L(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Resources.FlowBloxTaskManagementWindow));
+        private static string L(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Shared.Resources.TaskManagementTexts));
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            foreach (var command in new[]
+            {
+                AddProjectFileCommand, AddProjectSpaceCommand, RemoveTaskCommand,
+                RunTaskCommand, StopTaskCommand, ToggleEnabledCommand, ApplyCommand, ReloadCommand,
+                RefreshSessionsCommand, OpenTaskDirectoryCommand, OpenSessionDirectoryCommand,
+                OpenSessionLogFileCommand, AddOptionOverrideCommand, RemoveOptionOverrideCommand, CloseCommand
+            })
+                command?.Invalidate();
+        }
     }
 }

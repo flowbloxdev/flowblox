@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Downloads;
 using OpenQA.Selenium;
 using System.Net;
@@ -237,7 +238,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
             if (!string.IsNullOrWhiteSpace(configuredDownloadDirectory))
             {
                 shouldConfigureBrowserDownloadDirectory = true;
-                return Path.GetFullPath(Environment.ExpandEnvironmentVariables(configuredDownloadDirectory).Trim());
+                return IOUtil.GetFullPath(Environment.ExpandEnvironmentVariables(configuredDownloadDirectory).Trim());
             }
 
             if (TryGetBrowserConfiguredDownloadDirectory(out var browserConfiguredDirectory))
@@ -267,7 +268,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
             if (string.IsNullOrWhiteSpace(downloadDirectoryString))
                 return false;
 
-            downloadDirectory = Path.GetFullPath(Environment.ExpandEnvironmentVariables(downloadDirectoryString).Trim());
+            downloadDirectory = IOUtil.GetFullPath(Environment.ExpandEnvironmentVariables(downloadDirectoryString).Trim());
             return true;
         }
 
@@ -323,13 +324,13 @@ namespace FlowBlox.Core.Models.FlowBlocks.WebBrowser
                 || Directory.Exists(resolvedInput);
 
             if (!useAsDirectory && Path.HasExtension(resolvedInput))
-                return Path.GetFullPath(resolvedInput);
+                return IOUtil.GetFullPath(resolvedInput);
 
             var fileName = Path.GetFileName(fileUri.LocalPath);
             if (string.IsNullOrWhiteSpace(fileName))
                 fileName = "download.bin";
 
-            return Path.GetFullPath(Path.Combine(resolvedInput, fileName));
+            return IOUtil.GetFullPath(Path.Combine(resolvedInput, fileName));
         }
 
         private void DownloadFileWithBrowserCookies(Uri fileUri, string targetFilePath)

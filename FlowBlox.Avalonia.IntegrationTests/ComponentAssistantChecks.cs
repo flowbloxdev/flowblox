@@ -74,7 +74,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             await editorChecks;
             editor = null;
 
-            var projectControl = (ProjectPanelWpfControl)ProjectPanelView.WpfContent;
+            var projectControl = ProjectPanelView.GraphControl;
             projectControl.ViewModel.AutoLayoutCommand.Execute(null);
             _window.itmSaveProject.Execute(null);
             await Task.Delay(250);

@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.InsertTextOrFieldWindow" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, Title}" Width="700" Height="300" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <TextBlock x:Name="ParameterText" DockPanel.Dock="Top" FontSize="18" Margin="0,0,0,10" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Content="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, ButtonCancel}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" Content="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, ButtonSave}" />
+    </StackPanel>
+    <StackPanel Spacing="6">
+      <TextBlock Text="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, LabelInsertText}" />
+      <TextBox x:Name="ValueTextBox" />
+      <TextBlock Text="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, LabelInsertField}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox x:Name="SelectedFieldTextBox" IsReadOnly="True" />
+        <Button x:Name="SelectFieldButton" Grid.Column="1" Margin="6,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Image Source="{DynamicResource FlowBlox.Image.FieldSelection}" Width="16" Height="16" />
+            <TextBlock Text="{text:ViewText {x:Type r:InsertTextOrFieldTexts}, ButtonSelectField}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+  </DockPanel>
+</Window>

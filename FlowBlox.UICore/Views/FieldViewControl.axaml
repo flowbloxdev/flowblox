@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:rows="clr-namespace:FlowBlox.UICore.ViewModels.FieldView;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             x:Class="FlowBlox.UICore.Avalonia.Views.FieldViewControl" x:DataType="vm:FieldViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </UserControl.Styles>
+  <UserControl.Resources><converters:CoreImageConverter x:Key="CoreImageConverter" /></UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid RowDefinitions="Auto,*" Margin="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,8">
+        <Image Source="{DynamicResource FlowBlox.Image.Search}" Width="16" Height="16" Margin="0,0,6,0" />
+        <TextBox x:Name="FilterTextBox" Grid.Column="1" Text="{Binding FilterText}" MinHeight="30" KeyDown="Filter_KeyDown" />
+        <ToggleButton x:Name="SingleLineToggle" Grid.Column="2" Classes="toolbar-toggle" Content="1L" Margin="8,0,0,0"
+                      IsChecked="{Binding IsSingleLineFieldValues}" ToolTip.Tip="{text:ViewText {x:Type resources:FieldTexts}, Tooltip_ToggleSingleLineFieldValues}" />
+        <ToggleButton x:Name="FlowBlockToggle" Grid.Column="3" Classes="toolbar-toggle" Margin="8,0,0,0"
+                      IsChecked="{Binding ShowFlowBlock}" ToolTip.Tip="{text:ViewText {x:Type resources:FieldTexts}, Tooltip_ToggleFlowBlockColumn}">
+          <Image Source="{DynamicResource FlowBlox.Image.Component}" Width="16" Height="16" />
+        </ToggleButton>
+      </Grid>
+      <Grid Grid.Row="1">
+        <DataGrid x:Name="FieldListView" ItemsSource="{Binding Fields}" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Extended"
+                  SelectionChanged="List_SelectionChanged" DoubleTapped="List_DoubleTapped">
+          <DataGrid.KeyBindings>
+            <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}" />
+            <KeyBinding Gesture="Enter" Command="{Binding OpenFieldValueCommand}" />
+          </DataGrid.KeyBindings>
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{text:ViewText {x:Type resources:FieldTexts}, ContextMenu_OpenFieldValue}" Command="{Binding OpenFieldValueCommand}">
+                <MenuItem.Icon><Image Source="{DynamicResource FlowBlox.Image.OpenDetails}" Width="16" Height="16" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{text:ViewText {x:Type resources:FieldTexts}, ContextMenu_Copy}" Command="{Binding CopyCommand}">
+                <MenuItem.Icon><Image Source="{DynamicResource FlowBlox.Image.Copy}" Width="16" Height="16" /></MenuItem.Icon>
+              </MenuItem>
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Width="32">
+              <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="rows:FieldEntryViewModel">
+                <Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="14" Height="14" />
+              </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="28">
+              <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="rows:FieldEntryViewModel">
+                <Image Source="{DynamicResource FlowBlox.Image.SelectedField}" Width="14" Height="14" IsVisible="{Binding IsFlowBlockSelected}" />
+              </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:FieldTexts}, Col_FlowBlock}" Binding="{ReflectionBinding SourceName}" Width="180" IsVisible="{Binding ShowFlowBlock}" />
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:FieldTexts}, Col_Field}" Binding="{ReflectionBinding FieldName}" Width="220" />
+            <DataGridTextColumn Header="{text:ViewText {x:Type resources:FieldTexts}, Col_Value}" Binding="{ReflectionBinding ShortenedText}" Width="420" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <chrome:EmptyState Margin="18,56,18,0" VerticalAlignment="Top" IsHitTestVisible="False" IsVisible="{Binding !HasFields}" Text="{text:ViewText {x:Type resources:FieldTexts}, EmptyState_NoFields}"  />
+      </Grid>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

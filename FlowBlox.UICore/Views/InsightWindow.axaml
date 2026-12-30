@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.InsightWindow" x:DataType="vm:InsightViewModel"
+        Title="{text:ViewText {x:Type r:InsightTexts}, InsightWindow_Title}" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Width="800" Height="450" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DataGrid x:Name="ResultsGrid" ItemsSource="{Binding FlowBlockOutDatasets}" AutoGenerateColumns="False"
+            IsReadOnly="True" CanUserAddRows="False" SelectionMode="Extended" />
+</Window>

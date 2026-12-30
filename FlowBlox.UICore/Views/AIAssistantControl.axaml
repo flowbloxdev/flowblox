@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:history="clr-namespace:FlowBlox.AIAssistant.History;assembly=FlowBlox.AIAssistant"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             x:Class="FlowBlox.UICore.Avalonia.Views.AIAssistantControl" x:Name="AssistantRoot"
+             x:DataType="vm:AIAssistantViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></UserControl.Styles>
+  <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/AssistantIcons.axaml" />
+  </ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid RowDefinitions="Auto,*" Margin="8">
+      <Border Background="#EDF3F9" CornerRadius="6" Padding="6" Margin="0,0,0,6">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button x:Name="NewChatButton" Classes="icon-action" IsVisible="{Binding IsHistoryOverviewVisible}" Command="{Binding NewChatCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_NewHistory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.AddObject}" /></Button>
+            <Button x:Name="HistoryBackButton" Classes="icon-action" IsVisible="{Binding IsChatVisible}" Command="{Binding BackToHistoryCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_BackToHistory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Back}" /></Button>
+            <Button Classes="icon-action" IsVisible="{Binding IsChatVisible}" Command="{Binding UndoProjectStateCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_Undo}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Undo}" /></Button>
+            <Button Classes="icon-action" IsVisible="{Binding IsChatVisible}" Command="{Binding RedoProjectStateCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_Redo}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Redo}" /></Button>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="{text:ViewText {x:Type resources:AssistantTexts}, Header_Title}" TextTrimming="CharacterEllipsis" ClipToBounds="True" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+            <Button Classes="icon-action" Command="{Binding OpenCommunicationProtocolDirectoryCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_OpenCommunicationProtocolDirectory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.OutputFolder}" /></Button>
+            <Button Classes="icon-action" Command="{Binding ChatViewModel.OpenDebugToolsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_OpenDebugTools}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Debug}" /></Button>
+            <Button Classes="icon-action" Click="Configure_Click" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_Configure}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Settings}" /></Button>
+            <Button Classes="icon-action" Click="QuickStart_Click" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantTexts}, Tooltip_QuickStart}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Help}" /></Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="1" IsVisible="{Binding #AssistantRoot.ViewModel.IsHistoryOverviewVisible}" DataContext="{Binding HistoryViewModel}" x:DataType="vm:AiAssistantHistoryViewModel">
+        <ScrollViewer IsVisible="{Binding HasHistories}">
+          <ItemsControl x:Name="HistoryList" ItemsSource="{Binding Histories}">
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="history:AiAssistantHistoryListItem">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                <Button HorizontalContentAlignment="Stretch" Click="OpenHistory_Click" Padding="10">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Image Width="20" Height="20" Source="{DynamicResource Assistant.Image.History}" Margin="0,0,10,0" />
+                    <StackPanel Grid.Column="1"><TextBlock Text="{Binding DisplayTimestamp}" FontWeight="SemiBold" /><TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" /></StackPanel>
+                  </Grid>
+                </Button>
+                <Button Grid.Column="1" Classes="icon-action" Click="DeleteHistory_Click" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantHistoryTexts}, ContextMenu_DeleteHistory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Delete}" /></Button>
+              </Grid>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <chrome:EmptyState IsVisible="{Binding !HasHistories}" Text="{Binding EmptyMessage}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="280"  />
+      </Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding #AssistantRoot.ViewModel.IsChatVisible}" DataContext="{Binding ChatViewModel}" x:DataType="vm:AiAssistantChatViewModel" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+        <Border Background="#EDF3F9" CornerRadius="4" Padding="10" Margin="0,0,0,6" IsVisible="{Binding ShowIntroHeader}"><TextBlock Text="{Binding HeaderDescription}" TextWrapping="Wrap" /></Border>
+        <Border Grid.Row="1" Background="#FFF6E27A" CornerRadius="4" Padding="8,6" Margin="0,0,0,6" IsVisible="{Binding ShowProviderConfigurationWarning}"><TextBlock Text="{text:ViewText {x:Type resources:AssistantChatTexts}, Warning_MissingProvider}" TextWrapping="Wrap" /></Border>
+        <Border Grid.Row="2" Background="#EDF3F9" CornerRadius="4" Padding="6" Margin="0,0,0,6" IsVisible="{Binding HasSessionUsage}">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" Classes="icon-action" Command="{Binding ResetSessionUsageCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantChatTexts}, Tooltip_ResetTokenUsage}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Reset}" /></Button>
+            <WrapPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,12,2"><Image Source="{DynamicResource Assistant.Image.Cost}" Width="16" Height="16" /><TextBlock Text="{Binding EstimatedCostText}" Foreground="#244B66" FontWeight="SemiBold" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantChatTexts}, Tooltip_CacheSavings}"><Image Source="{DynamicResource Assistant.Image.Savings}" Width="16" Height="16" /><TextBlock Text="{Binding CacheSavingsText}" Foreground="#287443" FontWeight="SemiBold" TextWrapping="Wrap" /></StackPanel>
+            </WrapPanel>
+          </DockPanel>
+        </Border>
+        <Border Grid.Row="3" BorderBrush="#D0D0D0" BorderThickness="1" CornerRadius="8" Padding="6">
+          <Grid>
+            <TextBlock IsVisible="{Binding ShowIntroHeader}" Text="{text:ViewText {x:Type resources:AssistantChatTexts}, Watermark_Title}" Foreground="#8897A5" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ScrollViewer x:Name="TranscriptScroll"><ItemsControl x:Name="TranscriptList" ItemsSource="{Binding Transcript}" /></ScrollViewer>
+          </Grid>
+        </Border>
+        <Border Grid.Row="4" Background="#F4EEFF" CornerRadius="6" Padding="8,6" Margin="0,4,0,0" IsVisible="{Binding HasCommunicationStatus}"><StackPanel Spacing="4"><ProgressBar IsIndeterminate="True" Height="3" /><TextBlock Text="{Binding CommunicationStatusText}" Foreground="#4C1D95" /></StackPanel></Border>
+        <TextBox Grid.Row="5" x:Name="PromptTextBox" Height="180" MinHeight="120" Margin="0,8" Text="{Binding CurrentInput, Mode=TwoWay}" Watermark="{Binding InputWatermark}" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" />
+        <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
+          <TextBlock Text="{text:ViewText {x:Type resources:AssistantChatTexts}, Hint_LineBreakShortcut}" FontSize="10" FontStyle="Italic" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="SubmitButton" Classes="icon-action" Command="{Binding SubmitCommand}" ToolTip.Tip="{Binding SubmitButtonText}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Send}" /></Button>
+            <Button Classes="icon-action" Command="{Binding DemoPromptsCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantChatTexts}, Tooltip_DemoPrompts}"><Image Width="16" Height="16" Source="{DynamicResource Assistant.Image.Examples}" /></Button>
+            <Button x:Name="ContinueButton" Classes="icon-action" Command="{Binding ContinueCommand}" ToolTip.Tip="{Binding ContinueTooltip}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Continue}" /></Button>
+            <Button x:Name="PauseButton" Classes="icon-action" Command="{Binding PauseCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantChatTexts}, Tooltip_Pause}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Pause}" /></Button>
+            <Button x:Name="StopButton" Classes="icon-action" Command="{Binding StopCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:AssistantChatTexts}, Tooltip_Stop}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Stop}" /></Button>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

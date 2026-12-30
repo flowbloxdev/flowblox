@@ -7,13 +7,13 @@ using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Vault;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Models.FieldSelection;
 using FlowBlox.UICore.ViewModels.FieldSelection;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows;
+
 
 namespace FlowBlox.UICore.ViewModels
 {
@@ -22,7 +22,7 @@ namespace FlowBlox.UICore.ViewModels
         private static readonly FieldSelectionMode[] DefaultAllowedModes =
             [FieldSelectionMode.Fields, FieldSelectionMode.ProjectProperties, FieldSelectionMode.Options];
 
-        private readonly Window _ownerWindow;
+        private readonly Action<bool> _complete;
         private readonly FlowBloxRegistry _registry;
         private readonly FieldSelectionWindowArgs _args;
 
@@ -117,9 +117,9 @@ namespace FlowBlox.UICore.ViewModels
         public List<InputFileRowViewModel> InputFileRows { get; private set; } = new List<InputFileRowViewModel>();
         public List<GenerationStrategyDataRowViewModel> GenerationStrategyDataRows { get; private set; } = new List<GenerationStrategyDataRowViewModel>();
 
-        public FieldSelectionWindowViewModel(Window ownerWindow, FieldSelectionWindowArgs args)
+        public FieldSelectionWindowViewModel(Action<bool> complete, FieldSelectionWindowArgs args)
         {
-            _ownerWindow = ownerWindow;
+            _complete = complete;
             _args = args ?? new FieldSelectionWindowArgs();
             _registry = FlowBloxRegistryProvider.GetRegistry();
 
@@ -138,14 +138,12 @@ namespace FlowBlox.UICore.ViewModels
 
             OkCommand = new RelayCommand(() =>
             {
-                _ownerWindow.DialogResult = true;
-                _ownerWindow.Close();
+                _complete(true);
             });
 
             BackCommand = new RelayCommand(() =>
             {
-                _ownerWindow.DialogResult = false;
-                _ownerWindow.Close();
+                _complete(false);
             });
 
             LoadRows();

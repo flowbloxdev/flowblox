@@ -59,7 +59,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 ValidateOutputFields(project, outputFields);
                 var request = new RunnerRequest
                 {
-                    ProjectFile = isProjectSpace ? null : Path.GetFullPath(projectFile),
+                    ProjectFile = isProjectSpace ? null : IOUtil.GetFullPath(projectFile),
                     ProjectSpaceGuid = isProjectSpace ? project.ProjectSpaceGuid : null,
                     ProjectSpaceVersion = isProjectSpace ? project.ProjectSpaceVersion : null,
                     AutoRestart = false,

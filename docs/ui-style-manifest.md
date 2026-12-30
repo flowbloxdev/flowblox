@@ -104,6 +104,35 @@ interaction accents. It is an intentional counterpart to the dark workspace, not
 | Tab normal / hover / selected | `#EFF4F9` / `#DAE6F2` / `#BBD6F0` |
 
 Keep content headers, descriptions, labels, fields and actions visually consistent with their existing shared styles.
+The native LightBlue theme is the common inner style for dialogs and docked content alike.
+Use the central `FlowBlox.Metric.ListRowHeight` (26 DIP) for compact tree headers, simple
+list items and read-only table rows. Editable grids retain automatic row height so their
+input controls are not clipped. Keep the 20-DIP tree-chevron hit surface and its separate
+12-DIP glyph. Do not copy density setters into individual views.
+Shared LightBlue cards use `flowblox-card` for border, radius and padding from the theme's
+metric resources. Domain-specific status colors and genuine layout differences, such as
+chat message spacing, belong to their owning view. ProjectPanel and Runtime remain
+explicit DarkStyle surfaces; this density policy does not alter graph node geometry.
+
+Keep `Styles/FlowBloxTheme.axaml` as the single native LightBlue entry point. Its sections
+separate palette/metrics, density, surfaces/editors, button states and semantic actions.
+Extend the existing semantic resource or class before adding another view-local style.
+Use the included FlowBloxDialogStyles.axaml for shared headers, descriptions and footer layout.
+DialogHeader preserves the original WPF pale blue surface, separator, 14-DIP semibold title
+and 32-DIP MDI title icon. Custom headers such as PropertyWindow reuse dialog-header,
+dialog-header-title, dialog-description and dialog-description-text while retaining their controls.
+Headers stay outside scrolling form content. dialog-footer centralizes horizontal layout and spacing;
+the view retains the source button order, commands and exact Save/Apply/Back semantics.
+Use the available width for forms and lists: stretch scrolling content and item content, and
+avoid fixed editor widths unless the original interaction needs one. Shared LightBlue tab headings
+use 15-DIP semibold text, matching the original dialog tab headers. Native expanders stretch
+both header and content and use the same LightBlue hover/pressed colors. Keep these rules central.
+Use `flowblox-panel` for pale navigation, toolbar and summary frames; it intentionally
+leaves padding and margins to the layout. Use `flowblox-card` for padded white content.
+Shared icons remain in `Resources/FlowBloxIcons.axaml`; owner-specific images and
+domain status colors remain with their owner. Avoid new dictionaries per view unless
+they own actual distinct assets or presentation behavior.
+
 LightBlue content should paint its own background explicitly when hosted above a dark native backdrop, so transparent
 areas do not accidentally place dark text on a dark surface.
 ComponentLibrary, Managed Objects, Field view, AI Assistant, Problems and Tests set their outermost WPF UserControl
@@ -116,18 +145,50 @@ Do not wrap this content in a card fill, outline or shadow; dashboard cards reta
 
 ## 4. Resource ownership and implementation map
 
+Native Avalonia windows use the lighter LightBlue variant in `FlowBlox.UICore/Styles/FlowBloxTheme.axaml`.
+Its neutral button surface is `#F3F6FA`, with a subtle `#D4DEE8` outline; hover is `#D4E5F5` with `#86ADD1` outline,
+and pressed is `#BCD5ED`. Disabled content remains legible on `#F7F9FC`. Native field labels use `#E8F0F8`.
+Keep these semantic resources shared across subsequent native windows; the WPF reference palette above remains unchanged.
+
+Action buttons have their icon on the left, a 16-DIP icon slot, an 8-DIP label gap, a minimum width of 120 DIP
+and a minimum height of 32 DIP. Apply and Back share one vertical action column and stretch to its longest localized label;
+their left edges, icon slots and labels align. Toolbar-only actions remain compact and have localized tooltips/accessibility names.
+Use the standard Avalonia Button template so keyboard, focus, command and accessibility behavior remain framework-owned.
+
+Preserve the source view's button-bar order and action semantics: Back always has a left arrow; Save commits and closes;
+Apply commits without closing when offered. Other action types keep consistent icons/colors across windows.
+Clickable icons need a transparent rectangular hit surface of at least 16 x 16 DIP. Native tree chevrons use a 20 x 20 DIP
+hit control around an unchanged 12 x 12 DIP glyph; the standard Fluent template's transparent Border provides the hit surface.
+
+`Resources/FlowBloxIcons.axaml` owns shared semantic images such as Apply, Back, Add, Delete, Reset and FieldSelection.
+Original MDI SVGs stay in resources; native DrawingImages preserve vector rendering, with color set through shared brushes.
+Do not copy the same icon into each window. Images specific to one window belong in `Resources/<WindowName>Icons.axaml`
+and an owner-specific asset directory when needed; include that dictionary locally. Identical SVG files live once in Icons,
+even when owner dictionaries give them different semantic colors. Run, protocol, help and FieldSelection imagery are central;
+code-created menu icons use ActionImage to create separate visual instances. Do not create empty dictionaries preemptively.
+Native action dropdowns use DropDownButton/MenuFlyout with the same central LightBlue hover and disabled palette.
+
+Use the existing application `IFlowBloxMessageBoxService.ShowMessageBoxAsync` for questions and errors.
+Its existing dark message surface remains distinct from LightBlue forms. Do not add a competing confirmation/error window
+or propagate synchronous dispatcher/modal workarounds into native view code. See [native UI foundations](migration-learnings/002-native-ui-foundations.md).
+
 | Location | Responsibility |
 | --- | --- |
+| [Native UICore theme](../FlowBlox.UICore/Styles/FlowBloxTheme.axaml) | Shared native LightBlue form/button resources; application messages use the existing dark host service |
+| [Native DarkStyle](../FlowBlox.UICore/Styles/FlowBloxDarkTheme.axaml) | Shared petrol surfaces and toolbar/button states for native Runtime/ProjectPanel |
+| [Native ProjectPanel](../FlowBlox.UICore/Views/ProjectPanelControl.axaml) | Native graph chrome; FlowBlockCard preserves card dimensions and semantic state order |
+| [Native shared icon images](../FlowBlox.UICore/Resources/FlowBloxIcons.axaml) | Shared action/FieldSelection DrawingImages and semantic icon colors; window-specific imagery stays with its owner |
+| [Native SVG geometry helper](../FlowBlox.UICore/Utilities/SvgIconGeometry.cs) | Shared single-path MDI parsing for the native library and desktop host |
 | [Avalonia App.axaml](../FlowBlox.Avalonia/App.axaml) | Global `Workspace*Brush` resources, window/menu defaults and Dock resource overrides |
 | [AppWindow.axaml](../FlowBlox.Avalonia/AppWindow/AppWindow.axaml) | Shared `DashboardBackground`, radial lights, card background and loading overlay |
 | [DitheredGradient.cs](../FlowBlox.Avalonia/Controls/DitheredGradient.cs) | Shared background composition and dithering; standard brush rendering remains the fallback |
 | [PanelDockables.cs](../FlowBlox.Avalonia/Docking/PanelDockables.cs) | Content host backdrop while docking content is absent or deferred |
 | [WpfPanel.cs](../FlowBlox.Avalonia/Interop/WpfPanel.cs) | Native `HwndSource` background beneath hosted WPF views |
-| [FlowBloxTheme.xaml](../FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml) | Shared WPF semantic brushes, LightBlue resources and DarkStyle window chrome |
-| [FlowBloxCustomStyles.xaml](../FlowBlox.UICore/Views/Styles/FlowBloxCustomStyles.xaml) | Reusable controls, action styles and shared presentation rules |
-| [HostedControlStyles.xaml](../FlowBlox.UICore/Views/Styles/HostedControlStyles.xaml) | Styles for WPF content hosted outside a MetroWindow |
-| [ProjectPanelWpfControl.xaml](../FlowBlox.UICore/Views/ProjectPanelWpfControl.xaml) | ProjectPanel chrome, graph styles, selection and connection states |
-| [RuntimeViewControl.xaml](../FlowBlox.UICore/Views/RuntimeViewControl.xaml) | Runtime surfaces, toolbar and debugging controls |
+| [FlowBloxTheme.xaml](../legacy/FlowBlox.UICore/Views/Styles/Themes/FlowBloxTheme.xaml) | Shared WPF semantic brushes, LightBlue resources and DarkStyle window chrome |
+| [FlowBloxCustomStyles.xaml](../legacy/FlowBlox.UICore/Views/Styles/FlowBloxCustomStyles.xaml) | Reusable controls, action styles and shared presentation rules |
+| [HostedControlStyles.xaml](../legacy/FlowBlox.UICore/Views/Styles/HostedControlStyles.xaml) | Styles for WPF content hosted outside a MetroWindow |
+| [ProjectPanelWpfControl.xaml](../legacy/FlowBlox.UICore/Views/ProjectPanelWpfControl.xaml) | ProjectPanel chrome, graph styles, selection and connection states |
+| [RuntimeViewControl.xaml](../legacy/FlowBlox.UICore/Views/RuntimeViewControl.xaml) | Runtime surfaces, toolbar and debugging controls |
 | [MessageBoxWindow.axaml](../FlowBlox.Avalonia/Dialogs/MessageBoxWindow.axaml) | DarkStyle application messages |
 
 Avalonia and WPF have separate resource systems. Avalonia's dark theme does not automatically theme WPF content.
@@ -175,6 +236,15 @@ A correctly styled loaded view can still flash an old gray or light color if one
 
 ## 7. Workflow for the next style change
 
+Generated native PropertyView content follows LightBlue too: shared pale-blue property labels,
+central action images and semantic buttons. Flat selections use native ComboBox; grouped enum
+choices use native MenuFlyout submenus. Code editors retain a monospace font with the same
+LightBlue border/focus roles. Keep scalar, association and collection actions in the original
+order; split-detail Apply keeps the parent transaction open. Common Link/Unlink, file,
+Toolbox, MoveUp/MoveDown, ApplyUnverified and Resize images belong in FlowBloxIcons,
+with original MDI SVG assets. The resize glyph is 12 DIP within a transparent 16-DIP Thumb.
+See [property rendering](migration-learnings/006-property-rendering.md) for verified scope and remaining variants.
+
 1. Classify the affected surfaces as DarkStyle, LightBlue Style or a deliberate combination. Identify whether the
    request changes outer chrome, inner content, graph semantics or several of these explicitly.
 2. Read the resource map above and inspect current values. Preserve concurrent changes. Update shared semantic
@@ -192,3 +262,15 @@ A correctly styled loaded view can still flash an old gray or light color if one
    directories to bypass the lock. Resource XML or a successful build alone does not prove the final appearance.
 7. Update this manifest when palette roles, style boundaries or resource ownership change. Implement active desktop
    work in Avalonia and shared WPF infrastructure, not in the retired WinForms host.
+
+## Native inline empty messages
+
+Use the central `EmptyState` control for no data, no selection and similar non-interactive hints.
+Preserve the original WPF treatment: 18 DIP AlertCircleOutline, 10 DIP gap and 13 DIP wrapping
+text, both in `FlowBlox.Brush.EmptyStateText` (`#8F98A3`). Avoid extra cards or colored backgrounds.
+The shared template is in `FlowBloxDialogStyles.axaml`; icons and palette remain central.
+Owner-specific row semantics such as TestDefinition validation borders stay with that view.
+
+Native LightBlue table cells and headers use the central ProDataGrid resource keys
+`DataGridCellFontSize` and `DataGridColumnHeaderFontSize` at 12 DIP. This avoids its independent
+15 DIP cell default without per-column typography or generated-control overrides.

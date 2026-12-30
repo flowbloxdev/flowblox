@@ -5,8 +5,12 @@ This file summarizes core project conventions for AI/coding agents working in th
 
 ## High-Level Architecture
 - `FlowBlox.Avalonia` is the active UI host and the main desktop application. Implement and verify host UI changes here, including the real desktop checks in `FlowBlox.Avalonia.IntegrationTests`.
-- `FlowBlox` is the retired WinForms host. It is retained only as a knowledge base/reference; it is no longer used. Do not implement UI fixes there unless explicitly requested.
-- `FlowBlox.UICore` contains WPF-based UI infrastructure (property rendering, editors, factories, resolvers).
+- `legacy/FlowBlox` is the retired WinForms host. Do not implement UI fixes there unless explicitly requested.
+- `FlowBlox.UICore` contains native Avalonia views and the framework-free view models, property schema and transactions. Keep presentation in thin adapters.
+- `legacy/FlowBlox.UICore` contains the retired WPF views used for reference tests. It references native UICore for common models and resources. The active desktop has no reference to the legacy project.
+- Before porting another view, read [migration learnings](docs/migration-learnings/README.md) and [UI feature coverage](docs/migration-learnings/ui-feature-coverage.md). Reuse verified behavior coverage; test each view's own logic and new interactions. Investigate the first few views more thoroughly, then normally use one or two workflows per view. Prefer native Avalonia controls, bindings and templates over recreating WPF-specific controls or factories.
+- Native dialogs use the shared LightBlue button styles and central action/FieldSelection images; keep window-specific imagery in owner-specific resource dictionaries. Reuse asynchronous `IFlowBloxMessageBoxService` for questions/errors instead of implementing another message window. See [native UI foundations](docs/migration-learnings/002-native-ui-foundations.md).
+- Preserve each WPF view's button order, icons, semantic colors and action contract when porting. Back always uses the left arrow; Save commits and closes; Apply commits and remains open when offered. Clickable icons require a transparent rectangular hit surface of at least 16 x 16 DIP, independently of the visible glyph size.
 - `FlowBlox.Core` contains execution/runtime logic and the core domain model.
 - FlowBlock execution logic belongs to `FlowBlox.Core` (runtime, testing, generation, execution pipeline).
 - Before changing UI styling, read [FlowBlox UI Style Manifest](docs/ui-style-manifest.md): DarkStyle covers the outer workspace; LightBlue Style covers content/configuration views. Preserve their use-case boundaries across Avalonia, WPF and native hosts.

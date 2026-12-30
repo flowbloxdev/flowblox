@@ -10,6 +10,11 @@ namespace FlowBlox.UICore.PopUp
     {
         public void RegisterServices(IServiceCollection serviceCollection)
         {
+            serviceCollection.AddSingleton<AiAssistantQuickStart>();
+            serviceCollection.AddSingleton<IComponentPopupProvider>(sp =>
+                sp.GetRequiredService<AiAssistantQuickStart>());
+            serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
+                sp.GetRequiredService<AiAssistantQuickStart>());
             serviceCollection.AddSingleton<VectorStorePopUpProvider>();
             serviceCollection.AddSingleton<IComponentPopupProvider>(sp =>
                 sp.GetRequiredService<VectorStorePopUpProvider>());
@@ -76,7 +81,6 @@ namespace FlowBlox.UICore.PopUp
             serviceCollection.AddSingleton<IOptionsRegistration>(sp =>
                 sp.GetRequiredService<FFmpegToolPopUpProvider>());
 
-            serviceCollection.AddSingleton<IComponentPopupService, ComponentPopupService>();
         }
     }
 }

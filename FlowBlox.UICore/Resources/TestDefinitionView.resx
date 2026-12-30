@@ -286,4 +286,6 @@ Status: Configured.</value>
     <value>An executed flow block depends on this associated flow block.
 Status: Execution enabled. The required runtime state will be initialized.</value>
   </data>
+  <data name="Empty_TestResults" xml:space="preserve"><value>No test results yet.</value></data>
+  <data name="Empty_RuntimeLogs" xml:space="preserve"><value>No runtime logs yet.</value></data>
 </root>

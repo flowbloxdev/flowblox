@@ -1,0 +1,32 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+        x:Class="FlowBlox.UICore.Avalonia.Views.EditProjectMetadataWindow" x:DataType="vm:EditProjectMetadataViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="650" Height="560" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources><converters:EnumDisplayNameConverter x:Key="EnumDisplayName" /></Window.Resources>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"  Title="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Header_Title}" Description="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.PencilOutline" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Button_Back}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Content="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Button_Save}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="8">
+
+      <TextBlock Text="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Label_ProjectName}" />
+      <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Label_ProjectDescription}" />
+      <TextBox x:Name="ProjectDescriptionInput" Text="{Binding ProjectDescription, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" />
+      <TextBlock Text="{text:ViewText {x:Type r:EditProjectMetadataTexts}, Label_Visibility}" />
+      <ComboBox x:Name="VisibilityInput" ItemsSource="{Binding VisibilityValues}" SelectedItem="{Binding Visibility, Mode=TwoWay}">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDisplayName}}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+    </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

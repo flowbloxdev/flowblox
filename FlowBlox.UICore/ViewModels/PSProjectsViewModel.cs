@@ -5,22 +5,20 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.PSProjects;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
-using Microsoft.Win32;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class PSProjectsViewModel : INotifyPropertyChanged
+    public abstract class PSProjectsViewModelBase : INotifyPropertyChanged
     {
-        private Window _ownerWindow;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.ProjectSpaceTexts), "Title");
 
         private FbProjectClassification? _classificationFilter;
         public FbProjectClassification? ClassificationFilter
@@ -101,9 +99,12 @@ namespace FlowBlox.UICore.ViewModels
                     .ToList();
                 _creatorNames = new Dictionary<int, string>();
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(HasSearchResults));
                 OnPropertyChanged(nameof(CreatorNames));
             }
         }
+
+        public bool HasSearchResults => SearchResults?.Count > 0;
 
         public FbProjectResult SelectedProject
         {
@@ -243,11 +244,11 @@ namespace FlowBlox.UICore.ViewModels
             return new FlowBloxWebApiService(ApiUrl);
         });
 
-        public PSProjectsViewModel()
+        protected PSProjectsViewModelBase()
         {
             SearchResults = new List<FbProjectResult>();
 
-            CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
+            CloseCommand = new RelayCommand(RequestClose);
             SearchCommand = new RelayCommand(ExecuteSearch);
             OpenProjectCommand = new RelayCommand(OpenSelectedProject, _ => IsProjectSelected);
             OpenVersionCommand = new RelayCommand(_ => OpenSelectedVersion(), _ => CanOpenVersion);
@@ -255,14 +256,8 @@ namespace FlowBlox.UICore.ViewModels
             DeleteProjectCommand = new RelayCommand(async () => await DeleteSelectedProjectAsync(), () => CanDeleteProject);
 
             LoginCommand = new RelayCommand(ExecuteLogin);
-            RegisterCommand = new RelayCommand(() =>
-            {
-                var registrationWindow = new RegistrationWindow(ApiUrl)
-                {
-                    Owner = _ownerWindow
-                };
-                registrationWindow.ShowDialog();
-            });
+            RegisterCommand = new RelayCommand(async () =>
+                await FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IAccountDialogs>().RegisterAsync(ApiUrl));
 
             LogoutCommand = new RelayCommand(() =>
             {
@@ -287,9 +282,8 @@ namespace FlowBlox.UICore.ViewModels
                 arg => !string.IsNullOrWhiteSpace(arg as string));
         }
 
-        public PSProjectsViewModel(Window ownerWindow, bool loadRemoteData = true) : this()
+        protected PSProjectsViewModelBase(bool loadRemoteData) : this()
         {
-            _ownerWindow = ownerWindow;
             _loadRemoteData = loadRemoteData;
 
             if (!loadRemoteData)
@@ -299,24 +293,18 @@ namespace FlowBlox.UICore.ViewModels
             _ = LoadApiMetadataAsync();
         }
 
-        private void CopyToClipboard(string value)
+        private async void CopyToClipboard(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 return;
-
             try
             {
-                Clipboard.SetText(value);
+                await CopyTextAsync(value);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                if (_ownerWindow is MetroWindow mw)
-                {
-                    _ = MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
-                        ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Error_CopyToClipboardFailed", typeof(Resources.PSProjectsWindow)),
-                            ex.Message));
-                }
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, ApiErrorMessageHelper.BuildErrorMessage(
+                    FlowBloxResourceUtil.GetLocalizedString("Error_CopyToClipboardFailed", typeof(Shared.Resources.ProjectSpaceTexts)), exception.Message));
             }
         }
 
@@ -325,44 +313,22 @@ namespace FlowBlox.UICore.ViewModels
             ApiMetadata = await ApiMetadataHelper.LoadApiMetadataAsync(_flowBloxWebApiService.Value);
         }
 
-        private void ExecuteLogin()
+        private async void ExecuteLogin()
         {
-            var loginWindow = new LoginWindow
-            {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            if (loginWindow.ShowDialog() == true)
-            {
-                if (loginWindow.Tag != null)
-                {
-                    var (token, userData) = ((string, FbUserData))loginWindow.Tag;
-                    ActiveUser = userData;
-                    UserToken = token;
-                }
-                else
-                {
-                    ActiveUser = null;
-                    UserToken = null;
-                }
-
-                ExecuteSearch();
-            }
+            var result = await FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IAccountDialogs>().LoginAsync(ApiUrl);
+            if (result == null)
+                return;
+            ActiveUser = result.User;
+            UserToken = result.Token;
+            ExecuteSearch();
         }
 
-        private void ExecuteEditUserProperties()
+        private async void ExecuteEditUserProperties()
         {
-            if (!CanEditUserProperties || _ownerWindow == null)
+            if (!CanEditUserProperties)
                 return;
-
-            var editUserPropertiesWindow = new EditUserPropertiesWindow(_flowBloxWebApiService.Value, UserToken, ActiveUser)
-            {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            editUserPropertiesWindow.ShowDialog();
+            await FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IAccountDialogs>()
+                .EditUserAsync(_flowBloxWebApiService.Value, UserToken, ActiveUser);
             OnPropertyChanged(nameof(ActiveUser));
         }
 
@@ -382,13 +348,10 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!resp.Success)
             {
-                if (_ownerWindow is MetroWindow mw)
-                {
-                    await MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Error_SearchProjectsFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                            FlowBloxResourceUtil.GetLocalizedString("Error_SearchProjectsFailed", typeof(Shared.Resources.ProjectPublishTexts)),
                             resp.ErrorMessage));
-                }
 
                 return;
             }
@@ -432,42 +395,22 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OpenSelectedProject()
         {
-            if (!IsProjectSelected || _ownerWindow == null)
-                return;
-
-            _ownerWindow.Tag = new PSProjectSelection(SelectedProject);
-            _ownerWindow.DialogResult = true;
-            _ownerWindow.Close();
+            if (IsProjectSelected)
+                Complete(new PSProjectSelection(SelectedProject));
         }
 
         private void OpenSelectedVersion()
         {
-            if (!IsProjectSelected || !IsVersionSelected || _ownerWindow == null)
-                return;
-
-            _ownerWindow.Tag = new PSProjectSelection(SelectedProject, SelectedVersion);
-            _ownerWindow.DialogResult = true;
-            _ownerWindow.Close();
+            if (IsProjectSelected && IsVersionSelected)
+                Complete(new PSProjectSelection(SelectedProject, SelectedVersion));
         }
 
-        private void EditSelectedProject(object obj)
+        private async void EditSelectedProject(object obj)
         {
-            if (!IsProjectSelected)
+            if (!IsProjectSelected || !IsMine)
                 return;
-
-            if (!IsMine)
-                return;
-
-            if (_ownerWindow is not MetroWindow mw)
-                return;
-
-            var editWindow = new EditProjectMetadataWindow(_ownerWindow, _flowBloxWebApiService.Value, UserToken, SelectedProject)
-            {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            if (editWindow.ShowDialog() == true)
+            var dialogs = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IProjectSpaceDialogs>();
+            if (await dialogs.EditMetadataAsync(_flowBloxWebApiService.Value, UserToken, SelectedProject))
             {
                 OnPropertyChanged(nameof(SelectedProject));
                 OnPropertyChanged(nameof(SearchResults));
@@ -476,7 +419,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private async Task DeleteSelectedProjectAsync()
         {
-            if (!CanDeleteProject || _ownerWindow is not MetroWindow owner)
+            if (!CanDeleteProject)
                 return;
 
             var project = SelectedProject;
@@ -485,14 +428,13 @@ namespace FlowBlox.UICore.ViewModels
             NotifyDeleteProjectAvailabilityChanged();
             try
             {
-                var confirmed = await MessageBoxHelper.ShowQuestionAsync(
-                    owner,
-                    FlowBloxResourceUtil.GetLocalizedString("Confirm_DeleteProject_Title", typeof(Resources.PSProjectsWindow)),
+                var confirmed = await _messages.QuestionAsync(
+                    FlowBloxResourceUtil.GetLocalizedString("Confirm_DeleteProject_Title", typeof(Shared.Resources.ProjectSpaceTexts)),
                     string.Format(
-                        FlowBloxResourceUtil.GetLocalizedString("Confirm_DeleteProject_Message", typeof(Resources.PSProjectsWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Confirm_DeleteProject_Message", typeof(Shared.Resources.ProjectSpaceTexts)),
                         project.Name),
-                    FlowBloxResourceUtil.GetLocalizedString("Button_DeleteProject", typeof(Resources.PSProjectsWindow)),
-                    FlowBloxResourceUtil.GetLocalizedString("Button_CancelDeleteProject", typeof(Resources.PSProjectsWindow)));
+                    FlowBloxResourceUtil.GetLocalizedString("Button_DeleteProject", typeof(Shared.Resources.ProjectSpaceTexts)),
+                    FlowBloxResourceUtil.GetLocalizedString("Button_CancelDeleteProject", typeof(Shared.Resources.ProjectSpaceTexts)));
                 if (confirmed != true || !IsSelectedProjectDeletable ||
                     !ReferenceEquals(SelectedProject, project) || UserToken != token)
                     return;
@@ -504,16 +446,16 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     if (response.ErrorCode == "PROJECT_HAS_STABLE_VERSIONS")
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync(owner, MessageBoxType.Warning,
-                            FlowBloxResourceUtil.GetLocalizedString("Warning_ProjectHasStableVersions", typeof(Resources.PSProjectsWindow)));
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Warning,
+                            FlowBloxResourceUtil.GetLocalizedString("Warning_ProjectHasStableVersions", typeof(Shared.Resources.ProjectSpaceTexts)));
                         if (ReferenceEquals(SelectedProject, project))
                             await RefreshVersionsAsync();
                     }
                     else
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync(owner, MessageBoxType.Error,
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                             ApiErrorMessageHelper.BuildErrorMessage(
-                                FlowBloxResourceUtil.GetLocalizedString("Error_DeleteProjectFailed", typeof(Resources.PSProjectsWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Error_DeleteProjectFailed", typeof(Shared.Resources.ProjectSpaceTexts)),
                                 response.ErrorMessage));
                     }
                     return;
@@ -526,9 +468,9 @@ namespace FlowBlox.UICore.ViewModels
             catch (Exception exception)
             {
                 FlowBloxLogManager.Instance.GetLogger().Error("Failed to delete Project Space project.", exception);
-                await MessageBoxHelper.ShowMessageBoxAsync(owner, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_DeleteProjectFailed", typeof(Resources.PSProjectsWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_DeleteProjectFailed", typeof(Shared.Resources.ProjectSpaceTexts)),
                         exception.Message));
             }
             finally
@@ -560,13 +502,10 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!resp.Success)
             {
-                if (_ownerWindow is MetroWindow mw)
-                {
-                    await MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Error_LoadProjectVersionsFailed", typeof(Resources.PSProjectsWindow)),
+                            FlowBloxResourceUtil.GetLocalizedString("Error_LoadProjectVersionsFailed", typeof(Shared.Resources.ProjectSpaceTexts)),
                             resp.ErrorMessage));
-                }
 
                 return;
             }
@@ -581,44 +520,17 @@ namespace FlowBlox.UICore.ViewModels
         {
             if (!CanManageVersions || SelectedProject == null)
                 return;
-
-            if (_ownerWindow is not MetroWindow owner)
-                return;
-
-            var win = new CreateProjectVersionWindow(
-                owner,
-                _flowBloxWebApiService.Value,
-                UserToken,
-                SelectedProject);
-
-            win.Owner = owner;
-            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-
-            if (win.ShowDialog() == true)
-            {
+            var dialogs = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IProjectSpaceDialogs>();
+            if (await dialogs.CreateVersionAsync(_flowBloxWebApiService.Value, UserToken, SelectedProject) != null)
                 await RefreshVersionsAsync();
-            }
         }
 
-        private void ExecuteEditVersionMetadata()
+        private async void ExecuteEditVersionMetadata()
         {
             if (!CanEditSelectedVersion || SelectedProject == null || SelectedVersion == null)
                 return;
-
-            if (_ownerWindow is not MetroWindow owner)
-                return;
-
-            var win = new EditProjectVersionMetadataWindow(
-                owner,
-                _flowBloxWebApiService.Value,
-                UserToken,
-                SelectedProject,
-                SelectedVersion);
-
-            win.Owner = owner;
-            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-
-            if (win.ShowDialog() == true)
+            var dialogs = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IProjectSpaceDialogs>();
+            if (await dialogs.EditVersionMetadataAsync(_flowBloxWebApiService.Value, UserToken, SelectedProject, SelectedVersion))
             {
                 OnPropertyChanged(nameof(ProjectVersions));
                 OnPropertyChanged(nameof(SelectedVersion));
@@ -630,19 +542,7 @@ namespace FlowBlox.UICore.ViewModels
             if (!IsProjectSelected || !IsVersionSelected || SelectedProject == null || SelectedVersion == null)
                 return;
 
-            if (_ownerWindow is not MetroWindow mw)
-                return;
-
             if (!Guid.TryParse(SelectedProject.Guid, out var projectGuid))
-                return;
-
-            var sfd = new SaveFileDialog
-            {
-                Filter = "FlowBlox Project Package (*.zip)|*.zip|All files (*.*)|*.*",
-                FileName = $"{SelectedProject.Name}_v{SelectedVersion.VersionNumber}.zip"
-            };
-
-            if (sfd.ShowDialog() != true)
                 return;
 
             var token = !string.IsNullOrWhiteSpace(UserToken) ? UserToken : "";
@@ -650,9 +550,9 @@ namespace FlowBlox.UICore.ViewModels
             var resp = await _flowBloxWebApiService.Value.GetProjectVersionContentAsync(token, projectGuid, SelectedVersion.VersionNumber);
             if (!resp.Success || string.IsNullOrWhiteSpace(resp.ResultObject))
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadProjectVersionFailed", typeof(Resources.PSProjectsWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadProjectVersionFailed", typeof(Shared.Resources.ProjectSpaceTexts)),
                         resp.ErrorMessage));
 
                 return;
@@ -661,23 +561,38 @@ namespace FlowBlox.UICore.ViewModels
             try
             {
                 var bytes = Convert.FromBase64String(resp.ResultObject);
-                File.WriteAllBytes(sfd.FileName, bytes);
+                if (!await SaveDownloadAsync($"{SelectedProject.Name}_v{SelectedVersion.VersionNumber}.zip", bytes))
+                    return;
 
-                await MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Notification,
-                    FlowBloxResourceUtil.GetLocalizedString("Message_ProjectVersionDownloaded", typeof(Resources.PSProjectsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information,
+                    FlowBloxResourceUtil.GetLocalizedString("Message_ProjectVersionDownloaded", typeof(Shared.Resources.ProjectSpaceTexts)));
             }
             catch (Exception ex)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadProjectVersionFailed", typeof(Resources.PSProjectsWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadProjectVersionFailed", typeof(Shared.Resources.ProjectSpaceTexts)),
                         ex.Message));
             }
         }
 
+        protected abstract void RequestClose();
+        protected abstract void Complete(PSProjectSelection selection);
+        protected abstract Task CopyTextAsync(string text);
+        protected abstract Task<bool> SaveDownloadAsync(string fileName, byte[] bytes);
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            foreach (var command in new[]
+            {
+                OpenProjectCommand, OpenVersionCommand, EditProjectCommand, DeleteProjectCommand,
+                LoginCommand, RegisterCommand, LogoutCommand, EditUserPropertiesCommand,
+                CreateVersionCommand, EditVersionCommand, DownloadVersionCommand, RefreshVersionsCommand
+            })
+                command?.Invalidate();
+        }
     }
 }

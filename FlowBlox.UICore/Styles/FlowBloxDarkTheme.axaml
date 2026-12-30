@@ -1,0 +1,44 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/FlowBloxIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Surface">#252F38</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Log">#1B232D</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Text">#E3EDF0</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Border">#45606B</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Hover">#3A535F</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Dark.Pressed">#334B56</SolidColorBrush>
+      <LinearGradientBrush x:Key="FlowBlox.Dark.Toolbar" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#2C3B43" Offset="0" /><GradientStop Color="#252C34" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="FlowBlox.Dark.Controls" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#293C46" Offset="0" /><GradientStop Color="#23313B" Offset="1" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="UserControl.flowblox-dark">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Dark.Surface}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Dark.Text}" />
+  </Style>
+  <Style Selector=":is(Button).dark-toolbar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Dark.Text}" />
+    <Setter Property="MinHeight" Value="22" /><Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="8,2" /><Setter Property="Margin" Value="0,0,5,0" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <Style Selector=":is(Button).dark-toolbar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Dark.Hover}" />
+  </Style>
+  <Style Selector=":is(Button).dark-toolbar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Dark.Pressed}" />
+  </Style>
+  <Style Selector=":is(Button).dark-toolbar:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+  <Style Selector=":is(Button).dark-toolbar:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+</Styles>

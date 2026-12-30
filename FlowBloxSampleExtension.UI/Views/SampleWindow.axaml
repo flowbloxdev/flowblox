@@ -1,0 +1,31 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlowBloxSampleExtension.UI.ViewModels"
+        xmlns:res="clr-namespace:FlowBloxSampleExtension.UI.Resources"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBloxSampleExtension.UI.Views.SampleWindow"
+        x:DataType="vm:SampleWindowViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type res:SampleWindow}, Title}" Width="600" Height="340">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <DockPanel>
+    <chrome:DialogHeader DockPanel.Dock="Top"
+                         Title="{text:ViewText {x:Type res:SampleWindow}, Title}"
+                         Description="{text:ViewText {x:Type res:SampleWindow}, Description}" />
+    <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer" Margin="10">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type res:SampleWindow}, Button_Cancel}" />
+      <Button x:Name="ApplyButton" Classes="dialog-action apply" IsEnabled="{Binding CanCommit}" Click="Apply_Click"
+              Content="{text:ViewText {x:Type res:SampleWindow}, Button_Apply}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsEnabled="{Binding CanCommit}" IsDefault="True" Click="Save_Click"
+              Content="{text:ViewText {x:Type res:SampleWindow}, Button_Save}" />
+    </StackPanel>
+    <Grid RowDefinitions="Auto,*" Margin="15">
+      <TextBlock Text="{text:ViewText {x:Type res:SampleWindow}, OutputTextLabel}" Margin="0,0,0,5" />
+      <TextBox x:Name="OutputEditor" Grid.Row="1" Text="{Binding OutputText, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" />
+    </Grid>
+  </DockPanel>
+</Window>

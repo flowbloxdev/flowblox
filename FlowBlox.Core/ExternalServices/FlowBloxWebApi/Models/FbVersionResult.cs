@@ -67,7 +67,18 @@ namespace FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models
             }
         }
 
-        public bool Released { get; set; }
+        private bool _released;
+        public bool Released
+        {
+            get => _released;
+            set
+            {
+                if (_released == value)
+                    return;
+                _released = value;
+                OnPropertyChanged();
+            }
+        }
 
         public string Changes
         {

@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.Components;
@@ -116,7 +117,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
 
         private static string NormalizePath(string value)
         {
-            return Path.GetFullPath(Environment.ExpandEnvironmentVariables(value).Trim());
+            return IOUtil.GetFullPath(Environment.ExpandEnvironmentVariables(value).Trim());
         }
 
         private static string CopyFile(string sourceFile, string destinationPath, bool overwrite)
@@ -201,7 +202,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.IO
             if (!Directory.Exists(sourceDirectory))
                 throw new DirectoryNotFoundException($"Source directory \"{sourceDirectory}\" was not found.");
 
-            if (Path.GetFullPath(sourceDirectory).Equals(Path.GetFullPath(destinationDirectory), StringComparison.OrdinalIgnoreCase))
+            if (IOUtil.GetFullPath(sourceDirectory).Equals(IOUtil.GetFullPath(destinationDirectory), StringComparison.OrdinalIgnoreCase))
                 return destinationDirectory;
 
             if (!Directory.Exists(destinationDirectory))

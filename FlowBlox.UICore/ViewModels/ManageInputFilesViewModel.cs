@@ -1,26 +1,24 @@
 ﻿using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Models;
+using Texts = FlowBlox.UICore.Shared.Resources.InputFilesTexts;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
-using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class ManageInputFilesViewModel : INotifyPropertyChanged
+    public abstract class ManageInputFilesViewModelBase : INotifyPropertyChanged, IDisposable
     {
         private const string DefaultInputFileNamePrefix = "new-file";
         private const string DefaultInputFileName = DefaultInputFileNamePrefix + ".txt";
 
-        private readonly Window _ownerWindow;
         private readonly FlowBloxProject _project;
         private readonly bool _isReadOnly;
+        private bool _isBusy;
 
         private FlowBloxInputFile _selectedInputFile;
 
@@ -39,7 +37,8 @@ namespace FlowBlox.UICore.ViewModels
         public ObservableCollection<FlowBloxInputFileSyncMode> SyncModes { get; }
 
         public string ProjectInputDirectory => _project?.ProjectInputDirectory ?? "";
-        public bool IsReadOnly => _isReadOnly;
+        public bool IsReadOnly => _isReadOnly || _isBusy;
+        public bool IsBusy => _isBusy;
 
         public FlowBloxInputFile SelectedInputFile
         {
@@ -60,9 +59,8 @@ namespace FlowBlox.UICore.ViewModels
 
         public bool IsInputFileSelected => SelectedInputFile != null;
 
-        public ManageInputFilesViewModel(Window ownerWindow, FlowBloxProject project, bool isReadOnly = false)
+        protected ManageInputFilesViewModelBase(FlowBloxProject project, bool isReadOnly = false)
         {
-            _ownerWindow = ownerWindow;
             _project = project;
             _isReadOnly = isReadOnly;
 
@@ -77,16 +75,10 @@ namespace FlowBlox.UICore.ViewModels
                     file.PropertyChanged += InputFilePropertyChanged;
                 OnPropertyChanged(nameof(HasInheritedInputFiles));
             };
-            if (_ownerWindow != null)
-                _ownerWindow.Closed += (_, _) =>
-                {
-                    foreach (var file in InputFiles)
-                        file.PropertyChanged -= InputFilePropertyChanged;
-                };
             SyncModes = new ObservableCollection<FlowBloxInputFileSyncMode>(
                 Enum.GetValues(typeof(FlowBloxInputFileSyncMode)).Cast<FlowBloxInputFileSyncMode>());
 
-            CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
+            CloseCommand = new RelayCommand(RequestClose, () => !IsBusy);
 
             OpenInputDirectoryCommand = new RelayCommand(OpenInputDirectory);
 
@@ -113,11 +105,7 @@ namespace FlowBlox.UICore.ViewModels
                 if (string.IsNullOrWhiteSpace(dir))
                     return;
 
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = dir,
-                    UseShellExecute = true
-                });
+                OpenDirectory(dir);
             }
             catch (Exception ex)
             {
@@ -147,7 +135,7 @@ namespace FlowBlox.UICore.ViewModels
             SelectedInputFile = tpl;
         }
 
-        private void InheritInputFile()
+        private async void InheritInputFile()
         {
             if (_project == null || IsReadOnly)
                 return;
@@ -157,19 +145,12 @@ namespace FlowBlox.UICore.ViewModels
                 var sources = FlowBloxInputFileInheritance.GetSources(_project);
                 if (sources.Count == 0)
                 {
-                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_NoInheritanceSources", typeof(Resources.ManageInputFilesWindow)));
+                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_NoInheritanceSources", typeof(Texts)));
                     return;
                 }
 
-                var selection = new GenericSelectionHandler<FlowBloxInputFileSource>(sources, source => source.DisplayName);
-                var dialog = new Views.MultiValueSelectionDialog(
-                    FlowBloxResourceUtil.GetLocalizedString("Title_InheritInputFile", typeof(Resources.ManageInputFilesWindow)),
-                    FlowBloxResourceUtil.GetLocalizedString("Description_InheritInputFile", typeof(Resources.ManageInputFilesWindow)),
-                    selection)
-                {
-                    Owner = _ownerWindow
-                };
-                if (dialog.ShowDialog() != true || dialog.SelectedItem?.Value is not FlowBloxInputFileSource source)
+                var source = await SelectInheritanceSourceAsync(sources);
+                if (source == null)
                     return;
 
                 var target = SelectedInputFile;
@@ -190,68 +171,54 @@ namespace FlowBlox.UICore.ViewModels
             catch (Exception ex)
             {
                 FlowBlox.Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to inherit a managed input file.", ex);
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_InheritInputFileFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_InheritInputFileFailed", typeof(Texts)), ex.Message);
             }
         }
 
-        private void UploadInputFile()
+        private async void UploadInputFile()
         {
             if (SelectedInputFile == null || IsReadOnly)
                 return;
 
-            var ofd = new OpenFileDialog
-            {
-                Filter = "All files (*.*)|*.*"
-            };
-
-            if (ofd.ShowDialog() != true)
-                return;
-
             try
             {
-                var bytes = File.ReadAllBytes(ofd.FileName);
-                SelectedInputFile.ContentBytes = bytes;
+                var upload = await ReadUploadAsync();
+                if (upload == null)
+                    return;
+                SelectedInputFile.ContentBytes = upload.Content;
 
                 // Replace an empty or automatically generated file name with the uploaded file name.
                 if (string.IsNullOrWhiteSpace(SelectedInputFile.FileName)
                     || SelectedInputFile.FileName.StartsWith(DefaultInputFileNamePrefix, StringComparison.OrdinalIgnoreCase))
-                    SelectedInputFile.RelativePath = Path.GetFileName(ofd.FileName);
+                    SelectedInputFile.RelativePath = upload.FileName;
 
                 OnPropertyChanged(nameof(InputFiles));
                 OnPropertyChanged(nameof(SelectedInputFile));
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_UploadTemplateFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_UploadTemplateFailed", typeof(Texts)), ex.Message);
             }
         }
 
-        private void DownloadInputFile()
+        private async void DownloadInputFile()
         {
             if (SelectedInputFile == null)
                 return;
 
             var defaultName = !string.IsNullOrWhiteSpace(SelectedInputFile.FileName) ? SelectedInputFile.FileName : "input-file.bin";
 
-            var sfd = new SaveFileDialog
-            {
-                Filter = "All files (*.*)|*.*",
-                FileName = defaultName
-            };
-
-            if (sfd.ShowDialog() != true)
-                return;
-
             try
             {
                 var bytes = SelectedInputFile.ContentBytes ?? Array.Empty<byte>();
-                File.WriteAllBytes(sfd.FileName, bytes);
+                if (!await WriteDownloadAsync(defaultName, bytes))
+                    return;
 
-                ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_TemplateDownloaded", typeof(Resources.ManageInputFilesWindow)));
+                ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_TemplateDownloaded", typeof(Texts)));
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_DownloadTemplateFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_DownloadTemplateFailed", typeof(Texts)), ex.Message);
             }
         }
 
@@ -271,21 +238,16 @@ namespace FlowBlox.UICore.ViewModels
                 if (!File.Exists(targetPath))
                 {
                     ShowError(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_TemplateFileMissing", typeof(Resources.ManageInputFilesWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_TemplateFileMissing", typeof(Texts)),
                         targetPath);
                     return;
                 }
 
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{targetPath}\"",
-                    UseShellExecute = true
-                });
+                RevealFile(targetPath);
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_OpenTemplateInExplorerFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_OpenTemplateInExplorerFailed", typeof(Texts)), ex.Message);
             }
         }
 
@@ -322,7 +284,7 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_RemoveTemplateFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_RemoveTemplateFailed", typeof(Texts)), ex.Message);
             }
         }
 
@@ -332,7 +294,7 @@ namespace FlowBlox.UICore.ViewModels
                 ExecuteInputFileCommand(SelectedInputFile);
         }
 
-        public void ExecuteInputFileCommand(FlowBloxInputFile inputFile)
+        public async void ExecuteInputFileCommand(FlowBloxInputFile inputFile)
         {
             if (inputFile == null)
                 return;
@@ -345,15 +307,16 @@ namespace FlowBlox.UICore.ViewModels
                 var rawCommand = inputFile.Command ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(rawCommand))
                 {
-                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_InputFileCommandMissing", typeof(Resources.ManageInputFilesWindow)));
+                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_InputFileCommandMissing", typeof(Texts)));
                     return;
                 }
 
-                var result = FlowBloxInputFileCommandExecutor.Execute(_project, inputFile);
+                SetBusy(true);
+                var result = await Task.Run(() => FlowBloxInputFileCommandExecutor.Execute(_project, inputFile));
 
                 if (result.Success)
                 {
-                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_InputFileCommandSuccess", typeof(Resources.ManageInputFilesWindow)));
+                    ShowNotification(FlowBloxResourceUtil.GetLocalizedString("Message_InputFileCommandSuccess", typeof(Texts)));
                     return;
                 }
 
@@ -364,12 +327,25 @@ namespace FlowBlox.UICore.ViewModels
                 if (!string.IsNullOrWhiteSpace(result.StandardError))
                     details += Environment.NewLine + result.StandardError;
 
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_ExecuteInputFileCommandFailed", typeof(Resources.ManageInputFilesWindow)), details);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_ExecuteInputFileCommandFailed", typeof(Texts)), details);
             }
             catch (Exception ex)
             {
-                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_ExecuteInputFileCommandFailed", typeof(Resources.ManageInputFilesWindow)), ex.Message);
+                ShowError(FlowBloxResourceUtil.GetLocalizedString("Error_ExecuteInputFileCommandFailed", typeof(Texts)), ex.Message);
             }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private void SetBusy(bool busy)
+        {
+            _isBusy = busy;
+            OnPropertyChanged(nameof(IsBusy));
+            OnPropertyChanged(nameof(IsReadOnly));
+            InvalidateCommands();
+            CloseCommand.Invalidate();
         }
 
         public IReadOnlyList<FlowBloxInputFilePlaceholderElement> GetInputFilePlaceholderElements(FlowBloxInputFile inputFile)
@@ -377,21 +353,19 @@ namespace FlowBlox.UICore.ViewModels
             return _project?.GetInputFilePlaceholderElements(inputFile) ?? Array.Empty<FlowBloxInputFilePlaceholderElement>();
         }
 
-        private void ShowNotification(string message)
-        {
-            if (_ownerWindow is MetroWindow mw)
-            {
-                _ = MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Notification, message);
-            }
-        }
+        protected abstract void RequestClose();
+        protected abstract void OpenDirectory(string directory);
+        protected abstract void RevealFile(string path);
+        protected abstract Task<InputFileContent> ReadUploadAsync();
+        protected abstract Task<bool> WriteDownloadAsync(string fileName, byte[] content);
+        protected abstract Task<FlowBloxInputFileSource> SelectInheritanceSourceAsync(IEnumerable<FlowBloxInputFileSource> sources);
+        protected abstract void ShowNotification(string message);
+        protected abstract void ShowError(string titleOrMessage, string details);
 
-        private void ShowError(string titleOrMessage, string details)
+        public void Dispose()
         {
-            if (_ownerWindow is MetroWindow mw)
-            {
-                _ = MessageBoxHelper.ShowMessageBoxAsync(mw, MessageBoxType.Error,
-                    ApiErrorMessageHelper.BuildErrorMessage(titleOrMessage, details));
-            }
+            foreach (var file in InputFiles)
+                file.PropertyChanged -= InputFilePropertyChanged;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

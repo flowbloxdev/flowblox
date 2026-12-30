@@ -14,7 +14,7 @@ public static class InstallerUpdateDownloadService
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        directory = Path.TrimEndingDirectorySeparator(IOUtil.GetFullPath(directory));
         Directory.CreateDirectory(directory);
         FileStream downloadLock;
         try
@@ -154,7 +154,7 @@ public static class InstallerUpdateDownloadService
                 if (!Version.TryParse(Path.GetFileName(oldDirectory), out var oldVersion) || oldVersion == version
                     || (File.GetAttributes(oldDirectory) & FileAttributes.ReparsePoint) != 0)
                     continue;
-                if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(oldDirectory)), directory,
+                if (!string.Equals(Path.GetDirectoryName(IOUtil.GetFullPath(oldDirectory)), directory,
                     OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                     throw new IOException("An update cleanup directory is outside the cache.");
 

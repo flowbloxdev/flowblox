@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
 using System.Reflection;
+using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Models.Base;
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.Resources;
 
@@ -15,6 +17,7 @@ public static class FlowBloxFieldResolverExtensions
 {
     /// <summary>
     /// Resolves inline string placeholders or a scalar field selection. Strings are never null.
+    /// File/directory-marked strings receive native path separators after placeholder resolution.
     /// Empty values are allowed unless <paramref name="required"/> is true; zero and false are valid values.
     /// </summary>
     /// <exception cref="ValidationException">
@@ -28,7 +31,14 @@ public static class FlowBloxFieldResolverExtensions
     {
         var value = FlowBloxFieldHelper.GetSimplePropertyOrFieldValue(target, property);
         if (typeof(TValue) == typeof(string))
-            value = (TValue)(object)(FlowBloxFieldHelper.ReplaceFieldsInString(value as string) ?? string.Empty);
+        {
+            var text = FlowBloxFieldHelper.ReplaceFieldsInString(value as string) ?? string.Empty;
+            var member = (PropertyInfo)((MemberExpression)property.Body).Member;
+            var buttons = member.GetFlowBloxUIAttribute().SelectionButtons;
+            if ((buttons & (UISelectionButtons.FL | UISelectionButtons.DI)) != 0)
+                text = IOUtil.NormalizeDirectorySeparators(text);
+            value = (TValue)(object)text;
+        }
 
         if (required && IsEmpty(value))
         {

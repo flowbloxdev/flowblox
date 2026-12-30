@@ -13,7 +13,6 @@ using FlowBlox.AvaloniaDesktop.Docking;
 using FlowBlox.Core.Provider.Project;
 using Avalonia.Controls;
 using Avalonia;
-using System.Runtime.InteropServices;
 using Avalonia.Interactivity;
 using FlowBlox.AvaloniaDesktop.Dialogs;
 
@@ -21,10 +20,6 @@ namespace FlowBlox.Avalonia.IntegrationTests;
 
 internal sealed partial class WorkspaceIntegrationChecks
 {
-    [DllImport("user32.dll", EntryPoint = "IsWindowVisible")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsHostedWindowVisible(IntPtr windowHandle);
-
     private async Task CheckProjectClosingHidesWorkspaceAsync(Action<bool, string> check, string directory)
     {
         var project = FlowBloxProjectManager.Instance.ActiveProject;
@@ -39,12 +34,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                 "Closing visibility is checked before the active project has been cleared");
             Record(!Workspace.IsVisible && welcome.IsVisible,
                 "Workspace is hidden and welcome is visible during project teardown");
-            var visiblePanels = _window.Panels()
-                .Where(panel => panel.Handle != IntPtr.Zero && IsHostedWindowVisible(panel.Handle))
-                .Select(panel => panel.GetType().Name)
-                .ToList();
-            Record(visiblePanels.Count == 0,
-                $"Hosted WPF windows are hidden before project teardown completes ({string.Join(", ", visiblePanels)})");
+            Record(_window.Panels().All(panel => panel is NativePanel), "Project teardown uses only Avalonia panels");
             _window.UpdateUI();
             Record(!Workspace.IsVisible,
                 "UI refresh during teardown cannot show the closing workspace again");
@@ -218,8 +208,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         _window.WorkspaceFactory.FloatDockable(project);
         await WaitFor(() => workspaceRoot.Windows?.Any(window =>
             FindSavedDock(window.Layout, nameof(ProjectPanel)) != null) == true &&
-            ProjectPanelView.Handle != IntPtr.Zero && ProjectPanelView.WpfContent.IsLoaded,
-            "Project WPF view remains loaded in a real floating window");
+            ProjectPanelView.GraphControl.IsLoaded,
+            "Native project view remains loaded in a real floating window");
         var floatingWindow = workspaceRoot.Windows.First(window => FindSavedDock(window.Layout, nameof(ProjectPanel)) != null);
         floatingWindow.Width += 30;
         await WaitFor(() => WorkspacePersistence.Load()?.Windows?.Any(window =>
@@ -228,10 +218,9 @@ internal sealed partial class WorkspaceIntegrationChecks
         var manager = new DockManager(new DockService());
         check(manager.ValidateDockable(project, center, DragAction.Move, DockOperation.Fill, true),
             "Floating project panel docks back into the center");
-        await WaitFor(() => project.Owner == center && ProjectPanelView.Handle != IntPtr.Zero &&
-            ProjectPanelView.WpfContent.IsLoaded &&
+        await WaitFor(() => project.Owner == center && ProjectPanelView.GraphControl.IsLoaded &&
             (workspaceRoot.Windows == null || workspaceRoot.Windows.Count == 0),
-            "WPF view reattaches after docking and the empty floating window closes");
+            "Native view reattaches after docking and the empty floating window closes");
 
         var previousWidth = _window.Width;
         _window.Width = previousWidth + 20;

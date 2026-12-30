@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <SolidColorBrush x:Key="TransactionMonitor.Brush.Clear">#C94F4F</SolidColorBrush>
+  <DrawingImage x:Key="TransactionMonitor.Image.Header">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TransactionMonitor/swap-horizontal.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="TransactionMonitor.Image.Current">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TransactionMonitor/arrow-right-bold.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="TransactionMonitor.Image.Clear">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/broom.svg}" Brush="{DynamicResource TransactionMonitor.Brush.Clear}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

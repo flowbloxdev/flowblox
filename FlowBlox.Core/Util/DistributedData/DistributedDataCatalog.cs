@@ -56,10 +56,10 @@ namespace FlowBlox.Core.Util.DistributedData
             if (string.IsNullOrWhiteSpace(path))
                 return false;
 
-            var fullPath = Path.GetFullPath(path);
+            var fullPath = IOUtil.GetFullPath(path);
             return GetApplicationDataDirectories().Any(directory =>
             {
-                var directoryPath = Path.GetFullPath(directory)
+                var directoryPath = IOUtil.GetFullPath(directory)
                     .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
                     Path.DirectorySeparatorChar;
                 return fullPath.StartsWith(directoryPath, StringComparison.OrdinalIgnoreCase);

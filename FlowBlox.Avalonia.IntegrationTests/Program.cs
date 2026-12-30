@@ -35,6 +35,10 @@ internal static class Program
         // metadata. WPF otherwise resolves /Icons/... against this runner executable.
         System.Reflection.Assembly.SetEntryAssembly(typeof(AvaloniaDesktop.App).Assembly);
         var invalidMode = args.Length == 3
+            && args[2] != "--native-hosted-only"
+            && !args[2].StartsWith("--native-hosted-only=", StringComparison.Ordinal)
+            && args[2] != "--native-views-only"
+            && args[2] != "--native-options-only"
             && args[2] != "--assistant-project-live"
             && args[2] != "--node-styling-only"
             && args[2] != "--component-assistant-only"
@@ -57,7 +61,7 @@ internal static class Program
             && args[2] != "--quick-starts-only";
         if (args.Length < 2 || args.Length > 3 || invalidMode)
         {
-            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
+            Console.Error.WriteLine("Usage: FlowBlox.Avalonia.IntegrationTests <results-directory> <example-project.fbprj> [--native-hosted-only|--native-views-only|--native-options-only|--node-styling-only|--assistant-project-live|--component-assistant-only|--component-assistant-live|--project-space-only|--field-selection-only|--list-view-edit-only|--launcher-only|--dashboard-only|--gradient-background-only|--workspace-surfaces-only|--updates-only|--notification-options-only|--project-open-errors-only|--single-line-editors-only|--quick-starts-only|--execution-views-only|--password-editors-only|--layout-save|--save-only]");
             return 2;
         }
 
@@ -72,6 +76,12 @@ internal static class Program
         try
         {
             Directory.CreateDirectory(directory);
+            if (args.Length == 3 && (args[2] == "--native-options-only" || args[2] == "--native-views-only" || args[2].StartsWith("--native-hosted-only", StringComparison.Ordinal)))
+            {
+                var optionsDirectory = Path.Combine(directory, "native-options-data");
+                Directory.CreateDirectory(optionsDirectory);
+                FlowBlox.Core.Constants.GlobalPaths.UseUserDataDirectory(optionsDirectory);
+            }
             // Prevent a failed startup from being mistaken for a previous successful run.
             var reportPath = Path.Combine(directory, "smoke-result.json");
             if (File.Exists(reportPath)) File.Delete(reportPath);
@@ -96,6 +106,10 @@ internal static class Program
                         ? await new WorkspaceIntegrationChecks(window).RunComponentAssistantAsync(directory, args[2] == "--component-assistant-live")
                     : await new WorkspaceIntegrationChecks(window).RunAsync(
                     directory, sourceProjectPath,
+                    nativeOptionsOnly: args.Length == 3 && args[2] == "--native-options-only",
+                    nativeViewsOnly: args.Length == 3 && args[2] == "--native-views-only",
+                    nativeHostedOnly: args.Length == 3 && args[2].StartsWith("--native-hosted-only", StringComparison.Ordinal),
+                    nativeHostedView: args.Length == 3 && args[2].StartsWith("--native-hosted-only=", StringComparison.Ordinal) ? args[2].Split('=')[1] : null,
                     projectSpaceOnly: args.Length == 3 && args[2] == "--project-space-only",
                     fieldSelectionOnly: args.Length == 3 && args[2] == "--field-selection-only",
                     singleLineEditorsOnly: args.Length == 3 && args[2] == "--single-line-editors-only",

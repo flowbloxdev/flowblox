@@ -8,7 +8,7 @@ using FlowBlox.UICore.Attributes;
 using FlowBlox.UICore.Enums;
 using SkiaSharp;
 using FlowBlox.UICore.Interfaces;
-using UIActionsProviderBaseResources = FlowBlox.UICore.Resources.ClassResources.UIActionsProviderBase;
+using UIActionsProviderBaseResources = FlowBlox.UICore.Shared.Resources.UIActionsTexts;
 
 namespace FlowBlox.UICore.Provider
 {
@@ -42,7 +42,8 @@ namespace FlowBlox.UICore.Provider
                 var instance = constructor.Invoke([component]);
 
                 var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                    .Where(m => m.ReturnType == typeof(void) && m.GetParameters().Length == 0);
+                    .Where(m => (m.ReturnType == typeof(void) || m.ReturnType == typeof(Task)) &&
+                        m.GetParameters().Length == 0);
 
                 foreach (var method in methods)
                 {
@@ -85,11 +86,12 @@ namespace FlowBlox.UICore.Provider
             return items;
         }
 
-        private static void ExecuteAction(MethodInfo method, object instance)
+        private static async void ExecuteAction(MethodInfo method, object instance)
         {
             try
             {
-                method.Invoke(instance, null);
+                if (method.Invoke(instance, null) is Task task)
+                    await task;
             }
             catch (Exception ex)
             {
@@ -102,14 +104,14 @@ namespace FlowBlox.UICore.Provider
                     $"An error occurred while executing the UI action '{actionName}'.",
                     actionException);
 
-                FlowBloxServiceLocator.Instance
-                    .GetService<IFlowBloxMessageBoxService>()
-                    ?.ShowMessageBox(
+                var messages = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
+                if (messages != null)
+                    await messages.ShowMessageBoxAsync(
                         FlowBloxResourceUtil.GetLocalizedString(
-                            nameof(UIActionsProviderBaseResources.ActionExecutionFailedMessage),
+                            "ActionExecutionFailedMessage",
                             typeof(UIActionsProviderBaseResources)),
                         FlowBloxResourceUtil.GetLocalizedString(
-                            nameof(UIActionsProviderBaseResources.ActionExecutionFailedTitle),
+                            "ActionExecutionFailedTitle",
                             typeof(UIActionsProviderBaseResources)),
                         FlowBloxMessageBoxTypes.Error);
             }

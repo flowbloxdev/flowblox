@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Enums;
@@ -39,7 +40,7 @@ public sealed class CreateSqlLiteDbFlowBlock : BaseSingleResultFlowBlock
             if (string.IsNullOrWhiteSpace(filePath))
                 throw new ValidationException(FlowBloxResourceUtil.GetLocalizedString("CreateSqlLiteDbFlowBlock_PathRequired"));
 
-            filePath = Path.GetFullPath(filePath);
+            filePath = IOUtil.GetFullPath(filePath);
             Directory.CreateDirectory(Path.GetDirectoryName(filePath));
             DbConnectionProvider.Instance.ReleaseSqliteConnections(filePath);
             File.Delete(filePath);

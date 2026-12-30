@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="metadata">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0"/>
+							</xsd:sequence>
+							<xsd:attribute name="name" use="required" type="xsd:string"/>
+							<xsd:attribute name="type" type="xsd:string"/>
+							<xsd:attribute name="mimetype" type="xsd:string"/>
+							<xsd:attribute ref="xml:space"/>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="assembly">
+						<xsd:complexType>
+							<xsd:attribute name="alias" type="xsd:string"/>
+							<xsd:attribute name="name" type="xsd:string"/>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+							<xsd:attribute ref="xml:space"/>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required"/>
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<!-- ManageInputFilesWindow.de.resx -->
+	<data name="Title" xml:space="preserve">
+		<value>Verwaltete Eingabedateien</value>
+	</data>
+	<data name="Header_Title_Main" xml:space="preserve">
+		<value>Eingabedateien verwalten</value>
+	</data>
+	<data name="Header_Description_Main" xml:space="preserve">
+		<value>Verwalte projektbezogene Eingabedateien. Diese können als feste Eingaben, Mocks oder Vorlagen (z.B. XML, JSON, XLSX) genutzt werden. Mit dem Synchronisationsmodus "Erstellen, falls nicht vorhanden" können Sie als Dateivorlage verwendet werden. Pro Eingabedatei kann ein Command für die manuelle Ausführung oder vor Laufzeitbeginn hinterlegt werden.</value>
+	</data>
+	<data name="Button_Back" xml:space="preserve">
+		<value>Zurück</value>
+	</data>
+	<data name="Tooltip_OpenInputDirectory" xml:space="preserve">
+		<value>Eingabeverzeichnis öffnen</value>
+	</data>
+	<data name="Tooltip_CreateTemplate" xml:space="preserve">
+		<value>Neuen Eingabedatei-Eintrag erstellen</value>
+	</data>
+	<data name="Tooltip_UploadTemplate" xml:space="preserve">
+		<value>Dateiinhalt hochladen (ersetzen)</value>
+	</data>
+	<data name="Tooltip_DownloadTemplate" xml:space="preserve">
+		<value>Verwaltete Eingabedatei herunterladen (als Datei speichern)</value>
+	</data>
+	<data name="Tooltip_OpenTemplateInExplorer" xml:space="preserve">
+		<value>Eingabedatei im Explorer anzeigen (im Projekt-Eingabeverzeichnis)</value>
+	</data>
+	<data name="Tooltip_RemoveTemplate" xml:space="preserve">
+		<value>Verwalteten Eingabedatei-Eintrag entfernen (Datei auf Datenträger bleibt unverändert)</value>
+	</data>
+	<data name="Tooltip_ExecuteInputFileCommand" xml:space="preserve">
+		<value>Command für ausgewählte Eingabedatei ausführen</value>
+	</data>
+	<data name="Tooltip_InsertInputFilePlaceholder" xml:space="preserve">
+		<value>Feld einfügen oder ausgewählten Text ersetzen</value>
+	</data>
+	<data name="Header_InputDir" xml:space="preserve">
+		<value>Eingabeverzeichnis</value>
+	</data>
+	<data name="Header_RelativePath" xml:space="preserve">
+		<value>Relativer Pfad</value>
+	</data>
+	<data name="Header_FileName" xml:space="preserve">
+		<value>Dateiname</value>
+	</data>
+	<data name="Header_Size" xml:space="preserve">
+		<value>Größe (Bytes)</value>
+	</data>
+	<data name="Header_Command" xml:space="preserve">
+		<value>Befehl</value>
+	</data>
+	<data name="Header_ExecuteBeforeRuntime" xml:space="preserve">
+		<value>Vor Laufzeitbeginn ausführen</value>
+	</data>
+	<data name="Hint_CommandFieldSelection" xml:space="preserve">
+		<value>Mit Strg+F Platzhalter einfügen, z.B. $InputFile::Path.</value>
+	</data>
+	<data name="Header_SyncMode" xml:space="preserve">
+		<value>Synchronisationsmodus</value>
+	</data>
+	<data name="Error_OpenInputDirectoryFailed" xml:space="preserve">
+		<value>Eingabeverzeichnis konnte nicht geöffnet werden.</value>
+	</data>
+	<data name="Error_UploadTemplateFailed" xml:space="preserve">
+		<value>Eingabedatei konnte nicht hochgeladen werden.</value>
+	</data>
+	<data name="Error_DownloadTemplateFailed" xml:space="preserve">
+		<value>Eingabedatei konnte nicht heruntergeladen werden.</value>
+	</data>
+	<data name="Error_OpenTemplateInExplorerFailed" xml:space="preserve">
+		<value>Eingabedatei konnte nicht im Explorer geöffnet werden.</value>
+	</data>
+	<data name="Error_RemoveTemplateFailed" xml:space="preserve">
+		<value>Eingabedatei-Eintrag konnte nicht entfernt werden.</value>
+	</data>
+	<data name="Error_MaterializeTemplatesFailed" xml:space="preserve">
+		<value>Verwaltete Eingabedateien konnten im Eingabeverzeichnis nicht erzeugt werden.</value>
+	</data>
+	<data name="Error_TemplateFileMissing" xml:space="preserve">
+		<value>Die Eingabedatei wurde im Eingabeverzeichnis nicht gefunden.</value>
+	</data>
+	<data name="Message_TemplateDownloaded" xml:space="preserve">
+		<value>Eingabedatei wurde gespeichert.</value>
+	</data>
+	<data name="Error_ExecuteInputFileCommandFailed" xml:space="preserve">
+		<value>Command für Eingabedatei konnte nicht ausgeführt werden.</value>
+	</data>
+	<data name="Message_InputFileCommandMissing" xml:space="preserve">
+		<value>Für die ausgewählte Eingabedatei ist kein Command konfiguriert.</value>
+	</data>
+	<data name="Message_InputFileCommandSuccess" xml:space="preserve">
+		<value>Command der Eingabedatei wurde erfolgreich ausgeführt.</value>
+	</data>
+  <data name="SyncMode_CreateIfNotExists" xml:space="preserve">
+    <value>Nur anlegen, wenn nicht vorhanden</value>
+  </data>
+  <data name="SyncMode_Overwrite" xml:space="preserve">
+    <value>Überschreiben</value>
+  </data>
+  <data name="Tooltip_InheritInputFile" xml:space="preserve"><value>Vorlageninhalt aus einem ExecuteProject-Unterflow übernehmen. Ersetzt die gewählte Vorlage oder erstellt einen Eintrag, falls keiner ausgewählt ist. Lokale Dateien folgen dem Synchronisierungsmodus.</value></data>
+  <data name="Title_InheritInputFile" xml:space="preserve"><value>Eingabedatei übernehmen</value></data>
+  <data name="Description_InheritInputFile" xml:space="preserve"><value>Wählen Sie eine Vorlage aus einem eingebundenen ExecuteProject-Block. Nur der Inhalt wird übernommen.</value></data>
+  <data name="Message_NoInheritanceSources" xml:space="preserve"><value>In den eingebundenen ExecuteProject-Blöcken sind keine Eingabedateien verfügbar.</value></data>
+  <data name="Error_InheritInputFileFailed" xml:space="preserve"><value>Die Eingabedatei konnte nicht übernommen werden.</value></data>
+  <data name="Header_ContentSource" xml:space="preserve"><value>Inhaltsquelle</value></data>
+  <data name="Header_Inherited" xml:space="preserve"><value>Vererbt</value></data>
+</root>

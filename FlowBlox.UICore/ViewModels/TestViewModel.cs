@@ -11,14 +11,14 @@ using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Interfaces;
+using FlowBlox.UICore.Shared.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Events;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.TestView;
-using FlowBlox.UICore.Views;
-using FlowBlox.UICore.Util;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
@@ -29,9 +29,12 @@ namespace FlowBlox.UICore.ViewModels
 {
     public sealed class TestViewModel : INotifyPropertyChanged, IDisposable
     {
-        private readonly SynchronizationContext? _uiContext;
+        private readonly Action<Action> _dispatch;
+        private readonly Action<string>? _openFile;
+        private bool _disposed;
+        private bool _running;
         private readonly IFlowBloxMessageBoxService _messageBoxService;
-        private readonly IDialogService _dialogService;
+        private readonly ITestDefinitionDialogs? _dialogs;
         private readonly IRuntimeStateService? _runtimeStateService;
         private readonly FlowBloxTestDefinitionLatestFlowBlockResolver _targetResolver;
         private readonly List<TestCaseEntryViewModel> _selectedEntries = new();
@@ -79,11 +82,16 @@ namespace FlowBlox.UICore.ViewModels
 
         public bool HasTestCases => TestCases.Count > 0;
 
-        public TestViewModel()
+        public TestViewModel() : this(null)
         {
-            _uiContext = SynchronizationContext.Current;
+        }
+
+        public TestViewModel(Action<string>? openFile, Action<Action>? dispatch = null, ITestDefinitionDialogs? dialogs = null)
+        {
+            _dispatch = dispatch ?? Shared.Utilities.UiDispatch.Capture();
+            _openFile = openFile;
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
-            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
+            _dialogs = dialogs ?? FlowBloxServiceLocator.Instance.GetService<ITestDefinitionDialogs>();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
             _targetResolver = new FlowBloxTestDefinitionLatestFlowBlockResolver();
 
@@ -109,9 +117,7 @@ namespace FlowBlox.UICore.ViewModels
         public void SetProjectEditingReadOnly(bool isReadOnly) => IsReadOnly = isReadOnly;
 
         private void RuntimeStateService_StateChanged(object? sender, RuntimeStateChangedEventArgs e)
-            => SynchronizationContextHelper.PostToUi(
-                _uiContext,
-                () => SetProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
+            => Dispatch(() => SetProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
 
         public void UpdateSelection(IEnumerable<TestCaseEntryViewModel> selectedEntries)
         {
@@ -156,7 +162,7 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             SubscribeTestDefinitionChanged(testDefinition);
-            SynchronizationContextHelper.PostToUi(_uiContext, Refresh);
+            Dispatch(Refresh);
         }
 
         private void Registry_OnManagedObjectRemoved(ManagedObjectRemovedEventArgs eventArgs)
@@ -165,7 +171,7 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             UnsubscribeTestDefinitionChanged(testDefinition);
-            SynchronizationContextHelper.PostToUi(_uiContext, Refresh);
+            Dispatch(Refresh);
         }
 
         private void SubscribeTestDefinitionChanged(FlowBloxTestDefinition testDefinition)
@@ -185,7 +191,7 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         private void TestDefinition_ComponentChanged(object? sender, EventArgs e)
-            => SynchronizationContextHelper.PostToUi(_uiContext, Refresh);
+            => Dispatch(Refresh);
 
         private void Refresh()
         {
@@ -257,7 +263,7 @@ namespace FlowBlox.UICore.ViewModels
         private string BuildRequiredForText(FlowBloxTestDefinition testDefinition)
         {
             if (_registry == null || testDefinition == null || !testDefinition.RequiredForExecution)
-                return Resources.TestView.Text_None;
+                return TestTexts.Get("Text_None");
 
             var requiredFlowBlocks = _registry.GetFlowBlocks()
                 .Where(x => x.TestDefinitions.Contains(testDefinition))
@@ -268,7 +274,7 @@ namespace FlowBlox.UICore.ViewModels
                 .ToList();
 
             if (requiredFlowBlocks.Count == 0)
-                return Resources.TestView.Text_None;
+                return TestTexts.Get("Text_None");
 
             return string.Join(", ", requiredFlowBlocks);
         }
@@ -276,7 +282,7 @@ namespace FlowBlox.UICore.ViewModels
         private static string BuildDefinedAtText(FlowBloxTestDefinition testDefinition)
         {
             if (testDefinition?.Entries == null)
-                return Resources.TestView.Text_None;
+                return TestTexts.Get("Text_None");
 
             var flowBlockNames = testDefinition.Entries
                 .Where(x => x.FlowBlock != null)
@@ -287,49 +293,51 @@ namespace FlowBlox.UICore.ViewModels
                 .ToList();
 
             if (flowBlockNames.Count == 0)
-                return Resources.TestView.Text_None;
+                return TestTexts.Get("Text_None");
 
             return string.Join(", ", flowBlockNames);
         }
 
-        private void CreateTestCase()
+        private async void CreateTestCase()
         {
-            if (_registry == null)
+            var registry = _registry;
+            if (registry == null || _dialogs == null || IsReadOnly)
                 return;
 
             if (!HasValidStartFlowChain())
             {
-                _messageBoxService.ShowMessageBox(
-                    Resources.TestView.Message_CreateBlockedMissingFlowChain_Description,
-                    Resources.TestView.Message_CreateBlockedMissingFlowChain_Title,
+                await _messageBoxService.ShowMessageBoxAsync(
+                    TestTexts.Get("Message_CreateBlockedMissingFlowChain_Description"),
+                    TestTexts.Get("Message_CreateBlockedMissingFlowChain_Title"),
                     FlowBloxMessageBoxTypes.Warning);
                 return;
             }
 
             var newTestDefinition = new FlowBloxTestDefinition();
-            _registry.PostProcessManagedObjectCreated(newTestDefinition);
+            registry.PostProcessManagedObjectCreated(newTestDefinition);
 
-            var startFlowBlock = _registry.GetStartFlowBlock();
+            var startFlowBlock = registry.GetStartFlowBlock();
             if (startFlowBlock == null)
                 return;
 
-            var latestFlowBlock = _registry.GetFlowBlocksRecursiveOrderedByExecutionFlow(startFlowBlock).Last();
-
-            var view = new TestDefinitionView(newTestDefinition, currentFlowBlock: latestFlowBlock);
-            var result = _dialogService.ShowWPFDialog(view, isModal: true);
-            if (result == true)
-                _registry.RegisterManagedObject(newTestDefinition);
+            var latestFlowBlock = registry.GetFlowBlocksRecursiveOrderedByExecutionFlow(startFlowBlock).Last();
+            var result = await _dialogs.EditTestAsync(newTestDefinition, latestFlowBlock);
+            if (result && !_disposed && !IsReadOnly && ReferenceEquals(registry, _registry))
+                registry.RegisterManagedObject(newTestDefinition);
         }
 
-        private bool CanCreateTestCase() => !IsReadOnly;
+        private bool CanCreateTestCase() => !IsReadOnly && _dialogs != null;
 
-        private void EditTestCase()
+        private async void EditTestCase()
         {
+            if (_dialogs == null)
+                return;
+
             if (!HasValidStartFlowChain())
             {
-                _messageBoxService.ShowMessageBox(
-                    Resources.TestView.Message_EditBlockedMissingFlowChain_Description,
-                    Resources.TestView.Message_EditBlockedMissingFlowChain_Title,
+                await _messageBoxService.ShowMessageBoxAsync(
+                    TestTexts.Get("Message_EditBlockedMissingFlowChain_Description"),
+                    TestTexts.Get("Message_EditBlockedMissingFlowChain_Title"),
                     FlowBloxMessageBoxTypes.Warning);
                 return;
             }
@@ -341,17 +349,17 @@ namespace FlowBlox.UICore.ViewModels
             if (selectedTest == null)
                 return;
 
-            var view = new TestDefinitionView(selectedTest, currentFlowBlock: null);
-            _dialogService.ShowWPFDialog(view, isModal: true);
+            await _dialogs.EditTestAsync(selectedTest, currentFlowBlock: null);
         }
 
         private bool CanEditTestCase()
-            => _selectedEntries.Count == 1
+            => _dialogs != null && _selectedEntries.Count == 1
                && _selectedEntries[0].TestDefinition != null;
 
-        private void DeleteTestCases()
+        private async void DeleteTestCases()
         {
-            if (_registry == null)
+            var registry = _registry;
+            if (registry == null || _dialogs == null || IsReadOnly)
                 return;
 
             var targets = ResolveSelectionOrAll();
@@ -359,20 +367,20 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             var definitions = targets.Select(x => x.TestDefinition).Where(x => x != null).Cast<object>().ToList();
-            var report = FlowBloxDeletionHelper.Analyze(_registry, definitions);
-            if (!DeletionConfirmationService.Confirm(_dialogService, report))
+            var report = FlowBloxDeletionHelper.Analyze(registry, definitions);
+            if (!await _dialogs.ConfirmDeleteAsync(report) || _disposed || IsReadOnly || !ReferenceEquals(registry, _registry))
                 return;
 
             foreach (var target in targets)
                 DeleteProtocolFile(target);
 
-            var action = FlowBloxDeletionHelper.CreateAction(_registry, report);
+            var action = FlowBloxDeletionHelper.CreateAction(registry, report);
             action.Invoke();
             FlowBloxServiceLocator.Instance.GetService<FlowBlox.Core.Interfaces.IFlowBloxActionHistoryService>()?.RegisterAction(action);
         }
 
         private bool CanDeleteTestCases()
-            => !IsReadOnly && ResolveSelectionOrAll().Count > 0;
+            => !IsReadOnly && _dialogs != null && ResolveSelectionOrAll().Count > 0;
 
         private bool HasValidStartFlowChain()
         {
@@ -385,13 +393,14 @@ namespace FlowBlox.UICore.ViewModels
 
         private async void RunSelectedOrAllTestsAsync()
         {
-            if (IsReadOnly)
+            if (IsReadOnly || _running)
                 return;
 
             var targets = ResolveSelectionOrAll();
             if (targets.Count == 0)
                 return;
 
+            _running = true;
             foreach (var target in targets)
             {
                 target.Status = TestCaseStatus.Running;
@@ -401,19 +410,31 @@ namespace FlowBlox.UICore.ViewModels
             UpdateSummary();
             InvalidateCommands();
 
-            foreach (var target in targets)
+            try
             {
-                var executionResult = await ExecuteTestAsync(target.TestDefinition);
-                target.Status = executionResult.Success ? TestCaseStatus.Succeeded : TestCaseStatus.Failed;
-                target.ProtocolPath = executionResult.ProtocolPath;
-                UpdateSummary();
-            }
+                foreach (var target in targets)
+                {
+                    if (_disposed || !TestCases.Contains(target))
+                        break;
 
-            InvalidateCommands();
+                    var executionResult = await ExecuteTestAsync(target.TestDefinition);
+                    if (_disposed || !TestCases.Contains(target))
+                        break;
+
+                    target.Status = executionResult.Success ? TestCaseStatus.Succeeded : TestCaseStatus.Failed;
+                    target.ProtocolPath = executionResult.ProtocolPath;
+                    UpdateSummary();
+                }
+            }
+            finally
+            {
+                _running = false;
+                InvalidateCommands();
+            }
         }
 
         private bool CanRunTests()
-            => !IsReadOnly && TestCases.Count > 0;
+            => !IsReadOnly && !_running && TestCases.Count > 0;
 
         private async Task<TestExecutionResult> ExecuteTestAsync(FlowBloxTestDefinition testDefinition)
         {
@@ -500,12 +521,12 @@ namespace FlowBlox.UICore.ViewModels
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
                 return;
 
-            FlowBloxEditingHelper.OpenUsingEditor(path);
+            _openFile?.Invoke(path);
         }
 
         private bool CanOpenProtocol()
         {
-            if (_selectedEntries.Count != 1)
+            if (_selectedEntries.Count != 1 || _openFile == null)
                 return false;
 
             var path = _selectedEntries[0].ProtocolPath;
@@ -568,7 +589,7 @@ namespace FlowBlox.UICore.ViewModels
             var failed = TestCases.Count(x => x.Status == TestCaseStatus.Failed);
             var total = TestCases.Count;
 
-            SummaryText = string.Format(Resources.TestView.StatusSummary_Format, successful, failed, total);
+            SummaryText = string.Format(TestTexts.Get("StatusSummary_Format"), successful, failed, total);
         }
 
         private void InvalidateCommands()
@@ -597,6 +618,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public void Dispose()
         {
+            _disposed = true;
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;
@@ -610,6 +632,15 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private void Dispatch(Action action)
+        {
+            _dispatch(() =>
+            {
+                if (!_disposed)
+                    action();
+            });
+        }
 
         private readonly record struct TestCaseSnapshot(TestCaseStatus Status, string? ProtocolPath);
         private readonly record struct TestExecutionResult(bool Success, string? ProtocolPath);

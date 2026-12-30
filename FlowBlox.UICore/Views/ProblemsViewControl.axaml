@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ProblemsViewControl" x:DataType="vm:ProblemsViewModel"
+             Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </UserControl.Styles>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+  <Grid Margin="8">
+    <DataGrid x:Name="ProblemTraceList" ItemsSource="{Binding ProblemTraces}" SelectedItem="{Binding SelectedProblemTrace}"
+              IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+              SelectionMode="Single" DoubleTapped="List_DoubleTapped">
+      <DataGrid.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding OpenProblemTraceCommand}" />
+      </DataGrid.KeyBindings>
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="{text:ViewText {x:Type resources:ProblemsTexts}, ContextMenu_OpenDetails}" Command="{Binding OpenProblemTraceCommand}">
+            <MenuItem.Icon><Image Source="{DynamicResource FlowBlox.Image.OpenDetails}" Width="16" Height="16" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="{text:ViewText {x:Type resources:ProblemsTexts}, ContextMenu_ClearProblemTraces}" Command="{Binding ClearProblemTracesCommand}">
+            <MenuItem.Icon><Image Source="{DynamicResource FlowBlox.Image.ClearAll}" Width="16" Height="16" /></MenuItem.Icon>
+          </MenuItem>
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:ProblemsTexts}, Col_Timestamp}" Binding="{ReflectionBinding Timestamp}" Width="150" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:ProblemsTexts}, Col_Name}" Binding="{ReflectionBinding Name}" Width="200" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:ProblemsTexts}, Col_Criticality}" Binding="{ReflectionBinding Criticality}" Width="150" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:ProblemsTexts}, Col_Message}" Binding="{ReflectionBinding Message}" Width="300" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type resources:ProblemsTexts}, Col_Exception}" Binding="{ReflectionBinding ExceptionText}" Width="300" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <chrome:EmptyState Margin="24,56,24,0" VerticalAlignment="Top" IsHitTestVisible="False" IsVisible="{Binding !HasProblemTraces}" Text="{text:ViewText {x:Type resources:ProblemsTexts}, EmptyState_NoProblemTraces}"  />
+  </Grid>
+  </ThemeVariantScope>
+</UserControl>

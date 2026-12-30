@@ -24,9 +24,16 @@ dotnet run --project FlowBlox.Avalonia -- --project C:\Projects\MyProject.fbprj
 ## UI architecture
 
 The application shell, menus, docking, splash animation and loading indicator use
-Avalonia. The eight embedded views and existing dialogs currently continue to use
-`FlowBlox.UICore`/WPF. `Interop/WpfPanel.cs` hosts them through `HwndSource` and
-`NativeControlHost`. The application therefore currently requires Windows.
+Avalonia. Options, About, execution index, dashboard visibility, grid settings, generic selection,
+example prompts, unused required fields, notification settings and the transaction monitor now use
+`FlowBlox.UICore.Avalonia` at their migrated host/service boundaries. Some generic-selection callers remain
+inside WPF property factories until those parents migrate. Framework-free ViewModels are shared with the
+retained WPF reference through `FlowBlox.UICore.Shared`.
+All nine built-in embedded views now use native Avalonia controls through `NativePanel` and `IWorkspacePanel`.
+ProjectPanel and Runtime retain DarkStyle/petrol; the other workspaces use LightBlue. Shared models retain the
+existing registry, actions, history and execution logic. Remaining property/code/child dialogs still use
+`FlowBlox.UICore`/WPF through explicit host adapters, so the application currently requires Windows.
+`Interop/WpfPanel.cs` remains available for compatibility; built-in workspace panels no longer require child HWNDs.
 
 The menu structure, labels, colored icons and background image preserve the legacy
 application's appearance. Project operations, Project-Space, examples, recent
@@ -41,8 +48,7 @@ floating layouts. The Avalonia layout is stored separately under
 `%LOCALAPPDATA%\FlowBlox\Avalonia`; legacy WinForms layouts are not imported.
 Use the View menu to reopen hidden panels or reset the layout. Content and
 view models are detached from layout data during layout changes. Drag previews
-display an outline because the same native WPF surface cannot belong to two visual
-trees simultaneously.
+display an outline while native panel content retains one visual parent and its workspace lifetime.
 
 Workspace persistence is event-driven: changes to the serialized Dock models and
 collections, or to the main window's size and maximized state, schedule one save

@@ -16,7 +16,7 @@ internal sealed partial class WorkspaceIntegrationChecks
     {
         foreach (var panel in new IDockable[] { new PanelTool(), new PanelDocument() })
         {
-            panel.Id = nameof(WpfPanel);
+            panel.Id = nameof(NativePanel);
             panel.Title = "Previous localized caption";
             var root = new WorkspaceRoot
             {
@@ -36,7 +36,7 @@ internal sealed partial class WorkspaceIntegrationChecks
 
             storedPanel["Title"] = "Obsolete caption from an older layout";
             var restored = serializer.Deserialize<IRootDock>(json.ToString());
-            using var content = new WpfPanel { Text = "Current localized caption" };
+            using var content = new NativePanel { Text = "Current localized caption" };
             var factory = new WorkspaceFactory([content]);
             factory.InitLayout(restored);
             var loaded = factory.GetDockable<IDockable>(panel.Id);

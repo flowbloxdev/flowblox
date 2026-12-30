@@ -9,6 +9,8 @@
     <ApplicationManifest>..\FlowBlox.Avalonia\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\legacy\FlowBlox.UICore\FlowBlox.UICore.Wpf.csproj" />
+    <ProjectReference Include="..\FlowBloxSampleExtension.UI\FlowBloxSampleExtension.UI.csproj" />
     <ProjectReference Include="..\FlowBlox.Avalonia\FlowBlox.Avalonia.csproj" />
     <ProjectReference Include="..\FlowBlox.RunnerHost\FlowBlox.RunnerHost.csproj" />
   </ItemGroup>

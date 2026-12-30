@@ -4,7 +4,7 @@ using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
-using Texts = FlowBlox.UICore.Resources.ClassResources.InputDirectoryErrorReporter;
+using Texts = FlowBlox.UICore.Shared.Resources.InputDirectoryErrorTexts;
 
 namespace FlowBlox.UICore.Utilities;
 

@@ -11,9 +11,9 @@ using FlowBlox.UICore.Interfaces;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
-using System.Windows.Forms;
+using FlowBlox.UICore.Shared.Interfaces;
 
-namespace FlowBlox.Grid.Elements.UI.CustomActions
+namespace FlowBlox.UICore.Operations
 {
     public class AsposeWordToPdfFlowBlockUIActions : ComponentUIActions<AsposeWordToPdfFlowBlock>
     {
@@ -27,23 +27,20 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
         public SKImage ImportLicenseIcon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.file_import, 16, SKColors.MediumSeaGreen);
 
         [Display(Name = "AsposeWordToPdfFlowBlockUIActions_ImportLicense", ResourceType = typeof(FlowBloxTexts))]
-        public void ImportLicense()
+        public async Task ImportLicense()
         {
-            using var dialog = new OpenFileDialog
-            {
-                Filter = "Aspose license (*.lic;*.xml)|*.lic;*.xml|All files (*.*)|*.*",
-                CheckFileExists = true,
-                Multiselect = false
-            };
-
-            if (dialog.ShowDialog() != DialogResult.OK)
+            var picker = FlowBloxServiceLocator.Instance.GetService<IComponentFilePicker>();
+            var path = picker == null ? null : await picker.PickAsync(
+                FlowBloxResourceUtil.GetLocalizedString("ImportLicense_Title", typeof(AsposeWordToPdfFlowBlockUIActionsResources)),
+                ["*.lic", "*.xml"]);
+            if (path == null)
                 return;
 
             try
             {
                 var options = FlowBloxOptions.GetOptionInstance();
                 options.OptionCollection[OptionsConstants.AsposeWordsLicenseBase64].Value =
-                    Convert.ToBase64String(File.ReadAllBytes(dialog.FileName));
+                    Convert.ToBase64String(await File.ReadAllBytesAsync(path));
                 options.Save();
 
                 _messageBoxService.ShowMessageBox(

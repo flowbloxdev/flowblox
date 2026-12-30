@@ -1,25 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.Windows.Data;
+using Avalonia.Data.Converters;
+using FlowBlox.Core.Extensions;
 
-namespace FlowBlox.UICore.Converters
+namespace FlowBlox.UICore.Avalonia.Converters;
+
+public sealed class EnumDisplayNameConverter : IValueConverter
 {
-    public class EnumDisplayNameConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if (value == null)
-                return null;
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is Enum enumValue ? enumValue.GetDisplayName() : value?.ToString();
 
-            var field = value.GetType().GetField(value.ToString());
-            var displayAttribute = field?.GetCustomAttributes(typeof(DisplayAttribute), false)
-                                        .FirstOrDefault() as DisplayAttribute;
-            return displayAttribute != null ? displayAttribute.GetName() : value.ToString();
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

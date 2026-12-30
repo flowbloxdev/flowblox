@@ -1,9 +1,8 @@
 ﻿using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -11,7 +10,7 @@ namespace FlowBlox.UICore.ViewModels
 {
     public class EditProjectMetadataViewModel : INotifyPropertyChanged
     {
-        private readonly MetroWindow _window;
+        private readonly Action<bool> _complete;
         private readonly FlowBloxWebApiService _webApiService;
         private readonly string _userToken;
         private readonly FbProjectResult _project;
@@ -85,16 +84,16 @@ namespace FlowBlox.UICore.ViewModels
 
         public EditProjectMetadataViewModel()
         {
-            CloseCommand = new RelayCommand(() => _window?.Close());
+            CloseCommand = new RelayCommand(() => _complete?.Invoke(false));
             SaveCommand = new RelayCommand(async () => await SaveAsync());
         }
 
-        public EditProjectMetadataViewModel(MetroWindow window, FlowBloxWebApiService webApiService, string userToken, FbProjectResult project) : this()
+        public EditProjectMetadataViewModel(Action<bool> complete, FlowBloxWebApiService webApiService, string userToken, FbProjectResult project) : this()
         {
             if (project == null)
                 throw new ArgumentNullException(nameof(project));
 
-            _window = window;
+            _complete = complete;
             _webApiService = webApiService;
             _userToken = userToken;
             _project = project;
@@ -127,7 +126,7 @@ namespace FlowBlox.UICore.ViewModels
             if (updateMeta == null || !updateMeta.Success)
             {
                 ErrorText = ApiErrorMessageHelper.BuildErrorMessage(
-                    FlowBloxResourceUtil.GetLocalizedString("Error_EditProjectMetadata_SaveFailed", typeof(Resources.EditProjectMetadataWindow)),
+                    FlowBloxResourceUtil.GetLocalizedString("Error_EditProjectMetadata_SaveFailed", typeof(Shared.Resources.EditProjectMetadataTexts)),
                     updateMeta?.ErrorMessage);
 
                 return;
@@ -138,8 +137,7 @@ namespace FlowBlox.UICore.ViewModels
             _project.Description = ProjectDescription;
             _project.Visibility = Visibility;
 
-            _window.DialogResult = true;
-            _window.Close();
+_complete?.Invoke(true);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -2,28 +2,28 @@ using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.UICore.ViewModels.ComponentLibrary;
 using FlowBlox.UICore.Views;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
+using NativeLibraryView = FlowBlox.UICore.Avalonia.Views.ComponentLibraryViewControl;
 using System;
 
 
 namespace FlowBlox.AppWindow.Contents
 {
-    public class ComponentLibraryView : WpfPanel
+    public class ComponentLibraryView : NativePanel
     {
-        private readonly ComponentLibraryViewControl _componentLibraryViewControl;
+        private readonly NativeLibraryView _componentLibraryViewControl;
         private readonly ComponentLibraryViewModel _viewModel;
 
         public ComponentLibraryView()
         {
-            Text = FlowBlox.UICore.Resources.ComponentLibraryView.Title;
+            Text = FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString("Title", typeof(FlowBlox.UICore.Shared.Resources.ComponentLibraryTexts));
             Name = nameof(ComponentLibraryView);
 
-            _componentLibraryViewControl = new ComponentLibraryViewControl();
+            _componentLibraryViewControl = new NativeLibraryView(Dispatch);
             _viewModel = _componentLibraryViewControl.ViewModel;
             if (_viewModel != null)
                 _viewModel.ManageExtensionsRequested += ViewModel_ManageExtensionsRequested;
 
-            Child = _componentLibraryViewControl;
+            Content = _componentLibraryViewControl;
 
 
         }
@@ -32,26 +32,14 @@ namespace FlowBlox.AppWindow.Contents
         {
         }
 
-        private void ViewModel_ManageExtensionsRequested(object sender, EventArgs e)
-        {
-            FlowBloxProject project = FlowBloxProjectManager.Instance.ActiveProject;
-            var appWindow = AppWindow.Instance;
-            var dialog = project == null
-                ? new ExtensionsWindow()
-                : new ExtensionsWindow(
-                    project,
-                    appWindow.PrepareProjectForSave,
-                    appWindow.RestoreProjectAfterSaveAttempt);
-            var owner = AppWindow.Instance;
-            WpfDialogHost.ShowDialog(dialog, owner);
-        }
+        private async void ViewModel_ManageExtensionsRequested(object sender, EventArgs e) =>
+            await AppWindow.Instance.ShowExtensionsAsync();
 
         protected override void Dispose(bool disposing)
         {
             if (disposing && _viewModel != null)
             {
                 _viewModel.ManageExtensionsRequested -= ViewModel_ManageExtensionsRequested;
-                _viewModel.Dispose();
             }
 
             base.Dispose(disposing);

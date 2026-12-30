@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tool_DownloadHeadline" xml:space="preserve"><value>FFmpeg unter Linux installieren</value></data>
+  <data name="Tool_DownloadDescription" xml:space="preserve"><value>Installiere FFmpeg über deine Distribution oder verwende die Linux-Pakete auf der [FFmpeg-Downloadseite]({1}). Prüfe, dass `ffmpeg` und `ffprobe` installiert sind.</value></data>
+  <data name="Tool_PathDescription" xml:space="preserve"><value>Wähle als **Programmverzeichnis** den Ordner mit beiden ausführbaren Dateien, zum Beispiel `/usr/bin`, wenn deine Distribution sie dort installiert hat.</value></data>
+</root>

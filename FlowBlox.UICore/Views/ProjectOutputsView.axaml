@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ProjectOutputsView"
+             Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ProjectOutputsViewIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+  <Grid ColumnDefinitions="180,*">
+    <ListBox x:Name="OutputNames" SelectionChanged="OutputNames_SelectionChanged" Margin="0,0,12,0"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             AutomationProperties.Name="{text:ViewText {x:Type r:ProjectLauncherTexts}, OutputGroups}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Image Source="{DynamicResource Outputs.Image.Group}" Width="16" Height="16" />
+            <TextBlock Grid.Column="1" Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid Grid.Column="1">
+      <chrome:EmptyState x:Name="EmptyHint" Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, NoResults}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,12" />
+      <ScrollViewer x:Name="SingleResult" IsVisible="False" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="ResultFields" />
+      </ScrollViewer>
+      <DataGrid x:Name="ResultsGrid" AutoGenerateColumns="False" IsReadOnly="True" IsVisible="False"
+                SelectionMode="Extended" ClipboardCopyMode="IncludeHeader" />
+    </Grid>
+  </Grid>
+  </ThemeVariantScope>
+</UserControl>

@@ -19,107 +19,78 @@ internal sealed partial class WorkspaceIntegrationChecks
     {
         _window.ActivatePanel(ProjectPanelView);
         await Task.Delay(100);
-        var projectControl = ProjectPanelView.WpfControl;
+        var projectControl = ProjectPanelView.GraphControl;
         var node = projectControl.ViewModel.Nodes.First(item => !item.IsNote);
         projectControl.ViewModel.SelectNode(node, toggle: false, extend: false);
         projectControl.UpdateLayout();
-        var nodeSurface = MenuVisuals<Border>(projectControl).First(border =>
-            ReferenceEquals(border.DataContext, node) && border.ContextMenu != null);
-        var projectMenu = nodeSurface.ContextMenu;
-
+        var graph = global::Avalonia.Controls.ControlExtensions.FindControl<FlowBlox.UICore.Avalonia.Views.ProjectGraphCanvas>(projectControl, "GraphCanvas");
+        var card = graph.Cards[node];
+        var projectMenu = card.ContextMenu;
         try
         {
-            await OpenMenu(nodeSurface, projectMenu, "project-context-menu.png");
-            var entries = projectMenu.Items.OfType<MenuItem>().ToList();
-            check(entries.Any(item => !item.IsEnabled), "Project context menu preserves disabled commands");
-            check(entries.Any(item => !string.IsNullOrEmpty(item.InputGestureText)), "Project context menu preserves shortcuts");
-
-            var submenu = entries.First(item => item.HasItems && item.IsEnabled);
-            var submenuPeer = new MenuItemAutomationPeer(submenu);
-            var submenuAutomation = (IExpandCollapseProvider)submenuPeer.GetPattern(PatternInterface.ExpandCollapse);
-            submenuAutomation.Expand();
+            projectMenu.Open(card);
             await Task.Delay(100);
-            check(submenu.IsSubmenuOpen, "Context submenu opens through UI automation");
-            var popup = (Popup)submenu.Template.FindName("PART_Popup", submenu);
-            check(popup.IsOpen && popup.Child.IsVisible, "Context submenu has a visible popup surface");
-            SaveMenuImage(directory, (FrameworkElement)popup.Child, "project-context-submenu.png");
-            submenuAutomation.Collapse();
-            check(!submenu.IsSubmenuOpen, "Context submenu closes through UI automation");
-
+            var entries = projectMenu.Items.OfType<global::Avalonia.Controls.MenuItem>().ToList();
+            check(projectMenu.IsOpen && entries.Any(item => !item.IsEffectivelyEnabled),
+                "Native project context menu opens and preserves disabled commands");
+            SaveNativeControlImage(projectMenu, Path.Combine(directory, "project-context-menu.png"));
+            var submenu = entries.First(item => item.ItemCount > 0 && item.IsEffectivelyEnabled);
+            submenu.IsSubMenuOpen = true;
+            await Task.Delay(75);
+            check(submenu.IsSubMenuOpen, "Native project execution-index submenu opens");
+            submenu.IsSubMenuOpen = false;
             var breakpoint = entries.Single(item => ReferenceEquals(item.Command, projectControl.ViewModel.ToggleBreakpointCommand));
-            var wasBreakpoint = node.InternalFlowBlock.BreakPoint;
-            var peer = new MenuItemAutomationPeer(breakpoint);
-            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await Task.Delay(100);
-            check(node.InternalFlowBlock.BreakPoint != wasBreakpoint,
-                "Styled project context command executes through UI automation");
-            projectControl.ViewModel.ToggleBreakpointCommand.Execute(null);
+            var previous = node.InternalFlowBlock.BreakPoint;
+            breakpoint.Command.Execute(null);
+            check(node.InternalFlowBlock.BreakPoint != previous, "Native project context command toggles the original breakpoint");
+            breakpoint.Command.Execute(null);
         }
         finally
         {
-            projectMenu.IsOpen = false;
+            projectMenu.Close();
         }
 
         _window.ActivatePanel(ManagedObjectsPanel);
         _window.UpdateLayout();
         await Task.Delay(250);
-        var managedList = (ListView)ManagedObjectsPanel.WpfContent.FindName("ManagedObjectsListView");
+        var managedView = (FlowBlox.UICore.Avalonia.Views.ManagedObjectsViewControl)ManagedObjectsPanel.Content;
+        var managedList = global::Avalonia.Controls.ControlExtensions.FindControl<global::Avalonia.Controls.DataGrid>(managedView, "ManagedObjectsListView");
         try
         {
-            await OpenMenu(managedList, managedList.ContextMenu, "managed-objects-context-menu.png");
-            var actions = managedList.ContextMenu.Items.OfType<MenuItem>()
-                .FirstOrDefault(item => item.HasItems && item.IsEnabled);
-            if (actions != null)
-            {
-                var peer = new MenuItemAutomationPeer(actions);
-                var automation = (IExpandCollapseProvider)peer.GetPattern(PatternInterface.ExpandCollapse);
-                automation.Expand();
-                await Task.Delay(100);
-                var popup = (Popup)actions.Template.FindName("PART_Popup", actions);
-                var action = (MenuItem)actions.ItemContainerGenerator.ContainerFromIndex(0);
-                check(action != null && action.Template.FindName("Row", action) is Border,
-                    "Generated managed-object action items retain the shared menu template");
-                SaveMenuImage(directory, (FrameworkElement)popup.Child, "managed-object-actions-submenu.png");
-                automation.Collapse();
-            }
+            managedList.ContextMenu.Open(managedList);
+            await Task.Delay(100);
+            check(managedList.ContextMenu.IsOpen &&
+                  ReferenceEquals(((global::Avalonia.Controls.MenuItem)managedList.ContextMenu.Items[0]).Command,
+                      managedView.ViewModel.AddCommand),
+                "Native managed-object context menu opens and binds its shared actions");
+            SaveNativeControlImage(managedList.ContextMenu, System.IO.Path.Combine(directory, "managed-objects-context-menu.png"));
         }
         finally
         {
-            managedList.ContextMenu.IsOpen = false;
+            managedList.ContextMenu.Close();
         }
 
-        _window.ActivatePanel(FieldPanel);
-        _window.UpdateLayout();
-        await Task.Delay(250);
-        var fieldList = (ListView)FieldPanel.WpfContent.FindName("FieldListView");
-        if (fieldList.Items.Count > 0)
+        var nativeFieldView = await ActivateNativePanelAsync<FlowBlox.UICore.Avalonia.Views.FieldViewControl>(FieldPanel);
+        var fieldList = global::Avalonia.Controls.ControlExtensions.FindControl<global::Avalonia.Controls.DataGrid>(nativeFieldView, "FieldListView");
+        if (nativeFieldView.ViewModel.Fields.Count > 0)
             fieldList.SelectedIndex = 0;
         try
         {
-            await OpenMenu(fieldList, fieldList.ContextMenu, "field-context-menu.png");
+            fieldList.ContextMenu.Open(fieldList);
+            await WaitNativePropertyAsync(() => fieldList.ContextMenu.IsOpen &&
+                fieldList.ContextMenu.Items[0] is global::Avalonia.Controls.MenuItem menuItem &&
+                ReferenceEquals(menuItem.Command, nativeFieldView.ViewModel.OpenFieldValueCommand));
+            check(fieldList.ContextMenu.IsOpen &&
+                  ReferenceEquals(((global::Avalonia.Controls.MenuItem)fieldList.ContextMenu.Items[0]).Command,
+                      nativeFieldView.ViewModel.OpenFieldValueCommand),
+                "Native field context menu opens and binds its selection action");
+            SaveNativeControlImage(fieldList.ContextMenu, System.IO.Path.Combine(directory, "field-context-menu.png"));
         }
         finally
         {
-            fieldList.ContextMenu.IsOpen = false;
+            fieldList.ContextMenu.Close();
         }
 
-        async Task OpenMenu(FrameworkElement target, ContextMenu menu, string fileName)
-        {
-            menu.PlacementTarget = target;
-            menu.Placement = PlacementMode.Center;
-            menu.IsOpen = true;
-            await Task.Delay(100);
-            menu.UpdateLayout();
-            check(menu.IsVisible && menu.ActualWidth > 0,
-                $"{fileName} opens inside the real host (open: {menu.IsOpen}, target: {target.IsLoaded}/{target.IsVisible}, size: {target.ActualWidth}x{target.ActualHeight})");
-            var surface = menu.Template.FindName("MenuSurface", menu) as Border;
-            check(surface != null && surface.CornerRadius.TopLeft > 0 && surface.Background != null,
-                fileName + " resolves the shared rounded surface and theme");
-            var row = menu.Items.OfType<MenuItem>().First();
-            check(row.Template.FindName("Row", row) is Border && row.FontSize == 12,
-                fileName + " uses the shared compact item template");
-            SaveMenuImage(directory, menu, fileName);
-        }
     }
 
     private static void SaveMenuImage(string directory, FrameworkElement element, string fileName)

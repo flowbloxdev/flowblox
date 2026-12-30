@@ -1,4 +1,4 @@
-﻿using MemoryObjectUIActionsResources = FlowBlox.UICore.Resources.ClassResources.MemoryObjectUIActions;
+using MemoryObjectUIActionsResources = FlowBlox.UICore.Resources.ClassResources.MemoryObjectUIActions;
 using FlowBlox.Core;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Extensions;
@@ -7,17 +7,14 @@ using FlowBlox.Core.Models.Components.IO;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
-using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
 using SkiaSharp;
 using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
-using System.Windows.Forms;
 
-namespace FlowBlox.Grid.Elements.UI.CustomActions
+namespace FlowBlox.UICore.Operations
 {
     public class MemoryObjectUIActions : ComponentUIActions<MemoryObject>
     {
@@ -29,12 +26,10 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
         private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(1);
 
         private readonly IFlowBloxMessageBoxService _messageBoxService;
-        private readonly IDialogService _dialogService;
 
         public MemoryObjectUIActions(MemoryObject component) : base(component)
         {
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
-            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
         }
 
         public SKImage OpenIcon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.file_edit, 16, SKColors.DodgerBlue);
@@ -45,7 +40,7 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
         }
 
         [Display(Name = "MemoryObjectUIActions_Open", ResourceType = typeof(FlowBloxTexts))]
-        public void Open()
+        public async Task Open()
         {
             try
             {
@@ -102,28 +97,7 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
 
             try
             {
-                var dialog = new MultiValueSelectionDialog(
-                    FlowBloxResourceUtil.GetLocalizedString("Dialog_Title", typeof(MemoryObjectUIActionsResources)),
-                    FlowBloxResourceUtil.GetLocalizedString("Dialog_Message", typeof(MemoryObjectUIActionsResources)),
-                    new GenericSelectionHandler<FileOpenMode>(
-                        Enum.GetValues(typeof(FileOpenMode)).Cast<FileOpenMode>().ToList(),
-                        mode => mode.GetDisplayName()
-                    )
-                );
-
-                if (_dialogService.ShowWPFDialog(dialog, true) == true)
-                {
-                    switch (dialog.SelectedItem.Value)
-                    {
-                        case FileOpenMode.FlowBloxEditor:
-                            FlowBloxEditingHelper.OpenUsingEditor(filePath);
-                            break;
-
-                        case FileOpenMode.WindowsDefaultApp:
-                            Process.Start("explorer.exe", $"\"{filePath}\"");
-                            break;
-                    }
-                }
+                await Shared.Utilities.DesktopFileEditor.OpenAsync(filePath);
             }
             catch (Exception e)
             {
@@ -157,24 +131,20 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
                         continue;
                     }
 
-                    byte[] currentHash = ComputeHash(File.ReadAllBytes(filePath));
+                    byte[] currentHash = ComputeHash(currentBytes);
                     if (!originalHash.SequenceEqual(currentHash))
                     {
-                        memoryObject.Content = File.ReadAllBytes(filePath);
+                        memoryObject.Content = currentBytes;
                         _originalHashes[memoryObject] = currentHash;
 
                         CleanupMonitoring(memoryObject);
 
-                        if (Application.OpenForms.Count > 0)
+                        if (_messageBoxService != null)
                         {
-                            var ownerForm = Application.OpenForms[0];
-                            ownerForm?.BeginInvoke(new Action(() =>
-                            {
-                                _messageBoxService.ShowMessageBox(
-                                    "The content of the temporary file has changed and was imported into the MemoryObject.",
-                                    "File Modified",
-                                    FlowBloxMessageBoxTypes.Information);
-                            }));
+                            await _messageBoxService.ShowMessageBoxAsync(
+                                "The content of the temporary file has changed and was imported into the MemoryObject.",
+                                "File Modified",
+                                FlowBloxMessageBoxTypes.Information);
                         }
 
                         return;
@@ -224,21 +194,16 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
         }
 
         [Display(Name = "MemoryObjectUIActions_Export", ResourceType = typeof(FlowBloxTexts))]
-        public void Export()
+        public async Task Export()
         {
-            using var dialog = new SaveFileDialog
-            {
-                FileName = Component.FileName,
-                Filter = "All Files|*.*",
-                OverwritePrompt = true
-            };
-
-            if (dialog.ShowDialog() != DialogResult.OK)
+            var picker = FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IComponentFilePicker>();
+            if (picker == null)
                 return;
 
             try
             {
-                File.WriteAllBytes(dialog.FileName, Component.Content);
+                if (!await picker.SaveAsync(Component.FileName, Component.Content))
+                    return;
                 _messageBoxService.ShowMessageBox(
                     "The content has been exported successfully.",
                     "Export Successful",
@@ -257,20 +222,17 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
         public SKImage ImportIcon16 => FlowBloxIconUtil.CreateFromSVG(FlowBloxIcons.file_import, 16, SKColors.MediumSeaGreen);
 
         [Display(Name = "MemoryObjectUIActions_Import", ResourceType = typeof(FlowBloxTexts))]
-        public void Import()
+        public async Task Import()
         {
-            using var dialog = new OpenFileDialog
-            {
-                Filter = "All Files|*.*"
-            };
-
-            if (dialog.ShowDialog() != DialogResult.OK)
+            var picker = FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IComponentFilePicker>();
+            var path = picker == null ? null : await picker.PickAsync();
+            if (path == null)
                 return;
 
             try
             {
-                Component.Content = File.ReadAllBytes(dialog.FileName);
-                Component.FileName = Path.GetFileName(dialog.FileName);
+                Component.Content = await File.ReadAllBytesAsync(path);
+                Component.FileName = Path.GetFileName(path);
 
                 _messageBoxService.ShowMessageBox(
                     "The file has been successfully imported.",

@@ -13,7 +13,7 @@ public sealed class LauncherJsonStore<T>
 
     public LauncherJsonStore(string path)
     {
-        _path = path;
+        _path = IOUtil.NormalizeDirectorySeparators(path);
     }
 
     public List<T> Read()
@@ -32,7 +32,7 @@ public sealed class LauncherJsonStore<T>
             using var storeLock = InterprocessFileLock.Acquire(_path);
             var entries = ReadCore();
             update(entries);
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
+            Directory.CreateDirectory(Path.GetDirectoryName(IOUtil.GetFullPath(_path))!);
             var temporaryPath = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {

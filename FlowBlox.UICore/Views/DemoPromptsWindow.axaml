@@ -1,0 +1,57 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.DemoPromptsWindow" x:DataType="vm:DemoPromptsViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type resources:DemoPromptsTexts}, Title}"
+        Width="820" Height="680" MinWidth="640" MinHeight="420" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+  </Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/DemoPromptsWindowIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid Margin="10" RowDefinitions="Auto,Auto,*,Auto">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type resources:DemoPromptsTexts}, Header_Title}" Description="{text:ViewText {x:Type resources:DemoPromptsTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.PresentationPlay" />
+    <ListBox x:Name="PromptsList" Grid.Row="2" ItemsSource="{Binding Prompts}" SelectedItem="{Binding SelectedPrompt, Mode=TwoWay}"
+             BorderThickness="0" Background="Transparent" DoubleTapped="Prompts_DoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:DemoPromptItem">
+          <Border Padding="14" Background="#F7F9FB" BorderBrush="#D5DEE7" BorderThickness="1" CornerRadius="5">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="42" Height="42" Margin="0,0,12,0" Background="#1400D4FF" CornerRadius="21">
+                <Image Source="{DynamicResource DemoPrompts.Image.Card}" Width="23" Height="23" />
+              </Border>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="#263238" />
+                <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,4,12,0" Foreground="#546E7A" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding CreatedAt, StringFormat={}{0:g}}" FontSize="11" Foreground="#9AA5AE" Margin="12,2,0,0" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Classes="dialog-footer" Grid.Row="3">
+      <Button x:Name="BackButton" Classes="dialog-action back" Content="{text:ViewText {x:Type resources:DemoPromptsTexts}, Button_Back}"
+              Command="{Binding BackCommand}" IsCancel="True" />
+      <Button x:Name="UseButton" Classes="dialog-action" Command="{Binding UseCommand}" IsDefault="True">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource DemoPrompts.Image.Use}" Width="16" Height="16" />
+          <TextBlock Text="{text:ViewText {x:Type resources:DemoPromptsTexts}, Button_Use}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </Grid>
+</Window>

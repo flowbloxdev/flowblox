@@ -1,5 +1,4 @@
 ﻿using FlowBlox.Core.Extensions;
-using PropertyViewControlFactoryBaseResources = FlowBlox.UICore.Resources.ClassResources.PropertyViewControlFactoryBase;
 using FlowBlox.Core.Attributes;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
@@ -10,12 +9,12 @@ using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.FlowBlocks;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.Core.Actions;
-using FlowBlox.UICore.Util;
+using FlowBlox.Core.Models.Deletion;
 using System.Reflection;
 
 namespace FlowBlox.UICore.Factory.Base
 {
-    public abstract class PropertyViewControlFactoryBase<TOwner>
+    public abstract class PropertyViewControlFactoryBase
     {
         protected readonly object _target;
         protected readonly PropertyInfo _property;
@@ -38,9 +37,7 @@ namespace FlowBlox.UICore.Factory.Base
             _readOnly = readOnly;
         }
 
-        protected object CreateNewInstance(TOwner owner) => CreateNewInstance(owner, _property.PropertyType);
-
-        protected object CreateNewInstance(TOwner owner, Type propertyType)
+        protected IList<Type> ResolveCreatableTypes(Type propertyType)
         {
             IList<Type> types;
             if (propertyType.IsInterface || propertyType.IsAbstract)
@@ -62,28 +59,12 @@ namespace FlowBlox.UICore.Factory.Base
                 types = new List<Type> { propertyType };
             }
 
-            return CreateNewInstance(owner, propertyType, types);
+            return types;
         }
 
-        protected object CreateNewInstance(TOwner owner, Type propertyType, IList<Type> types)
+        protected object CreateAndRegisterInstance(Type selectedType)
         {
-            object newInstance;
-            if (types.Count > 1)
-            {
-                var selectedType = ShowTypeSelectionDialog(owner, types);
-                if (selectedType != null)
-                    newInstance = CreateNewInstance(selectedType);
-                else
-                    return null;
-            }
-            else if (types.Count == 1)
-            {
-                newInstance = CreateNewInstance(types.Single());
-            }
-            else
-            {
-                throw new InvalidOperationException("No createable type could be determined.");
-            }
+            var newInstance = CreateNewInstance(selectedType);
 
             if (newInstance is IManagedObject managedObject)
             {
@@ -107,10 +88,17 @@ namespace FlowBlox.UICore.Factory.Base
                 return factoryInstance;
 
             ConstructorInfo constructor = type.GetConstructor([_target.GetType()]);
+            var creationTarget = _target;
+            var parent = GetCreationParent();
+            if (constructor == null && parent != null)
+            {
+                constructor = type.GetConstructor([parent.GetType()]);
+                creationTarget = parent;
+            }
             object instance;
             if (constructor != null)
             {
-                instance = constructor.Invoke([_target]);
+                instance = constructor.Invoke([creationTarget]);
             }
             else
             {
@@ -125,6 +113,8 @@ namespace FlowBlox.UICore.Factory.Base
         }
 
         protected virtual Type GetExplicitItemFactoryType(Type type) => null;
+
+        protected virtual object GetCreationParent() => null;
 
         private bool TryCreateInstanceWithItemFactory(Type type, out object instance)
         {
@@ -162,7 +152,10 @@ namespace FlowBlox.UICore.Factory.Base
             FlowBloxDeletionHelper.Delete(_registry, instance);
         }
 
-        public async Task<bool> ConfirmDeletionAsync(object instance, TOwner owner, object excludeTarget = null)
+        public async Task<bool> ConfirmDeletionAsync(
+            object instance,
+            Func<DeletionReport, Task<bool>> confirm,
+            object excludeTarget = null)
         {
             var excludedDependencyContexts = new[] { _target, excludeTarget }
                 .Where(x => x != null);
@@ -170,8 +163,7 @@ namespace FlowBlox.UICore.Factory.Base
                 _registry,
                 new[] { instance },
                 excludedDependencyContexts);
-            if (owner is not System.Windows.Window window ||
-                !DeletionConfirmationService.Confirm(window, report))
+            if (!await confirm(report))
                 return false;
 
             _pendingDeletionTarget = instance;
@@ -202,8 +194,5 @@ namespace FlowBlox.UICore.Factory.Base
         {
         }
 
-        protected abstract Type ShowTypeSelectionDialog(TOwner owner, IList<Type> types);
-
-        protected abstract Task ShowDependencyViolationDialogAsync(TOwner owner, List<string> allReferences, List<IFlowBloxComponent> dependencies);
     }
 }

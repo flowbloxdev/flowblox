@@ -171,7 +171,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
             if (string.IsNullOrWhiteSpace(path))
                 return string.Empty;
 
-            return Path.GetFullPath(path.Trim());
+            return IOUtil.GetFullPath(path.Trim());
         }
     }
 }

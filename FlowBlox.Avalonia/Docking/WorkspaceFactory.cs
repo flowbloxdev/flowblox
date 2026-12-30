@@ -12,10 +12,10 @@ namespace FlowBlox.AvaloniaDesktop.Docking;
 
 public sealed class WorkspaceFactory : Factory
 {
-    private readonly Dictionary<string, WpfPanel> _panels;
+    private readonly Dictionary<string, IWorkspacePanel> _panels;
     private bool _hideProblemsOnInit;
     private bool _hideSubFlowsOnInit;
-    public WorkspaceFactory(IEnumerable<WpfPanel> panels) => _panels = panels.ToDictionary(x => x.GetType().Name);
+    public WorkspaceFactory(IEnumerable<IWorkspacePanel> panels) => _panels = panels.ToDictionary(x => x.GetType().Name);
     public override IRootDock CreateRootDock() => new WorkspaceRoot();
 
     private PanelTool Tool(string id) => new() { Id = id, Title = _panels[id].Text, CanClose = true, CanPin = true };
@@ -174,8 +174,8 @@ public sealed class WorkspaceFactory : Factory
         if (_panels.TryGetValue(dockable.Id ?? string.Empty, out var panel))
         {
             dockable.Title = panel.Text;
-            if (dockable is PanelDocument document) document.Content = panel;
-            if (dockable is PanelTool tool) tool.Content = panel;
+            if (dockable is PanelDocument document) document.Content = panel.View;
+            if (dockable is PanelTool tool) tool.Content = panel.View;
         }
     }
 

@@ -17,7 +17,7 @@ internal sealed class InterprocessFileLock : IDisposable
 
     public static InterprocessFileLock Acquire(string path)
     {
-        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant())));
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(IOUtil.GetFullPath(path).ToUpperInvariant())));
         var mutex = new Mutex(false, (OperatingSystem.IsWindows() ? @"Global\" : string.Empty) + "FlowBlox.Store." + key);
         try
         {

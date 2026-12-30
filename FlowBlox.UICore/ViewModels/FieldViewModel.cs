@@ -9,18 +9,17 @@ using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Models;
-using FlowBlox.UICore.Utilities;
+using FlowBlox.UICore.Shared.Resources;
 using FlowBlox.UICore.ViewModels.FieldView;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
@@ -30,7 +29,10 @@ namespace FlowBlox.UICore.ViewModels
 
         private readonly IFlowBloxProjectComponentProvider _componentProvider;
         private readonly IFlowBloxMessageBoxService _messageBoxService;
-        private readonly SynchronizationContext? _uiContext;
+        private readonly Action<Action> _dispatch;
+        private readonly Func<string, Task>? _copyText;
+        private readonly Action<FieldElement>? _openField;
+        private bool _disposed;
 
         private readonly Dictionary<FieldElement, FieldEntryViewModel> _rowsByField = new();
         private readonly List<FieldEntryViewModel> _allRows = new();
@@ -98,16 +100,22 @@ namespace FlowBlox.UICore.ViewModels
 
         public bool HasFields => _allRows.Count > 0;
 
-        public FieldViewModel()
+        public FieldViewModel() : this(null, null)
         {
-            _uiContext = SynchronizationContext.Current;
+        }
+
+        public FieldViewModel(Func<string, Task>? copyText, Action<FieldElement>? openField, Action<Action>? dispatch = null)
+        {
+            _dispatch = dispatch ?? Shared.Utilities.UiDispatch.Capture();
+            _copyText = copyText;
+            _openField = openField;
             _componentProvider = FlowBloxServiceLocator.Instance.GetService<IFlowBloxProjectComponentProvider>();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
             _showFlowBlock = ResolveFieldViewShowFlowBlock();
             _isSingleLineFieldValues = ResolveFieldViewSingleLineFieldValues();
 
-            CopyCommand = new RelayCommand(CopySelection, () => _selectedRows.Count > 0);
-            OpenFieldValueCommand = new RelayCommand(OpenFieldValue, () => _selectedRows.Count == 1);
+            CopyCommand = new RelayCommand(CopySelection, () => _selectedRows.Count > 0 && _copyText != null);
+            OpenFieldValueCommand = new RelayCommand(OpenFieldValue, () => _selectedRows.Count == 1 && _openField != null);
 
             RebindAndRefresh();
         }
@@ -118,7 +126,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             _selectedRows.Clear();
             if (selectedRows != null)
-                _selectedRows.AddRange(selectedRows.Where(x => x?.FieldElement != null));
+                _selectedRows.AddRange(selectedRows.Where(x => x?.FieldElement != null && Fields.Contains(x)));
 
             CopyCommand.Invalidate();
             OpenFieldValueCommand.Invalidate();
@@ -153,7 +161,7 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         private void ComponentProvider_SelectedFlowBlocksChanged(object? sender, EventArgs e)
-            => SynchronizationContextHelper.PostToUi(_uiContext, UpdateFlowBlockSelectionState);
+            => Dispatch(UpdateFlowBlockSelectionState);
 
         private bool EnsureBoundToActiveProject()
         {
@@ -200,7 +208,7 @@ namespace FlowBlox.UICore.ViewModels
             if (eventArgs?.AddedObject is not FieldElement fieldElement)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 AddFieldRow(fieldElement);
                 ApplyFilter();
@@ -213,7 +221,7 @@ namespace FlowBlox.UICore.ViewModels
             if (eventArgs?.RemovedObject is not FieldElement fieldElement)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 RemoveFieldRow(fieldElement);
                 ApplyFilter();
@@ -276,7 +284,7 @@ namespace FlowBlox.UICore.ViewModels
             if (sender is not FieldElement field)
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (_rowsByField.TryGetValue(field, out var row))
                 {
@@ -289,7 +297,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void FieldElement_OnNameChanged(FieldElement field, string oldName, string newName)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (_rowsByField.TryGetValue(field, out var row))
                 {
@@ -301,7 +309,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void FieldElement_OnValueChanged(FieldElement field, string oldValue, string newValue)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (_rowsByField.TryGetValue(field, out var row))
                 {
@@ -324,7 +332,7 @@ namespace FlowBlox.UICore.ViewModels
                 && e.PropertyName != nameof(FieldElement.UserFieldType))
                 return;
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (_rowsByField.TryGetValue(field, out var row))
                     row.UpdateValue(field.StringValue, field.Pending);
@@ -367,6 +375,7 @@ namespace FlowBlox.UICore.ViewModels
             }
 
             var snapshot = filtered.ToList();
+            _selectedRows.RemoveAll(row => !snapshot.Contains(row));
 
             Fields.Clear();
             foreach (var row in snapshot)
@@ -379,7 +388,7 @@ namespace FlowBlox.UICore.ViewModels
             OpenFieldValueCommand.Invalidate();
         }
 
-        private void CopySelection()
+        private async void CopySelection()
         {
             if (_selectedRows.Count == 0)
                 return;
@@ -392,14 +401,17 @@ namespace FlowBlox.UICore.ViewModels
                     builder.AppendLine(row.FieldElement?.StringValue ?? string.Empty);
                 }
 
-                Clipboard.SetText(builder.ToString());
+                if (_copyText != null)
+                    await _copyText(builder.ToString());
             }
             catch (Exception ex)
             {
-                _messageBoxService?.ShowMessageBox(
-                    string.Format(FlowBlox.UICore.Resources.FieldView.Message_CopyFailed_Description, ex.Message),
-                    FlowBlox.UICore.Resources.FieldView.Message_CopyFailed_Title,
-                    FlowBloxMessageBoxTypes.Error);
+                FlowBloxLogManager.Instance.GetLogger().Error("Failed to copy selected field values.", ex);
+                if (_messageBoxService != null)
+                    await _messageBoxService.ShowMessageBoxAsync(
+                        string.Format(FieldTexts.Get("Message_CopyFailed_Description"), ex.Message),
+                        FieldTexts.Get("Message_CopyFailed_Title"),
+                        FlowBloxMessageBoxTypes.Error);
             }
         }
 
@@ -409,9 +421,7 @@ namespace FlowBlox.UICore.ViewModels
             if (selectedRow?.FieldElement == null)
                 return;
 
-            FlowBloxEditingHelper.OpenUsingEditor(
-                selectedRow.FieldElement.StringValue,
-                selectedRow.FieldElement.FullyQualifiedName);
+            _openField?.Invoke(selectedRow.FieldElement);
         }
 
         private int ResolveFieldViewMaxDisplayLength()
@@ -485,6 +495,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public void Dispose()
         {
+            _disposed = true;
             UnsubscribeAll();
 
             foreach (var fieldElement in _rowsByField.Keys.ToList())
@@ -501,5 +512,14 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private void Dispatch(Action action)
+        {
+            _dispatch(() =>
+            {
+                if (!_disposed)
+                    action();
+            });
+        }
     }
 }

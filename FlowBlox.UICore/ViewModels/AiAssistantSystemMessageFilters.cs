@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using FlowBlox.AIAssistant.Models;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 
 namespace FlowBlox.UICore.ViewModels;
 

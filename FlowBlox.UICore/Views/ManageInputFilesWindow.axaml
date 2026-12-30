@@ -1,0 +1,66 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        xmlns:models="clr-namespace:FlowBlox.Core.Models.Project;assembly=FlowBlox.Core"
+        xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ManageInputFilesWindow" x:DataType="vm:ManageInputFilesViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1150" Height="650" MinWidth="800" MinHeight="450"
+        Title="{text:ViewText {x:Type r:InputFilesTexts}, Header_Title_Main}" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources><converters:EnumDisplayNameConverter x:Key="EnumDisplayName" /></Window.Resources>
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="12">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type r:InputFilesTexts}, Header_Title_Main}" Description="{text:ViewText {x:Type r:InputFilesTexts}, Header_Description_Main}" IconResource="FlowBlox.Image.Header.FileDocumentMultipleOutline" />
+    <StackPanel Grid.Row="1" Margin="0,8,0,10" Spacing="8">
+
+      <TextBlock Text="{Binding ProjectInputDirectory}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    </StackPanel>
+    <Border Grid.Row="2" Classes="flowblox-panel" Padding="4">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="icon-action" Command="{Binding OpenInputDirectoryCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_OpenInputDirectory}"><Image Source="{DynamicResource FlowBlox.Image.OutputFolder}" Width="16" Height="16" /></Button>
+        <Button x:Name="CreateButton" Classes="icon-action" Command="{Binding CreateInputFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_CreateTemplate}"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /></Button>
+        <Button Classes="icon-action" Command="{Binding UploadInputFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_UploadTemplate}"><Image Source="{DynamicResource FlowBlox.Image.ImportBytes}" Width="16" Height="16" /></Button>
+        <Button Classes="icon-action" Command="{Binding InheritInputFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_InheritInputFile}"><Image Source="{DynamicResource FlowBlox.Image.Link}" Width="16" Height="16" /></Button>
+        <Button Classes="icon-action" Command="{Binding DownloadInputFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_DownloadTemplate}"><Image Source="{DynamicResource FlowBlox.Image.ExportBytes}" Width="16" Height="16" /></Button>
+        <Button Classes="icon-action" Command="{Binding OpenInputFileInExplorerCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_OpenTemplateInExplorer}"><Image Source="{DynamicResource FlowBlox.Image.OpenDetails}" Width="16" Height="16" /></Button>
+        <Button x:Name="ExecuteButton" Classes="icon-action" Command="{Binding ExecuteInputFileCommandCommand}" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_ExecuteInputFileCommand}"><Image Source="{DynamicResource FlowBlox.Image.Run}" Width="16" Height="16" /></Button>
+        <Button x:Name="RemoveButton" Classes="icon-action" Command="{Binding RemoveInputFileCommand}" CommandParameter="{Binding #InputFilesGrid.SelectedItems}"
+                ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_RemoveTemplate}"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /></Button>
+      </StackPanel>
+    </Border>
+    <DataGrid Grid.Row="3" x:Name="InputFilesGrid" Margin="0,10,0,0" ItemsSource="{Binding InputFiles}"
+              SelectedItem="{Binding SelectedInputFile, Mode=TwoWay}" IsReadOnly="{Binding IsReadOnly}" SelectionMode="Extended"
+              AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_InputDir}" Binding="{ReflectionBinding $parent[Window].DataContext.ProjectInputDirectory}" IsReadOnly="True" Width="*" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_RelativePath}" Binding="{Binding RelativePath}" Width="2*" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_FileName}" Binding="{Binding FileName}" IsReadOnly="True" Width="*" />
+        <DataGridCheckBoxColumn IsVisible="{Binding HasInheritedInputFiles}" Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_Inherited}" Binding="{Binding IsInherited}" IsReadOnly="True" Width="70" />
+        <DataGridTextColumn IsVisible="{Binding HasInheritedInputFiles}" Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_ContentSource}" Binding="{Binding ContentSource}" IsReadOnly="True" Width="1.5*" />
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_Size}" Binding="{Binding SizeBytes}" IsReadOnly="True" Width="90" />
+        <DataGridTemplateColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_Command}" Width="2.3*">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="models:FlowBloxInputFile"><TextBlock Text="{Binding Command}" TextWrapping="Wrap" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate><DataTemplate x:DataType="models:FlowBloxInputFile">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="icon-action" Click="InsertPlaceholder_Click" ToolTip.Tip="{text:ViewText {x:Type r:InputFilesTexts}, Tooltip_InsertInputFilePlaceholder}">
+                <Image Source="{DynamicResource FlowBlox.Image.FieldSelection}" Width="16" Height="16" />
+              </Button>
+              <TextBox Text="{Binding Command, Mode=TwoWay}" KeyDown="Command_KeyDown" />
+            </DockPanel>
+          </DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+        <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_ExecuteBeforeRuntime}" Binding="{Binding ExecuteBeforeRuntime}" Width="90" />
+        <DataGridTemplateColumn Header="{text:ViewText {x:Type r:InputFilesTexts}, Header_SyncMode}" Width="140">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="models:FlowBloxInputFile"><TextBlock Text="{Binding SyncMode, Converter={StaticResource EnumDisplayName}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+          <DataGridTemplateColumn.CellEditingTemplate><DataTemplate x:DataType="models:FlowBloxInputFile">
+            <ComboBox ItemsSource="{ReflectionBinding $parent[Window].DataContext.SyncModes}" SelectedItem="{Binding SyncMode, Mode=TwoWay}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDisplayName}}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+    <Button Grid.Row="4" x:Name="BackButton" HorizontalAlignment="Right" Margin="0,10,0,0" Classes="dialog-action back"
+            Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:InputFilesTexts}, Button_Back}" />
+  </Grid>
+</Window>

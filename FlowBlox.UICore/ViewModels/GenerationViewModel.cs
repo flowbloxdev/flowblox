@@ -1,40 +1,32 @@
 ﻿using FlowBlox.Core.Models.FlowBlocks.Base;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows.Data;
 using FlowBlox.UICore.Models;
-using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using System.Windows.Input;
 using FlowBlox.Core.Models.Testing;
-using MahApps.Metro.Controls;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class GenerationViewModel : INotifyPropertyChanged
+    public abstract class GenerationViewModelBase : INotifyPropertyChanged
     {
         private FlowBloxTestDefinition _testDefinition;
         private BaseFlowBlock _currentFlowBlock;
         private ObservableCollection<RuntimeLog> _runtimeLogs;
-        private Window _ownerWindow;
-        private readonly SynchronizationContext _uiContext;
 
-        public GenerationViewModel()
+        protected GenerationViewModelBase()
         {
-            _uiContext = SynchronizationContext.Current;
             OpenInEditorCommand = new RelayCommand(OpenInEditor);
             RuntimeLogs = new ObservableCollection<RuntimeLog>();
-            BindingOperations.EnableCollectionSynchronization(RuntimeLogs, new object());
         }
 
         public ICommand OpenInEditorCommand { get; }
 
-        public Window OwnerWindow
-        {
-            get => _ownerWindow;
-            set => _ownerWindow = value;
-        }
+        protected abstract Task ReportErrorAsync(string message);
+
+        protected abstract void OpenLog(RuntimeLog log);
+
+        protected abstract void PostToUi(Action action);
 
         public FlowBloxTestDefinition TestDefinition
         {
@@ -87,10 +79,7 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(
-                    _ownerWindow as MetroWindow,
-                    MessageBoxType.Error,
-                    ex.Message);
+                await ReportErrorAsync(ex.Message);
             }
             finally
             {
@@ -101,7 +90,7 @@ namespace FlowBlox.UICore.ViewModels
         private void OpenInEditor(object target)
         {
             if (target is RuntimeLog runtimeLog)
-                FlowBloxEditingHelper.OpenUsingEditor(runtimeLog.Message, $"{runtimeLog.Timestamp}_{runtimeLog.LogLevel}");
+                OpenLog(runtimeLog);
         }
 
         private void GenerationStrategyExecutor_LogCreated(object sender, LogCreatedEventArgs e)
@@ -113,7 +102,7 @@ namespace FlowBlox.UICore.ViewModels
                 LogLevel = e.LogLevel
             };
 
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            PostToUi(() =>
             {
                 RuntimeLogs.Add(log);
                 OnPropertyChanged(nameof(RuntimeLogs));

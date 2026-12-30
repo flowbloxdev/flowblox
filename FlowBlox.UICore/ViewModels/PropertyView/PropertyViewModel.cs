@@ -1,4 +1,9 @@
-﻿using FlowBlox.Core.Extensions;
+﻿using FlowBlox.Core.DependencyInjection;
+using FlowBlox.Core.Models.Components;
+using FlowBlox.UICore.Shared.Interfaces;
+using FlowBlox.UICore.Shared.Resources;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Base;
 using FlowBlox.Core.Models.FlowBlocks.Base;
@@ -9,20 +14,14 @@ using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Manager;
 using FlowBlox.UICore.Resolver;
 using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Input;
 
 namespace FlowBlox.UICore.ViewModels.PropertyView
 {
-    public class PropertyViewModel : INotifyPropertyChanged
+    public class PropertyViewModelBase : INotifyPropertyChanged, IDisposable
     {
         private FlowBloxTransactionEventHandler _transactionEventHandler;
         private bool _deepCopy;
@@ -36,11 +35,18 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
         private object _transientTarget;
         private TabViewModel _selectedTab;
         private bool _isRestoringTabSelection;
-        private readonly Window _window;
+        private readonly Func<object, PropertyControlResolverBase> _createResolver;
+        private readonly Action<TabViewModel, PropertyControlViewModel> _focusProperty;
+        private readonly Func<IEnumerable<FieldElement>, Task<IReadOnlyList<FieldElement>>> _unusedFieldsFallback;
+        private readonly bool _trackModelChanges;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
+        protected PropertyControlResolverBase ControlResolver { get; private set; }
+        private PropertyViewSchemaResolver _schemaResolver;
 
         public ObservableCollection<TabViewModel> Tabs { get; }
 
-        public ICollectionView VisibleTabs { get; }
+        public FilteredObservableCollection<TabViewModel> VisibleTabs { get; }
 
         public PropertyWindowCommitStatus CommitStatus =>
             _transactionEventHandler?.CommitStatus ?? PropertyWindowCommitStatus.None;
@@ -89,16 +95,20 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             }
         }
 
-        public PropertyViewModel() 
+        protected PropertyViewModelBase(
+            Func<object, PropertyControlResolverBase> createResolver,
+            Action<TabViewModel, PropertyControlViewModel> focusProperty = null,
+            Func<IEnumerable<FieldElement>, Task<IReadOnlyList<FieldElement>>> unusedFieldsFallback = null,
+            bool trackModelChanges = true,
+            Action<Action> dispatch = null)
         {
+            _createResolver = createResolver ?? throw new ArgumentNullException(nameof(createResolver));
+            _focusProperty = focusProperty;
+            _unusedFieldsFallback = unusedFieldsFallback;
+            _trackModelChanges = trackModelChanges;
+            _dispatch = dispatch;
             Tabs = new ObservableCollection<TabViewModel>();
-            VisibleTabs = CollectionViewSource.GetDefaultView(Tabs);
-            VisibleTabs.Filter = tab => ((TabViewModel)tab).Controls?.Any(x => x.IsActive) == true;
-        }
-
-        public PropertyViewModel(Window window) : this()
-        {
-            _window = window;
+            VisibleTabs = new FilteredObservableCollection<TabViewModel>(Tabs, tab => tab.Controls.Any(control => control.IsActive));
         }
 
         public void Open(
@@ -111,6 +121,7 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             bool detached = false,
             bool nestedTransaction = false)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             if (target == null)
                 throw new ArgumentNullException(nameof(target));
 
@@ -188,23 +199,8 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
                 {
                     if (control.PropertyName == propertyName)
                     {
-                        control.Control.Loaded += (s, e) =>
-                        {
-                            control.Control.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
-                            var textBox = VisualTreeHelperExtensions.FindFirstChild<TextBox>(control.Control);
-                            if (textBox != null)
-                            {
-                                textBox.Focus();
-                                textBox.SelectAll();
-                            }
-                        };
-
-                        _window.Dispatcher.InvokeAsync(() =>
-                        {
-                            var tabControl = VisualTreeHelperExtensions.FindChild<TabControl>(_window);
-                            if (tabControl != null)
-                                tabControl.SelectedItem = tab;
-                        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                        SelectedTab = tab;
+                        _focusProperty?.Invoke(tab, control);
 
                         return;
                     }
@@ -214,27 +210,29 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
 
         private async Task ResolveTabs()
         {
+            ReleaseSchema();
             _selectedTab = null;
             OnPropertyChanged(nameof(SelectedTab));
             Tabs.Clear();
 
             try
             {
-                var resolver = new PropertyViewSchemaResolver(_window, _parent);
-                var tabs = resolver.ResolveTabs(_transientTarget, _readOnly, _preselectedInstance).ToList();
-                Tabs.AddRange(tabs);
+                ControlResolver = _createResolver(_parent);
+                _schemaResolver = new PropertyViewSchemaResolver(ControlResolver, _trackModelChanges, _dispatch);
+                var tabs = _schemaResolver.ResolveTabs(_transientTarget, _readOnly, _preselectedInstance).ToList();
+                foreach (var tab in tabs)
+                    Tabs.Add(tab);
                 VisibleTabs.Refresh();
                 SubscribeToPropertyViewModelEvents(tabs);
+                OnSchemaResolved();
             }
             catch (Exception ex)
             {
                 FlowBloxLogManager.Instance.GetLogger().Error("Failed to resolve property view tabs.", ex);
 
-                await MessageBoxHelper.ShowMessageBoxAsync(
-                    (MetroWindow)_window,
-                    FlowBloxResourceUtil.GetLocalizedString("ResolveTabsFailed_Title", typeof(Resources.PropertyView)),
-                    FlowBloxResourceUtil.GetLocalizedString("ResolveTabsFailed_Message", typeof(Resources.PropertyView))
-                );
+                await ShowMessageAsync(
+                    PropertyViewTexts.Get("ResolveTabsFailed_Message"),
+                    PropertyViewTexts.Get("ResolveTabsFailed_Title"));
             }
         }
 
@@ -253,6 +251,12 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             {
                 if (e.PropertyName == nameof(PropertyControlViewModel.HasChanges) && propertyControlViewModel.HasChanges)
                     this.IsDirty = propertyControlViewModel.HasChanges;
+                if (e.PropertyName == nameof(PropertyControlViewModel.IsActive))
+                {
+                    VisibleTabs.Refresh();
+                    if (SelectedTab == null || !VisibleTabs.Contains(SelectedTab))
+                        SelectedTab = VisibleTabs.FirstOrDefault();
+                }
             };
             Trace.TraceInformation(propertyControlViewModel.PropertyName);
             propertyControlViewModel.AssociationBeforeLink += PropertyControlViewModel_AssociationBeforeLink;
@@ -282,18 +286,18 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
                 .Contains(propertyName);
         }
 
-        public async Task<bool> SaveAsync(MetroWindow window, bool withoutVerification = false)
+        public async Task<bool> SaveAsync(bool withoutVerification = false)
         {
-            if (!await PrepareCommitAsync(window, withoutVerification))
+            if (!await PrepareCommitAsync(withoutVerification))
                 return false;
 
             return _transactionEventHandler.Save();
         }
 
-        public async Task<bool> ApplyAsync(MetroWindow window, bool withoutVerification = false)
+        public async Task<bool> ApplyAsync(bool withoutVerification = false)
         {
             var selectedTabGroupKey = GetSelectedTabGroupKey();
-            if (!await PrepareCommitAsync(window, withoutVerification))
+            if (!await PrepareCommitAsync(withoutVerification))
                 return false;
 
             if (!_transactionEventHandler.Apply())
@@ -306,38 +310,44 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             return true;
         }
 
-        private async Task<bool> PrepareCommitAsync(MetroWindow window, bool withoutVerification = false)
+        private async Task<bool> PrepareCommitAsync(bool withoutVerification = false)
         {
             if (_readOnly)
                 return false;
 
-            if (!await PrepareNestedTransactionsAsync(window, withoutVerification))
+            if (!await PrepareNestedTransactionsAsync(withoutVerification))
                 return false;
 
-            if (!withoutVerification && 
-                !ValidateTarget(_transientTarget, out var validationMessages))
+            if (!withoutVerification)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(
-                    window,
-                    FlowBloxResourceUtil.GetLocalizedString("Global_ValidationFailed_Title"),
-                    string.Join("\n", validationMessages)
-                );
-                OnValidationFailed();
-                return false;
+                ValidateTarget(_transientTarget, out var validationMessages);
+                validationMessages.AddRange(GetEditorValidationMessages());
+                if (validationMessages.Count > 0)
+                {
+                    await ShowMessageAsync(string.Join("\n", validationMessages.Distinct()),
+                        FlowBloxResourceUtil.GetLocalizedString("Global_ValidationFailed_Title"));
+                    OnValidationFailed();
+                    return false;
+                }
             }
 
             if (_transientTarget is FlowBloxComponent transientFlowBloxComponent &&
                 transientFlowBloxComponent.HasUnusedFieldElements(out var unusedFieldElements))
             {
-                var unusedFieldsWindow = new UnusedRequiredFieldsWindow(unusedFieldElements)
+                var nativeDialogs = Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IUnusedRequiredFieldsDialogService>();
+                IReadOnlyList<Core.Models.Components.FieldElement> selectedFieldElements;
+                if (nativeDialogs != null)
                 {
-                    Owner = window
-                };
-
-                if (unusedFieldsWindow.ShowDialog() != true)
+                    selectedFieldElements = await nativeDialogs.ShowAsync(unusedFieldElements);
+                }
+                else
+                {
+                    if (_unusedFieldsFallback == null)
+                        throw new InvalidOperationException("The host has no unused-required-fields dialog service.");
+                    selectedFieldElements = await _unusedFieldsFallback(unusedFieldElements);
+                }
+                if (selectedFieldElements == null)
                     return false;
-
-                var selectedFieldElements = unusedFieldsWindow.GetSelectedFieldElements();
                 transientFlowBloxComponent.RemoveRequiredFields(selectedFieldElements);
             }
 
@@ -347,6 +357,7 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
         public void Cancel(bool keepComponent = false)
         {
             CloseNestedTransactions();
+            ReleaseSchema();
             _transactionEventHandler?.Rollback();
             _transactionEventHandler = null;
 
@@ -361,10 +372,11 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             }
         }
 
-        public void HandleClosing(object sender, CancelEventArgs e)
+        public virtual void HandleClosing(object sender, CancelEventArgs e)
         {
             CloseNestedTransactions();
-            _transactionEventHandler?.HandleClosing(sender, e);
+            _transactionEventHandler?.Rollback();
+            ReleaseSchema();
         }
 
         public void CloseEmbeddedTransaction()
@@ -378,11 +390,11 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
                 .Select(x => x.NestedTransaction)
                 .Where(x => x != null);
 
-        private async Task<bool> PrepareNestedTransactionsAsync(MetroWindow window, bool withoutVerification)
+        private async Task<bool> PrepareNestedTransactionsAsync(bool withoutVerification)
         {
             foreach (var nestedTransaction in GetNestedTransactions().Reverse())
             {
-                if (!await nestedTransaction.PrepareHostCommitAsync(window, withoutVerification))
+                if (!await nestedTransaction.PrepareHostCommitAsync(withoutVerification))
                     return false;
             }
 
@@ -393,6 +405,39 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
         {
             foreach (var nestedTransaction in GetNestedTransactions().Reverse())
                 nestedTransaction.Cancel();
+        }
+
+        protected virtual IEnumerable<string> GetEditorValidationMessages() => Array.Empty<string>();
+
+        protected virtual void OnSchemaResolved()
+        {
+        }
+
+        protected virtual void OnSchemaReleasing()
+        {
+        }
+
+        private void ReleaseSchema()
+        {
+            OnSchemaReleasing();
+            _schemaResolver?.Dispose();
+            (ControlResolver as IDisposable)?.Dispose();
+            _schemaResolver = null;
+            ControlResolver = null;
+        }
+
+        private static Task ShowMessageAsync(string message, string title) =>
+            FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>()
+                .ShowMessageBoxAsync(message, title, FlowBloxMessageBoxTypes.Error);
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            Cancel();
+            Tabs.Clear();
+            VisibleTabs.Dispose();
         }
 
         private bool ValidateTarget(object target, out List<string> messages)

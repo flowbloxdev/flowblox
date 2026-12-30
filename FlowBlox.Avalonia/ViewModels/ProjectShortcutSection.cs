@@ -9,8 +9,8 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using FlowBlox.AvaloniaDesktop.Persistence.Dashboard;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
-using Texts = FlowBlox.UICore.Resources.ProjectLauncher;
+using FlowBlox.UICore.Shared.Commands;
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectLauncherTexts;
 
 namespace FlowBlox.AvaloniaDesktop.ViewModels;
 

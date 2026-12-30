@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.SubFlows;assembly=FlowBlox.UICore.Avalonia"
+             x:Class="FlowBlox.UICore.Avalonia.Views.SubFlowView" x:DataType="vm:SubFlowViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="Border.subflow-header"><Setter Property="Background" Value="#66557F" /></Style>
+    <Style Selector="Border.subflow-header.root"><Setter Property="Background" Value="#7357A6" /></Style>
+    <Style Selector="Border.subflow-header:pointerover"><Setter Property="Background" Value="#8064AA" /></Style>
+    <Style Selector="TextBlock.subflow-description:pointerover">
+      <Setter Property="Background" Value="#187B64A7" />
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="FlowCard" x:DataType="vm:SubFlowNodeViewModel">
+      <Border Width="280" Height="190" CornerRadius="10" BorderBrush="#507B6896" BorderThickness="1" Background="White">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <Border Classes="subflow-header" Classes.root="{Binding IsRoot}" CornerRadius="9,9,0,0" Padding="10,8" Cursor="Hand" DoubleTapped="Header_DoubleTapped">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+              <Button Grid.Column="1" Classes="icon-action" Margin="5,0,0,0" ToolTip.Tip="{Binding OpenTooltip}" IsEnabled="{Binding CanOpen}" Click="Open_Click">
+                <Image Source="{DynamicResource FlowBlox.Image.Folder}" Width="16" Height="16" />
+              </Button>
+            </Grid>
+          </Border>
+          <TextBlock Grid.Row="1" Text="{Binding Source}" Margin="10,6,10,0" FontSize="11" Opacity="0.7" />
+          <TextBlock Grid.Row="2" Classes="subflow-description" Text="{Binding Description}" Margin="10,5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                     MaxHeight="60" VerticalAlignment="Top" Cursor="Hand" PointerReleased="Description_PointerReleased" Background="Transparent" />
+          <Button Grid.Row="3" Content="{Binding NoticeLabel}" IsEnabled="{Binding CanRead}" Click="Notice_Click" HorizontalAlignment="Stretch" Padding="8,4" BorderThickness="0,1,0,0" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid RowDefinitions="Auto,4,Auto,*">
+      <Grid ColumnDefinitions="Auto,*" Margin="6">
+        <Button x:Name="ReloadButton" Classes="icon-action" Command="{Binding ReloadCommand}" ToolTip.Tip="{Binding ReloadTooltip}" Margin="0,0,8,0">
+          <Image Source="{DynamicResource FlowBlox.Image.Refresh}" Width="16" Height="16" />
+        </Button>
+        <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RetrievedText}" FontSize="11" Margin="8,3" />
+          <TextBlock Text="{Binding LimitText}" FontSize="11" Margin="8,3" />
+          <TextBlock Text="{Binding DisplayedText}" FontSize="11" Margin="8,3" />
+        </WrapPanel>
+      </Grid>
+      <ProgressBar Grid.Row="1" Foreground="#8067A9" Background="#187B64A7" IsIndeterminate="{Binding IsLoading}" IsVisible="{Binding IsLoading}" AutomationProperties.Name="{Binding Title}" />
+      <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="10,5" />
+      <ScrollViewer x:Name="DiagramScroll" Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Canvas x:Name="DiagramCanvas" Background="Transparent" PointerPressed="Diagram_PointerPressed"
+                PointerMoved="Diagram_PointerMoved" PointerReleased="Diagram_PointerReleased" PointerCaptureLost="Diagram_PointerCaptureLost" />
+      </ScrollViewer>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

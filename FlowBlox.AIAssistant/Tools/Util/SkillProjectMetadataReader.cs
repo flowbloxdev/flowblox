@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.Project;
@@ -28,7 +29,7 @@ namespace FlowBlox.AIAssistant.Tools.Util
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                     .ToList(),
-                projectFile == null ? string.Empty : Path.GetFullPath(projectFile),
+                projectFile == null ? string.Empty : IOUtil.GetFullPath(projectFile),
                 metadata.InputFields
                     .Where(field => field.ListOfValues.Count > 0)
                     .ToDictionary(

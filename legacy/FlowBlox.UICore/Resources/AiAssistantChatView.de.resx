@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Header_Title" xml:space="preserve"><value>KI-Assistent</value></data>
+  <data name="Header_Description" xml:space="preserve"><value>Der KI-Assistent kann genutzt werden, um den aktuellen Flow anzupassen oder einen kompletten Flow auf Basis einer Beschreibung zu erstellen.</value></data>
+  <data name="Warning_MissingProvider" xml:space="preserve"><value>KI-Provider oder API-Key fehlt. Bitte über das Zahnrad konfigurieren.</value></data>
+  <data name="Tooltip_NewHistory" xml:space="preserve"><value>Neuen Chat starten</value></data>
+  <data name="Tooltip_BackToHistory" xml:space="preserve"><value>Zurück zu den Verläufen</value></data>
+  <data name="Tooltip_Undo" xml:space="preserve"><value>Letzte KI-Projektzustandsänderung rückgängig machen</value></data>
+  <data name="Tooltip_Redo" xml:space="preserve"><value>Letzte KI-Projektzustandsänderung wiederherstellen</value></data>
+  <data name="Tooltip_OpenCommunicationProtocolDirectory" xml:space="preserve"><value>Kommunikationsprotokoll-Verzeichnis öffnen</value></data>
+  <data name="Tooltip_Configure" xml:space="preserve"><value>KI-Assistent konfigurieren</value></data>
+  <data name="Tooltip_ResetTokenUsage" xml:space="preserve"><value>Sitzungsverbrauch und Kosten zurücksetzen</value></data>
+  <data name="TokenMonitor_Format" xml:space="preserve"><value>Geschätzte Kosten: {0}</value></data>
+  <data name="ContextMenu_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="ContextMenu_OpenInEditor" xml:space="preserve"><value>Im Editor öffnen</value></data>
+  <data name="Watermark_Title" xml:space="preserve"><value>FlowBlox AI-Assistant</value></data>
+  <data name="Watermark_InitialPrompt" xml:space="preserve"><value>Stellen Sie eine Frage oder beschreiben Sie einen Flow zum Erstellen oder Bearbeiten.</value></data>
+  <data name="Watermark_FollowUpPrompt" xml:space="preserve"><value>Ergänzen Sie Anweisungen oder Präzisierungen während der Verarbeitung.</value></data>
+  <data name="Button_Submit" xml:space="preserve"><value>Senden</value></data>
+  <data name="Button_DemoPrompts" xml:space="preserve"><value>Beispiele</value></data>
+  <data name="Tooltip_DemoPrompts" xml:space="preserve"><value>Beispiel-Prompt auswählen</value></data>
+  <data name="Hint_LineBreakShortcut" xml:space="preserve"><value>Strg/Alt + Enter: Zeilenumbruch</value></data>
+  <data name="Message_CommunicationProtocolDirectory_NotFound_Title" xml:space="preserve"><value>Kommunikationsprotokoll-Verzeichnis nicht gefunden</value></data>
+  <data name="Message_CommunicationProtocolDirectory_NotFound_Description" xml:space="preserve"><value>Das Kommunikationsprotokoll-Verzeichnis existiert nicht: {0}</value></data>
+  <data name="Message_CommunicationProtocolDirectory_OpenFailed_Title" xml:space="preserve"><value>Kommunikationsprotokoll-Verzeichnis konnte nicht geöffnet werden</value></data>
+  <data name="Message_CommunicationProtocolDirectory_OpenFailed_Description" xml:space="preserve"><value>Das Kommunikationsprotokoll-Verzeichnis konnte nicht geöffnet werden. Details: {0}</value></data>
+  <data name="Message_ExecuteInputFileCommand_Confirm_Title" xml:space="preserve"><value>Skriptausführung bestätigen</value></data>
+  <data name="Message_ExecuteInputFileCommand_Confirm_Description" xml:space="preserve"><value>Der KI-Assistent möchte das Input-File-Skript für '{0}' ausführen. Möchten Sie fortfahren?</value></data>
+  <data name="Message_DiscardUnsentDraft_Title" xml:space="preserve"><value>Nicht gesendete Nachricht verwerfen?</value></data>
+  <data name="Message_DiscardUnsentDraft_Description" xml:space="preserve"><value>Ihre Nachricht wurde noch nicht gesendet. Wenn Sie diesen Chat jetzt verlassen, geht der Entwurf verloren. Möchten Sie fortfahren?</value></data>
+  <data name="Message_ExternalProjectExecution_Confirm_Title" xml:space="preserve"><value>Projektausführung bestätigen</value></data>
+  <data name="Message_ExternalProjectExecution_Confirm_Description" xml:space="preserve"><value>Der KI-Assistent möchte ein Skill-Projekt oder ein externes FlowBlox-Projekt ausführen, um Informationen zu ermitteln. Bitte prüfen Sie vor der Ausführung die Begründung und das Projekt.</value></data>
+  <data name="Message_ExternalProjectExecution_Reason" xml:space="preserve"><value>Begründung:</value></data>
+  <data name="Message_ExternalProjectExecution_ProjectFile" xml:space="preserve"><value>Projektdatei: {0}</value></data>
+  <data name="Message_ExternalProjectExecution_ActiveSkillProject" xml:space="preserve"><value>Das aktuell geöffnete Skill-Projekt wird ausgeführt.</value></data>
+  <data name="Message_ExternalProjectExecution_Review" xml:space="preserve"><value>Projekt überprüfen</value></data>
+  <data name="Message_ExternalProjectExecution_Execute" xml:space="preserve"><value>Einmal erlauben</value></data>
+  <data name="Message_ExternalProjectExecution_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Button_Pause" xml:space="preserve"><value>Pausieren</value></data>
+  <data name="Button_PausePending" xml:space="preserve"><value>Wird pausiert…</value></data>
+  <data name="Button_Stop" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="Tooltip_Pause" xml:space="preserve"><value>Die laufende Runde abschließen und anschließend den aktiven Assistentenlauf pausieren.</value></data>
+  <data name="Tooltip_Stop" xml:space="preserve"><value>Sofortiges Stoppen durch Abbruchanforderung für die laufende AI-Anfrage oder Tool-Ausführung. Bereits ausgeführte Änderungen bleiben erhalten.</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Nach Abschluss der laufenden Runde pausiert.</value></data>
+  <data name="Status_Stopped" xml:space="preserve"><value>Gestoppt.</value></data>
+  <data name="Button_Continue" xml:space="preserve"><value>Fortfahren</value></data>
+  <data name="Tooltip_Continue" xml:space="preserve"><value>Den pausierten Assistentenlauf fortsetzen. Eingeschobene Nachrichten werden als Nächstes verarbeitet.</value></data>
+  <data name="Message_ExternalProjectExecution_InputParameters" xml:space="preserve">
+    <value>Eingabeparameter</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ParameterName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ParameterValue" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ViewParameterContent" xml:space="preserve">
+    <value>Vollständigen Wert anzeigen (schreibgeschützt)</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ApprovalPersistence" xml:space="preserve">
+    <value>Erlaubt künftige Ausführungen dieses Projekts durch den KI-Assistenten ohne Rückfrage. Zum Zurücksetzen entfernen Sie den Projekteintrag unter Optionen &gt; AI.ApprovedSkillProjects.</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_AlwaysAllow" xml:space="preserve">
+    <value>Immer erlauben</value>
+  </data>
+  <data name="Message_ProviderConfiguration_Title" xml:space="preserve"><value>KI-Assistent einrichten</value></data>
+  <data name="Header_ComponentDescription" xml:space="preserve">
+    <value>{0}: Diese Komponente konfigurieren. Speichern übernimmt deine Änderungen; Abbrechen verwirft ausstehende Änderungen.</value>
+  </data>
+  <data name="Watermark_ComponentPrompt" xml:space="preserve">
+    <value>Beschreibe, was du an dieser Komponente ändern möchtest.</value>
+  </data>
+  <data name="Cost_Unavailable" xml:space="preserve"><value>nicht verfügbar / unvollständig</value></data>
+  <data name="CacheSavings_Format" xml:space="preserve"><value>Cache-Ersparnis: {0}</value></data>
+  <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache-Ersparnis: {0} ({1})</value></data>
+  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Geschätzte Ersparnis in USD gegenüber demselben Verbrauch ohne Caching. Der Prozentwert bezieht sich auf die Kosten ohne Caching. Fehlende Verbrauchs- oder Preisdaten werden als nicht verfügbar angezeigt.</value></data>
+  <data name="Transcript_Details" xml:space="preserve"><value>Details</value></data>
+</root>

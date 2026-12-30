@@ -1,27 +1,26 @@
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.Project.Launcher;
 using FlowBlox.Core.Util.Resources;
-using MahApps.Metro.IconPacks;
-using Texts = FlowBlox.UICore.Resources.ProjectLauncher;
+
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectLauncherTexts;
 
 namespace FlowBlox.UICore.ViewModels;
 
-public sealed class ProjectInputConfigurationItem
+public class ProjectInputConfigurationItemBase
 {
     public ProjectInputConfiguration Configuration { get; }
     public string Name => Configuration.Name;
     public bool CanRename => !Configuration.IsReadOnly;
-    public PackIconMaterialKind IconKind => Configuration.IsReadOnly ? PackIconMaterialKind.LockOutline : PackIconMaterialKind.CogOutline;
-    public string Description => Configuration.IsReadOnly ? Text(nameof(Texts.LocalConfigurationReadOnly)) : Name;
+    public string Description => Configuration.IsReadOnly ? Text("LocalConfigurationReadOnly") : Name;
     public ProjectInputConfigurationStatus Status { get; }
     public bool HasMissingRequiredFields => Status.MissingRequiredFields.Count > 0;
-    public string FilledSummary => string.Format(Text(nameof(Texts.ConfigurationFilled)), Status.FilledCount, Status.TotalCount);
+    public string FilledSummary => string.Format(Text("ConfigurationFilled"), Status.FilledCount, Status.TotalCount);
     public string RequiredSummary => HasMissingRequiredFields
-        ? string.Format(Text(nameof(Texts.ConfigurationMissing)), Status.MissingRequiredFields.Count)
-        : Text(nameof(Texts.ConfigurationComplete));
+        ? string.Format(Text("ConfigurationMissing"), Status.MissingRequiredFields.Count)
+        : Text("ConfigurationComplete");
     public string MissingFields => string.Join(", ", Status.MissingRequiredFields);
 
-    public ProjectInputConfigurationItem(ProjectInputConfiguration configuration, IEnumerable<FieldElement> fields)
+    public ProjectInputConfigurationItemBase(ProjectInputConfiguration configuration, IEnumerable<FieldElement> fields)
     {
         Configuration = configuration;
         Status = configuration.GetStatus(fields);

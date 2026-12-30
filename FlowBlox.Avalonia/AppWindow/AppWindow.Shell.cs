@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Windows.Interop;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -18,7 +17,6 @@ using FlowBlox.Core.Logging;
 using Dock.Model.Core;
 using FlowBlox.AvaloniaDesktop.Docking;
 using Avalonia.Input;
-using FlowBlox.AvaloniaDesktop.Interop.Windows;
 
 namespace FlowBlox.AppWindow;
 
@@ -43,12 +41,7 @@ public partial class AppWindow
         MainMenu.ItemsSource = Menus.Select(BuildMenuItem).ToArray();
         Opened += AppWindow_Load;
         Closing += AppWindow_FormClosing;
-        ComponentDispatcher.ThreadFilterMessage += FilterHostedMessage;
-        Closed += (_, _) =>
-        {
-            ComponentDispatcher.ThreadFilterMessage -= FilterHostedMessage;
-            DisposeWorkspacePersistence();
-        };
+        Closed += (_, _) => DisposeWorkspacePersistence();
         RestoreWindowBounds();
         InitializeWorkspacePersistence();
     }
@@ -66,30 +59,6 @@ public partial class AppWindow
         RefreshChildren();
         entry.DropDownItems.CollectionChanged += (_, _) => RefreshChildren();
         return item;
-    }
-
-    private IEnumerable<MenuEntry> AllMenuEntries()
-    {
-        IEnumerable<MenuEntry> Walk(IEnumerable<MenuEntry> source) => source.SelectMany(x => new[] { x }.Concat(Walk(x.DropDownItems)));
-        return Walk(Menus);
-    }
-
-    private void FilterHostedMessage(ref MSG message, ref bool handled)
-    {
-        if (handled || message.message != 0x100 || !IsActive) return;
-        handled = ProcessNativeKey(message.wParam.ToInt32());
-    }
-
-    internal bool ProcessNativeKey(int key)
-    {
-        var inputKey = HostedKeyboard.KeyFromVirtualKey(key);
-        var modifiers = HostedKeyboard.Modifiers;
-        if (System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox)
-        {
-            if (modifiers == KeyModifiers.Control && inputKey is Key.C or Key.V or Key.X or Key.Z or Key.Y or Key.A
-                || inputKey is Key.Delete or Key.Back) return false;
-        }
-        return ProcessHostedShortcut(inputKey, modifiers);
     }
 
     private void RuntimeStateChanged(object sender, FlowBlox.UICore.Events.RuntimeStateChangedEventArgs e) => UpdateUI();
@@ -129,7 +98,7 @@ public partial class AppWindow
         RequestLayoutSave();
     }
 
-    internal IEnumerable<WpfPanel> Panels() => new WpfPanel[] { _dockContentProjectPanel, _componentLibraryPanel, _fieldViewPanel, _aiAssistantViewPanel, _subFlowsPanel, _managedObjectsViewPanel, _testViewPanel, _runtimeViewPanel, _problemsViewPanel }.Where(x => x != null);
+    internal IEnumerable<IWorkspacePanel> Panels() => new IWorkspacePanel[] { _dockContentProjectPanel, _componentLibraryPanel, _fieldViewPanel, _aiAssistantViewPanel, _subFlowsPanel, _managedObjectsViewPanel, _testViewPanel, _runtimeViewPanel, _problemsViewPanel }.Where(x => x != null);
 
     private async System.Threading.Tasks.Task OpenSubFlowAsync(FlowBlox.UICore.SubFlows.SubFlowProject project)
     {
@@ -150,8 +119,8 @@ public partial class AppWindow
     {
         foreach (var panel in Panels().Where(x => !preserveAssistant || x != _aiAssistantViewPanel)) panel.Dispose();
     }
-    public void ActivatePanel(WpfPanel panel) => _factory?.Activate(panel.GetType().Name);
-    internal void NotifyHostedPanelFocused(WpfPanel panel) => _factory?.Focus(panel.GetType().Name);
+    public void ActivatePanel(IWorkspacePanel panel) => _factory?.Activate(panel.GetType().Name);
+    internal void NotifyHostedPanelFocused(IWorkspacePanel panel) => _factory?.Focus(panel.GetType().Name);
     internal void SaveLayout()
     {
         _pendingLayoutSave?.Dispose();
@@ -182,7 +151,7 @@ public partial class AppWindow
     }
     private void SaveWindowBounds() => WorkspacePersistence.SaveWindow(new(Width, Height, WindowState == WindowState.Maximized));
 
-    private static Bitmap LoadPanelIcon(WpfPanel panel)
+    private static Bitmap LoadPanelIcon(IWorkspacePanel panel)
     {
         var key = panel switch
         {

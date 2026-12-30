@@ -37,7 +37,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             _window.ActivatePanel(ProjectPanelView);
             _window.UpdateUI();
             _window.UpdateLayout();
-            var control = (ProjectPanelWpfControl)ProjectPanelView.WpfContent;
+            var control = ProjectPanelView.GraphControl;
             for (var attempt = 0; attempt < 50; attempt++)
             {
                 _window.UpdateLayout();

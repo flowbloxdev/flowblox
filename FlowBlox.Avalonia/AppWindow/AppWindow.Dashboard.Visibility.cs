@@ -4,14 +4,13 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FlowBlox.AvaloniaDesktop.Interop;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.AvaloniaDesktop.Persistence.Dashboard;
 using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Models.Dashboard;
 using FlowBlox.UICore.Views;
-using Texts = FlowBlox.UICore.Resources.ProjectLauncher;
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectLauncherTexts;
 
 namespace FlowBlox.AppWindow;
 
@@ -25,16 +24,16 @@ public partial class AppWindow
         ToolTip.SetTip(this.FindControl<Button>("ManageDashboard"), title);
     }
 
-    private void ManageDashboard_Click(object sender, RoutedEventArgs args)
+    private async void ManageDashboard_Click(object sender, RoutedEventArgs args)
     {
         var names = new[]
         {
-            nameof(Texts.Favorites),
-            nameof(Texts.LocalProjects),
-            nameof(Texts.RecentProjects),
-            nameof(Texts.Examples),
-            nameof(Texts.OwnProjects),
-            nameof(Texts.Executions)
+            "Favorites",
+            "LocalProjects",
+            "RecentProjects",
+            "Examples",
+            "OwnProjects",
+            "Executions"
         };
         var sections = names.Select(name => new DashboardSectionVisibility
         {
@@ -43,7 +42,8 @@ public partial class AppWindow
             IsVisible = !_shortcutLayout.HiddenSections.Contains(name)
         }).ToList();
 
-        if (WpfDialogHost.ShowDialog(new ManageDashboardWindow(sections), this) == true)
+        var dialog = new UICore.Avalonia.Views.ManageDashboardWindow(sections);
+        if (await dialog.ShowDialog<bool>(this))
             ApplyHiddenShortcutSections(sections.Where(section => !section.IsVisible).Select(section => section.Name));
     }
 

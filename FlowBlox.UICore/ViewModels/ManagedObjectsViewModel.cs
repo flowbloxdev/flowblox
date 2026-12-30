@@ -1,4 +1,4 @@
-﻿using FlowBlox.Core.DependencyInjection;
+using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Events;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Interfaces;
@@ -10,36 +10,36 @@ using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Interfaces;
+using FlowBlox.UICore.Shared.Models;
+using FlowBlox.UICore.Shared.Provider;
+using FlowBlox.UICore.Shared.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Events;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Provider;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.ManagedObjects;
-using FlowBlox.UICore.ViewModels.PropertyWindow;
-using FlowBlox.UICore.Views;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
-using System.Windows.Media;
-using MahApps.Metro.IconPacks;
 using FlowBlox.Core.Provider;
 using System.IO;
 using FlowBlox.Core.Models.Testing;
 using FlowBlox.Core.Util.Fields;
-using FlowBlox.UICore.Util;
 
 namespace FlowBlox.UICore.ViewModels
 {
     public sealed class ManagedObjectsViewModel : INotifyPropertyChanged, IDisposable
     {
-        private readonly SynchronizationContext? _uiContext;
+        private readonly Action<Action> _dispatch;
         private readonly IFlowBloxMessageBoxService _messageBoxService;
-        private readonly IDialogService _dialogService;
+        private readonly IManagedObjectDialogs? _dialogs;
+        private bool _disposed;
         private readonly IRuntimeStateService? _runtimeStateService;
 
         private FlowBloxRegistry? _registry;
@@ -49,6 +49,7 @@ namespace FlowBlox.UICore.ViewModels
         public ObservableCollection<ManagedObjectTypeNodeViewModel> TypeNodes { get; } = new();
 
         public ObservableCollection<ManagedObjectEntryViewModel> ManagedObjects { get; } = new();
+        public bool HasManagedObjects => ManagedObjects.Count > 0;
 
         private ManagedObjectTypeNodeViewModel? _selectedTypeNode;
         public ManagedObjectTypeNodeViewModel? SelectedTypeNode
@@ -98,20 +99,25 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public IEnumerable<UIActionViewModel> SelectedEntryActions
-            => SelectedEntry?.Actions ?? Enumerable.Empty<UIActionViewModel>();
+        public IEnumerable<WorkspaceAction> SelectedEntryActions
+            => SelectedEntry?.Actions ?? Enumerable.Empty<WorkspaceAction>();
         public bool HasSelectedEntryActions => SelectedEntry != null && SelectedEntryActions.Any();
 
         public RelayCommand AddCommand { get; }
         public RelayCommand EditCommand { get; }
         public RelayCommand DeleteCommand { get; }
 
-        public ManagedObjectsViewModel()
+        public ManagedObjectsViewModel() : this(null)
         {
-            _uiContext = SynchronizationContext.Current;
+        }
+
+        public ManagedObjectsViewModel(IManagedObjectDialogs? dialogs, Action<Action>? dispatch = null)
+        {
+            _dispatch = dispatch ?? Shared.Utilities.UiDispatch.Capture();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
-            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
+            _dialogs = dialogs ?? FlowBloxServiceLocator.Instance.GetService<IManagedObjectDialogs>();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
+            ManagedObjects.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasManagedObjects));
 
             AddCommand = new RelayCommand(AddManagedObject, CanAddManagedObject);
             EditCommand = new RelayCommand(EditSelectedManagedObject, CanEditManagedObject);
@@ -146,9 +152,7 @@ namespace FlowBlox.UICore.ViewModels
         }
 
         private void RuntimeStateService_StateChanged(object? sender, RuntimeStateChangedEventArgs e)
-            => SynchronizationContextHelper.PostToUi(
-                _uiContext,
-                () => SetProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
+            => Dispatch(() => SetProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
 
         public void AfterProjectFullyInitialized()
         {
@@ -189,7 +193,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void Project_ExtensionsReloaded(object? sender, EventArgs e)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 RebuildTypeTree();
                 RefreshManagedObjects();
@@ -212,7 +216,7 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             SubscribeManagedObjectChanged(addedManagedObject);
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 RebuildTypeTree();
                 RefreshManagedObjects();
@@ -226,7 +230,7 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             UnsubscribeManagedObjectChanged(removedManagedObject);
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 RebuildTypeTree();
                 RefreshManagedObjects();
@@ -256,7 +260,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void ManagedObject_ComponentChanged(IManagedObject managedObject)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (managedObject != null && _managedObjectChangeSubscriptions.TryGetValue(managedObject, out var subscription))
                     subscription.Rebind();
@@ -363,8 +367,8 @@ namespace FlowBlox.UICore.ViewModels
 
             var managedObjectsRootNode = new ManagedObjectTypeNodeViewModel(
                 typeof(ManagedObject),
-                Resources.ManagedObjectsView.Title,
-                WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.FolderOutline, 16),
+                ManagedObjectsTexts.Get("Title"),
+                Array.Empty<byte>(),
                 canCreateInstance: false,
                 isCategoryOnly: false,
                 isAllManagedObjectsRoot: true,
@@ -409,17 +413,12 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private ImageSource ResolveTypeIcon(Type type)
+        private byte[] ResolveTypeIcon(Type type)
         {
             if (type.IsAbstract)
-                return WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.FolderOutline, 16);
+                return Array.Empty<byte>();
 
-            var iconPng = FlowBloxComponentIconCache.GetOrCreateIcon16Png(type, () => CreateIconComponent(type));
-            var image = ToImageSource(iconPng);
-            if (image != null)
-                return image;
-
-            return WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.CubeOutline, 16);
+            return FlowBloxComponentIconCache.GetOrCreateIcon16Png(type, () => CreateIconComponent(type));
         }
 
         private void RefreshManagedObjects()
@@ -474,9 +473,7 @@ namespace FlowBlox.UICore.ViewModels
         private ManagedObjectEntryViewModel BuildEntry(IManagedObject managedObject)
         {
             var iconPng = FlowBloxComponentIconCache.GetOrCreateIcon16Png((FlowBloxReactiveObject)managedObject);
-            var icon = ToImageSource(iconPng) ?? WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.CubeOutline, 16);
-
-            var entry = new ManagedObjectEntryViewModel(managedObject, icon)
+            var entry = new ManagedObjectEntryViewModel(managedObject, iconPng)
             {
                 Name = managedObject.Name,
                 DisplayableProperties = BuildDisplayableProperties(managedObject),
@@ -491,22 +488,22 @@ namespace FlowBlox.UICore.ViewModels
             return entry;
         }
 
-        private IEnumerable<UIActionViewModel> BuildActions(IManagedObject managedObject)
+        private IEnumerable<WorkspaceAction> BuildActions(IManagedObject managedObject)
         {
             try
             {
-                var provider = new WpfUIActionsProvider();
+                var provider = new WorkspaceActionsProvider();
                 return provider.GetToolStripItemsForComponent((IFlowBloxComponent)managedObject, includePropertyWindowOnlyActions: false);
             }
             catch
             {
-                return Enumerable.Empty<UIActionViewModel>();
+                return Enumerable.Empty<WorkspaceAction>();
             }
         }
 
         private string BuildDisplayableProperties(IManagedObject managedObject)
         {
-            var noneText = Resources.ManagedObjectsView.DisplayableProperties_None;
+            var noneText = ManagedObjectsTexts.Get("DisplayableProperties_None");
             var propertyNames = managedObject.GetDisplayableProperties()
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Where(x => !string.Equals(x, nameof(IFlowBloxComponent.Name), StringComparison.Ordinal))
@@ -584,7 +581,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private string BuildUsedIn(IManagedObject target)
         {
-            var noneText = Resources.ManagedObjectsView.UsedIn_None;
+            var noneText = ManagedObjectsTexts.Get("UsedIn_None");
             if (_registry == null)
                 return noneText;
 
@@ -639,17 +636,18 @@ namespace FlowBlox.UICore.ViewModels
             return ReferenceEquals(originalA, originalB);
         }
 
-        private void AddManagedObject()
+        private async void AddManagedObject()
         {
             var selectedType = SelectedTypeNode?.ManagedObjectType;
-            if (_registry == null || selectedType == null)
+            var registry = _registry;
+            if (registry == null || selectedType == null || _dialogs == null || IsReadOnly)
                 return;
 
             if (!HasDefaultConstructor(selectedType))
             {
-                _messageBoxService.ShowMessageBox(
-                    string.Format(Resources.ManagedObjectsView.Message_CannotCreateInstance_Description, selectedType.Name),
-                    Resources.ManagedObjectsView.Message_CannotCreateInstance_Title,
+                await _messageBoxService.ShowMessageBoxAsync(
+                    string.Format(ManagedObjectsTexts.Get("Message_CannotCreateInstance_Description"), selectedType.Name),
+                    ManagedObjectsTexts.Get("Message_CannotCreateInstance_Title"),
                     FlowBloxMessageBoxTypes.Warning);
                 return;
             }
@@ -657,52 +655,50 @@ namespace FlowBlox.UICore.ViewModels
             if (Activator.CreateInstance(selectedType) is not IManagedObject newManagedObject)
                 return;
 
-            _registry.PostProcessManagedObjectCreated(newManagedObject);
-
-            var propertyWindow = new Views.PropertyWindow(new PropertyWindowArgs(newManagedObject, readOnly: false, isNew: true));
-            var result = _dialogService.ShowWPFDialog(propertyWindow, isModal: true);
-            if (result == true)
+            registry.PostProcessManagedObjectCreated(newManagedObject);
+            var result = await _dialogs.EditAsync(newManagedObject, readOnly: false, isNew: true);
+            if (result && !_disposed && !IsReadOnly && ReferenceEquals(registry, _registry))
             {
-                _registry.RegisterManagedObject(newManagedObject);
+                registry.RegisterManagedObject(newManagedObject);
             }
         }
 
         private bool CanAddManagedObject()
-            => !IsReadOnly && SelectedTypeNode?.CanCreateInstance == true;
+            => !IsReadOnly && SelectedTypeNode?.CanCreateInstance == true && _dialogs != null;
 
-        private void EditSelectedManagedObject()
+        private async void EditSelectedManagedObject()
         {
             var managedObject = SelectedEntry?.ManagedObject;
-            if (managedObject == null)
+            if (managedObject == null || _dialogs == null)
                 return;
 
-            var propertyWindow = new Views.PropertyWindow(new PropertyWindowArgs(managedObject, readOnly: IsReadOnly));
-            _dialogService.ShowWPFDialog(propertyWindow, isModal: true);
+            await _dialogs.EditAsync(managedObject, readOnly: IsReadOnly, isNew: false);
         }
 
         private bool CanEditManagedObject()
-            => SelectedEntry?.ManagedObject != null;
+            => SelectedEntry?.ManagedObject != null && _dialogs != null;
 
-        private void DeleteSelectedManagedObject()
+        private async void DeleteSelectedManagedObject()
         {
             if (IsReadOnly)
                 return;
 
             var managedObject = SelectedEntry?.ManagedObject;
-            if (_registry == null || managedObject == null)
+            var registry = _registry;
+            if (registry == null || managedObject == null || _dialogs == null)
                 return;
 
-            var report = FlowBloxDeletionHelper.Analyze(_registry, managedObject);
-            if (!DeletionConfirmationService.Confirm(_dialogService, report))
+            var report = FlowBloxDeletionHelper.Analyze(registry, managedObject);
+            if (!await _dialogs.ConfirmDeleteAsync(report) || _disposed || IsReadOnly || !ReferenceEquals(registry, _registry))
                 return;
 
-            var action = FlowBloxDeletionHelper.CreateAction(_registry, report);
+            var action = FlowBloxDeletionHelper.CreateAction(registry, report);
             action.Invoke();
             FlowBloxServiceLocator.Instance.GetService<IFlowBloxActionHistoryService>()?.RegisterAction(action);
         }
 
         private bool CanDeleteManagedObject()
-            => !IsReadOnly && SelectedEntry?.ManagedObject != null;
+            => !IsReadOnly && SelectedEntry?.ManagedObject != null && _dialogs != null;
 
         private ManagedObjectTypeNodeViewModel? FindNodeByType(Type? type)
         {
@@ -791,21 +787,6 @@ namespace FlowBlox.UICore.ViewModels
             return loadContext.Assemblies.SelectMany(GetLoadableTypes);
         }
 
-        private static ImageSource? ToImageSource(byte[] imageData)
-        {
-            if (imageData == null || imageData.Length == 0)
-                return null;
-
-            using var stream = new MemoryStream(imageData);
-            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            return bitmap;
-        }
-
         private void InvalidateCommands()
         {
             AddCommand.Invalidate();
@@ -836,6 +817,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public void Dispose()
         {
+            _disposed = true;
             FlowBloxProjectManager.Instance.ProjectChanged -= ProjectManager_ProjectChanged;
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;
@@ -849,5 +831,14 @@ namespace FlowBlox.UICore.ViewModels
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private void Dispatch(Action action)
+        {
+            _dispatch(() =>
+            {
+                if (!_disposed)
+                    action();
+            });
+        }
     }
 }

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <SolidColorBrush x:Key="DemoPrompts.Brush.Accent">#00D4FF</SolidColorBrush>
+  <DrawingImage x:Key="DemoPrompts.Image.Presentation">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/presentation-play.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="DemoPrompts.Image.Card">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/presentation-play.svg}"
+                       Brush="{DynamicResource DemoPrompts.Brush.Accent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="DemoPrompts.Image.Use">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/arrow-left.svg}"
+                       Brush="{DynamicResource DemoPrompts.Brush.Accent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

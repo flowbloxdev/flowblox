@@ -2,8 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.Components;
+using FlowBlox.Core.Models.Components.IO;
 using FlowBlox.Core.Models.Components.Modifier;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
+using FlowBlox.Core.Models.FlowBlocks.ShellExecution;
 using FlowBlox.Core.Models.FlowBlocks.TextOperations;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Runtime;
@@ -30,6 +32,31 @@ public sealed class FieldResolverTests
 
     [TestCleanup]
     public void Cleanup() => _scope.Dispose();
+
+    [TestMethod]
+    public void Resolve_FileAndDirectoryMarkersNormalizeAfterFieldsWithoutChangingConfiguration()
+    {
+        var path = Field("RelativePath", @"nested\part/sub");
+        var file = new FileObject { FilePath = path.FullyQualifiedName + @"\leaf.txt" };
+        var shell = new ShellExecuteFlowBlock { WorkingDirectory = path.FullyQualifiedName };
+
+        Assert.AreEqual(Path.Combine("nested", "part", "sub", "leaf.txt"), file.Resolve(x => x.FilePath));
+        Assert.AreEqual(Path.Combine("nested", "part", "sub"), shell.Resolve(x => x.WorkingDirectory));
+        Assert.AreEqual(path.FullyQualifiedName + @"\leaf.txt", file.FilePath);
+        Assert.AreEqual(path.FullyQualifiedName, shell.WorkingDirectory);
+        Assert.AreEqual(@"nested\part/sub", path.StringValue);
+    }
+
+    [TestMethod]
+    public void Resolve_FieldSelectionAloneDoesNotNormalizeTextOrShellSyntax()
+    {
+        var text = Field("Pattern", @"^\w+/value\d$");
+        var block = new ResolutionProbeFlowBlock { Text = text.FullyQualifiedName };
+        var shell = new ShellExecuteFlowBlock { Command = @"echo path\value && echo /tmp" };
+
+        Assert.AreEqual(@"^\w+/value\d$", block.Resolve(x => x.Text));
+        Assert.AreEqual(shell.Command, shell.Resolve(x => x.Command));
+    }
 
     [TestMethod]
     public void Resolve_TracksStringFieldsAndScalarSelectionsWithoutChangingConfiguration()

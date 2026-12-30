@@ -116,7 +116,7 @@ public sealed class DashboardService(ILogger<DashboardService> logger)
         if (string.IsNullOrEmpty(shortcut.ProjectFile) && string.IsNullOrEmpty(shortcut.ApiEndpoint))
             shortcut.ApiEndpoint = ProjectShortcut.CurrentApiEndpoint;
         var identity = !string.IsNullOrEmpty(shortcut.ProjectFile)
-            ? Path.GetFullPath(shortcut.ProjectFile).ToUpperInvariant()
+            ? IOUtil.GetFullPath(shortcut.ProjectFile).ToUpperInvariant()
             : shortcut.ApiEndpoint.TrimEnd('/').ToUpperInvariant() + "/" + shortcut.ProjectSpaceGuid.ToUpperInvariant();
         var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..24];
         var existingIndex = projects.FindIndex(project => project.Id == id);

@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using System.Windows.Controls;
-using System.Windows.Media;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Avalonia.Media;
 using FlowBlox.Core.Models.FlowBlocks.Selection;
 using FlowBlox.Core.Models.FlowBlocks.SequenceFlow;
 using FlowBlox.Core.Models.FlowBlocks.TextOperations;
@@ -13,7 +14,7 @@ using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.UICore.ViewModels.ProjectPanel;
-using FlowBlox.UICore.Views;
+using FlowBlox.UICore.Avalonia.Views;
 
 namespace FlowBlox.Avalonia.IntegrationTests;
 
@@ -48,7 +49,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             _window.ActivatePanel(ProjectPanelView);
             _window.UpdateUI();
             await Task.Delay(350);
-            var panel = (ProjectPanelWpfControl)ProjectPanelView.WpfContent;
+            var panel = ProjectPanelView.GraphControl;
             var nodes = panel.ViewModel.Nodes.Where(node => node.InternalFlowBlock is FormatFlowBlock).ToList();
             for (var index = 0; index < nodes.Count; index++)
             {
@@ -56,10 +57,17 @@ internal sealed partial class WorkspaceIntegrationChecks
                 nodes[index].Y = 65 + index / 3 * 185;
             }
             var selected = nodes.Single(node => node.Name == "Selected");
+            var runtime = new FlowBloxRuntime(project);
             panel.UpdateLayout();
             var selectedBorder = GetStyledNodeBorder(panel, selected);
-            var initialWidth = selectedBorder.ActualWidth;
-            var initialHeight = selectedBorder.ActualHeight;
+            for (var attempt = 0; attempt < 20 &&
+                (selectedBorder.Bounds.Width != selected.Width || selectedBorder.Bounds.Height != selected.Height); attempt++)
+            {
+                await Task.Delay(25);
+                panel.UpdateLayout();
+            }
+            var initialWidth = selectedBorder.Bounds.Width;
+            var initialHeight = selectedBorder.Bounds.Height;
             var normal = GetStyledNodeBorder(panel, nodes.Single(node => node.Name == "Normal"));
             Require(normal.Background is LinearGradientBrush && normal.BorderBrush is LinearGradientBrush,
                 "Normal nodes render a gradient surface and a persistent outline", checks);
@@ -72,7 +80,6 @@ internal sealed partial class WorkspaceIntegrationChecks
             disabled.IsSelected = true;
             disabled.InternalFlowBlock.IsNotExecuted = true;
             disabled.InternalFlowBlock.BreakPoint = true;
-            var runtime = new FlowBloxRuntime(project);
             var warning = nodes.Single(node => node.Name == "Warning");
             warning.IsSelected = true;
             warning.InternalFlowBlock.CreateNotification(runtime,
@@ -83,23 +90,25 @@ internal sealed partial class WorkspaceIntegrationChecks
                 SequenceDetectionFlowBlock.SequenceDetectionNotifications.NoSequencePatternSpecified);
             await Task.Delay(200);
             panel.UpdateLayout();
-            Require(selectedBorder.ActualWidth == initialWidth && selectedBorder.ActualHeight == initialHeight,
+            File.WriteAllText(Path.Combine(directory, "node-styling-layout.txt"),
+                $"Initial={initialWidth}/{initialHeight}; selected={selectedBorder.Bounds}; model={selected.Width}/{selected.Height}; rows={selected.Rows.Count}; panel={panel.Bounds}");
+            Require(selectedBorder.Bounds.Width == initialWidth && selectedBorder.Bounds.Height == initialHeight,
                 "Selection preserves node dimensions", checks);
-            var selectionColor = ((SolidColorBrush)selectedBorder.BorderBrush).Color;
-            var runtimeColor = ((SolidColorBrush)GetStyledNodeBorder(panel, running).BorderBrush).Color;
+            var selectionColor = ((ISolidColorBrush)selectedBorder.BorderBrush).Color;
+            var runtimeColor = ((ISolidColorBrush)GetStyledNodeBorder(panel, running).BorderBrush).Color;
             Require(selectionColor != runtimeColor,
                 "Runtime focus remains distinct when a node is selected", checks);
-            var selectedHeader = MenuVisuals<Border>(selectedBorder)
-                .Single(border => border.IsVisible && Equals(border.Tag, "FlowBlockHeader"));
-            var runtimeHeader = MenuVisuals<Border>(GetStyledNodeBorder(panel, running))
-                .Single(border => border.IsVisible && Equals(border.Tag, "FlowBlockHeader"));
-            Require(ReferenceEquals(selectedHeader.Background, runtimeHeader.Background),
+            var selectedHeader = selectedBorder.GetVisualDescendants().OfType<Border>()
+                .Single(border => border.IsVisible && border.Name == "Header");
+            var runtimeHeader = GetStyledNodeBorder(panel, running).GetVisualDescendants().OfType<Border>()
+                .Single(border => border.IsVisible && border.Name == "Header");
+            Require(((LinearGradientBrush)selectedHeader.Background).GradientStops.Select(stop => stop.Color).SequenceEqual(((LinearGradientBrush)runtimeHeader.Background).GradientStops.Select(stop => stop.Color)),
                 "Selected headers remain visible beneath runtime outlines", checks);
             Require(warning.HasWarning && failed.HasError &&
-                ((SolidColorBrush)GetStyledNodeBorder(panel, warning).BorderBrush).Color != selectionColor &&
-                ((SolidColorBrush)GetStyledNodeBorder(panel, failed).BorderBrush).Color != runtimeColor,
+                ((ISolidColorBrush)GetStyledNodeBorder(panel, warning).BorderBrush).Color != selectionColor &&
+                ((ISolidColorBrush)GetStyledNodeBorder(panel, failed).BorderBrush).Color != runtimeColor,
                 "Warning and error outlines remain visible on selected nodes", checks);
-            SaveMenuImage(directory, panel, "node-styling-states.png");
+            SaveNativeControlImage(panel, Path.Combine(directory, "node-styling-states.png"));
         }
         catch (Exception exception)
         {
@@ -115,10 +124,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         return error == null;
     }
 
-    private static Border GetStyledNodeBorder(ProjectPanelWpfControl panel, FlowBlockNodeViewModel node)
+    private static Border GetStyledNodeBorder(ProjectPanelControl panel, FlowBlockNodeViewModel node)
     {
-        var nodeStyle = panel.FindResource("ProjectPanel.BlockBorder");
-        return MenuVisuals<Border>(panel).Single(border =>
-            ReferenceEquals(border.DataContext, node) && ReferenceEquals(border.Style, nodeStyle));
+        return panel.FindControl<ProjectGraphCanvas>("GraphCanvas").Cards[node].FindControl<Border>("NodeFrame");
     }
 }

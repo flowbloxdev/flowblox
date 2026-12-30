@@ -12,6 +12,36 @@ run through `dotnet test`.
 
 ## Running
 
+Use `--native-options-only` for the first native UICore view. Two workflows cover the actual menu route,
+creation, editing, validation, tree selection/filtering, command availability, placeholder insertion,
+Boolean/password editors, protected persistence, dirty close, system-option restrictions, reset and deletion.
+The runner selects a separate `native-options-data` directory before application initialization, so these
+checks never use the developer's option file. It captures native PNGs plus the retained WPF baseline.
+The focused checks include real pointer hover, aligned action icons and transparent tree-chevron hit areas.
+Use `--native-views-only` for About, execution index, dashboard visibility, grid settings, generic selection,
+example prompts, unused required fields, notification settings and the transaction monitor.
+It uses the same isolated configuration setup and records its results in `smoke-result.json`.
+Use `--native-hosted-only` for all nine native workspaces, with one fresh synthetic project per view, native
+screenshots and isolated options. Focus one panel with `=problems`, `=fields`, `=subflows`, `=runtime`, `=library`,
+`=objects`, `=tests`, `=assistant` or `=project`. `=docking` reuses the native floating/persistence checks.
+System clipboard checks are explicit `=fields-clipboard` and `=library-wire` filters; current Windows reads fail
+with CLIPBRD_E_CANT_OPEN. They are open platform checks, not passing assertions in the normal view suite.
+The graph and library are both native; no built-in workspace needs the old WPF OLE bridge.
+The final hosted suite passes 92 assertions, the separate graph-state suite five, and native docking eleven.
+The final Options run passes 23 logical assertions before its real pointer-hover check hits a Windows lock-screen
+window. Its report deliberately stays failed until an unlocked desktop can repeat that check.
+Reuse control evidence for later views; normally add only one or two workflows for each view's own behavior.
+The grid pilot edits actual checkbox/dropdown cells and checks commit-before-save; the modeless monitor checks
+background refresh, reuse, context-menu binding and event cleanup. These are Windows desktop checks.
+See [cumulative UI feature coverage](../docs/migration-learnings/ui-feature-coverage.md) before repeating
+these control checks for another view. Keyboard/IME, scaling and Linux desktop checks remain separate.
+
+```powershell
+dotnet build FlowBlox.Avalonia.IntegrationTests --no-restore
+& .\FlowBlox.Avalonia.IntegrationTests\bin\Debug\net10.0-windows10.0.19041.0\FlowBlox.Avalonia.IntegrationTests.exe `
+  TestResults\native-options FlowBlox.Build\data\example_project\Recursion.fbprj --native-options-only
+```
+
 Use `--workspace-surfaces-only` to inspect the card-free loading overlay and the six LightBlue docked views.
 It activates Component Library, Managed Objects, Field view, AI Assistant, Problems and Tests in their native hosts,
 checks that their outer margins paint opaque white, and saves each content view plus `loading-without-card.png`.
@@ -95,6 +125,30 @@ application keeps its interactive defaults and standard per-user workspace.
 
 ## Component assistant
 
+For native generic property rendering use `--native-hosted-only=properties` (50 assertions).
+It covers scalar conversion and drafts, repeated dependencies, generated grids with recycling,
+association actions, nested Apply/discard, dynamic choices, grouped enums and code insertion/Undo.
+Use `--native-hosted-only=properties-compat` separately for 20 retained WPF assertions after
+shared resolver/transaction extraction. Run desktop suites sequentially.
+The synthetic property fixtures temporarily isolate deep-copy protocols below the supplied
+result directory and restore the original option without saving user configuration.
+The properties filter now includes 38 parent/nested dialog workflows in addition to the
+original 50 factory assertions. Generic production PropertyWindow routes are native;
+custom WPF factories remain a compatibility boundary. Use `property-dialogs` separately
+for those 38 workflows and `property-deletions` for the 13 TableReader dependency checks.
+See [the findings](../docs/migration-learnings/007-remaining-views.md).
+
+The small-dialog suite now passes 46 assertions, including native input-file Ctrl+F,
+local command execution, multi-delete/read-only, generation and Local AI setup. Its
+CSV command writes only below the result directory; Local AI prepares the bundled script
+and provider but does not execute/download a model. `--native-hosted-only=assistant`
+passes 13 assertions including the native debug window, live refresh and filter popup.
+Use `--native-hosted-only=accounts` for 37 account/Project Space/extension assertions
+against a synthetic loopback HTTP endpoint. No production account/email/provider is used;
+temporary option overrides restore without saving credentials. Project Space publication checks
+inspect the actual ZIP package; extension checks cover metadata and installation configuration
+without loading plugins or restarting. See [iteration 009](../docs/migration-learnings/009-catalogs-and-dialog-layout.md).
+
 Use `--node-styling-only` to render synthetic FlowBlocks in normal, selected,
 reference, running, disabled, warning and error states. The desktop check verifies
 selection/runtime visibility and stable node dimensions, and writes
@@ -126,3 +180,25 @@ Set `FLOWBLOX_ASSISTANT_URL`, `FLOWBLOX_ASSISTANT_PROMPT`, `FLOWBLOX_ASSISTANT_E
 The runner compares workbook cells with an independent extraction from the page. It isolates histories,
 uses the configured provider, and accepts research confirmations only when their inputs contain the supplied URL.
 It writes usage details, screenshots, the transcript, extraction results and `smoke-result.json`.
+
+Use `--native-hosted-only=tasks` for nine task-management assertions in two workflows.
+They use an in-memory scheduler, synthetic local/remote projects and real runner-request files
+below the result directory. No OS task or runner process is started. See
+[iteration 010](../docs/migration-learnings/010-task-management.md) for platform gaps.
+
+Use `--native-hosted-only=test-definition` for nine assertions covering the native production
+editor route, transaction actions, expectation commands, Core test execution and read-only state.
+It captures an original WPF screenshot baseline for row/icon comparison.
+Use `--native-hosted-only=component-assistant` for eight offline assertions covering the native
+PropertyWindow rail, scoped tool updates, detached settings, diagnostics and context renewal/disposal.
+This native check does not invoke a paid provider or verify Chat.IsBusy transitions. The older
+`--component-assistant` mode above still exercises the retained WPF editor.
+See [014](../docs/migration-learnings/014-test-definition.md) and
+[015](../docs/migration-learnings/015-component-assistant.md) for exact evidence and remaining gates.
+
+Use `--native-hosted-only=guidance` for ten assertions in two native Quick Start workflows,
+including image zoom/pan, step navigation and isolated completion persistence. It captures the same
+original WPF/native browser guidance for comparison. `--quick-starts-only` now runs the native manual
+Help/image workflow without changing onboarding options. Prerequisite queue tests live in
+`FlowBloxTest/Notifications/ExecutionEnvironmentPrerequisiteQuickStartTests.cs`; they await native dialogs.
+See [016](../docs/migration-learnings/016-popup-guidance.md) for the portable resource boundary and gaps.

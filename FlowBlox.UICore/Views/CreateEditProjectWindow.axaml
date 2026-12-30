@@ -1,0 +1,47 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.CreateEditProjectWindow" x:DataType="vm:CreateEditProjectViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Title="{Binding Title}"
+        Width="780" Height="760" MinWidth="620" MinHeight="480" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader DockPanel.Dock="Top" Title="{Binding Title}" Description="{text:ViewText {x:Type r:ProjectFormTexts}, DescriptionHint}" IconResource="FlowBlox.Image.Header.FileDocumentEditOutline" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Command="{Binding CancelCommand}" Content="{text:ViewText {x:Type r:ProjectFormTexts}, Cancel}" />
+      <Button x:Name="ApplyButton" Classes="dialog-action apply" IsDefault="True" Command="{Binding ApplyCommand}" Content="{text:ViewText {x:Type r:ProjectFormTexts}, Apply}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding ErrorText}" Foreground="#B91C1C" TextWrapping="Wrap" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, ProjectName}" /></Border>
+        <TextBox x:Name="ProjectNameInput" Text="{Binding ProjectName, Mode=TwoWay}" />
+        <Border Classes="option-label" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, InputDirectoryTooltip}"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, InputDirectory}" /></Border>
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox Text="{Binding InputDirectory}" IsReadOnly="True" />
+          <Button Grid.Column="1" Classes="icon-action" Command="{Binding CreateInputDirectoryCommand}" Margin="6,0,0,0" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, CreateDirectory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.AddObject}" /></Button>
+          <Button Grid.Column="2" Classes="icon-action" Command="{Binding OpenInputDirectoryCommand}" Margin="6,0,0,0" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, OpenDirectory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Folder}" /></Button>
+        </Grid>
+        <Border Classes="option-label" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, OutputDirectoryTooltip}"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, OutputDirectory}" /></Border>
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox Text="{Binding OutputDirectory}" IsReadOnly="True" />
+          <Button Grid.Column="1" Classes="icon-action" Command="{Binding CreateOutputDirectoryCommand}" Margin="6,0,0,0" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, CreateDirectory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.AddObject}" /></Button>
+          <Button Grid.Column="2" Classes="icon-action" Command="{Binding OpenOutputDirectoryCommand}" Margin="6,0,0,0" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, OpenDirectory}"><Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Folder}" /></Button>
+        </Grid>
+        <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, Author}" /></Border>
+        <TextBox Text="{Binding Author, Mode=TwoWay}" />
+        <Expander Header="{text:ViewText {x:Type r:ProjectFormTexts}, AssistantMetadataHeader}" Margin="0,8,0,0">
+          <StackPanel>
+            <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, ShortDescription}" /></Border>
+            <TextBox Text="{Binding ShortDescription, Mode=TwoWay}" />
+          </StackPanel>
+        </Expander>
+        <Border Classes="option-label" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, DescriptionTooltip}"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, Description}" /></Border>
+        <TextBox x:Name="DescriptionInput" Text="{Binding Description, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" Height="90" />
+        <Border Classes="option-label" ToolTip.Tip="{text:ViewText {x:Type r:ProjectFormTexts}, NoticeTooltip}"><TextBlock Text="{text:ViewText {x:Type r:ProjectFormTexts}, Notice}" /></Border>
+        <TextBox x:Name="NoticeInput" Text="{Binding Notice, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" Height="75" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

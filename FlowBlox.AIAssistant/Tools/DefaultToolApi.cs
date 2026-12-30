@@ -16,6 +16,8 @@ namespace FlowBlox.AIAssistant.Tools
         private readonly ToolNameResolver _toolNameResolver;
         private readonly List<ToolDefinition> _definitions;
         public Func<ToolRequest, bool>? ToolExecutionConfirmationCallback { get; set; }
+
+        public Func<ToolRequest, Task<bool>>? ToolExecutionConfirmationAsyncCallback { get; set; }
         public AssistantComponentContext? ComponentContext { get; set; }
 
         public DefaultToolApi(Func<AssistantConfiguration>? assistantConfigurationProvider = null)
@@ -120,7 +122,7 @@ namespace FlowBlox.AIAssistant.Tools
                 if (RequiresUserConfirmation(request))
                 {
                     request = await CreateConfirmationRequestAsync(request, ct).ConfigureAwait(false);
-                    if (!IsToolExecutionApproved(request))
+                    if (!await IsToolExecutionApprovedAsync(request).ConfigureAwait(false))
                     {
                         return ToolHandlerUtilities.Fail(
                             $"Execution for tool '{request.ToolName}' was cancelled by user confirmation.",
@@ -231,11 +233,14 @@ namespace FlowBlox.AIAssistant.Tools
             return !SkillProjectApprovalStore.IsApproved(projectFile);
         }
 
-        private bool IsToolExecutionApproved(ToolRequest request)
+        private async Task<bool> IsToolExecutionApprovedAsync(ToolRequest request)
         {
             try
             {
-                if (ToolExecutionConfirmationCallback?.Invoke(request) != true)
+                var approved = ToolExecutionConfirmationAsyncCallback != null
+                    ? await ToolExecutionConfirmationAsyncCallback(request).ConfigureAwait(false)
+                    : ToolExecutionConfirmationCallback?.Invoke(request) == true;
+                if (!approved)
                     return false;
 
                 if (request.RememberProjectApproval && string.IsNullOrWhiteSpace(request.Arguments?.Value<string>("projectSpaceGuid")) &&

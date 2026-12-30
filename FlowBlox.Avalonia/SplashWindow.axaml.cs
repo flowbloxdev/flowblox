@@ -9,7 +9,7 @@ public partial class SplashWindow : Window
     public SplashWindow()
     {
         InitializeComponent();
-        Status.Text = UICore.Resources.SplashWindow.Tagline;
+        Status.Text = FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString("Tagline", typeof(FlowBlox.UICore.Shared.Resources.SplashTexts));
         Closing += (_, args) => args.Cancel = !_finished;
         Quit.Click += (_, _) => Complete();
     }
@@ -18,7 +18,7 @@ public partial class SplashWindow : Window
     {
         Height = 360;
         Progress.IsVisible = false;
-        Status.Text = string.Format(UICore.Resources.SplashWindow.Error, error.Message);
+        Status.Text = string.Format(FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString("Error", typeof(FlowBlox.UICore.Shared.Resources.SplashTexts)), error.Message);
         Quit.IsVisible = true;
     }
 }

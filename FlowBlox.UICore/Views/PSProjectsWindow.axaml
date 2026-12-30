@@ -1,0 +1,141 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        xmlns:api="clr-namespace:FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;assembly=FlowBlox.Core"
+        xmlns:common="clr-namespace:FlowBlox.UICore.Utilities;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+        x:Class="FlowBlox.UICore.Avalonia.Views.PSProjectsWindow" x:DataType="vm:PSProjectsViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1150" Height="760" MinWidth="850" MinHeight="500"
+        Title="{text:ViewText {x:Type r:ProjectSpaceTexts}, Title}" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources>
+    <converters:EnumDisplayNameConverter x:Key="EnumDisplayName" />
+    <converters:ProjectCreatorNameConverter x:Key="CreatorName" />
+  </Window.Resources>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+    <StackPanel Spacing="8" Margin="0,0,0,10">
+      <chrome:DialogHeader  Title="{text:ViewText {x:Type r:ProjectSpaceTexts}, Header_Title_Main}" Description="{text:ViewText {x:Type r:ProjectSpaceTexts}, Header_Description_Main}" IconResource="FlowBlox.Image.Header.FolderSearchOutline" />
+    </StackPanel>
+    <Border Grid.Row="1" Classes="flowblox-panel" Padding="4" Margin="0,0,0,10">
+      <WrapPanel>
+        <Button Command="{Binding LoginCommand}" IsVisible="{Binding CanLogin}" Margin="0,0,6,0" Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Login}" />
+        <Button Command="{Binding RegisterCommand}" IsVisible="{Binding CanRegister}" Margin="0,0,6,0" Content="{text:ViewText {x:Type r:RegistrationWindowTexts}, Button_Register}" />
+        <Button Command="{Binding LogoutCommand}" IsVisible="{Binding CanLogout}" Margin="0,0,6,0" Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Logout}" />
+        <ToggleButton Classes="toolbar-toggle" IsVisible="{Binding CanToggleMyProjects}" IsChecked="{Binding IsMine, Mode=TwoWay}" Margin="0,0,6,0"
+                      Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Toggle_MyProjects}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_FilterMine}" />
+        <Button Classes="icon-action" Command="{Binding EditUserPropertiesCommand}" IsVisible="{Binding CanEditUserProperties}" Content="{Binding ActiveUser.UserName}" />
+      </WrapPanel>
+    </Border>
+    <Grid Grid.Row="2" ColumnDefinitions="*,10,1.1*">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+          <ComboBox x:Name="ClassificationFilter" ItemsSource="{Binding ClassificationChoices}" SelectedValueBinding="{Binding Value}"
+                    SelectedValue="{Binding ClassificationFilter, Mode=TwoWay}" Width="140" Margin="0,0,6,0"
+                    ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, ClassificationTooltip}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="common:DisplayItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox x:Name="SearchInput" Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay}" KeyDown="Search_KeyDown" />
+          <Button Grid.Column="2" Classes="icon-action" Command="{Binding SearchCommand}" Margin="6,0,0,0" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Search}">
+            <Image Source="{DynamicResource FlowBlox.Image.Search}" Width="16" Height="16" />
+          </Button>
+        </Grid>
+        <Grid Grid.Row="1">
+          <ListBox x:Name="ProjectCards" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}" DoubleTapped="Project_DoubleTapped" KeyDown="Projects_KeyDown">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="api:FbProjectResult">
+              <Border Classes="flowblox-card" Background="Transparent" Margin="0,0,0,6">
+                <StackPanel Spacing="7">
+                  <DockPanel>
+                    <ToggleButton x:Name="FavoriteButton" DockPanel.Dock="Right" Width="26" Height="26" Padding="4" Classes="toolbar-toggle"
+                                  Loaded="Favorite_Loaded" DataContextChanged="Favorite_DataContextChanged" Click="Favorite_Click" DoubleTapped="Favorite_DoubleTapped"
+                                  ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, Favorite}">
+                      <Grid>
+                        <Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.Favorite}" IsVisible="{Binding #FavoriteButton.IsChecked}" />
+                        <Image Width="16" Height="16" Source="{DynamicResource FlowBlox.Image.FavoriteOutline}" IsVisible="{Binding !#FavoriteButton.IsChecked}" />
+                      </Grid>
+                    </ToggleButton>
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <TextBlock Text="{Binding Classification, Converter={StaticResource EnumDisplayName}}" FontSize="11" />
+                  <TextBlock Text="{Binding Visibility, Converter={StaticResource EnumDisplayName}}" FontSize="11" />
+                  <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxHeight="110" TextTrimming="CharacterEllipsis" />
+                  <WrapPanel>
+                    <TextBlock Text="{Binding DownloadCount, StringFormat={}{0:N0}}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Downloads}" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding UsedByCount, StringFormat={text:ViewText {x:Type r:ProjectSpaceTexts}, UsedByFormat}}" Margin="0,0,12,0" />
+                    <TextBlock ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_CreatedBy}">
+                      <TextBlock.Text><MultiBinding Converter="{StaticResource CreatorName}">
+                        <Binding Path="CreatedBy" />
+                        <ReflectionBinding Path="DataContext.CreatorNames" RelativeSource="{RelativeSource AncestorType={x:Type Window}}" />
+                      </MultiBinding></TextBlock.Text>
+                    </TextBlock>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <chrome:EmptyState Margin="12" VerticalAlignment="Top" IsVisible="{Binding !HasSearchResults}" IsHitTestVisible="False" Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Text_NoSearchResults}"  />
+        </Grid>
+      </Grid>
+      <GridSplitter Grid.Column="1" Width="5" Background="{DynamicResource FlowBlox.Brush.Border}" />
+      <TabControl x:Name="ProjectTabs" Grid.Column="2" IsVisible="{Binding IsProjectSelected}">
+        <TabItem Header="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tab_Details}">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="8" Margin="8">
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsMine}">
+                <Button Classes="icon-action" Command="{Binding EditProjectCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Edit}"><Image Source="{DynamicResource FlowBlox.Image.Edit}" Width="16" Height="16" /></Button>
+                <Button x:Name="DeleteProjectButton" Classes="icon-action" Command="{Binding DeleteProjectCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_DeleteProject}"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /></Button>
+              </StackPanel>
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_ProjectName}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedProject.Name}" TextWrapping="Wrap" />
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_ProjectDescription}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedProject.Description}" TextWrapping="Wrap" />
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_ProjectGuid}" FontWeight="SemiBold" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="icon-action" Command="{Binding CopyToClipboardCommand}" CommandParameter="{Binding SelectedProject.Guid}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_CopyToClipboard}"><Image Source="{DynamicResource FlowBlox.Image.Copy}" Width="16" Height="16" /></Button>
+                <SelectableTextBlock Text="{Binding SelectedProject.Guid}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_CreatedAt}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedProject.CreatedAt, StringFormat={}{0:g}}" />
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_UpdatedAt}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedProject.UpdatedAt, StringFormat={}{0:g}}" />
+              <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_Visibility}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedProject.Visibility, Converter={StaticResource EnumDisplayName}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="VersionsTab" Header="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tab_ProjectVersions}">
+          <Grid RowDefinitions="Auto,*,Auto" Margin="8">
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+              <Button Classes="icon-action" Command="{Binding CreateVersionCommand}" IsVisible="{Binding CanManageVersions}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_CreateStableVersion}"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /></Button>
+              <Button Classes="icon-action" Command="{Binding EditVersionCommand}" IsVisible="{Binding CanManageVersions}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_EditVersionMetadata}"><Image Source="{DynamicResource FlowBlox.Image.Edit}" Width="16" Height="16" /></Button>
+              <Button Classes="icon-action" Command="{Binding DownloadVersionCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_DownloadVersion}"><Image Source="{DynamicResource FlowBlox.Image.ExportBytes}" Width="16" Height="16" /></Button>
+              <Button Classes="icon-action" Command="{Binding RefreshVersionsCommand}" IsVisible="{Binding CanManageVersions}" ToolTip.Tip="{text:ViewText {x:Type r:ProjectSpaceTexts}, Tooltip_RefreshVersions}"><Image Source="{DynamicResource FlowBlox.Image.Reset}" Width="16" Height="16" /></Button>
+            </StackPanel>
+            <DataGrid Grid.Row="1" x:Name="VersionsGrid" ItemsSource="{Binding ProjectVersions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="{text:ViewText {x:Type r:ProjectSpaceTexts}, Header_Version}" Binding="{Binding VersionNumber}" Width="80" />
+                <DataGridTextColumn Header="{text:ViewText {x:Type r:ProjectSpaceTexts}, Header_CreatedAt}" Binding="{Binding CreatedAt}" Width="140" />
+                <DataGridTextColumn Header="{text:ViewText {x:Type r:ProjectSpaceTexts}, Header_Comment}" Binding="{Binding Comment}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <Border Grid.Row="2" Classes="flowblox-card" Margin="0,8,0,0" IsVisible="{Binding IsVersionSelected}">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{text:ViewText {x:Type r:ProjectSpaceTexts}, Label_VersionDetailsHeader}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SelectedVersion.VersionNumber}" />
+                <TextBlock Text="{Binding SelectedVersion.CreatedAt, StringFormat={}{0:g}}" />
+                <TextBlock Text="{Binding SelectedVersion.Comment}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </TabItem>
+        <TabItem x:Name="SubFlowsTab" Header="{Binding SubFlowsTitle}" IsVisible="{Binding HasSubFlows}"><views:SubFlowView x:Name="SubFlowsControl" /></TabItem>
+      </TabControl>
+    </Grid>
+    <StackPanel Classes="dialog-footer" Grid.Row="3">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Back}" />
+      <Button x:Name="OpenButton" Classes="dialog-action apply" Command="{Binding OpenProjectCommand}" Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_Open}" />
+      <Button x:Name="OpenVersionButton" Classes="dialog-action apply" Command="{Binding OpenVersionCommand}" Content="{text:ViewText {x:Type r:ProjectSpaceTexts}, Button_OpenVersion}" />
+    </StackPanel>
+  </Grid>
+</Window>

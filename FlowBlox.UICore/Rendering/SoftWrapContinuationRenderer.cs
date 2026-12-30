@@ -1,37 +1,34 @@
-using System.Windows;
-using System.Windows.Media;
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Rendering;
+using Avalonia;
+using Avalonia.Media;
+using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 
-namespace FlowBlox.UICore.Rendering;
+namespace FlowBlox.UICore.Avalonia.Rendering;
 
 /// <summary>
-/// Draws a continuation arrow in AvalonEdit's existing word-wrap indentation.
+/// Ports the continuation marker without marking explicit document line breaks.
 /// </summary>
-internal sealed class SoftWrapContinuationRenderer(TextEditor editor) : IBackgroundRenderer
+public sealed class SoftWrapContinuationRenderer(TextEditor editor) : IBackgroundRenderer
 {
-    private static readonly Geometry Arrow = (Geometry)Geometry.Parse("M1,-3 L1,0 L9,0 M6,-3 L9,0 L6,3").GetAsFrozen();
-
+    private static readonly Geometry Arrow = Geometry.Parse("M1,-3 L1,0 L9,0 M6,-3 L9,0 L6,3");
     public KnownLayer Layer => KnownLayer.Background;
 
     public void Draw(TextView textView, DrawingContext drawingContext)
     {
-        if (!textView.VisualLinesValid || !editor.WordWrap) return;
-        var brush = editor.Foreground.CloneCurrentValue();
-        brush.Opacity *= .45;
-        var pen = new Pen(brush, 0.75);
+        if (!textView.VisualLinesValid || !editor.WordWrap)
+            return;
+        var pen = new Pen(editor.Foreground, 0.75);
+        using var opacity = drawingContext.PushOpacity(0.45);
         foreach (var visualLine in textView.VisualLines)
         {
-            // Only continuation rows within a document line, never explicit Enter breaks.
-            for (int index = 1; index < visualLine.TextLines.Count; index++)
+            for (var index = 1; index < visualLine.TextLines.Count; index++)
             {
                 var line = visualLine.TextLines[index];
-                int startColumn = visualLine.GetTextLineVisualStartColumn(line);
-                double x = visualLine.GetTextLineVisualXPosition(line, startColumn) - textView.HorizontalOffset - 12;
-                double y = visualLine.GetTextLineVisualYPosition(line, VisualYPosition.TextMiddle) - textView.VerticalOffset;
-                drawingContext.PushTransform(new TranslateTransform(x, y));
-                drawingContext.DrawGeometry(null, pen, Arrow);
-                drawingContext.Pop();
+                var start = visualLine.GetTextLineVisualStartColumn(line);
+                var x = visualLine.GetTextLineVisualXPosition(line, start) - textView.HorizontalOffset - 12;
+                var y = visualLine.GetTextLineVisualYPosition(line, VisualYPosition.TextMiddle) - textView.VerticalOffset;
+                using (drawingContext.PushTransform(Matrix.CreateTranslation(x, y)))
+                    drawingContext.DrawGeometry(null, pen, Arrow);
             }
         }
     }

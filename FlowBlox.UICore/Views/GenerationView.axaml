@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        x:Class="FlowBlox.UICore.Avalonia.Views.GenerationView" x:DataType="vm:GenerationViewModel"
+        Title="{text:ViewText {x:Type r:GenerationTexts}, Title}" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Width="800" Height="600" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <Button DockPanel.Dock="Bottom" x:Name="BackButton" HorizontalAlignment="Right" Margin="0,8,0,0"
+            Classes="dialog-action back" IsCancel="True" Click="Back_Click" Content="{text:ViewText {x:Type r:GenerationTexts}, Button_Back}" />
+    <DataGrid x:Name="Logs" ItemsSource="{Binding RuntimeLogs}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem x:Name="OpenInEditorItem" Header="{text:ViewText {x:Type r:GenerationTexts}, ContextMenu_OpenInEditor}" Click="OpenInEditor_Click">
+            <MenuItem.Icon><Image Source="{DynamicResource FlowBlox.Image.Edit}" Width="16" Height="16" /></MenuItem.Icon>
+          </MenuItem>
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:GenerationTexts}, Column_Timestamp}" Binding="{Binding Timestamp}" Width="180" />
+        <DataGridTemplateColumn Header="{text:ViewText {x:Type r:GenerationTexts}, Column_LogLevel}" Width="110">
+          <DataGridTemplateColumn.CellTemplate><views:RuntimeLogLevelTemplate /></DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:GenerationTexts}, Column_Message}" Binding="{Binding Message}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

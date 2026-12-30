@@ -158,4 +158,5 @@
   <data name="Toolbar_ConnectIterationContext_Tooltip" xml:space="preserve">
     <value>Link an iteration context: drag from the block that needs the context to an available upstream block. Unavailable targets are dimmed.</value>
   </data>
+  <data name="Gesture_Delete" xml:space="preserve"><value>Delete</value></data>
 </root>

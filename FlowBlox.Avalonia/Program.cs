@@ -23,7 +23,7 @@ internal static class Program
     {
         App.StartupOptions = options;
         var fontDirectory = Path.Combine(AppContext.BaseDirectory, "data", "fonts");
-        if (Directory.Exists(fontDirectory))
+        if (OperatingSystem.IsWindows() && Directory.Exists(fontDirectory))
             foreach (var file in Directory.EnumerateFiles(fontDirectory).Where(x => x.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".otf", StringComparison.OrdinalIgnoreCase)))
                 try { FontInstaller.InstallFontForCurrentUser(file); }
                 catch (Exception ex) { FlowBloxLogManager.Instance.GetLogger().Error("Unable to install font.", ex); }
@@ -33,15 +33,10 @@ internal static class Program
             try { CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(culture); }
             catch (CultureNotFoundException ex) { FlowBloxLogManager.Instance.GetLogger().Error("Invalid UI culture.", ex); }
 
-        // Retain WPF resources and dispatcher for the existing Fachansichten.
-        _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         Dock.Settings.DockSettings.ShowDockablePreviewOnDrag = false;
-        // Native WPF child windows would otherwise cover Avalonia's in-tree drop indicators.
-        Dock.Settings.DockSettings.UseFloatingDockAdorner = true;
         var exitCode = AppBuilder.Configure<App>().UsePlatformDetect()
             .With(new Win32PlatformOptions { ShouldRenderOnUIThread = true, CompositionMode = new[] { Win32CompositionMode.RedirectionSurface } })
             .LogToTrace().StartWithClassicDesktopLifetime(args);
-        System.Windows.Application.Current?.Shutdown();
         Services.Updates.InstallerUpdateLauncher.LaunchPending();
         return exitCode;
     }

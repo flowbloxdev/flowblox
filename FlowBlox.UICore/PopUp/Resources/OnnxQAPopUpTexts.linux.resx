@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Step1_Headline" xml:space="preserve"><value>Install Python 3 on Linux</value></data>
+  <data name="Step1_Description" xml:space="preserve"><value>Install Python 3 using your distribution’s package manager. Confirm that `python3 --version` works in the terminal where you will run the model preparation script. See the [Python project]({0}) for downloads and documentation.</value></data>
+</root>

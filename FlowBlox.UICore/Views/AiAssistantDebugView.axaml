@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        xmlns:ui="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+        x:Class="FlowBlox.UICore.Avalonia.Views.AiAssistantDebugView" x:DataType="vm:AiAssistantDebugViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Title="{Binding Title}"
+        Width="1280" Height="800" MinWidth="900" MinHeight="560" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries>
+      <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/AssistantDebugIcons.axaml" />
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Window.Resources>
+  <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{Binding RuntimeLabel}" VerticalAlignment="Center" />
+        <Button Classes="icon-action" Command="{Binding Runtime.ContinueCommand}" ToolTip.Tip="{Binding Runtime.ContinueTooltip}">
+          <Image Source="{DynamicResource FlowBlox.Image.Run}" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-action" Command="{Binding Runtime.PauseCommand}" ToolTip.Tip="{text:ViewText {x:Type r:AssistantTexts}, Tooltip_Pause}">
+          <Image Source="{DynamicResource FlowBlox.Image.Pause}" Width="16" Height="16" />
+        </Button>
+        <Button Classes="icon-action" Command="{Binding Runtime.StopCommand}" ToolTip.Tip="{text:ViewText {x:Type r:AssistantTexts}, Tooltip_Stop}">
+          <Image Source="{DynamicResource FlowBlox.Image.Stop}" Width="16" Height="16" />
+        </Button>
+      </StackPanel>
+      <TextBlock Grid.Row="1" Text="{Binding ContextStatistics}" TextWrapping="Wrap" Margin="0,6,0,0" />
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="0.7*,8,1.1*,8,1.8*">
+      <ListBox x:Name="TopicsList" ItemsSource="{Binding Topics}" SelectedItem="{Binding SelectedTopic, Mode=TwoWay}">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:AiAssistantDebugTopicCard">
+          <Border Classes="flowblox-card" Background="Transparent" BorderThickness="0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <GridSplitter Grid.Column="1" Width="5" Background="{DynamicResource FlowBlox.Brush.Border}" />
+      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*">
+        <StackPanel x:Name="Filters" IsVisible="{Binding IsSystemMessagesTopic}" Spacing="6" Margin="0,0,0,10">
+          <WrapPanel>
+            <DropDownButton x:Name="KindFilter" Content="{Binding SystemMessageFilters.KindSummary}" Margin="0,0,6,6" />
+            <DropDownButton x:Name="OriginFilter" Content="{Binding SystemMessageFilters.OriginSummary}" Margin="0,0,0,6" />
+            <Button Content="{text:ViewText {x:Type r:AssistantDebugTexts}, SelectAllFilters}" Command="{Binding SystemMessageFilters.SelectAllCommand}" Margin="0,0,6,0" />
+            <Button Content="{text:ViewText {x:Type r:AssistantDebugTexts}, ClearFilters}" Command="{Binding SystemMessageFilters.ClearCommand}" />
+          </WrapPanel>
+          <TextBlock Text="{text:ViewText {x:Type r:AssistantDebugTexts}, FilterHint}" TextWrapping="Wrap" FontSize="11" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Spacing="5" Margin="0,0,0,10">
+          <Border Classes="flowblox-panel" Padding="10,8">
+            <StackPanel><TextBlock Text="{text:ViewText {x:Type r:AssistantDebugTexts}, AllEntries}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Statistics}" TextWrapping="Wrap" /></StackPanel>
+          </Border>
+          <Border Classes="flowblox-panel" Padding="10,8" Background="{DynamicResource FlowBlox.Brush.LabelBackground}">
+            <StackPanel><TextBlock Text="{text:ViewText {x:Type r:AssistantDebugTexts}, Selection}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectionStatistics}" TextWrapping="Wrap" /></StackPanel>
+          </Border>
+        </StackPanel>
+        <Grid Grid.Row="2">
+          <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" SelectionMode="Multiple" SelectionChanged="Cards_SelectionChanged">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="vm:AiAssistantDebugCard">
+              <Border Classes="flowblox-card" Background="Transparent" Margin="0,0,0,6">
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <ui:ActionImage ResourceKey="{Binding Icon, StringFormat='AssistantDebug.Image.{0}'}" />
+                    <TextBlock Text="{Binding Type}" />
+                    <TextBlock Text="{Binding Status}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" IsVisible="{Binding !HasUsageMetrics}" />
+                  <TextBlock Text="{Binding ResponsePreview}" TextWrapping="Wrap" IsVisible="{Binding HasResponse}" />
+                  <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsPinned}">
+                    <Image Source="{DynamicResource FlowBlox.Image.Pin}" Width="14" Height="14" ToolTip.Tip="{Binding PinTooltip}" />
+                    <TextBlock Text="{Binding Origin}" ToolTip.Tip="{Binding OriginTooltip}" />
+                  </StackPanel>
+                  <ItemsControl ItemsSource="{Binding UsageMetrics}" IsVisible="{Binding HasUsageMetrics}">
+                    <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:AiAssistantUsageMetric">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" ToolTip.Tip="{Binding Label}">
+                        <ui:ActionImage ResourceKey="{Binding Icon, StringFormat='AssistantDebug.Image.{0}'}" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Value}" TextWrapping="Wrap" MaxWidth="150" FontWeight="SemiBold" />
+                      </Grid>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding TokensText}" FontSize="11" />
+                </StackPanel>
+              </Border>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" Margin="12" TextWrapping="Wrap" IsHitTestVisible="False" />
+        </Grid>
+      </Grid>
+      <GridSplitter Grid.Column="3" Width="5" Background="{DynamicResource FlowBlox.Brush.Border}" />
+      <Grid Grid.Column="4" RowDefinitions="Auto,*">
+        <StackPanel Margin="6,0,0,8">
+          <TextBlock Text="{Binding SelectionTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding SelectionTokens}" />
+        </StackPanel>
+        <views:InnerContentView Grid.Row="1" DataContext="{Binding Editor}" />
+      </Grid>
+    </Grid>
+    <Button Grid.Row="2" x:Name="BackButton" HorizontalAlignment="Right" Margin="0,10,0,0" Classes="dialog-action back"
+            Content="{text:ViewText {x:Type r:PropertyWindowTexts}, Back}" IsCancel="True" Click="Back_Click" />
+  </Grid>
+</Window>

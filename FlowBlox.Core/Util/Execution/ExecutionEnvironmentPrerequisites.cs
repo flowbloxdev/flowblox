@@ -55,7 +55,7 @@ namespace FlowBlox.Core.Util.Execution
             foreach (var executableName in executableNames)
             {
                 if (File.Exists(executableName))
-                    return Path.GetFullPath(executableName);
+                    return IOUtil.GetFullPath(executableName);
             }
 
             if (Path.IsPathRooted(configuredPath)
@@ -74,7 +74,7 @@ namespace FlowBlox.Core.Util.Execution
                 {
                     var candidate = Path.Combine(directory.Trim('"'), executableName);
                     if (File.Exists(candidate))
-                        return Path.GetFullPath(candidate);
+                        return IOUtil.GetFullPath(candidate);
                 }
             }
 

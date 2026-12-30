@@ -79,7 +79,7 @@ internal static class ProjectSpaceCommand
         else if (options.Download != null)
         {
             var directory = options.Directory ?? configuration.GetOption(OptionsConstants.PathsProjectDir).Value;
-            result = await tools.DownloadAsync(options.Download, Path.GetFullPath(directory), options.Overwrite).ConfigureAwait(false);
+            result = await tools.DownloadAsync(options.Download, IOUtil.GetFullPath(directory), options.Overwrite).ConfigureAwait(false);
         }
         else if (options.Reload != null)
         {

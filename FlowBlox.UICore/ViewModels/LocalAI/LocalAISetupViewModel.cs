@@ -1,8 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
-using System.Windows.Threading;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.FlowBlocks.AI;
 using FlowBlox.Core.Models.FlowBlocks.Base;
@@ -12,8 +10,7 @@ using FlowBlox.Core.Util.LocalAI;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
-using MahApps.Metro.IconPacks;
-using Texts = FlowBlox.UICore.Resources.LocalAISetupWindow;
+using Texts = FlowBlox.UICore.Shared.Resources.LocalAISetupTexts;
 
 namespace FlowBlox.UICore.ViewModels.LocalAI;
 
@@ -82,14 +79,14 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
         IsBusy = true;
         NotifyState();
         foreach (var step in Steps)
-            step.Update(string.Empty, PackIconMaterialKind.ClockOutline, Brushes.SlateGray);
+            step.Update(string.Empty, "ClockOutline", "#708090");
         var index = 0;
         try
         {
             for (; index < Steps.Count; index++)
             {
-                Steps[index].Update(Text("Running"), PackIconMaterialKind.ProgressClock, Brushes.SteelBlue);
-                await Dispatcher.Yield(DispatcherPriority.Background);
+                Steps[index].Update(Text("Running"), "ProgressClock", "#4682B4");
+                await Task.Yield();
                 var status = Text("Done");
                 switch (index)
                 {
@@ -111,18 +108,18 @@ public sealed class LocalAISetupViewModel : INotifyPropertyChanged
                         setup.ConfigureBlockModel();
                         break;
                 }
-                Steps[index].Update(status, PackIconMaterialKind.CheckCircleOutline, Brushes.SeaGreen);
+                Steps[index].Update(status, "CheckCircleOutline", "#2E8B57");
             }
             IsCompleted = true;
             var success = Text("Success");
             if (_requiresBlockSave)
                 success += Environment.NewLine + Text("SaveBlockRequired");
-            _messages.ShowMessageBox(success, Text("Title"), FlowBloxMessageBoxTypes.Information);
+            await _messages.ShowMessageBoxAsync(success, Text("Title"), FlowBloxMessageBoxTypes.Information);
         }
         catch (Exception exception)
         {
             Steps[Math.Min(index, Steps.Count - 1)].Update(
-                exception.Message, PackIconMaterialKind.AlertCircleOutline, Brushes.IndianRed);
+                exception.Message, "AlertCircleOutline", "#CD5C5C");
             FlowBloxLogManager.Instance.GetLogger().Error("Local AI project setup failed.", exception);
         }
         finally

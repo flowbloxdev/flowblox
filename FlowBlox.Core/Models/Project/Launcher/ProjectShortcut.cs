@@ -26,7 +26,7 @@ public sealed class ProjectShortcut
         return new ProjectShortcut
         {
             Name = json.Value<string>("ProjectName") ?? Path.GetFileNameWithoutExtension(path),
-            ProjectFile = Path.GetFullPath(path),
+            ProjectFile = IOUtil.GetFullPath(path),
             ProjectSpaceGuid = localData.Value<string>("ProjectSpaceGuid") ?? string.Empty,
             ApiEndpoint = localData.Value<string>("ProjectSpaceEndpointUri") ?? string.Empty
         };

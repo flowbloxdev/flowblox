@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Header_Title" xml:space="preserve"><value>AI Assistant</value></data>
+  <data name="Header_Description" xml:space="preserve"><value>The AI Assistant can help you adjust the current flow or create a complete flow from a description.</value></data>
+  <data name="Warning_MissingProvider" xml:space="preserve"><value>AI provider or API key missing. Configure via the gear icon.</value></data>
+  <data name="Tooltip_NewHistory" xml:space="preserve"><value>Start new chat</value></data>
+  <data name="Tooltip_BackToHistory" xml:space="preserve"><value>Back to histories</value></data>
+  <data name="Tooltip_Undo" xml:space="preserve"><value>Undo last AI project state change</value></data>
+  <data name="Tooltip_Redo" xml:space="preserve"><value>Redo last AI project state change</value></data>
+  <data name="Tooltip_OpenCommunicationProtocolDirectory" xml:space="preserve"><value>Open communication protocol directory</value></data>
+  <data name="Tooltip_Configure" xml:space="preserve"><value>Configure AI Assistant</value></data>
+  <data name="Tooltip_ResetTokenUsage" xml:space="preserve"><value>Reset session usage and costs</value></data>
+  <data name="TokenMonitor_Format" xml:space="preserve"><value>Estimated Cost: {0}</value></data>
+  <data name="ContextMenu_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="ContextMenu_OpenInEditor" xml:space="preserve"><value>Open in Editor</value></data>
+  <data name="Watermark_Title" xml:space="preserve"><value>FlowBlox AI-Assistant</value></data>
+  <data name="Watermark_InitialPrompt" xml:space="preserve"><value>Ask a question or describe a flow to create or edit.</value></data>
+  <data name="Watermark_FollowUpPrompt" xml:space="preserve"><value>Add instructions or clarifications while the assistant is working.</value></data>
+  <data name="Button_Submit" xml:space="preserve"><value>Submit</value></data>
+  <data name="Button_DemoPrompts" xml:space="preserve"><value>Examples</value></data>
+  <data name="Tooltip_DemoPrompts" xml:space="preserve"><value>Choose an example prompt</value></data>
+  <data name="Hint_LineBreakShortcut" xml:space="preserve"><value>Ctrl/Alt + Enter: line break</value></data>
+  <data name="Message_CommunicationProtocolDirectory_NotFound_Title" xml:space="preserve"><value>Communication Protocol Directory Not Found</value></data>
+  <data name="Message_CommunicationProtocolDirectory_NotFound_Description" xml:space="preserve"><value>The communication protocol directory does not exist: {0}</value></data>
+  <data name="Message_CommunicationProtocolDirectory_OpenFailed_Title" xml:space="preserve"><value>Failed to Open Communication Protocol Directory</value></data>
+  <data name="Message_CommunicationProtocolDirectory_OpenFailed_Description" xml:space="preserve"><value>The communication protocol directory could not be opened. Details: {0}</value></data>
+  <data name="Message_ExecuteInputFileCommand_Confirm_Title" xml:space="preserve"><value>Confirm Script Execution</value></data>
+  <data name="Message_ExecuteInputFileCommand_Confirm_Description" xml:space="preserve"><value>The AI Assistant requested execution of the input-file script for '{0}'. Do you want to continue?</value></data>
+  <data name="Message_DiscardUnsentDraft_Title" xml:space="preserve"><value>Discard Unsent Message?</value></data>
+  <data name="Message_DiscardUnsentDraft_Description" xml:space="preserve"><value>Your message has not been sent yet. If you leave this chat now, the draft will be lost. Do you want to continue?</value></data>
+  <data name="Message_ExternalProjectExecution_Confirm_Title" xml:space="preserve"><value>Confirm Project Execution</value></data>
+  <data name="Message_ExternalProjectExecution_Confirm_Description" xml:space="preserve"><value>The AI Assistant wants to execute a skill project or external FlowBlox project to obtain information. Review the reason and project before continuing.</value></data>
+  <data name="Message_ExternalProjectExecution_Reason" xml:space="preserve"><value>Reason:</value></data>
+  <data name="Message_ExternalProjectExecution_ProjectFile" xml:space="preserve"><value>Project file: {0}</value></data>
+  <data name="Message_ExternalProjectExecution_ActiveSkillProject" xml:space="preserve"><value>The currently open skill project will be executed.</value></data>
+  <data name="Message_ExternalProjectExecution_Review" xml:space="preserve"><value>Review project</value></data>
+  <data name="Message_ExternalProjectExecution_Execute" xml:space="preserve"><value>Allow once</value></data>
+  <data name="Message_ExternalProjectExecution_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Button_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Button_PausePending" xml:space="preserve"><value>Pausing…</value></data>
+  <data name="Button_Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Tooltip_Pause" xml:space="preserve"><value>Finish the current round, then pause the active assistant run.</value></data>
+  <data name="Tooltip_Stop" xml:space="preserve"><value>Stop immediately by requesting cancellation of the current AI request or tool execution. Work already performed remains.</value></data>
+  <data name="Status_Paused" xml:space="preserve"><value>Paused after completing the current round.</value></data>
+  <data name="Status_Stopped" xml:space="preserve"><value>Stopped.</value></data>
+  <data name="Button_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Tooltip_Continue" xml:space="preserve"><value>Resume the paused assistant run. Staged messages are processed next.</value></data>
+  <data name="Message_ExternalProjectExecution_InputParameters" xml:space="preserve">
+    <value>Input parameters</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ParameterName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ParameterValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ViewParameterContent" xml:space="preserve">
+    <value>View complete value (read-only)</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_ApprovalPersistence" xml:space="preserve">
+    <value>Allows future AI Assistant executions of this project without prompting. To reset this approval, remove the project entry in Options &gt; AI.ApprovedSkillProjects.</value>
+  </data>
+  <data name="Message_ExternalProjectExecution_AlwaysAllow" xml:space="preserve">
+    <value>Always allow</value>
+  </data>
+  <data name="Message_ProviderConfiguration_Title" xml:space="preserve"><value>Set up the AI Assistant</value></data>
+  <data name="Header_ComponentDescription" xml:space="preserve">
+    <value>{0}: Configure this component. Save applies your changes; Cancel discards pending changes.</value>
+  </data>
+  <data name="Watermark_ComponentPrompt" xml:space="preserve">
+    <value>Describe what you want to change in this component.</value>
+  </data>
+  <data name="Cost_Unavailable" xml:space="preserve"><value>unavailable / incomplete</value></data>
+  <data name="CacheSavings_Format" xml:space="preserve"><value>Cache savings: {0}</value></data>
+  <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache savings: {0} ({1})</value></data>
+  <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Estimated savings in USD compared with the same usage without caching. The percentage refers to the cost without caching. Missing usage or pricing data is shown as unavailable.</value></data>
+  <data name="Transcript_Details" xml:space="preserve"><value>Details</value></data>
+</root>

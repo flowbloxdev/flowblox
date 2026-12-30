@@ -37,7 +37,7 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        internal void SetAvailableOptionKeys(IEnumerable<string> optionKeys)
+        public void SetAvailableOptionKeys(IEnumerable<string> optionKeys)
         {
             var desiredKeys = optionKeys
                 .Distinct(StringComparer.OrdinalIgnoreCase)

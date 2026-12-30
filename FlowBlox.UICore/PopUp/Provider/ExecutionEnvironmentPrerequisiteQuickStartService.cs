@@ -59,7 +59,7 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartService
         }
     }
 
-    private void Enqueue(IComponentPopupProvider provider, string componentName)
+    private async void Enqueue(IComponentPopupProvider provider, string componentName)
     {
         _pending.Enqueue((provider, componentName));
         if (_showing)
@@ -79,8 +79,8 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartService
                         FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.SetupQuestion), typeof(Texts)),
                         component);
                     var title = FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.SetupTitle), typeof(Texts));
-                    if (_messages.ShowMessageBox(message, title, FlowBloxMessageBoxTypes.Question) == FlowBloxMessageBoxDialogResult.Yes)
-                        _host.Show(next.Provider);
+                    if (await _messages.ShowMessageBoxAsync(message, title, FlowBloxMessageBoxTypes.Question) == FlowBloxMessageBoxDialogResult.Yes)
+                        await _host.ShowAsync(next.Provider);
                 }
                 catch (Exception exception)
                 {

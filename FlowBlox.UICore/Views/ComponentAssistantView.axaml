@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:images="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ComponentAssistantView"
+             IsVisible="False">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/AssistantIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid ColumnDefinitions="Auto,Auto,30">
+    <Thumb x:Name="ResizeHandle" Width="5" Cursor="SizeWestEast" IsVisible="False"
+           Background="{DynamicResource FlowBlox.Brush.Border}" DragDelta="ResizeHandle_DragDelta" />
+    <ContentControl x:Name="AssistantHost" Grid.Column="1" Width="400" IsVisible="False"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <Border Grid.Column="2" Background="{DynamicResource FlowBlox.Brush.PanelBackground}"
+            BorderBrush="{DynamicResource FlowBlox.Brush.Border}" BorderThickness="1,0,0,0">
+      <ToggleButton x:Name="AssistantToggle" Classes="icon-action" Width="28" Margin="1,0"
+                    Padding="2" VerticalAlignment="Stretch" IsCheckedChanged="AssistantToggle_Changed">
+        <StackPanel Spacing="8" VerticalAlignment="Center">
+          <images:ActionImage ResourceKey="Assistant.Image.Assistant" Width="20" Height="20" />
+          <images:ActionImage x:Name="DirectionIcon" ResourceKey="FlowBlox.Image.Back" Width="17" Height="17"
+                              RenderTransformOrigin="50%,50%">
+            <Image.RenderTransform><RotateTransform Angle="180" /></Image.RenderTransform>
+          </images:ActionImage>
+        </StackPanel>
+      </ToggleButton>
+    </Border>
+  </Grid>
+</UserControl>

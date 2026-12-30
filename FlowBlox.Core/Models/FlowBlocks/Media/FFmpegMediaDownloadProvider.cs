@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
@@ -65,7 +66,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
         {
             return CreateOutputPath(
                 request,
-                Path.GetFullPath(request.OutputDirectory),
+                IOUtil.GetFullPath(request.OutputDirectory),
                 this.Resolve(provider => provider.OutputName).Trim());
         }
 
@@ -84,7 +85,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
             CancellationToken cancellationToken)
         {
             var durationSeconds = ResolveRecordingDuration();
-            var outputDirectory = Path.GetFullPath(request.OutputDirectory);
+            var outputDirectory = IOUtil.GetFullPath(request.OutputDirectory);
             Directory.CreateDirectory(outputDirectory);
             var outputPath = GetOutputPath(request);
             var temporaryPath = Path.Combine(outputDirectory,

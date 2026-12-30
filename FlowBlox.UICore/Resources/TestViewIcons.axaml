@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <DrawingImage x:Key="TestView.Image.None"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestView/clipboard-text-outline.svg}" Brush="#7A8693" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestView.Image.Running"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/progress-clock.svg}" Brush="#E6A100" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestView.Image.Failed"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestView/close-circle-outline.svg}" Brush="#C62828" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestView.Image.Succeeded"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/check-circle-outline.svg}" Brush="#2E7D32" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestView.Image.Required"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/check.svg}" Brush="#111111" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestView.Image.Optional"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestView/close.svg}" Brush="#111111" />
+  </DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

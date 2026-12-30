@@ -1,0 +1,27 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ExecutionIndexWindow"
+        x:CompileBindings="False" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Title}"
+        Width="640" Height="320" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <Grid Margin="10" RowDefinitions="Auto,Auto,*,Auto">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Header_Title}" Description="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.FormatListNumbered" />
+    <Grid Grid.Row="2" ColumnDefinitions="170,*" VerticalAlignment="Top" Margin="0,6,0,0">
+      <TextBlock Text="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Label_ExecutionIndex}" VerticalAlignment="Center" />
+      <TextBox x:Name="ExecutionIndexTextBox" Grid.Column="1" MinHeight="32" TextChanged="IndexTextChanged" />
+    </Grid>
+    <StackPanel Classes="dialog-footer" Grid.Row="3">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Button_Back}" />
+      <Button x:Name="RemoveButton" Classes="dialog-action delete" Click="Remove_Click"
+              Content="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Button_Remove}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" Click="Save_Click"
+              Content="{text:ViewText {x:Type resources:ExecutionIndexTexts}, Button_Save}" />
+    </StackPanel>
+  </Grid>
+</Window>

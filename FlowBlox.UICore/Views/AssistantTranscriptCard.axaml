@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:FlowBlox.AIAssistant.Models;assembly=FlowBlox.AIAssistant"
+             xmlns:markdown="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
+             x:Class="FlowBlox.UICore.Avalonia.Views.AssistantTranscriptCard" x:Name="CardRoot" x:DataType="models:AssistantTranscriptLine">
+  <UserControl.Styles>
+    <Style Selector="Border.chat-message">
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="CardBorder" Classes="flowblox-card chat-message" Width="{Binding #CardRoot.Bounds.Width}" MaxWidth="560">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+      <Image x:Name="KindImage" Width="16" Height="16" Margin="0,0,8,0" />
+      <TextBlock Grid.Column="1" Text="{Binding Timestamp, StringFormat=HH:mm:ss}" Foreground="#7A8490" FontSize="10" />
+      <markdown:MarkdownScrollViewer x:Name="Body" Grid.Row="1" Grid.ColumnSpan="2" Markdown="{Binding Text}" SelectionEnabled="True" Margin="0,4,0,0" />
+      <Expander x:Name="InternalDetails" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,6,0,0">
+        <SelectableTextBlock Text="{Binding InternalContent}" TextWrapping="Wrap" FontFamily="Consolas,Monospace" FontSize="11" />
+      </Expander>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,7 +1,7 @@
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.AIAssistant.History;
 using FlowBlox.Core.Models.Components;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using System.Collections.Specialized;
 using System.ComponentModel;
 
@@ -24,7 +24,7 @@ namespace FlowBlox.UICore.ViewModels
     {
         private bool _isHistoryOverviewVisible = true;
 
-        public AiAssistantChatViewModel ChatViewModel { get; } = new();
+        public AiAssistantChatViewModel ChatViewModel { get; }
         public AiAssistantHistoryViewModel HistoryViewModel { get; } = new();
         public RelayCommand NewChatCommand { get; }
         public RelayCommand BackToHistoryCommand { get; }
@@ -54,8 +54,13 @@ namespace FlowBlox.UICore.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public AIAssistantViewModel()
+        public AIAssistantViewModel() : this(null)
         {
+        }
+
+        public AIAssistantViewModel(Action<Action>? dispatch)
+        {
+            ChatViewModel = new AiAssistantChatViewModel(dispatch);
             NewChatCommand = new RelayCommand(StartNewChat, () => !ChatViewModel.IsBusy);
             BackToHistoryCommand = new RelayCommand(
                 () => ChatViewModel.BackToHistoryCommand.Execute(null),

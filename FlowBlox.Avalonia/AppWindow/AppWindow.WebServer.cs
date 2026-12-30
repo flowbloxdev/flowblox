@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.AvaloniaDesktop.Services;
 using FlowBlox.AvaloniaDesktop.ViewModels;
 using FlowBlox.Core;
@@ -154,15 +153,16 @@ public partial class AppWindow
         finally { _webOperation = false; RefreshWebServerStatus(); }
     }
 
-    private void ConfigureWebServer()
+    private async void ConfigureWebServer()
     {
         try
         {
             var configuration = WebServerConfigurationStore.Load();
-            var window = new PropertyWindow(new PropertyWindowArgs(configuration, readOnly: false, canSave: true, detached: true))
+            var window = new FlowBlox.UICore.Avalonia.Views.PropertyWindow(
+                new PropertyWindowArgs(configuration, readOnly: false, canSave: true, detached: true))
             { Title = WebText("Configuration"), Width = 880, Height = 720 };
-            WpfDialogHost.ShowDialog(window, this);
-            if (window.DialogResult != true) return;
+            if (!await NativeDialogHost.ShowAsync(window))
+                return;
             WebServerConfigurationStore.Save(configuration);
             DesktopDialogs.Messages.Show(WebText("Saved"), WebText("Menu"), MessageBoxButtons.Ok, MessageBoxIcon.Information);
         }

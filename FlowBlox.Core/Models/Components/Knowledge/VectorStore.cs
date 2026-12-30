@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Security.Cryptography;
@@ -212,7 +213,7 @@ public class VectorStore : ManagedObject, IValidatableObject
 
     private SqliteConnection Open()
     {
-        var path = Path.GetFullPath(this.Resolve(store => store.DatabasePath, required: true));
+        var path = IOUtil.GetFullPath(this.Resolve(store => store.DatabasePath, required: true));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         SqliteConnection? connection = null;
         try

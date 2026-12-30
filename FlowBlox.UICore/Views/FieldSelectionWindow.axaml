@@ -1,0 +1,17 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FlowBlox.UICore.Avalonia.Views.FieldSelectionWindow" Classes="flowblox-dialog"
+        RequestedThemeVariant="Light" Width="980" Height="640" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader x:Name="Heading" DockPanel.Dock="Top" IconResource="FlowBlox.Image.Header.FormatListBulleted" Margin="0,0,0,8" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" />
+      <Button x:Name="ConfirmButton" Classes="dialog-action apply" IsDefault="True" IsEnabled="False" />
+    </StackPanel>
+    <StackPanel x:Name="RequiredPanel" DockPanel.Dock="Bottom" Spacing="4" Margin="0,8">
+      <ToggleSwitch x:Name="RequiredToggle" />
+      <TextBlock x:Name="RequiredHint" TextWrapping="Wrap" />
+    </StackPanel>
+    <TabControl x:Name="Modes" />
+  </DockPanel>
+</Window>

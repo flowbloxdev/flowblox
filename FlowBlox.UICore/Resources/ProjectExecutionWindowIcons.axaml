@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+                    xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core">
+  <DrawingImage x:Key="Execution.Image.Run"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.play}}" Brush="#478667" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="Execution.Image.Stop"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.stop}}" Brush="#CD5C5C" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="Execution.Image.Parameters"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.form_textbox}}" Brush="#1E88E5" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="Execution.Image.Outputs"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_export}}" Brush="#9270CC" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="Execution.Image.OutputDirectory"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.folder_upload_outline}}"
+                     Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

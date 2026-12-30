@@ -6,7 +6,7 @@ using FlowBlox.UICore.Utilities;
 using SkiaSharp;
 using System.ComponentModel.DataAnnotations;
 
-namespace FlowBlox.Grid.Elements.UI.CustomActions
+namespace FlowBlox.UICore.Operations
 {
     public class CsvTableUIActions : ComponentUIActions<CsvTable>
     {

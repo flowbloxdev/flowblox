@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.ComponentLibrary;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ComponentLibraryViewControl" x:DataType="vm:ComponentLibraryViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="TreeViewItem" x:DataType="vm:ComponentLibraryNodeViewModel"><Setter Property="IsExpanded" Value="{Binding IsExpanded}" /></Style>
+  </UserControl.Styles>
+  <UserControl.Resources><converters:CoreImageConverter x:Key="CoreImageConverter" /></UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="1">
+      <Button x:Name="ManageExtensionsButton" Command="{Binding ManageExtensionsCommand}" HorizontalAlignment="Left"
+              ToolTip.Tip="{text:ViewText {x:Type resources:ComponentLibraryTexts}, Toolbar_ManageExtensions_Tooltip}" Padding="6,0" MinHeight="28">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Image Source="{DynamicResource FlowBlox.Image.Extensions}" Width="16" Height="16" />
+          <TextBlock Text="{text:ViewText {x:Type resources:ComponentLibraryTexts}, Toolbar_ManageExtensions}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,6,0,8">
+        <Image Source="{DynamicResource FlowBlox.Image.Search}" Width="16" Height="16" Margin="0,0,6,0" />
+        <TextBox x:Name="FilterTextBox" Grid.Column="1" MinHeight="30" Text="{Binding FilterText}" />
+      </Grid>
+      <Border Grid.Row="2" BorderThickness="1" BorderBrush="{DynamicResource FlowBlox.Brush.Border}" Background="White">
+        <TreeView x:Name="LibraryTreeView" ItemsSource="{Binding Nodes}" IsEnabled="{Binding IsLibraryEnabled}" BorderThickness="0" Margin="4,5"
+                  PointerMoved="Tree_PointerMoved" PointerReleased="Tree_PointerReleased">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="vm:ComponentLibraryNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" MinHeight="22" Spacing="8">
+                <Grid Width="18" Height="18">
+                  <Image Source="{DynamicResource FlowBlox.Image.Folder}" Width="16" Height="16" IsVisible="{Binding IsCategory}" />
+                  <Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" IsVisible="{Binding IsFlowBlock}" />
+                </Grid>
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

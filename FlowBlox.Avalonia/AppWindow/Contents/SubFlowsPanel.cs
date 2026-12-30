@@ -3,34 +3,30 @@ using FlowBlox.Core.Provider.Project;
 using FlowBlox.UICore.SubFlows;
 using System;
 using System.Threading.Tasks;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
+using Avalonia.VisualTree;
+using NativeSubFlowView = FlowBlox.UICore.Avalonia.Views.SubFlowView;
 
 namespace FlowBlox.AppWindow.Contents;
 
-public sealed class SubFlowsPanel : WpfPanel
+public sealed class SubFlowsPanel : NativePanel
 {
-    private readonly SubFlowView _view;
+    private readonly NativeSubFlowView _view;
 
     public SubFlowsPanel(Func<SubFlowProject, Task> openProject)
     {
         Text = SubFlowNodeViewModel.Text("Title");
         Name = Text;
-        _view = new SubFlowView
+        _view = new NativeSubFlowView
         {
-            CanLoad = () => IsEffectivelyVisible && IsHandleCreated,
+            CanLoad = () => IsEffectivelyVisible && Avalonia.Controls.TopLevel.GetTopLevel(this) != null,
             OpenProject = openProject,
-            ShowWindow = window => WpfDialogHost.ShowDialog(window, AppWindow.Instance)
+            ShowDescription = async description => await FlowBlox.AvaloniaDesktop.Services.NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.EditContentView(description, isReadOnly: true)),
+            ShowNotice = async project => await FlowBlox.AvaloniaDesktop.Services.NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.ProjectNoticeWindow(project))
         };
-        Child = _view;
+        Content = _view;
         EffectiveViewportChanged += (_, _) => { if (IsEffectivelyVisible) _ = _view.EnsureLoadedAsync(); };
         _view.SetProject(FlowBloxProjectManager.Instance.ActiveProject);
         FlowBloxProjectManager.Instance.ProjectChanged += ProjectChanged;
-    }
-
-    protected override void OnLoad(EventArgs e)
-    {
-        base.OnLoad(e);
-        _ = _view.EnsureLoadedAsync();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -42,10 +38,7 @@ public sealed class SubFlowsPanel : WpfPanel
 
     private void ProjectChanged(object sender, ProjectChangedEventArgs e)
     {
-        if (InvokeRequired)
-            BeginInvoke(new Action(() => _view.SetProject(e.NewProject)));
-        else
-            _view.SetProject(e.NewProject);
+        Dispatch(() => _view.SetProject(e.NewProject));
     }
 
     protected override void Dispose(bool disposing)

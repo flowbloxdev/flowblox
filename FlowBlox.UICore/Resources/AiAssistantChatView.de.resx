@@ -78,4 +78,5 @@
   <data name="CacheSavings_Format" xml:space="preserve"><value>Cache-Ersparnis: {0}</value></data>
   <data name="CacheSavings_WithRate_Format" xml:space="preserve"><value>Cache-Ersparnis: {0} ({1})</value></data>
   <data name="Tooltip_CacheSavings" xml:space="preserve"><value>Geschätzte Ersparnis in USD gegenüber demselben Verbrauch ohne Caching. Der Prozentwert bezieht sich auf die Kosten ohne Caching. Fehlende Verbrauchs- oder Preisdaten werden als nicht verfügbar angezeigt.</value></data>
+  <data name="Transcript_Details" xml:space="preserve"><value>Details</value></data>
 </root>

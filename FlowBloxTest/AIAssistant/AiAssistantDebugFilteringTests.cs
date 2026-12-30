@@ -49,7 +49,7 @@ public sealed class AiAssistantDebugFilteringTests
     public void SystemFilters_RecalculateVisibleTokensAndKeepContextTotalIndependent()
     {
         var service = CreateService();
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         ShowTopic(viewModel, AiAssistantDebugTopic.SystemMessages);
         var allTokens = viewModel.VisibleSystemMessageTokens;
         var contextTotal = viewModel.ContextStatistics;
@@ -67,7 +67,7 @@ public sealed class AiAssistantDebugFilteringTests
     public void MultiSelection_UpdatesEditorAndSurvivesFilterRefreshByKey()
     {
         var service = CreateService();
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         ShowTopic(viewModel, AiAssistantDebugTopic.SystemMessages);
         var selection = viewModel.Cards.Where(card => card.IsPinned).Take(2).ToArray();
         viewModel.SetSelectedCards(selection);
@@ -89,7 +89,7 @@ public sealed class AiAssistantDebugFilteringTests
     public void EmptyFilterResult_ClearsSelectionAndEditorAndCanBeReset()
     {
         var service = CreateService();
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         ShowTopic(viewModel, AiAssistantDebugTopic.SystemMessages);
         Select(viewModel.SystemMessageFilters.Kinds, "ToolDefinition");
         Select(viewModel.SystemMessageFilters.Origins, "Static");
@@ -106,7 +106,7 @@ public sealed class AiAssistantDebugFilteringTests
     public void LiveRefresh_PreservesMultipleSelectedKeysAndUpdatesContentAndTokens()
     {
         var service = CreateService();
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         ShowTopic(viewModel, AiAssistantDebugTopic.SystemMessages);
         Select(viewModel.SystemMessageFilters.Origins, "Dynamic");
         viewModel.SetSelectedCards(viewModel.Cards.Where(card => card.Key != "fixture:explanation"));
@@ -129,7 +129,7 @@ public sealed class AiAssistantDebugFilteringTests
         var history = CreateHistory();
         history.Usage = new AssistantSessionUsage { TotalInputTokens = 3000000000, OutputTokens = 20 };
         service.RestoreSession(history);
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         Assert.AreEqual(3000000020L, viewModel.Cards.Single().EstimatedTokens);
         Assert.AreEqual(viewModel.Statistics, viewModel.SelectionTokens);
         Assert.AreEqual(viewModel.Cards.Single().Content, viewModel.Editor.ContentText);
@@ -139,7 +139,7 @@ public sealed class AiAssistantDebugFilteringTests
     public void HistoryMultiSelection_UsesSameEditorAndSelectionContractAsSystemMessages()
     {
         var service = CreateService();
-        using var viewModel = new AiAssistantDebugViewModel(service, null!);
+        using var viewModel = CreateViewModel(service);
         ShowTopic(viewModel, AiAssistantDebugTopic.History);
         viewModel.SetSelectedCards(viewModel.Cards);
         Assert.AreEqual(2, viewModel.SelectedCards.Count);
@@ -161,6 +161,13 @@ public sealed class AiAssistantDebugFilteringTests
 
     private static AssistantSystemMessage Message(AssistantSystemMessageKind kind, bool dynamic) =>
         new("fixture", "Fixture", kind, "Fixture content", dynamic);
+
+    private static AiAssistantDebugViewModel CreateViewModel(AiAssistantService service)
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        return new AiAssistantDebugViewModel(service, null!, new InnerContentViewModel(),
+            action => dispatcher.BeginInvoke(action));
+    }
 
     private static AiAssistantService CreateService()
     {

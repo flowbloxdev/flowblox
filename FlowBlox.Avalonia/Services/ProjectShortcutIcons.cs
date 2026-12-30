@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using FlowBlox.Core;
+using FlowBlox.UICore.Avalonia.Utilities;
 
 namespace FlowBlox.AvaloniaDesktop.Services;
 

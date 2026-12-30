@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/TestResults/**;**/artifacts/**</DefaultItemExcludes>
     <FlowBloxCopyrightStartYear Condition="'$(FlowBloxCopyrightStartYear)' == ''">2026</FlowBloxCopyrightStartYear>
     <FlowBloxCopyrightCurrentYear Condition="'$(FlowBloxCopyrightCurrentYear)' == ''">$([System.DateTime]::UtcNow.Year)</FlowBloxCopyrightCurrentYear>
     <FlowBloxCopyrightYears Condition="'$(FlowBloxCopyrightCurrentYear)' == '$(FlowBloxCopyrightStartYear)'">$(FlowBloxCopyrightStartYear)</FlowBloxCopyrightYears>

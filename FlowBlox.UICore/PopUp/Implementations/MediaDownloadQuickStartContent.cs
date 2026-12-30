@@ -1,5 +1,4 @@
 using System.Globalization;
-using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Resources;
 using FlowBlox.UICore.PopUp.Utilities;
@@ -9,7 +8,7 @@ namespace FlowBlox.UICore.PopUp.Implementations
     internal static class MediaDownloadQuickStartContent
     {
         internal static string Text(string key) =>
-            FlowBloxResourceUtil.GetLocalizedString(key, typeof(MediaDownloadPopUpTexts));
+            PlatformGuidanceTexts.Get<MediaDownloadPopUpTexts>(key);
 
         internal static ComponentPopupItem Create(
             string headlineKey,

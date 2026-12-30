@@ -1,0 +1,59 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.LocalAI;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+        x:Class="FlowBlox.UICore.Avalonia.Views.LocalAISetupWindow" x:DataType="vm:LocalAISetupViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="880" Height="760" MinWidth="680" MinHeight="520"
+        WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:LocalAISetupTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources><converters:LocalAISetupIconConverter x:Key="StepIcon" /></Window.Resources>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Title="{text:ViewText {x:Type r:LocalAISetupTexts}, Title}" Description="{text:ViewText {x:Type r:LocalAISetupTexts}, Description}" IconResource="FlowBlox.Image.Header.Brain" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsEnabled="{Binding CanClose}" Click="Back_Click" IsCancel="True"
+              Content="{text:ViewText {x:Type r:LocalAISetupTexts}, Back}" />
+      <Button x:Name="ConfigureButton" Classes="dialog-action apply" IsEnabled="{Binding CanConfigure}" Click="Configure_Click"
+              Content="{text:ViewText {x:Type r:LocalAISetupTexts}, Configure}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="10">
+        <TextBlock FontSize="15" FontWeight="SemiBold" Text="{text:ViewText {x:Type r:LocalAISetupTexts}, SelectModel}" />
+        <ListBox x:Name="ModelsList" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                 IsEnabled="{Binding CanChangeSelection}" BorderThickness="0">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding ModelColumns}" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:LocalAIModelCard">
+            <Border Classes="flowblox-card" Background="Transparent" BorderThickness="0">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Details}" TextWrapping="Wrap" FontSize="12" />
+              </StackPanel>
+            </Border>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{text:ViewText {x:Type r:LocalAISetupTexts}, MemoryNote}" TextWrapping="Wrap" FontSize="12" />
+        <TextBlock FontSize="15" FontWeight="SemiBold" Text="{text:ViewText {x:Type r:LocalAISetupTexts}, Steps}" />
+        <ItemsControl x:Name="StepsList" ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:LocalAISetupStepViewModel">
+            <Border Classes="flowblox-card" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="*,125,145">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                </StackPanel>
+                <CheckBox Grid.Column="1" IsVisible="{Binding CanOverwrite}" IsChecked="{Binding OverwriteExisting, Mode=TwoWay}"
+                          IsEnabled="{ReflectionBinding $parent[Window].DataContext.CanChangeSelection}" HorizontalAlignment="Center"
+                          ToolTip.Tip="{text:ViewText {x:Type r:LocalAISetupTexts}, OverwriteExistingTooltip}" AutomationProperties.Name="{Binding Title}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7">
+                  <Path Data="{Binding Icon, Converter={StaticResource StepIcon}}" Fill="{Binding Color}" Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Top" />
+                  <TextBlock Text="{Binding Status}" Foreground="{Binding Color}" TextWrapping="Wrap" Width="115" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -34,13 +34,13 @@ public sealed class ProjectSpaceTools
         var fileName = IOUtil.GetValidFileName(metadata.Name).Trim();
         if (string.IsNullOrWhiteSpace(fileName))
             fileName = guid;
-        var file = Path.GetFullPath(Path.Combine(directory, fileName + ".fbprj"));
+        var file = IOUtil.GetFullPath(Path.Combine(directory, fileName + ".fbprj"));
         return await DownloadToFileAsync(metadata, file, overwrite);
     }
 
     public async Task<ProjectSpaceTransferResult> ReloadAsync(string file, bool overwrite)
     {
-        file = Path.GetFullPath(file);
+        file = IOUtil.GetFullPath(file);
         var project = FlowBloxProject.FromFile(file);
         if (string.IsNullOrWhiteSpace(project.ProjectSpaceGuid))
             throw new InvalidOperationException("Reload requires a local project bound to Project Space.");
@@ -73,7 +73,7 @@ public sealed class ProjectSpaceTools
         FbProjectVisibility? visibility,
         FbProjectClassification? classification = null)
     {
-        file = Path.GetFullPath(file);
+        file = IOUtil.GetFullPath(file);
         var project = FlowBloxProject.FromFile(file);
         var guid = project.ProjectSpaceGuid;
         if (!createNew && !string.IsNullOrWhiteSpace(guid)

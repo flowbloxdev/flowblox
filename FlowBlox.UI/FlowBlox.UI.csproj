@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FlowBlox\FlowBlox.csproj" />
+    <ProjectReference Include="..\legacy\FlowBlox\FlowBlox.csproj" />
   </ItemGroup>
 
   <ItemGroup>

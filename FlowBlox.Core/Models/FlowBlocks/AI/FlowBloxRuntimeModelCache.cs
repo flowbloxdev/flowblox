@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using FlowBlox.Core.Models.Runtime;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
@@ -50,7 +51,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.AI
             if (string.IsNullOrWhiteSpace(modelFolder))
                 throw new ArgumentException("The model folder must not be empty.", nameof(modelFolder));
 
-            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(modelFolder));
+            return Path.TrimEndingDirectorySeparator(IOUtil.GetFullPath(modelFolder));
         }
 
         private readonly record struct CacheKey(BaseRuntime Runtime, string ModelFolder);

@@ -30,7 +30,7 @@ namespace FlowBlox.Core.Runner.Serialization
             // 3) Replace specials.
             value = ReplaceSpecials(value, ctx);
 
-            return value;
+            return IOUtil.NormalizeDirectorySeparators(value);
         }
 
         private static string ReplaceOptionPercentSyntax(string value)

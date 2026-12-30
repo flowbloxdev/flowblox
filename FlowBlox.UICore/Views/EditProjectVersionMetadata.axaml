@@ -1,0 +1,26 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.EditProjectVersionMetadataWindow" x:DataType="vm:EditProjectVersionMetadataViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="650" Height="460" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"  Title="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Header_Title}" Description="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.PencilOutline" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Button_Back}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Content="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Button_Save}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="8">
+
+      <TextBlock Text="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Label_Version}" />
+      <TextBox Text="{Binding VersionText}" IsReadOnly="True" />
+      <TextBlock Text="{text:ViewText {x:Type r:EditProjectVersionMetadataTexts}, Label_Comment}" />
+      <TextBox x:Name="CommentInput" Text="{Binding Comment, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" />
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+    </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

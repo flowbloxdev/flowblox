@@ -7,19 +7,20 @@ using FlowBlox.Core.Models.FlowBlocks;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
 using System.ComponentModel;
 using System.Net;
 using System.Runtime.CompilerServices;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
     public class CreateOrUpdatePSProjectViewModel : INotifyPropertyChanged
     {
-        private readonly Window _ownerWindow;
+        private readonly Action<bool> _complete;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.ProjectPublishTexts), "Title");
         private readonly FlowBloxProject _project;
         private readonly Action<FlowBloxProject> _prepareProjectForSave;
         private readonly Action<FlowBloxProject> _restoreProjectAfterSaveAttempt;
@@ -45,6 +46,9 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged();
             }
         }
+
+        public IReadOnlyList<FbProjectClassification> ClassificationValues { get; } = [FbProjectClassification.Solution, FbProjectClassification.Function];
+        public IReadOnlyList<FbProjectVisibility> VisibilityValues { get; } = [FbProjectVisibility.Private, FbProjectVisibility.Public];
 
         public RelayCommand CloseCommand { get; }
         public RelayCommand SaveCommand { get; }
@@ -233,6 +237,7 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CanSave));
                 SaveCommand.Invalidate();
+                CloseCommand.Invalidate();
             }
         }
 
@@ -271,17 +276,18 @@ namespace FlowBlox.UICore.ViewModels
 
         public CreateOrUpdatePSProjectViewModel()
         {
-            CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
+            CloseCommand = new RelayCommand(() => _complete?.Invoke(false), () => !IsBusy);
             SaveCommand = new RelayCommand(async () => await ExecuteSaveAsync());
         }
 
         public CreateOrUpdatePSProjectViewModel(
-            Window ownerWindow,
+            Action<bool> complete,
             FlowBloxProject project,
             Action<FlowBloxProject> prepareProjectForSave = null,
-            Action<FlowBloxProject> restoreProjectAfterSaveAttempt = null) : this()
+            Action<FlowBloxProject> restoreProjectAfterSaveAttempt = null,
+            bool deferInitialization = false) : this()
         {
-            _ownerWindow = ownerWindow;
+            _complete = complete;
             _project = project;
             _prepareProjectForSave = prepareProjectForSave;
             _restoreProjectAfterSaveAttempt = restoreProjectAfterSaveAttempt;
@@ -304,6 +310,12 @@ namespace FlowBlox.UICore.ViewModels
 
             OnPropertyChanged(nameof(ShowUpdateTab));
 
+            if (!deferInitialization)
+                Initialize();
+        }
+
+        public void Initialize()
+        {
             InitializeFromLocalOrRemoteAsync();
             _ = EvaluateLoggedInAsync();
         }
@@ -316,7 +328,7 @@ namespace FlowBlox.UICore.ViewModels
             await ShowNotificationAsync(
                 FlowBloxResourceUtil.GetLocalizedString(
                     "CreateOrUpdatePSProjectWindow_Message_LoginRequired",
-                    typeof(Resources.CreateOrUpdatePSProjectWindow)));
+                    typeof(Shared.Resources.ProjectPublishTexts)));
 
             OnPropertyChanged(nameof(CanSave));
         }
@@ -324,18 +336,18 @@ namespace FlowBlox.UICore.ViewModels
         private async Task ShowErrorAsync(string message)
         {
             ErrorText = message;
-            await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, message);
+            await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, message);
         }
 
         private async Task ShowWarningAsync(string message)
         {
-            await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Question, message);
+            await _messages.ShowAsync(FlowBloxMessageBoxTypes.Warning, message);
         }
 
         private async Task ShowNotificationAsync(string message)
         {
             ErrorText = string.Empty;
-            await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Notification, message);
+            await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information, message);
         }
 
         private void ApplyCreateNewMode()
@@ -441,7 +453,7 @@ namespace FlowBlox.UICore.ViewModels
                 await ShowErrorAsync(
                     FlowBloxResourceUtil.GetLocalizedString(
                         "Error_NotLoggedIn",
-                        typeof(Resources.CreateOrUpdatePSProjectWindow)));
+                        typeof(Shared.Resources.ProjectPublishTexts)));
 
                 return;
             }
@@ -451,7 +463,7 @@ namespace FlowBlox.UICore.ViewModels
                 if (string.IsNullOrWhiteSpace(ProjectName) || string.IsNullOrWhiteSpace(ProjectDescription))
                 {
                     await ShowErrorAsync(FlowBloxResourceUtil.GetLocalizedString(
-                        "Error_NameDescriptionRequired", typeof(Resources.CreateOrUpdatePSProjectWindow)));
+                        "Error_NameDescriptionRequired", typeof(Shared.Resources.ProjectPublishTexts)));
                     return;
                 }
                 IsBusy = true;
@@ -472,7 +484,7 @@ namespace FlowBlox.UICore.ViewModels
                     {
                         await ShowErrorAsync(
                             ApiErrorMessageHelper.BuildErrorMessage(
-                                FlowBloxResourceUtil.GetLocalizedString("Error_CreateFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Error_CreateFailed", typeof(Shared.Resources.ProjectPublishTexts)),
                                 create?.ErrorMessage));
 
                         return;
@@ -503,7 +515,7 @@ namespace FlowBlox.UICore.ViewModels
 
                         await ShowErrorAsync(
                             ApiErrorMessageHelper.BuildErrorMessage(
-                                FlowBloxResourceUtil.GetLocalizedString("Error_UpdateFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Error_UpdateFailed", typeof(Shared.Resources.ProjectPublishTexts)),
                                 updateMeta?.ErrorMessage));
 
                         return;
@@ -538,7 +550,7 @@ namespace FlowBlox.UICore.ViewModels
                     }
 
                     await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_UploadFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_UploadFailed", typeof(Shared.Resources.ProjectPublishTexts)),
                         saveContent?.ErrorMessage));
 
                     return;
@@ -565,17 +577,16 @@ namespace FlowBlox.UICore.ViewModels
                     }
 
                     await ShowErrorAsync(ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_RefreshMetadataFailed", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_RefreshMetadataFailed", typeof(Shared.Resources.ProjectPublishTexts)),
                         remoteResp.ErrorMessage));
 
                     return;
                 }
 
                 await ShowNotificationAsync(
-                    FlowBloxResourceUtil.GetLocalizedString("Message_SaveSuccessful", typeof(Resources.CreateOrUpdatePSProjectWindow)));
+                    FlowBloxResourceUtil.GetLocalizedString("Message_SaveSuccessful", typeof(Shared.Resources.ProjectPublishTexts)));
 
-                _ownerWindow.DialogResult = true;
-                _ownerWindow.Close();
+                _complete?.Invoke(true);
             }
             catch (Exception ex)
             {
@@ -596,9 +607,9 @@ namespace FlowBlox.UICore.ViewModels
         {
             _existingProjectMissing = true;
             MissingProjectHint = string.Format(
-                FlowBloxResourceUtil.GetLocalizedString("Hint_ProjectNotFound", typeof(Resources.CreateOrUpdatePSProjectWindow)),
+                FlowBloxResourceUtil.GetLocalizedString("Hint_ProjectNotFound", typeof(Shared.Resources.ProjectPublishTexts)),
                 ProjectGuid,
-                FlowBloxResourceUtil.GetLocalizedString("Tab_CreateNewProject", typeof(Resources.CreateOrUpdatePSProjectWindow)));
+                FlowBloxResourceUtil.GetLocalizedString("Tab_CreateNewProject", typeof(Shared.Resources.ProjectPublishTexts)));
             OnPropertyChanged(nameof(CanSave));
             SaveCommand.Invalidate();
         }
@@ -630,7 +641,7 @@ namespace FlowBlox.UICore.ViewModels
 
             var message = FlowBloxResourceUtil.GetLocalizedString(
                 "CreateOrUpdatePSProjectWindow_Warning_ExternalProjectReferences",
-                typeof(Resources.CreateOrUpdatePSProjectWindow));
+                typeof(Shared.Resources.ProjectPublishTexts));
 
             message = string.Format(
                 message,

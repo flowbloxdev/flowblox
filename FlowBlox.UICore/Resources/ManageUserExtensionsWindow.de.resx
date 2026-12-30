@@ -255,4 +255,12 @@ Sie können Erweiterungen hinzufügen, bearbeiten, deaktivieren oder entfernen s
   <data name="Button_Back" xml:space="preserve">
     <value>Zurück</value>
   </data>
+  <data name="Title_SaveVersionFile" xml:space="preserve"><value>Versionsarchiv speichern</value></data>
+  <data name="Message_VersionPublished" xml:space="preserve"><value>Version erfolgreich veroeffentlicht.</value></data>
+  <data name="Error_NoVersionSelected" xml:space="preserve"><value>Keine Version zum Herunterladen ausgewaehlt.</value></data>
+  <data name="Error_DownloadVersionContentFailed" xml:space="preserve"><value>Das Versionsarchiv konnte nicht heruntergeladen werden.</value></data>
+  <data name="Error_DownloadVersionContentEmpty" xml:space="preserve"><value>Das Versionsarchiv ist leer.</value></data>
+  <data name="Message_DownloadVersionFileSuccessful" xml:space="preserve"><value>Das Versionsarchiv wurde erfolgreich gespeichert.</value></data>
+  <data name="Error_InvalidBase64Content" xml:space="preserve"><value>Die heruntergeladenen Archivdaten sind ungueltig.</value></data>
+  <data name="Error_SaveFileFailed" xml:space="preserve"><value>Das Versionsarchiv konnte nicht gespeichert werden.</value></data>
 </root>

@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editor="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+             x:Class="FlowBlox.UICore.Avalonia.Views.InnerContentView" x:DataType="vm:InnerContentViewModel"
+             Classes="flowblox-dialog">
+  <UserControl.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></UserControl.Styles>
+  <Grid RowDefinitions="Auto,*">
+    <WrapPanel x:Name="Toolbar" Margin="0,0,0,6" />
+    <editor:TextEditor x:Name="Editor" Grid.Row="1" Classes="property-editor" Document="{Binding Document}"
+                       IsReadOnly="{Binding IsReadOnly}" SyntaxHighlighting="{Binding SelectedHighlightingDefinition}"
+                       ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+  </Grid>
+</UserControl>

@@ -1,7 +1,7 @@
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Resources;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Resources;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -160,7 +160,7 @@ namespace FlowBlox.UICore.ViewModels.Options
 
             optionName = optionName.Trim();
             if (_options.HasOption(optionName))
-                return string.Format(OptionsWindow.Validation_OptionAlreadyExists, optionName);
+                return string.Format(OptionsTexts.Get("Validation_OptionAlreadyExists"), optionName);
 
             var option = new OptionElement
             {
@@ -215,7 +215,7 @@ namespace FlowBlox.UICore.ViewModels.Options
 
             var newName = Name?.Trim();
             if (string.IsNullOrWhiteSpace(newName))
-                throw new ValidationException(OptionsWindow.Validation_OptionNameRequired);
+                throw new ValidationException(OptionsTexts.Get("Validation_OptionNameRequired"));
 
             var treeStructureChanged =
                 !string.Equals(_originalOptionName, newName, StringComparison.Ordinal);
@@ -226,7 +226,7 @@ namespace FlowBlox.UICore.ViewModels.Options
             if (!_selectedOption.SystemOption &&
                 !string.Equals(_originalOptionName, newName, StringComparison.OrdinalIgnoreCase) &&
                 _options.HasOption(newName))
-                throw new ValidationException(string.Format(OptionsWindow.Validation_OptionAlreadyExists, newName));
+                throw new ValidationException(string.Format(OptionsTexts.Get("Validation_OptionAlreadyExists"), newName));
 
             _selectedOption.Name = newName;
             _selectedOption.Description = Description ?? string.Empty;
@@ -432,13 +432,13 @@ namespace FlowBlox.UICore.ViewModels.Options
             return null;
         }
 
-        private void SetDetailValue<T>(ref T storage, T value)
+        private void SetDetailValue<T>(ref T storage, T value, [CallerMemberName] string propertyName = null)
         {
             if (EqualityComparer<T>.Default.Equals(storage, value))
                 return;
 
             storage = value;
-            OnPropertyChanged();
+            OnPropertyChanged(propertyName);
             MarkDirty();
         }
 

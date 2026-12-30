@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+			<xsd:complexType>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="data">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+								<xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1"/>
+							<xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+							<xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="resheader">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+							</xsd:sequence>
+							<xsd:attribute name="name" type="xsd:string" use="required"/>
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:complexType>
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<!-- ManageInputFilesWindow.en.resx -->
+	<data name="Title" xml:space="preserve">
+		<value>Managed Input Files</value>
+	</data>
+	<data name="Header_Title_Main" xml:space="preserve">
+		<value>Manage Input Files</value>
+	</data>
+	<data name="Header_Description_Main" xml:space="preserve">
+		<value>Manage project input files. These files can be used as fixed inputs, mocks or templates (e.g. XML, JSON, XLSX). With sync mode CreateIfNotExists they act like templates. Commands can be configured per input file for manual execution or before runtime start.</value>
+	</data>
+	<data name="Button_Back" xml:space="preserve">
+		<value>Back</value>
+	</data>
+	<data name="Tooltip_OpenInputDirectory" xml:space="preserve">
+		<value>Open input directory</value>
+	</data>
+	<data name="Tooltip_CreateTemplate" xml:space="preserve">
+		<value>Create new input file entry</value>
+	</data>
+	<data name="Tooltip_UploadTemplate" xml:space="preserve">
+		<value>Upload file content (replace)</value>
+	</data>
+	<data name="Tooltip_DownloadTemplate" xml:space="preserve">
+		<value>Download managed input file (save as file)</value>
+	</data>
+	<data name="Tooltip_OpenTemplateInExplorer" xml:space="preserve">
+		<value>Show input file in Explorer (inside project input directory)</value>
+	</data>
+	<data name="Tooltip_RemoveTemplate" xml:space="preserve">
+		<value>Remove managed input file entry (file on disk remains unchanged)</value>
+	</data>
+	<data name="Tooltip_ExecuteInputFileCommand" xml:space="preserve">
+		<value>Execute command for selected input file</value>
+	</data>
+	<data name="Tooltip_InsertInputFilePlaceholder" xml:space="preserve">
+		<value>Insert field or replace selected text</value>
+	</data>
+	<data name="Header_InputDir" xml:space="preserve">
+		<value>Input directory</value>
+	</data>
+	<data name="Header_RelativePath" xml:space="preserve">
+		<value>Relative path</value>
+	</data>
+	<data name="Header_FileName" xml:space="preserve">
+		<value>File name</value>
+	</data>
+	<data name="Header_Size" xml:space="preserve">
+		<value>Size (bytes)</value>
+	</data>
+	<data name="Header_Command" xml:space="preserve">
+		<value>Command</value>
+	</data>
+	<data name="Header_ExecuteBeforeRuntime" xml:space="preserve">
+		<value>Execute before runtime start</value>
+	</data>
+	<data name="Hint_CommandFieldSelection" xml:space="preserve">
+		<value>Press Ctrl+F to insert placeholders, e.g. $InputFile::Path.</value>
+	</data>
+	<data name="Header_SyncMode" xml:space="preserve">
+		<value>Sync mode</value>
+	</data>
+	<data name="SyncMode_CreateIfNotExists" xml:space="preserve">
+		<value>CreateIfNotExists</value>
+	</data>
+	<data name="SyncMode_Overwrite" xml:space="preserve">
+		<value>Overwrite</value>
+	</data>
+	<data name="Error_OpenInputDirectoryFailed" xml:space="preserve">
+		<value>Failed to open the input directory.</value>
+	</data>
+	<data name="Error_UploadTemplateFailed" xml:space="preserve">
+		<value>Failed to upload the input file.</value>
+	</data>
+	<data name="Error_DownloadTemplateFailed" xml:space="preserve">
+		<value>Failed to download the input file.</value>
+	</data>
+	<data name="Error_OpenTemplateInExplorerFailed" xml:space="preserve">
+		<value>Failed to open the input file in Explorer.</value>
+	</data>
+	<data name="Error_RemoveTemplateFailed" xml:space="preserve">
+		<value>Failed to remove the input file entry.</value>
+	</data>
+	<data name="Error_MaterializeTemplatesFailed" xml:space="preserve">
+		<value>Failed to create managed input files in the input directory.</value>
+	</data>
+	<data name="Error_TemplateFileMissing" xml:space="preserve">
+		<value>The input file was not found in the input directory.</value>
+	</data>
+	<data name="Message_TemplateDownloaded" xml:space="preserve">
+		<value>Input file has been saved.</value>
+	</data>
+	<data name="Error_ExecuteInputFileCommandFailed" xml:space="preserve">
+		<value>Failed to execute input file command.</value>
+	</data>
+	<data name="Message_InputFileCommandMissing" xml:space="preserve">
+		<value>No command is configured for the selected input file.</value>
+	</data>
+	<data name="Message_InputFileCommandSuccess" xml:space="preserve">
+		<value>Input file command finished successfully.</value>
+	</data>
+  <data name="Tooltip_InheritInputFile" xml:space="preserve"><value>Inherit template content from an ExecuteProject subflow. Replaces the selected template or creates an entry when none is selected. Local files follow their sync mode.</value></data>
+  <data name="Title_InheritInputFile" xml:space="preserve"><value>Inherit input file</value></data>
+  <data name="Description_InheritInputFile" xml:space="preserve"><value>Select a template from a configured ExecuteProject block. Only its content is inherited.</value></data>
+  <data name="Message_NoInheritanceSources" xml:space="preserve"><value>No input files are available from the configured ExecuteProject blocks.</value></data>
+  <data name="Error_InheritInputFileFailed" xml:space="preserve"><value>Failed to inherit the input file.</value></data>
+  <data name="Header_ContentSource" xml:space="preserve"><value>Content source</value></data>
+  <data name="Header_Inherited" xml:space="preserve"><value>Inherited</value></data>
+</root>

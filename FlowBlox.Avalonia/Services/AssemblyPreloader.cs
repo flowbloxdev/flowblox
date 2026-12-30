@@ -13,7 +13,7 @@ namespace FlowBlox.AvaloniaDesktop.Services
 
         private static readonly string[] _importantAssemblies = [
             "FlowBlox.Core",
-            "FlowBlox.UICore"
+            "FlowBlox.UICore.Avalonia"
         ];
 
         public void PreloadReferencedAssemblies()

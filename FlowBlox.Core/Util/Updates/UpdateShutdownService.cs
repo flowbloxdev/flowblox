@@ -19,7 +19,7 @@ public sealed class UpdateShutdownService : IUpdateShutdownService
 
     public UpdateShutdownService(string installationDirectory, int excludedProcessId)
     {
-        _installationDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installationDirectory))
+        _installationDirectory = Path.TrimEndingDirectorySeparator(IOUtil.GetFullPath(installationDirectory))
             + Path.DirectorySeparatorChar;
         _excludedProcessId = excludedProcessId;
     }
@@ -131,7 +131,7 @@ public sealed class UpdateShutdownService : IUpdateShutdownService
 
     public static bool IsInstallationProcess(string? executablePath, string? commandLine, string installationDirectory)
     {
-        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installationDirectory)) + Path.DirectorySeparatorChar;
+        var root = Path.TrimEndingDirectorySeparator(IOUtil.GetFullPath(installationDirectory)) + Path.DirectorySeparatorChar;
         if (!string.IsNullOrWhiteSpace(executablePath) && executablePath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
             return true;
 

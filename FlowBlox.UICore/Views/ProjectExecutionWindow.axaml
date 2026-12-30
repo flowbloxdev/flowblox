@@ -1,0 +1,212 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:FlowBlox.UICore.Avalonia.Views"
+        xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:images="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+        xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ProjectExecutionWindow"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type r:ProjectLauncherTexts}, Title}"
+        Width="1020" Height="780" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ProjectExecutionWindowIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <DockPanel Margin="10">
+    <chrome:DialogHeader x:Name="ProjectHeader" DockPanel.Dock="Top" Margin="0,0,0,8" />
+    <Expander x:Name="ProjectNoticeExpander" DockPanel.Dock="Top" IsVisible="False" Margin="0,0,0,8"
+              Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, ProjectNotice}">
+      <md:MarkdownScrollViewer x:Name="ProjectNoticeText" MaxHeight="180" SelectionEnabled="True" />
+    </Expander>
+    <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer">
+      <Button x:Name="CloseButton" Classes="dialog-action back" IsCancel="True" Click="Close_Click"
+              Content="{text:ViewText {x:Type r:ProjectLauncherTexts}, Close}" />
+      <Button x:Name="ExecuteButton" Classes="dialog-action" IsDefault="True" IsEnabled="False" Click="Execute_Click">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <images:ActionImage ResourceKey="Execution.Image.Run" />
+          <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Execute}" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="TerminateButton" Classes="dialog-action" IsVisible="False" Click="Terminate_Click">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <images:ActionImage ResourceKey="Execution.Image.Stop" />
+          <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, TerminateProcess}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <ScrollViewer DockPanel.Dock="Bottom" VerticalScrollBarVisibility="Auto" MaxHeight="200">
+      <StackPanel Spacing="8" Margin="4,8">
+        <chrome:EmptyState x:Name="NotStartedHint" Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, NotStarted}" />
+        <ProgressBar x:Name="RunningIndicator" IsIndeterminate="True" IsVisible="False" />
+        <Border x:Name="StartedBox" Classes="flowblox-card" IsVisible="False">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="StatusText" FontWeight="SemiBold" />
+            <TextBlock x:Name="RunnerProcessText" IsVisible="False" />
+            <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Readonly}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="CompletionBox" Classes="flowblox-card notification" IsVisible="False">
+          <StackPanel Spacing="5">
+            <TextBlock x:Name="CompletionTitle" FontWeight="SemiBold" />
+            <TextBlock x:Name="CompletionMessage" TextWrapping="Wrap" />
+            <StackPanel x:Name="LogLinkContainer" IsVisible="False">
+              <Button x:Name="LogLink" Click="OpenLog_Click" Content="{text:ViewText {x:Type r:ProjectLauncherTexts}, OpenLog}" />
+            </StackPanel>
+            <TextBlock x:Name="LogUnavailableText" IsVisible="False" Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, LogUnavailable}" />
+          </StackPanel>
+        </Border>
+        <Expander x:Name="WarningsExpander" IsVisible="False" Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, Warnings}">
+          <TextBox x:Name="WarningMessages" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="240" />
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+    <TabControl x:Name="ExecutionTabs">
+      <TabItem x:Name="ConfigurationTab">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <images:ActionImage ResourceKey="Execution.Image.Parameters" />
+            <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Inputs}" />
+          </StackPanel>
+        </TabItem.Header>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, InputPath}" /></Border>
+            <DockPanel>
+              <Button x:Name="InputDirectoryButton" DockPanel.Dock="Right" Margin="6,0,0,0" Classes="icon-action"
+                      ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, InputDirectory}">
+                <images:ActionImage ResourceKey="FlowBlox.Image.Folder" />
+              </Button>
+              <TextBox x:Name="InputPath" IsReadOnly="True" />
+            </DockPanel>
+            <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Parameters}" /></Border>
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,*">
+            <Expander x:Name="InputConfigurationsExpander" ExpandDirection="Left" IsExpanded="True" IsVisible="False"
+                      Margin="0,0,10,0" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
+                      ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, SavedConfigurations}"
+                      AutomationProperties.Name="{text:ViewText {x:Type r:ProjectLauncherTexts}, SavedConfigurations}">
+              <ListBox x:Name="ConfigurationList" Width="216" SelectionChanged="ConfigurationList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProjectInputConfigurationItemBase">
+                    <Border Classes="flowblox-card" ToolTip.Tip="{Binding Description}">
+                      <Border.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, EditConfiguration}"
+                                    Click="RenameConfiguration_Click" Tag="{Binding}" IsEnabled="{Binding CanRename}">
+                            <MenuItem.Icon><images:ActionImage ResourceKey="FlowBlox.Image.Edit" /></MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </Border.ContextMenu>
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding FilledSummary}" FontSize="11" />
+                        <TextBlock Text="{Binding RequiredSummary}" ToolTip.Tip="{Binding MissingFields}" TextWrapping="Wrap" FontSize="11" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Expander>
+            <ScrollViewer Grid.Column="1">
+              <StackPanel x:Name="Configuration" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="SaveConfigurationButton" Click="SaveConfiguration_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <images:ActionImage ResourceKey="FlowBlox.Image.Save" />
+                      <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, SaveConfiguration}" />
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="ClearInputsButton" Click="ClearInputs_Click" IsVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <images:ActionImage ResourceKey="FlowBlox.Image.Reset" />
+                      <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, ClearInputs}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <chrome:EmptyState x:Name="NoParametersHint" Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, NoParameters}" IsVisible="False" />
+                <StackPanel x:Name="FieldsPanel" />
+                <Expander x:Name="OptionOverridesExpander" Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, OptionOverrides}">
+                  <StackPanel Margin="8">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,6">
+                      <Button x:Name="AddOptionButton" Classes="icon-action" Click="AddOption_Click"
+                              ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, AddOption}">
+                        <images:ActionImage ResourceKey="FlowBlox.Image.AddObject" />
+                      </Button>
+                      <Button x:Name="RemoveOptionButton" Classes="icon-action" Click="RemoveOption_Click" IsEnabled="False"
+                              ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, RemoveOption}">
+                        <images:ActionImage ResourceKey="FlowBlox.Image.Delete" />
+                      </Button>
+                    </StackPanel>
+                    <chrome:EmptyState x:Name="NoOverridesHint"
+                               Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, NoOptionOverrides}" />
+                    <DataGrid x:Name="OptionsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                              MinHeight="100" MaxHeight="240" SelectionChanged="OptionsGrid_SelectionChanged">
+                      <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, Option}" Width="*">
+                          <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:FlowBloxTaskOptionOverrideViewModel"><TextBlock Text="{Binding OptionKey}" /></DataTemplate>
+                          </DataGridTemplateColumn.CellTemplate>
+                          <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate x:DataType="vm:FlowBloxTaskOptionOverrideViewModel">
+                              <ComboBox ItemsSource="{Binding AvailableOptionKeys}" SelectedItem="{Binding OptionKey, Mode=TwoWay}" />
+                            </DataTemplate>
+                          </DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{text:ViewText {x:Type r:ProjectLauncherTexts}, Value}" Width="*"
+                                            Binding="{ReflectionBinding StringValue, Mode=TwoWay}" />
+                      </DataGrid.Columns>
+                    </DataGrid>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+      <TabItem x:Name="ResultsTab">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <images:ActionImage ResourceKey="Execution.Image.Outputs" />
+            <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Outputs}" />
+          </StackPanel>
+        </TabItem.Header>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, OutputPath}" /></Border>
+            <DockPanel Margin="0,0,0,12">
+              <Button x:Name="OutputDirectoryButton" DockPanel.Dock="Right" Margin="6,0,0,0" Classes="icon-action"
+                      ToolTip.Tip="{text:ViewText {x:Type r:ProjectLauncherTexts}, OutputDirectory}">
+                <images:ActionImage ResourceKey="FlowBlox.Image.Folder" />
+              </Button>
+              <TextBox x:Name="OutputPath" IsReadOnly="True" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+              <Button Click="OpenArtifacts_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <images:ActionImage ResourceKey="FlowBlox.Image.Folder" />
+                  <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, Artifacts}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="ResetArtifactsButton" Click="ResetArtifacts_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <images:ActionImage ResourceKey="FlowBlox.Image.Delete" />
+                  <TextBlock Text="{text:ViewText {x:Type r:ProjectLauncherTexts}, ResetArtifacts}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+          <views:ProjectOutputsView x:Name="OutputsView" />
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

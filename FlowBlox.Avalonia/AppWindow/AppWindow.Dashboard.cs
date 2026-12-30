@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FlowBlox.AvaloniaDesktop.Interop;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.AvaloniaDesktop.Persistence.RecentProjects;
 using FlowBlox.AvaloniaDesktop.ViewModels;
 using FlowBlox.AvaloniaDesktop.Services;
@@ -18,9 +17,9 @@ using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Provider;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.DistributedData;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Views;
-using Texts = FlowBlox.UICore.Resources.ProjectLauncher;
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectLauncherTexts;
 
 namespace FlowBlox.AppWindow;
 
@@ -95,10 +94,10 @@ public partial class AppWindow
                 return;
             if (_ownProjectsSection != null)
             {
-                var index = sections.FindIndex(section => section.TechnicalName == nameof(Texts.Executions));
+                var index = sections.FindIndex(section => section.TechnicalName == "Executions");
                 sections.Insert(index < 0 ? sections.Count : index, _ownProjectsSection);
             }
-            var favorites = sections.FirstOrDefault(section => section.TechnicalName == nameof(Texts.Favorites));
+            var favorites = sections.FirstOrDefault(section => section.TechnicalName == "Favorites");
             if (favorites != null)
             {
                 sections.Remove(favorites);
@@ -140,7 +139,7 @@ public partial class AppWindow
                 AttributesToSkip = FileAttributes.ReparsePoint
             })
             : Enumerable.Empty<string>();
-        AddShortcutSection(sections, nameof(Texts.LocalProjects), Texts.LocalProjects, ReadShortcutFiles(localFiles));
+        AddShortcutSection(sections, "LocalProjects", Texts.Get("LocalProjects"), ReadShortcutFiles(localFiles));
 
         var recent = RecentProjectsManager.Instance.GetRecentProjects().Select(x => new ProjectShortcut
         {
@@ -149,17 +148,17 @@ public partial class AppWindow
             ProjectSpaceGuid = x.ProjectSpaceGuid,
             ApiEndpoint = x.ApiEndpoint
         });
-        AddShortcutSection(sections, nameof(Texts.RecentProjects), Texts.RecentProjects, recent);
+        AddShortcutSection(sections, "RecentProjects", Texts.Get("RecentProjects"), recent);
 
         var examples = DistributedDataCatalog.GetDataTypes()
             .FirstOrDefault(x => string.Equals(x.Name, DistributedDataCatalog.ExampleProjectType, StringComparison.OrdinalIgnoreCase));
         if (examples != null)
-            AddShortcutSection(sections, nameof(Texts.Examples), Texts.Examples, ReadShortcutFiles(examples.FileNames
+            AddShortcutSection(sections, "Examples", Texts.Get("Examples"), ReadShortcutFiles(examples.FileNames
                 .Select(x => DistributedDataCatalog.ResolvePath(examples.Name, x))));
 
         try
         {
-            AddShortcutSection(sections, nameof(Texts.Favorites), Texts.Favorites, ProjectSpaceFavorites.Instance.GetAll());
+            AddShortcutSection(sections, "Favorites", Texts.Get("Favorites"), ProjectSpaceFavorites.Instance.GetAll());
         }
         catch (Exception exception)
         {
@@ -168,7 +167,7 @@ public partial class AppWindow
         try
         {
             var executions = ProjectExecutions.Instance.GetAll().Select(x => CreateShortcutItem(x.Project, x)).ToList();
-            AddShortcutSection(sections, nameof(Texts.Executions), Texts.Executions, executions);
+            AddShortcutSection(sections, "Executions", Texts.Get("Executions"), executions);
         }
         catch (Exception exception)
         {
@@ -206,7 +205,7 @@ public partial class AppWindow
         var iconWidth = items.Any(x => !x.IsExecution && x.IsLocal && x.IsOnline) ? 36 : 16;
         foreach (var item in items)
             item.IconWidth = iconWidth;
-        ProjectShortcutSection section = technicalName is nameof(Texts.RecentProjects) or nameof(Texts.Favorites)
+        ProjectShortcutSection section = technicalName is "RecentProjects" or "Favorites"
             ? new ResettableProjectShortcutSection(() => _ = ResetShortcutListAsync(technicalName), () => HideShortcutBox(technicalName))
             : new ProjectShortcutSection(() => HideShortcutBox(technicalName));
         section.TechnicalName = technicalName;
@@ -236,9 +235,9 @@ public partial class AppWindow
     {
         try
         {
-            if (technicalName == nameof(Texts.Favorites))
+            if (technicalName == "Favorites")
                 ProjectSpaceFavorites.Instance.Clear();
-            else if (technicalName == nameof(Texts.RecentProjects))
+            else if (technicalName == "RecentProjects")
             {
                 RecentProjectsManager.Instance.Clear();
                 RefreshRecentProjectsMenu();
@@ -248,7 +247,7 @@ public partial class AppWindow
         catch (Exception exception)
         {
             FlowBloxLogManager.Instance.GetLogger().Error("Failed to reset a dashboard project list.", exception);
-            DesktopDialogs.Messages.Show(string.Format(Texts.Error, exception.Message), Texts.Title,
+            DesktopDialogs.Messages.Show(string.Format(Texts.Get("Error"), exception.Message), Texts.Get("Title"),
                 MessageBoxButtons.Ok, MessageBoxIcon.Error);
         }
     }
@@ -256,17 +255,17 @@ public partial class AppWindow
     private ProjectShortcutItem CreateShortcutItem(ProjectShortcut project, ProjectExecutionEntry execution = null)
     {
         var status = execution == null ? string.Empty
-            : execution.IsRunning ? Texts.Running : execution.Response?.Success == true ? Texts.Succeeded : Texts.Failed;
+            : execution.IsRunning ? Texts.Get("Running") : execution.Response?.Success == true ? Texts.Get("Succeeded") : Texts.Get("Failed");
         var item = new ProjectShortcutItem
         {
             Project = project,
             Execution = execution,
             Detail = execution == null ? string.Join(Environment.NewLine, project.Name, project.ProjectFile, project.ApiEndpoint) :
                 $"{status} - {execution.StartedUtc.ToLocalTime():g}",
-            OpenText = execution == null ? Texts.Open : FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString(
-                nameof(Texts.ViewExecution), typeof(Texts)),
-            RunText = Texts.Execute,
-            RemoveText = Texts.Remove
+            OpenText = execution == null ? Texts.Get("Open") : FlowBlox.Core.Util.Resources.FlowBloxResourceUtil.GetLocalizedString(
+                "ViewExecution", typeof(Texts)),
+            RunText = Texts.Get("Execute"),
+            RemoveText = Texts.Get("Remove")
         };
         item.OpenCommand = new RelayCommand(() => _ = OpenShortcutAsync(item, execute: false));
         item.RunCommand = new RelayCommand(() => _ = OpenShortcutAsync(item, execute: true));
@@ -279,7 +278,7 @@ public partial class AppWindow
         try
         {
             if (item.Execution != null)
-                WpfDialogHost.ShowDialog(new ProjectExecutionWindow(item.Execution), this);
+                await NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.ProjectExecutionWindow(item.Execution));
             else if (execute)
             {
                 var project = await item.Project.LoadAsync();
@@ -287,7 +286,7 @@ public partial class AppWindow
                     .SelectMany(section => section.Items)
                     .Where(shortcut => !shortcut.IsExecution)
                     .Select(shortcut => shortcut.Project.Name);
-                WpfDialogHost.ShowDialog(new ProjectExecutionWindow(item.Project, project, projectNames: projectNames), this);
+                await NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.ProjectExecutionWindow(item.Project, project, projectNames: projectNames));
             }
             else
             {
@@ -307,7 +306,7 @@ public partial class AppWindow
         catch (Exception exception)
         {
             FlowBloxLogManager.Instance.GetLogger().Error("Failed to open a project launcher item.", exception);
-            DesktopDialogs.Messages.Show(string.Format(Texts.Error, exception.Message), Texts.Title,
+            DesktopDialogs.Messages.Show(string.Format(Texts.Get("Error"), exception.Message), Texts.Get("Title"),
                 MessageBoxButtons.Ok, MessageBoxIcon.Error);
         }
         await RefreshShortcutsAsync();

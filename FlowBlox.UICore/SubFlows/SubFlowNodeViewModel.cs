@@ -18,5 +18,5 @@ public sealed class SubFlowNodeViewModel
         : Text(Node.Project.Reference.IsRemote ? "ProjectSpace" : "LocalProject");
     public string NoticeLabel => Text("Notice");
     public string OpenTooltip => Text("Open");
-    public static string Text(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Resources.SubFlowView));
+    public static string Text(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Shared.Resources.SubFlowTexts));
 }

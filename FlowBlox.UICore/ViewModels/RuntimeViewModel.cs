@@ -2,11 +2,10 @@ using FlowBlox.Core.Constants;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Models.Runtime;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
-using FlowBlox.UICore.Resources;
-using FlowBlox.UICore.Utilities;
+using FlowBlox.UICore.Shared.Resources;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -25,9 +24,18 @@ namespace FlowBlox.UICore.ViewModels
         private bool _stepwiseExecution;
         private bool _stopOnWarning;
         private int _debuggingStepTimeunit;
+        private readonly Action<string> _openFile;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
 
-        public RuntimeViewModel()
+        public RuntimeViewModel() : this(null)
         {
+        }
+
+        public RuntimeViewModel(Action<string> openFile, Action<Action> dispatch = null)
+        {
+            _openFile = openFile;
+            _dispatch = dispatch ?? Shared.Utilities.UiDispatch.Capture();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
 
@@ -218,7 +226,7 @@ namespace FlowBlox.UICore.ViewModels
             return Math.Clamp(value, DebuggingStepTimeunitMinimum, DebuggingStepTimeunitMaximum);
         }
 
-        private void OpenLogFile()
+        private async void OpenLogFile()
         {
             if (_runtime is not FlowBloxRuntime flowBloxRuntime)
                 return;
@@ -226,17 +234,18 @@ namespace FlowBlox.UICore.ViewModels
             var logfilePath = flowBloxRuntime.GetLogfilePath();
             if (File.Exists(logfilePath))
             {
-                FlowBloxEditingHelper.OpenUsingEditor(logfilePath);
+                _openFile?.Invoke(logfilePath);
                 return;
             }
 
-            _messageBoxService?.ShowMessageBox(
-                RuntimeView.Message_LogFileNotFound,
-                RuntimeView.Title_OpenLogFileFailed,
-                FlowBloxMessageBoxTypes.Warning);
+            if (_messageBoxService != null)
+                await _messageBoxService.ShowMessageBoxAsync(
+                    RuntimeTexts.Get("Message_LogFileNotFound"),
+                    RuntimeTexts.Get("Title_OpenLogFileFailed"),
+                    FlowBloxMessageBoxTypes.Warning);
         }
 
-        private void OpenExportDirectory()
+        private async void OpenExportDirectory()
         {
             try
             {
@@ -244,21 +253,29 @@ namespace FlowBlox.UICore.ViewModels
                 if (!Directory.Exists(outputDirectory))
                     Directory.CreateDirectory(outputDirectory);
 
-                Process.Start("explorer.exe", $"\"{outputDirectory}\"");
+                Process.Start(new ProcessStartInfo(outputDirectory) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
-                _messageBoxService?.ShowMessageBox(
-                    string.Format(RuntimeView.Message_OpenExportDirectoryFailed, ex.Message),
-                    RuntimeView.Title_OpenExportDirectoryFailed,
-                    FlowBloxMessageBoxTypes.Error);
+                Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to open the runtime output directory.", ex);
+                if (_messageBoxService != null)
+                    await _messageBoxService.ShowMessageBoxAsync(
+                        string.Format(RuntimeTexts.Get("Message_OpenExportDirectoryFailed"), ex.Message),
+                        RuntimeTexts.Get("Title_OpenExportDirectoryFailed"),
+                        FlowBloxMessageBoxTypes.Error);
             }
         }
 
         private void RuntimeStateService_StateChanged(object sender, Events.RuntimeStateChangedEventArgs e)
         {
-            _runtime = e.Runtime;
-            UpdateRuntimeState();
+            _dispatch(() =>
+            {
+                if (_disposed)
+                    return;
+
+                _runtime = e.Runtime;
+                UpdateRuntimeState();
+            });
         }
 
         private void UpdateRuntimeState()
@@ -267,11 +284,15 @@ namespace FlowBlox.UICore.ViewModels
             OnPropertyChanged(nameof(CanContinue));
             OnPropertyChanged(nameof(CanStop));
             OnPropertyChanged(nameof(CanOpenLogFile));
-            CommandManager.InvalidateRequerySuggested();
+            ((RelayCommand)PauseCommand).Invalidate();
+            ((RelayCommand)ContinueCommand).Invalidate();
+            ((RelayCommand)StopCommand).Invalidate();
+            ((RelayCommand)OpenLogFileCommand).Invalidate();
         }
 
         public void Dispose()
         {
+            _disposed = true;
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;
         }

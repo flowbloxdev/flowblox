@@ -1,0 +1,245 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+                    xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core">
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconApply">#478667</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconBack">#607C93</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconAccent">#2F6DB3</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconDelete">#BF6570</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconMuted">#718292</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconSettings">#00897B</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconSelectAll">#2E7D32</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconDeselectAll">#B22222</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconFavorite">#F5A23D</SolidColorBrush>
+  <DrawingImage x:Key="FlowBlox.Image.Favorite"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.star}}" Brush="{DynamicResource FlowBlox.Brush.IconFavorite}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.FavoriteOutline"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/star-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Login"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/login.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Register"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/account-plus.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ResetPassword"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/lock-reset.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Pin"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/pin-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Clock"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/progress-clock.svg}" Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.LogSuccess"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/check-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.LogSuccess}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.LogInfo"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.information_outline}}" Brush="{DynamicResource FlowBlox.Brush.LogInfo}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.LogWarning"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.alert_outline}}" Brush="{DynamicResource FlowBlox.Brush.LogWarning}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.LogError"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.alert_circle_outline}}" Brush="{DynamicResource FlowBlox.Brush.LogError}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ExportText"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_export}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ExportBytes"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/database-export.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ImportText"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_import}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ImportBytes"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/database-import.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Format"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.code_braces}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Resize"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/resize-bottom-right.svg}" Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Unlink"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/link-off.svg}" Brush="{DynamicResource FlowBlox.Brush.IconDelete}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Link"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.link}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.MoveUp"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/arrow-up.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.MoveDown"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/arrow-down.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.SelectFile"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/file-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Toolbox"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/tools.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ApplyUnverified"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/shield-off-outline.svg}" Brush="#D97706" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Help"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/help-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Run"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.play}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.OpenProtocol"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_document_outline}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.AddObject"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/plus.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Edit"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/pencil.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ManagedGroup"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/package-variant-closed.svg}" Brush="{DynamicResource FlowBlox.Brush.IconSettings}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Extensions"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/puzzle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconSelectAll}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimeContinue">#7ED995</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimePause">#F3C96B</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimeStop">#F08A8A</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimeClear">#F1A7A7</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimeLog">#BCCDD4</SolidColorBrush>
+  <SolidColorBrush x:Key="FlowBlox.Brush.IconRuntimeFolder">#E7C26F</SolidColorBrush>
+  <DrawingImage x:Key="FlowBlox.Image.Continue"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/play-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimeContinue}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Pause"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/pause-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimePause}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Stop"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/stop-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimeStop}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.OpenLog"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_document_outline}}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimeLog}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.OutputFolder"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.folder_open}}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimeFolder}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Refresh"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.refresh}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ClearOutput"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/broom.svg}" Brush="{DynamicResource FlowBlox.Brush.IconRuntimeClear}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Search"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/magnify.svg}" Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Component"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.cube_outline}}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Copy"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/content-copy.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.SelectedField"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/arrow-right-bold-circle-outline.svg}" Brush="{DynamicResource FlowBlox.Brush.IconSelectAll}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.OpenDetails">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/open-in-new.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.ClearAll">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/delete-sweep.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconDelete}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.SelectAll">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/checkbox-marked-circle-outline.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconSelectAll}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.DeselectAll">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/checkbox-blank-circle-outline.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconDeselectAll}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Folder">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.folder_open}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Settings">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.cog_outline}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconSettings}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Apply">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/check.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconApply}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Save">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.content_save}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Back">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/arrow-left.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconBack}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Add">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.text_box_plus_outline}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconApply}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Delete">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.delete}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconDelete}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Reset">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/restore.svg}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconMuted}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.FieldSelection">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.variable}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Logout"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/logout.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Remove"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/minus.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.Download"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/download.svg}" Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.PasswordVisibility">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.eye_off_outline}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="FlowBlox.Image.EmptyState">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.alert_circle_outline}}"
+                       Brush="{DynamicResource FlowBlox.Brush.EmptyStateText}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

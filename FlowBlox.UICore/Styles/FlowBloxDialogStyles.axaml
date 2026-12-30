@@ -1,0 +1,71 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:images="clr-namespace:FlowBlox.UICore.Avalonia.Utilities">
+  <!-- Named surfaces also support custom headers such as PropertyWindow's action menu. -->
+  <Style Selector="Border.dialog-header">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.DialogHeader}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.DialogHeaderBorder}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="12,10" />
+  </Style>
+  <Style Selector="TextBlock.dialog-header-title">
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.dialog-description">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.DialogHeader}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.DialogSectionSeparator}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.dialog-description-text">
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.DialogDescriptionText}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="StackPanel.dialog-footer">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Spacing" Value="6" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+  </Style>
+  <!-- Preserve the original WPF dialog header contract in a single native template. -->
+  <Style Selector="ui|DialogHeader">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel>
+          <Border Classes="dialog-header">
+            <Grid ColumnDefinitions="Auto,*">
+              <images:ActionImage ResourceKey="{TemplateBinding IconResource}" Width="32" Height="32" Margin="0,0,10,0"
+                                  IsVisible="{TemplateBinding IconResource, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Grid.Column="1" Classes="dialog-header-title" Text="{TemplateBinding Title}" />
+            </Grid>
+          </Border>
+          <Border Classes="dialog-description"
+                  IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="dialog-description-text" Text="{TemplateBinding Description}" />
+          </Border>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- Original FlowBlox.EmptyState: quiet text and alert-circle outline, without a card surface. -->
+  <Style Selector="ui|EmptyState">
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.EmptyStateText}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="{TemplateBinding Padding}">
+          <images:ActionImage ResourceKey="FlowBlox.Image.EmptyState" Width="18" Height="18" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{TemplateBinding Text}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

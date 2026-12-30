@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:rows="clr-namespace:FlowBlox.UICore.ViewModels.ManagedObjects;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:actions="clr-namespace:FlowBlox.UICore.Shared.Models;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+             x:Class="FlowBlox.UICore.Avalonia.Views.ManagedObjectsViewControl" x:DataType="vm:ManagedObjectsViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="TreeViewItem" x:DataType="rows:ManagedObjectTypeNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <converters:CoreImageConverter x:Key="CoreImageConverter" />
+    <ControlTheme x:Key="WorkspaceActionItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="actions:WorkspaceAction">
+      <Setter Property="Header" Value="{Binding DisplayName}" />
+      <Setter Property="Command" Value="{Binding Command}" />
+      <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
+      <Setter Property="Icon"><Template><Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" /></Template></Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid ColumnDefinitions="280,8,*" Margin="8">
+      <Border Classes="flowblox-panel">
+        <TreeView x:Name="TypeTreeView" ItemsSource="{Binding TypeNodes}" SelectedItem="{Binding SelectedTypeNode}" BorderThickness="0" Margin="6">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="rows:ManagedObjectTypeNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="8" MinHeight="22">
+                <Grid Width="18" Height="18">
+                  <Image Source="{DynamicResource FlowBlox.Image.ManagedGroup}" Width="16" Height="16" IsVisible="{Binding IsGroupNode}" />
+                  <Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" IsVisible="{Binding !IsGroupNode}" />
+                </Grid>
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+      <Grid Grid.Column="2" RowDefinitions="Auto,*">
+        <Border Classes="flowblox-panel" Padding="4" Margin="0,0,0,6">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="AddButton" Classes="icon-action" Command="{Binding AddCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Add_Tooltip}">
+              <Image Source="{DynamicResource FlowBlox.Image.AddObject}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="EditButton" Classes="icon-action" Command="{Binding EditCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Edit_Tooltip}">
+              <Image Source="{DynamicResource FlowBlox.Image.Edit}" Width="16" Height="16" />
+            </Button>
+            <Button x:Name="DeleteButton" Classes="icon-action" Command="{Binding DeleteCommand}" ToolTip.Tip="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Delete_Tooltip}">
+              <Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" />
+            </Button>
+            <DropDownButton x:Name="ActionsDropDownButton" IsEnabled="{Binding HasSelectedEntryActions}" Content="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Actions}">
+              <Button.Flyout><MenuFlyout ItemContainerTheme="{StaticResource WorkspaceActionItem}" /></Button.Flyout>
+            </DropDownButton>
+          </StackPanel>
+        </Border>
+        <Grid Grid.Row="1">
+          <DataGrid x:Name="ManagedObjectsListView" ItemsSource="{Binding ManagedObjects}" SelectedItem="{Binding SelectedEntry}"
+                    AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" DoubleTapped="List_DoubleTapped">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Add_Tooltip}" Command="{Binding AddCommand}" />
+                <MenuItem Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Edit_Tooltip}" Command="{Binding EditCommand}" />
+                <MenuItem Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Delete_Tooltip}" Command="{Binding DeleteCommand}" />
+                <Separator />
+                <MenuItem Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Toolbar_Actions}" IsEnabled="{Binding HasSelectedEntryActions}"
+                          ItemsSource="{Binding SelectedEntryActions}" ItemContainerTheme="{StaticResource WorkspaceActionItem}" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Width="32"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="rows:ManagedObjectEntryViewModel">
+                <Image Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" />
+              </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+              <DataGridTextColumn Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Col_Name}" Binding="{ReflectionBinding Name}" Width="220" />
+              <DataGridTextColumn Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Col_DisplayableProperties}" Binding="{ReflectionBinding DisplayableProperties}" Width="330" />
+              <DataGridTextColumn Header="{text:ViewText {x:Type resources:ManagedObjectsTexts}, Col_UsedIn}" Binding="{ReflectionBinding UsedIn}" Width="320" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <chrome:EmptyState Margin="18,56,18,0" VerticalAlignment="Top" IsVisible="{Binding !HasManagedObjects}" IsHitTestVisible="False" Text="{text:ViewText {x:Type resources:ManagedObjectsTexts}, EmptyState_NoManagedObjects}"  />
+        </Grid>
+      </Grid>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

@@ -16,6 +16,14 @@ namespace FlowBlox.Core.Util
     {
 
         private static FlowBloxOptions _instance = null;
+        private static readonly HashSet<string> FileSystemOptions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            OptionsConstants.EditorDefaultPath,
+            OptionsConstants.AIAssistantHistoryDirectory,
+            OptionsConstants.AICommuncationProtocolDir,
+            OptionsConstants.AIOnnxGenAIModelRootDirectory,
+            OptionsConstants.AIOnnxQAModelRootDirectory
+        };
 
         public SortedDictionary<string, OptionElement> OptionCollection { get; } = new SortedDictionary<string, OptionElement>();
        
@@ -27,8 +35,9 @@ namespace FlowBlox.Core.Util
 
         private void LoadOptions()
         {
-            string globalConfigurationXmlContent = File.Exists(GlobalPaths.GlobalConfigurationXml) ?
-                File.ReadAllText(GlobalPaths.GlobalConfigurationXml) : string.Empty;
+            var configurationPath = GlobalPaths.ExistingGlobalConfigurationXml;
+            string globalConfigurationXmlContent = File.Exists(configurationPath) ?
+                File.ReadAllText(configurationPath) : string.Empty;
 
             XmlDocument xmlDocument = new XmlDocument();
             if (!globalConfigurationXmlContent.Equals(string.Empty))
@@ -59,7 +68,7 @@ namespace FlowBlox.Core.Util
 
             foreach (string programFiles in new string[] { "%programfiles(x86)%", "%programfiles%" })
             {
-                string nppPath = Environment.ExpandEnvironmentVariables(programFiles + @"\Notepad++\notepad++.exe");
+                string nppPath = Environment.ExpandEnvironmentVariables(Path.Combine(programFiles, "Notepad++", "notepad++.exe"));
                 if (File.Exists(Environment.ExpandEnvironmentVariables(nppPath)))
                     editorPath = nppPath;
             }
@@ -82,6 +91,13 @@ namespace FlowBlox.Core.Util
                 // Legacy: password fields now always start masked and expose a local reveal toggle.
                 OptionCollection.Remove("UI.PropertyView.MaskPasswordValues");
             }
+
+            var userProfileRoot = OperatingSystem.IsWindows()
+                ? "%userprofile%"
+                : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var localDataRoot = OperatingSystem.IsWindows()
+                ? Path.Combine("%localappdata%", "FlowBlox")
+                : GlobalPaths.UserDataDirectory;
 
             var defaultOptions = new List<OptionElement>
             {
@@ -113,21 +129,21 @@ namespace FlowBlox.Core.Util
                     "AI: Compact Type Descriptions"),
                 new OptionElement(OptionsConstants.ProjectsReadNotices, string.Empty, "Read project notices, stored as project identities and content hashes. Changed notices are shown again. Clear entries to show previously read notices.", OptionElement.OptionType.Text, "Projects: Read notices"),
 
-                new OptionElement("Paths.DocumentsDir", @"%userprofile%\Documents\FlowBlox", "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.LocalAppDataDir", @"%localappdata%\FlowBlox", "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.GlobalDataDir", @"%userprofile%\.flowblox", "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.ToolboxDir", @"$Options::Paths.DocumentsDir\toolbox", "Toolbox directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.ToolboxUserFile", @"$Options::Paths.ToolboxDir\userToolbox.json", "Toolbox user file path.", OptionElement.OptionType.Text),
-                new OptionElement("Paths.ProjectDir", @"$Options::Paths.DocumentsDir\projects", "Project directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.InputDir", @"$Options::Paths.DocumentsDir\input", "Input directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.OutputDir", @"$Options::Paths.DocumentsDir\output", "Output directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.ExtensionsDir", @"$Options::Paths.LocalAppDataDir\extensions", "Extensions directory path.", OptionElement.OptionType.Text),
-                new OptionElement("Paths.ProblemTraceDir", @"$Options::Paths.RuntimeLogDir\problems", "Problem trace directory path.", OptionElement.OptionType.Text),
-                new OptionElement("Paths.RuntimeLogDir", @"$Options::Paths.LocalAppDataDir\logs\runtime", "Runtime log directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.ApplicationLogDir", @"$Options::Paths.LocalAppDataDir\logs\application", "Application log directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.ScheduledTasksDir", @"$Options::Paths.LocalAppDataDir\tasks", "Base directory for scheduled FlowBlox task request, response, and log files.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
-                new OptionElement("Paths.DeepCopierProtocolDir", @"$Options::Paths.LocalAppDataDir\copy_protocols", "Deep copier protocol directory.", OptionElement.OptionType.Text),
-                new OptionElement("Paths.ToolboxCacheDir", @"$Options::Paths.LocalAppDataDir\toolbox", "Global toolbox cache directory path.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.DocumentsDir", Path.Combine(userProfileRoot, "Documents", "FlowBlox"), "Root directory for user documents managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.LocalAppDataDir", localDataRoot, "Root directory for local application data managed by FlowBlox.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.GlobalDataDir", Path.Combine(userProfileRoot, ".flowblox"), "User-specific root directory for cross-project FlowBlox data.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.ToolboxDir", Path.Combine("$Options::Paths.DocumentsDir", "toolbox"), "Toolbox directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.ToolboxUserFile", Path.Combine("$Options::Paths.ToolboxDir", "userToolbox.json"), "Toolbox user file path.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.ProjectDir", Path.Combine("$Options::Paths.DocumentsDir", "projects"), "Project directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.InputDir", Path.Combine("$Options::Paths.DocumentsDir", "input"), "Input directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.OutputDir", Path.Combine("$Options::Paths.DocumentsDir", "output"), "Output directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.ExtensionsDir", Path.Combine("$Options::Paths.LocalAppDataDir", "extensions"), "Extensions directory path.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.ProblemTraceDir", Path.Combine("$Options::Paths.RuntimeLogDir", "problems"), "Problem trace directory path.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.RuntimeLogDir", Path.Combine("$Options::Paths.LocalAppDataDir", "logs", "runtime"), "Runtime log directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.ApplicationLogDir", Path.Combine("$Options::Paths.LocalAppDataDir", "logs", "application"), "Application log directory path.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.ScheduledTasksDir", Path.Combine("$Options::Paths.LocalAppDataDir", "tasks"), "Base directory for scheduled FlowBlox task request, response, and log files.", OptionElement.OptionType.Text, isPlaceholderEnabled: true),
+                new OptionElement("Paths.DeepCopierProtocolDir", Path.Combine("$Options::Paths.LocalAppDataDir", "copy_protocols"), "Deep copier protocol directory.", OptionElement.OptionType.Text),
+                new OptionElement("Paths.ToolboxCacheDir", Path.Combine("$Options::Paths.LocalAppDataDir", "toolbox"), "Global toolbox cache directory path.", OptionElement.OptionType.Text),
 
                 new OptionElement("Api.ExtensionServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the extension management system.", OptionElement.OptionType.Text),
                 new OptionElement("Api.ProjectServiceBaseUrl", GlobalUrls.FlowBloxPublicApiBaseUrl, "The URL for the REST API of the project space.", OptionElement.OptionType.Text),
@@ -261,16 +277,18 @@ namespace FlowBlox.Core.Util
         {
             ArgumentNullException.ThrowIfNull(option);
 
-            var persistentValue = option.PersistentValue ?? string.Empty;
-            if (_instance == null)
-                return Environment.ExpandEnvironmentVariables(persistentValue);
-
-            var resolvingOptions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            if (!string.IsNullOrWhiteSpace(option.Name))
-                resolvingOptions.Add(option.Name);
-
-            return Environment.ExpandEnvironmentVariables(
-                _instance.ResolveOptionPlaceholders(persistentValue, resolvingOptions));
+            var value = option.PersistentValue ?? string.Empty;
+            if (_instance != null)
+            {
+                var resolvingOptions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (!string.IsNullOrWhiteSpace(option.Name))
+                    resolvingOptions.Add(option.Name);
+                value = _instance.ResolveOptionPlaceholders(value, resolvingOptions);
+            }
+            value = Environment.ExpandEnvironmentVariables(value);
+            var isPath = option.Name?.StartsWith("Paths.", StringComparison.OrdinalIgnoreCase) == true
+                || option.Name != null && FileSystemOptions.Contains(option.Name);
+            return isPath ? IOUtil.NormalizeDirectorySeparators(value) : value;
         }
 
         private string ResolveOptionPlaceholders(string value, HashSet<string> resolvingOptions)

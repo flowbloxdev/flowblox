@@ -1,0 +1,34 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.CreateExtensionVersionWindow" x:DataType="vm:CreateExtensionVersionViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="760" Height="560" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"  Title="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Header_Title}" Description="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.SourceBranchPlus" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CancelCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Button_Back}" />
+      <Button x:Name="CreateButton" Classes="dialog-action" Command="{Binding CreateCommand}" IsEnabled="{Binding CanCreate}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Button_Create}" VerticalAlignment="Center" /></StackPanel>
+      </Button>
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="8">
+
+      <Button x:Name="ExtractMetadataButton" Command="{Binding ExtractMetadataCommand}" HorizontalAlignment="Left"
+              ToolTip.Tip="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Toolbar_ExtractMetadata_Tooltip}">
+        <StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Search}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Toolbar_ExtractMetadata}" VerticalAlignment="Center" /></StackPanel>
+      </Button>
+      <TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Hint_Metadata}" TextWrapping="Wrap" />
+      <TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Label_AssemblyName}" />
+      <TextBox Text="{Binding DetectedAssemblyName}" IsReadOnly="True" />
+      <TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Label_AssemblyDescription}" />
+      <TextBox Text="{Binding DetectedDescription}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" />
+      <TextBlock Text="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, Label_Version}" />
+      <TextBox x:Name="VersionInput" Text="{Binding Version, Mode=TwoWay}" ToolTip.Tip="{text:ViewText {x:Type r:CreateExtensionVersionTexts}, ToolTip_Format}" />
+    </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

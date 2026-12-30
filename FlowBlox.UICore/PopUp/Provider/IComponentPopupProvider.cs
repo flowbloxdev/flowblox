@@ -1,5 +1,3 @@
-using System.Windows;
-
 namespace FlowBlox.UICore.PopUp.Provider
 {
     public interface IComponentPopupProvider
@@ -19,8 +17,8 @@ namespace FlowBlox.UICore.PopUp.Provider
 
         string QuickStartTitle => TargetType.Name;
 
-        Window CreateQuickStartWindow() => null;
+        ComponentPopupContent CreateQuickStartContent() => null;
 
-        bool Show(object target, Window owner = null, bool force = false);
+        ComponentPopupContent CreateContent(object target, bool force = false);
     }
 }

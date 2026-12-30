@@ -1,20 +1,18 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Windows.Threading;
 using FlowBlox.AIAssistant.Builder;
 using FlowBlox.AIAssistant.Models;
 using FlowBlox.AIAssistant.Services;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using MahApps.Metro.IconPacks;
 
 namespace FlowBlox.UICore.ViewModels;
 
 public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly AiAssistantService _service;
-    private readonly Dispatcher _dispatcher;
+    private readonly Action<Action> _dispatch;
     private AssistantDebugSnapshot _snapshot;
     private AiAssistantDebugTopicCard _selectedTopic;
     private AiAssistantDebugCard? _selectedCard;
@@ -44,7 +42,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
         SelectionTokens);
     public AiAssistantChatViewModel Runtime { get; }
     public string RuntimeLabel => Text("Runtime_Label");
-    public InnerContentViewModel Editor { get; } = new() { IsReadOnly = true };
+    public InnerContentViewModelBase Editor { get; }
     public string Title => Text("Title");
     public string PinTooltip => Text("RuntimeBindingTooltip");
     public string EmptyText => Text("Empty");
@@ -78,11 +76,15 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
 
     public AiAssistantDebugViewModel(
         AiAssistantService service,
-        AiAssistantChatViewModel runtime)
+        AiAssistantChatViewModel runtime,
+        InnerContentViewModelBase editor,
+        Action<Action> dispatch)
     {
         _service = service;
         Runtime = runtime;
-        _dispatcher = Dispatcher.CurrentDispatcher;
+        _dispatch = dispatch;
+        Editor = editor;
+        Editor.IsReadOnly = true;
         Topics.Add(new(AiAssistantDebugTopic.Usage, Text("Usage"), Text("UsageDescription")));
         Topics.Add(new(
             AiAssistantDebugTopic.Summary,
@@ -134,7 +136,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
         if (_disposed || Interlocked.Exchange(ref _refreshPending, 1) != 0)
             return;
 
-        _dispatcher.BeginInvoke(() =>
+        _dispatch(() =>
         {
             Interlocked.Exchange(ref _refreshPending, 0);
             if (_disposed)
@@ -193,7 +195,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                     usage.IncompleteUsageRequests);
                 Statistics = string.Format(CultureInfo.CurrentCulture, Text("ProcessedTokens"), usage.TotalTokens);
                 cards.Add(new("usage", Text("Usage"), Preview(detail), "", detail, Text("Usage"), usage.TotalTokens, false,
-                    PackIconMaterialKind.InformationOutline, "")
+                    "InformationOutline", "")
                 {
                     UsageMetrics = CreateUsageMetrics(usage)
                 });
@@ -213,7 +215,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                         Text("Summary"),
                         summaryTokens,
                         false,
-                        PackIconMaterialKind.TextBoxOutline,
+                        "TextBoxOutline",
                         Text("Summary")));
                 break;
             case AiAssistantDebugTopic.History:
@@ -240,7 +242,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                         Text(pair != null ? "Pair" : "Single"),
                         Estimate(entry.Message.CompleteMessage),
                         false,
-                        entry.IsSummarized ? PackIconMaterialKind.ArchiveOutline : PackIconMaterialKind.MessageTextOutline,
+                        entry.IsSummarized ? "ArchiveOutline" : "MessageTextOutline",
                         status));
                 }
                 break;
@@ -262,7 +264,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                         Text(message.Kind.ToString()),
                         Estimate(message.Content),
                         message.IsRuntimeBound,
-                        PackIconMaterialKind.TextBoxOutline,
+                        "TextBoxOutline",
                         Text(message.Kind.ToString()))
                     {
                         SystemMessageKind = message.Kind
@@ -306,19 +308,19 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
             UsageMetric(
                 "EstimatedCost",
                 priced ? usage.EstimatedCost.ToString("C2", currency) : unavailable,
-                PackIconMaterialKind.CurrencyUsd),
+                "CurrencyUsd"),
             UsageMetric(
                 "CostWithoutCaching",
                 priced ? usage.CostWithoutCaching.ToString("C2", currency) : unavailable,
-                PackIconMaterialKind.CashMultiple),
+                "CashMultiple"),
             UsageMetric(
                 "SavedByCaching",
                 priced ? usage.SavedByCaching.ToString("C2", currency) : unavailable,
-                PackIconMaterialKind.PiggyBankOutline),
+                "PiggyBankOutline"),
             UsageMetric(
                 "CostSavingRate",
                 priced ? usage.CostSavingRate?.ToString("P1") ?? unavailable : unavailable,
-                PackIconMaterialKind.Percent),
+                "Percent"),
             UsageMetric(
                 "CurrentContext",
                 string.Format(
@@ -326,32 +328,32 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
                     "{0:N0} / {1:N0}",
                     _service.CurrentContextTokens,
                     _service.EffectiveContextLimit),
-                PackIconMaterialKind.TextBoxOutline),
-            UsageMetric("ContextUtilization", contextShare, PackIconMaterialKind.Gauge),
-            UsageMetric("TotalInput", usage.TotalInputTokens.ToString("N0"), PackIconMaterialKind.Download),
-            UsageMetric("CachedInput", usage.CachedInputTokens.ToString("N0"), PackIconMaterialKind.DatabaseCheck),
-            UsageMetric("UncachedInput", usage.UncachedInputTokens.ToString("N0"), PackIconMaterialKind.DatabaseOutline),
-            UsageMetric("CacheWrite", usage.CacheWriteInputTokens.ToString("N0"), PackIconMaterialKind.ContentSaveOutline),
-            UsageMetric("Output", usage.OutputTokens.ToString("N0"), PackIconMaterialKind.Upload),
-            UsageMetric("TotalProcessed", usage.TotalTokens.ToString("N0"), PackIconMaterialKind.Sigma),
+                "TextBoxOutline"),
+            UsageMetric("ContextUtilization", contextShare, "Gauge"),
+            UsageMetric("TotalInput", usage.TotalInputTokens.ToString("N0"), "Download"),
+            UsageMetric("CachedInput", usage.CachedInputTokens.ToString("N0"), "DatabaseCheck"),
+            UsageMetric("UncachedInput", usage.UncachedInputTokens.ToString("N0"), "DatabaseOutline"),
+            UsageMetric("CacheWrite", usage.CacheWriteInputTokens.ToString("N0"), "ContentSaveOutline"),
+            UsageMetric("Output", usage.OutputTokens.ToString("N0"), "Upload"),
+            UsageMetric("TotalProcessed", usage.TotalTokens.ToString("N0"), "Sigma"),
             UsageMetric(
                 "CacheHitRate",
                 usage.IncompleteUsageRequests == 0 ? usage.CacheHitRate?.ToString("P1") ?? unavailable : unavailable,
-                PackIconMaterialKind.ChartBar),
-            UsageMetric("Requests", usage.Requests.ToString("N0"), PackIconMaterialKind.MessageTextOutline),
-            UsageMetric("UnpricedRequests", usage.UnpricedRequests.ToString("N0"), PackIconMaterialKind.CashRemove),
-            UsageMetric("IncompleteUsage", usage.IncompleteUsageRequests.ToString("N0"), PackIconMaterialKind.AlertCircleOutline)
+                "ChartBar"),
+            UsageMetric("Requests", usage.Requests.ToString("N0"), "MessageTextOutline"),
+            UsageMetric("UnpricedRequests", usage.UnpricedRequests.ToString("N0"), "CashRemove"),
+            UsageMetric("IncompleteUsage", usage.IncompleteUsageRequests.ToString("N0"), "AlertCircleOutline")
         ];
     }
 
-    private static AiAssistantUsageMetric UsageMetric(string key, string value, PackIconMaterialKind icon) => new()
+    private static AiAssistantUsageMetric UsageMetric(string key, string value, string icon) => new()
     {
         Label = Text("Usage_" + key),
         Value = value,
         Icon = icon
     };
 
-    internal static string Text(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Resources.AiAssistantDebugView));
+    internal static string Text(string key) => FlowBloxResourceUtil.GetLocalizedString(key, typeof(Shared.Resources.AssistantDebugTexts));
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -360,6 +362,7 @@ public sealed class AiAssistantDebugViewModel : INotifyPropertyChanged, IDisposa
     public void Dispose()
     {
         _disposed = true;
+        (Editor as IDisposable)?.Dispose();
         _service.DebugStateChanged -= ServiceChanged;
         SystemMessageFilters.FiltersChanged -= FiltersChanged;
     }

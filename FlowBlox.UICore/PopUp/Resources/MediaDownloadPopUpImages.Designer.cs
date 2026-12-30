@@ -70,122 +70,122 @@ namespace FlowBlox.UICore.PopUp.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap FFmpegMediaDownloadQuickStart_1
+        public static byte[] FFmpegMediaDownloadQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("FFmpegMediaDownloadQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap FFmpegMediaDownloadQuickStart_2
+        public static byte[] FFmpegMediaDownloadQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("FFmpegMediaDownloadQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap FFmpegToolQuickStart_1
+        public static byte[] FFmpegToolQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("FFmpegToolQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap FFmpegToolQuickStart_2
+        public static byte[] FFmpegToolQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("FFmpegToolQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap MediaDownloadQuickStart_1
+        public static byte[] MediaDownloadQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("MediaDownloadQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap MediaDownloadQuickStart_2
+        public static byte[] MediaDownloadQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("MediaDownloadQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap MediaDownloadQuickStart_3
+        public static byte[] MediaDownloadQuickStart_3
         {
             get
             {
                 object obj = ResourceManager.GetObject("MediaDownloadQuickStart_3", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap YtDlpProviderQuickStart_1
+        public static byte[] YtDlpProviderQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("YtDlpProviderQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap YtDlpProviderQuickStart_2
+        public static byte[] YtDlpProviderQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("YtDlpProviderQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap YtDlpProviderQuickStart_3
+        public static byte[] YtDlpProviderQuickStart_3
         {
             get
             {
                 object obj = ResourceManager.GetObject("YtDlpProviderQuickStart_3", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
     }

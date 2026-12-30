@@ -14,22 +14,24 @@ namespace FlowBlox.UICore.PopUp.Implementations
     {
         public override string OptionKey => OptionsConstants.PopUpWebBrowserQuickStartCompleted;
 
-        protected override string WindowTitle => WebBrowserPopUpTexts.Window_Title;
+        protected override string WindowTitle => Text("Window_Title");
 
         protected override IReadOnlyList<ComponentPopupItem> CreateItems(WebBrowserFlowBlock target)
         {
             return
             [
                 new ComponentPopupItem(
-                    WebBrowserPopUpTexts.Step1_Headline,
-                    WebBrowserPopUpTexts.Step1_Description,
+                    Text("Step1_Headline"),
+                    Text("Step1_Description"),
                     PopUpImageResourceHelper.GetImageSource(WebBrowserPopUpImages.ResourceManager, nameof(WebBrowserPopUpImages.WebBrowserQuickStart_1))),
                 new ComponentPopupItem(
-                    WebBrowserPopUpTexts.Step2_Headline,
-                    WebBrowserPopUpTexts.Step2_Description,
+                    Text("Step2_Headline"),
+                    Text("Step2_Description"),
                     PopUpImageResourceHelper.GetImageSource(WebBrowserPopUpImages.ResourceManager, nameof(WebBrowserPopUpImages.WebBrowserQuickStart_2)))
             ];
         }
+
+        private static string Text(string key) => PlatformGuidanceTexts.Get<WebBrowserPopUpTexts>(key);
 
         public void OptionsInit(List<OptionElement> defaults, List<OptionElement> currentOptions)
         {

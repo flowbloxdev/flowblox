@@ -1,0 +1,25 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.CreateProjectVersionWindow" x:DataType="vm:CreateProjectVersionViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="650" Height="460" WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Title}">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"  Title="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Header_Title}" Description="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.SourceBranchPlus" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Button_Back}" />
+      <Button x:Name="CreateButton" Classes="dialog-action apply" Command="{Binding CreateCommand}" IsEnabled="{Binding CanCreate}" Content="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Button_Create}" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="8">
+
+      <TextBlock Text="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Label_Comment}" />
+      <TextBox x:Name="CommentInput" Text="{Binding Comment, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140" />
+      <TextBlock Text="{text:ViewText {x:Type r:CreateProjectVersionTexts}, Hint_Immutable}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource FlowBlox.Brush.LogError}" />
+    </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

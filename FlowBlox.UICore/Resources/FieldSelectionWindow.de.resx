@@ -174,4 +174,5 @@
 	</data>
   <data name="Col_VaultReference" xml:space="preserve"><value>Referenz</value></data>
   <data name="Col_Connected" xml:space="preserve"><value>Verbunden</value></data>
+  <data name="Tab_Vault" xml:space="preserve"><value>Vault</value></data>
 </root>

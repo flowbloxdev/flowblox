@@ -93,7 +93,7 @@ namespace FlowBlox.AIAssistant.Tools.Handler
                 Directory.CreateDirectory(workDir);
 
                 var projectFile = usesExternalProjectFile
-                    ? Path.GetFullPath(requestedProjectFile)
+                    ? IOUtil.GetFullPath(requestedProjectFile)
                     : Path.Combine(workDir, "project.fbprj");
                 var requestFile = Path.Combine(workDir, "request.json");
                 var responseFile = Path.Combine(workDir, "response.json");

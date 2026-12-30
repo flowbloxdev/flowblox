@@ -9,18 +9,19 @@ using FlowBlox.Core.Util.Fields;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.AIAssistant.Tools;
 using FlowBlox.Core.Logging;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Interfaces;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Shared.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
 using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels
 {
@@ -30,10 +31,11 @@ namespace FlowBlox.UICore.ViewModels
         private readonly DefaultToolApi _toolApi;
         public AssistantComponentContext? ComponentContext => _service.ComponentContext;
         public bool IsComponentMode => ComponentContext != null;
-        private readonly IDialogService _dialogService;
+        private readonly IAssistantDesktopServices _desktop;
+        private bool _disposed;
         private readonly IFlowBloxMessageBoxService _messageBoxService;
         private readonly IRuntimeStateService _runtimeStateService;
-        private readonly SynchronizationContext? _uiContext;
+        private readonly Action<Action> _dispatch;
         private CancellationTokenSource? _cts;
         private AssistantRunControl? _runControl;
         private string _currentInput = string.Empty;
@@ -64,7 +66,7 @@ namespace FlowBlox.UICore.ViewModels
         public bool IsPauseRequested => _runControl?.IsPauseRequested == true;
         public bool IsPaused => _runControl?.IsPaused == true;
         public string PauseButtonText => FlowBloxResourceUtil.GetLocalizedString(
-            IsPauseRequested && !IsPaused ? "Button_PausePending" : "Button_Pause", typeof(Resources.AiAssistantChatView));
+            IsPauseRequested && !IsPaused ? "Button_PausePending" : "Button_Pause", typeof(AssistantChatTexts));
         public RelayCommand CopyTranscriptEntryCommand { get; }
         public RelayCommand OpenTranscriptEntryInEditorCommand { get; }
         public RelayCommand OpenCommunicationProtocolDirectoryCommand { get; }
@@ -114,13 +116,13 @@ namespace FlowBlox.UICore.ViewModels
         public bool IsInputEmpty => string.IsNullOrEmpty(CurrentInput);
         public string InputWatermark => FlowBloxResourceUtil.GetLocalizedString(
             IsBusy ? "Watermark_FollowUpPrompt" : IsComponentMode ? "Watermark_ComponentPrompt" : "Watermark_InitialPrompt",
-            typeof(Resources.AiAssistantChatView));
+            typeof(AssistantChatTexts));
         public string ContinueButtonText => FlowBloxResourceUtil.GetLocalizedString(
-            "Button_Continue", typeof(Resources.AiAssistantChatView));
+            "Button_Continue", typeof(AssistantChatTexts));
         public string ContinueTooltip => FlowBloxResourceUtil.GetLocalizedString(
-            "Tooltip_Continue", typeof(Resources.AiAssistantChatView));
+            "Tooltip_Continue", typeof(AssistantChatTexts));
         public string SubmitButtonText => FlowBloxResourceUtil.GetLocalizedString(
-            "Button_Submit", typeof(Resources.AiAssistantChatView));
+            "Button_Submit", typeof(AssistantChatTexts));
         public string CurrentConversationSummary => _service.CurrentConversationSummary;
         public bool HasConversationSummary => !string.IsNullOrWhiteSpace(CurrentConversationSummary);
 
@@ -142,9 +144,9 @@ namespace FlowBlox.UICore.ViewModels
         public bool ShowIntroHeader => IsComponentMode || Transcript.Count == 0;
         public string HeaderDescription => IsComponentMode
             ? string.Format(CultureInfo.CurrentCulture,
-                FlowBloxResourceUtil.GetLocalizedString("Header_ComponentDescription", typeof(Resources.AiAssistantChatView)),
+                FlowBloxResourceUtil.GetLocalizedString("Header_ComponentDescription", typeof(AssistantChatTexts)),
                 ComponentContext.Target.Name)
-            : FlowBloxResourceUtil.GetLocalizedString("Header_Description", typeof(Resources.AiAssistantChatView));
+            : FlowBloxResourceUtil.GetLocalizedString("Header_Description", typeof(AssistantChatTexts));
         public bool HasSessionUsage => _service.SessionUsage.Requests > 0;
         public string CommunicationStatusText
         {
@@ -165,9 +167,9 @@ namespace FlowBlox.UICore.ViewModels
 
         public string EstimatedCostText => string.Format(
             CultureInfo.CurrentCulture,
-            FlowBloxResourceUtil.GetLocalizedString("TokenMonitor_Format", typeof(Resources.AiAssistantChatView)),
+            FlowBloxResourceUtil.GetLocalizedString("TokenMonitor_Format", typeof(AssistantChatTexts)),
             _service.SessionUsage.UnpricedRequests > 0
-                ? FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(Resources.AiAssistantChatView))
+                ? FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(AssistantChatTexts))
                 : "$" + _service.SessionUsage.EstimatedCost.ToString("0.00", CultureInfo.InvariantCulture));
 
         public string CacheSavingsText
@@ -179,20 +181,20 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     return string.Format(
                         CultureInfo.CurrentCulture,
-                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(Resources.AiAssistantChatView)),
-                        FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(Resources.AiAssistantChatView)));
+                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(AssistantChatTexts)),
+                        FlowBloxResourceUtil.GetLocalizedString("Cost_Unavailable", typeof(AssistantChatTexts)));
                 }
 
                 var savedAmount = "$" + usage.SavedByCaching.ToString("0.00", CultureInfo.InvariantCulture);
                 return usage.CostSavingRate.HasValue
                     ? string.Format(
                         CultureInfo.CurrentCulture,
-                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_WithRate_Format", typeof(Resources.AiAssistantChatView)),
+                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_WithRate_Format", typeof(AssistantChatTexts)),
                         savedAmount,
                         usage.CostSavingRate.Value.ToString("P1", CultureInfo.CurrentCulture))
                     : string.Format(
                         CultureInfo.CurrentCulture,
-                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(Resources.AiAssistantChatView)),
+                        FlowBloxResourceUtil.GetLocalizedString("CacheSavings_Format", typeof(AssistantChatTexts)),
                         savedAmount);
             }
         }
@@ -215,15 +217,15 @@ namespace FlowBlox.UICore.ViewModels
         public event EventHandler? BeforeAutomaticLayoutAdjustment;
         private bool _isProviderConfigured;
 
-        public AiAssistantChatViewModel()
+        public AiAssistantChatViewModel(Action<Action>? dispatch = null)
         {
-            _uiContext = SynchronizationContext.Current;
-            _dialogService = FlowBloxServiceLocator.Instance.GetService<IDialogService>();
+            _dispatch = dispatch ?? UiDispatch.Capture();
+            _desktop = FlowBloxServiceLocator.Instance.GetService<IAssistantDesktopServices>();
             _messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
             var toolApi = new DefaultToolApi
             {
-                ToolExecutionConfirmationCallback = ConfirmToolExecutionRequest
+                ToolExecutionConfirmationAsyncCallback = ConfirmToolExecutionRequestAsync
             };
             _toolApi = toolApi;
             _service = new AiAssistantService(
@@ -272,16 +274,17 @@ namespace FlowBlox.UICore.ViewModels
             OnPropertyChanged(nameof(InputWatermark));
         }
 
-        private void OpenDemoPrompts()
+        private async void OpenDemoPrompts()
         {
-            var dialog = new DemoPromptsWindow();
-            if (_dialogService.ShowWPFDialog(dialog) != true ||
-                string.IsNullOrWhiteSpace(dialog.SelectedPrompt))
+            var nativeDialogs = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance
+                .GetService<FlowBlox.UICore.Shared.Interfaces.IDemoPromptsDialogService>();
+            var selectedPrompt = nativeDialogs == null ? null : await nativeDialogs.ShowDemoPromptsAsync();
+            if (string.IsNullOrWhiteSpace(selectedPrompt))
             {
                 return;
             }
 
-            CurrentInput = dialog.SelectedPrompt;
+            CurrentInput = selectedPrompt;
         }
 
         private bool CanSubmit()
@@ -315,9 +318,9 @@ namespace FlowBlox.UICore.ViewModels
                 RefreshProviderConfigurationState();
                 if (ShowProviderConfigurationWarning)
                 {
-                    ShowMessageBoxOnUiThread(
-                        FlowBloxResourceUtil.GetLocalizedString("Warning_MissingProvider", typeof(Resources.AiAssistantChatView)),
-                        FlowBloxResourceUtil.GetLocalizedString("Message_ProviderConfiguration_Title", typeof(Resources.AiAssistantChatView)),
+                    await _messageBoxService.ShowMessageBoxAsync(
+                        FlowBloxResourceUtil.GetLocalizedString("Warning_MissingProvider", typeof(AssistantChatTexts)),
+                        FlowBloxResourceUtil.GetLocalizedString("Message_ProviderConfiguration_Title", typeof(AssistantChatTexts)),
                         FlowBloxMessageBoxTypes.Warning);
                     return;
                 }
@@ -366,7 +369,7 @@ namespace FlowBlox.UICore.ViewModels
                 AddTranscriptLine(new AssistantTranscriptLine
                 {
                     Kind = AssistantTranscriptKind.Status,
-                    Text = FlowBloxResourceUtil.GetLocalizedString("Status_Stopped", typeof(Resources.AiAssistantChatView)),
+                    Text = FlowBloxResourceUtil.GetLocalizedString("Status_Stopped", typeof(AssistantChatTexts)),
                     Timestamp = DateTime.Now
                 });
             }
@@ -418,7 +421,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void RuntimeStateService_StateChanged(object? sender, Events.RuntimeStateChangedEventArgs e)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 if (_isRuntimeActive == e.IsRuntimeActive &&
                     _isExternalProjectEditActive == e.IsExternalProjectEditActive)
@@ -450,7 +453,7 @@ namespace FlowBlox.UICore.ViewModels
 
         private void RunControl_StateChanged(object? sender, EventArgs e)
         {
-            SynchronizationContextHelper.PostToUi(_uiContext, () =>
+            Dispatch(() =>
             {
                 var isPaused = IsPaused;
                 if (isPaused && !_wasPaused)
@@ -458,7 +461,7 @@ namespace FlowBlox.UICore.ViewModels
                     AddTranscriptLine(new AssistantTranscriptLine
                     {
                         Kind = AssistantTranscriptKind.Status,
-                        Text = FlowBloxResourceUtil.GetLocalizedString("Status_Paused", typeof(Resources.AiAssistantChatView)),
+                        Text = FlowBloxResourceUtil.GetLocalizedString("Status_Paused", typeof(AssistantChatTexts)),
                         Timestamp = DateTime.Now
                     });
                     SaveCurrentHistory();
@@ -497,9 +500,9 @@ namespace FlowBlox.UICore.ViewModels
             });
         }
 
-        private void RequestHistoryOverview()
+        private async void RequestHistoryOverview()
         {
-            if (HasUnsavedFirstMessageDraft() && !ConfirmDiscardFirstMessageDraft())
+            if (HasUnsavedFirstMessageDraft() && !await ConfirmDiscardFirstMessageDraftAsync())
                 return;
 
             HistoryRequested?.Invoke(this, EventArgs.Empty);
@@ -510,11 +513,11 @@ namespace FlowBlox.UICore.ViewModels
             return Transcript.Count == 0 && !string.IsNullOrWhiteSpace(CurrentInput);
         }
 
-        private bool ConfirmDiscardFirstMessageDraft()
+        private async Task<bool> ConfirmDiscardFirstMessageDraftAsync()
         {
-            var decision = _messageBoxService?.ShowMessageBox(
-                FlowBloxResourceUtil.GetLocalizedString("Message_DiscardUnsentDraft_Description", typeof(Resources.AiAssistantChatView)),
-                FlowBloxResourceUtil.GetLocalizedString("Message_DiscardUnsentDraft_Title", typeof(Resources.AiAssistantChatView)),
+            var decision = await _messageBoxService.ShowMessageBoxAsync(
+                FlowBloxResourceUtil.GetLocalizedString("Message_DiscardUnsentDraft_Description", typeof(AssistantChatTexts)),
+                FlowBloxResourceUtil.GetLocalizedString("Message_DiscardUnsentDraft_Title", typeof(AssistantChatTexts)),
                 FlowBloxMessageBoxTypes.Question);
 
             return decision == FlowBloxMessageBoxDialogResult.Yes;
@@ -549,15 +552,19 @@ namespace FlowBlox.UICore.ViewModels
             AddTranscriptLine(line);
         }
 
-        private void Service_SessionUsageChanged(object? sender, EventArgs args)
+        private void Dispatch(Action action)
         {
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
-            {
-                _uiContext.Post(_ => NotifySessionUsageChanged(), null);
+            if (_disposed)
                 return;
-            }
-            NotifySessionUsageChanged();
+
+            _dispatch(() =>
+            {
+                if (!_disposed)
+                    action();
+            });
         }
+
+        private void Service_SessionUsageChanged(object? sender, EventArgs args) => Dispatch(NotifySessionUsageChanged);
 
         private void NotifySessionUsageChanged()
         {
@@ -567,36 +574,17 @@ namespace FlowBlox.UICore.ViewModels
             ResetSessionUsageCommand?.Invalidate();
         }
 
-        private void Service_CommunicationStatusChanged(object? sender, AssistantCommunicationStatusChangedEventArgs e)
+        private void Service_CommunicationStatusChanged(object? sender, AssistantCommunicationStatusChangedEventArgs e) =>
+            Dispatch(() => CommunicationStatusText = e?.IsVisible == true ? e.Text : string.Empty);
+
+        public AiAssistantService DiagnosticService => _service;
+
+        private void Service_ConversationSummaryChanged(object? sender, EventArgs e) => Dispatch(NotifySummaryChanged);
+
+        private void NotifySummaryChanged()
         {
-            var text = e?.IsVisible == true ? e.Text : string.Empty;
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
-            {
-                _uiContext.Post(_ => CommunicationStatusText = text, null);
-                return;
-            }
-
-            CommunicationStatusText = text;
-        }
-
-        public AiAssistantDebugViewModel CreateDebugViewModel() => new(_service, this);
-
-        private void Service_ConversationSummaryChanged(object? sender, EventArgs e)
-        {
-            void NotifySummaryChanged()
-            {
-                OnPropertyChanged(nameof(CurrentConversationSummary));
-                OnPropertyChanged(nameof(HasConversationSummary));
-
-            }
-
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
-            {
-                _uiContext.Post(_ => NotifySummaryChanged(), null);
-                return;
-            }
-
-            NotifySummaryChanged();
+            OnPropertyChanged(nameof(CurrentConversationSummary));
+            OnPropertyChanged(nameof(HasConversationSummary));
         }
 
         private void ResetSessionUsage()
@@ -605,27 +593,27 @@ namespace FlowBlox.UICore.ViewModels
             SaveCurrentHistory();
         }
 
-        private bool ConfirmToolExecutionRequest(ToolRequest request)
+        private async Task<bool> ConfirmToolExecutionRequestAsync(ToolRequest request)
         {
             if (request == null)
                 return true;
 
             if (string.Equals(request.ToolName, "ExecuteInputFileCommand", StringComparison.OrdinalIgnoreCase) &&
-                !ConfirmInputFileCommandExecution(request))
+                !await ConfirmInputFileCommandExecutionAsync(request))
                 return false;
 
             if (string.Equals(request.ToolName, "RunProjectDebugTest", StringComparison.OrdinalIgnoreCase) &&
-                !ConfirmExternalProjectDebugExecution(request))
+                !await ConfirmExternalProjectDebugExecutionAsync(request))
                 return false;
 
             if (string.Equals(request.ToolName, "ExecuteExternalProject", StringComparison.OrdinalIgnoreCase) &&
-                !ConfirmProjectExecution(request))
+                !await ConfirmProjectExecutionAsync(request))
                 return false;
 
             return true;
         }
 
-        private bool ConfirmExternalProjectDebugExecution(ToolRequest request)
+        private async Task<bool> ConfirmExternalProjectDebugExecutionAsync(ToolRequest request)
         {
             var projectFile = FlowBloxFieldHelper.ReplaceFieldsInString(
                 request.Arguments?.Value<string>("projectFile") ??
@@ -634,10 +622,10 @@ namespace FlowBlox.UICore.ViewModels
 
             var reason = (request.Arguments?.Value<string>("reason") ?? string.Empty).Trim();
             return string.IsNullOrWhiteSpace(reason) ||
-                   ShowExternalProjectExecutionConfirmation(projectFile, reason, request);
+                   await _desktop.ConfirmProjectExecutionAsync(projectFile, reason, request);
         }
 
-        private bool ConfirmProjectExecution(ToolRequest request)
+        private async Task<bool> ConfirmProjectExecutionAsync(ToolRequest request)
         {
             var reason = (request.Arguments?.Value<string>("reason") ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(reason))
@@ -646,99 +634,23 @@ namespace FlowBlox.UICore.ViewModels
             var projectFile = FlowBloxFieldHelper.ReplaceFieldsInString(
                 request.Arguments?.Value<string>("projectFile") ??
                 request.Arguments?.Value<string>("confirmationProjectFile") ?? string.Empty);
-            return ShowExternalProjectExecutionConfirmation(projectFile, reason, request);
+            return await _desktop.ConfirmProjectExecutionAsync(projectFile, reason, request);
         }
 
-        private bool ConfirmInputFileCommandExecution(ToolRequest request)
+        private async Task<bool> ConfirmInputFileCommandExecutionAsync(ToolRequest request)
         {
             var key = request.Arguments?.Value<string>("key") ?? string.Empty;
             var message = string.Format(
-                FlowBloxResourceUtil.GetLocalizedString("Message_ExecuteInputFileCommand_Confirm_Description", typeof(Resources.AiAssistantChatView)),
+                FlowBloxResourceUtil.GetLocalizedString("Message_ExecuteInputFileCommand_Confirm_Description", typeof(AssistantChatTexts)),
                 key);
 
-            var title = FlowBloxResourceUtil.GetLocalizedString("Message_ExecuteInputFileCommand_Confirm_Title", typeof(Resources.AiAssistantChatView));
-            var decision = ShowMessageBoxOnUiThread(message, title, FlowBloxMessageBoxTypes.Question);
+            var title = FlowBloxResourceUtil.GetLocalizedString("Message_ExecuteInputFileCommand_Confirm_Title", typeof(AssistantChatTexts));
+            var decision = await _messageBoxService.ShowMessageBoxAsync(message, title, FlowBloxMessageBoxTypes.Question);
 
             return decision == FlowBloxMessageBoxDialogResult.Yes;
         }
 
-        private bool ShowExternalProjectExecutionConfirmation(
-            string projectFile,
-            string reason,
-            ToolRequest request)
-        {
-            bool? Show()
-            {
-                var window = new ExternalProjectExecutionConfirmationWindow(
-                    projectFile, reason, request.ConfirmationInputParameters,
-                    allowRememberApproval: string.IsNullOrWhiteSpace(request.Arguments?.Value<string>("projectSpaceGuid")),
-                    projectSpaceGuid: request.Arguments?.Value<string>("projectSpaceGuid"),
-                    projectSpaceVersion: request.Arguments?.Value<int?>("projectSpaceVersion"));
-                var result = _dialogService.ShowWPFDialog(window);
-                request.RememberProjectApproval = result == true && window.RememberProjectApproval;
-                return result;
-            }
-
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
-            {
-                bool? result = false;
-                Exception? exception = null;
-                _uiContext.Send(_ =>
-                {
-                    try { result = Show(); }
-                    catch (Exception ex) { exception = ex; }
-                }, null);
-                if (exception != null)
-                    throw exception;
-                return result == true;
-            }
-
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher != null && !dispatcher.CheckAccess())
-                return dispatcher.Invoke(Show) == true;
-
-            return Show() == true;
-        }
-
-        private FlowBloxMessageBoxDialogResult? ShowMessageBoxOnUiThread(
-            string message,
-            string title,
-            FlowBloxMessageBoxTypes messageBoxType)
-        {
-            if (_messageBoxService == null)
-                return null;
-
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
-            {
-                FlowBloxMessageBoxDialogResult? result = null;
-                Exception? exception = null;
-
-                _uiContext.Send(_ =>
-                {
-                    try
-                    {
-                        result = _messageBoxService.ShowMessageBox(message, title, messageBoxType);
-                    }
-                    catch (Exception ex)
-                    {
-                        exception = ex;
-                    }
-                }, null);
-
-                if (exception != null)
-                    throw exception;
-
-                return result;
-            }
-
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher != null && !dispatcher.CheckAccess())
-                return dispatcher.Invoke(() => _messageBoxService.ShowMessageBox(message, title, messageBoxType));
-
-            return _messageBoxService.ShowMessageBox(message, title, messageBoxType);
-        }
-
-        private void CopyTranscriptEntry(object parameter)
+        private async void CopyTranscriptEntry(object parameter)
         {
             if (parameter is not AssistantTranscriptLine line)
                 return;
@@ -747,7 +659,7 @@ namespace FlowBlox.UICore.ViewModels
             if (string.IsNullOrWhiteSpace(content))
                 return;
 
-            Clipboard.SetText(content);
+            await _desktop.CopyTextAsync(content);
         }
 
         private void OpenTranscriptEntryInEditor(object parameter)
@@ -760,10 +672,10 @@ namespace FlowBlox.UICore.ViewModels
                 return;
 
             var subject = $"AIAssistant_{line.Timestamp:yyyyMMdd_HHmmss}_{line.Kind}";
-            FlowBloxEditingHelper.OpenUsingEditor(content, subject);
+            _desktop.OpenInEditor(content, subject);
         }
 
-        private void OpenCommunicationProtocolDirectory(object _)
+        private async void OpenCommunicationProtocolDirectory(object _)
         {
             try
             {
@@ -780,11 +692,11 @@ namespace FlowBlox.UICore.ViewModels
 
                 if (!Directory.Exists(directory))
                 {
-                    _messageBoxService?.ShowMessageBox(
+                    await _messageBoxService.ShowMessageBoxAsync(
                         string.Format(
-                            FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_NotFound_Description", typeof(Resources.AiAssistantChatView)),
+                            FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_NotFound_Description", typeof(AssistantChatTexts)),
                             directory),
-                        FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_NotFound_Title", typeof(Resources.AiAssistantChatView)),
+                        FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_NotFound_Title", typeof(AssistantChatTexts)),
                         FlowBloxMessageBoxTypes.Warning);
                     return;
                 }
@@ -797,11 +709,11 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                _messageBoxService?.ShowMessageBox(
+                await _messageBoxService.ShowMessageBoxAsync(
                     string.Format(
-                        FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_OpenFailed_Description", typeof(Resources.AiAssistantChatView)),
+                        FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_OpenFailed_Description", typeof(AssistantChatTexts)),
                         ex.Message),
-                    FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_OpenFailed_Title", typeof(Resources.AiAssistantChatView)),
+                    FlowBloxResourceUtil.GetLocalizedString("Message_CommunicationProtocolDirectory_OpenFailed_Title", typeof(AssistantChatTexts)),
                     FlowBloxMessageBoxTypes.Error);
             }
         }
@@ -924,18 +836,11 @@ namespace FlowBlox.UICore.ViewModels
             if (line == null)
                 return;
 
-            if (_uiContext != null && _uiContext != SynchronizationContext.Current)
+            Dispatch(() =>
             {
-                _uiContext.Post(_ =>
-                {
-                    Transcript.Add(line);
-                    NotifyTranscriptStateChanged();
-                }, null);
-                return;
-            }
-
-            Transcript.Add(line);
-            NotifyTranscriptStateChanged();
+                Transcript.Add(line);
+                NotifyTranscriptStateChanged();
+            });
         }
 
         public void ResetForProjectInitialization()
@@ -1033,6 +938,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public void Dispose()
         {
+            _disposed = true;
             _cts?.Cancel();
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;

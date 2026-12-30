@@ -4,14 +4,13 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using Newtonsoft.Json;
-using System.Windows;
 
 namespace FlowBlox.UICore.ViewModels.Login
 {
     public static class FlowBloxLoginDataStorage
     {
 
-        public static List<FbLoginData> LoadLoginDataList(Window ownerWindow)
+        public static List<FbLoginData> LoadLoginDataList()
         {
             var optionValue = FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.AccountLoginData)?.Value;
 
@@ -37,7 +36,7 @@ namespace FlowBlox.UICore.ViewModels.Login
             if (data == null)
                 return;
 
-            var list = LoadLoginDataList(null);
+            var list = LoadLoginDataList();
 
             var normalizedUrl = FlowBloxApiUrlNomalizer.Normalize(data.ApiUrl);
 

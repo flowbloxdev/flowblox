@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExtensionsWindow_Title" xml:space="preserve">
+    <value>Manage extensions</value>
+  </data>
+  <data name="Button_Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Button_Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Button_Logout" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Button_Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Header_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Header_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Header_LatestVersion" xml:space="preserve">
+    <value>Latest version</value>
+  </data>
+  <data name="Label_ExtensionName" xml:space="preserve">
+    <value>Extension name</value>
+  </data>
+  <data name="Label_ExtensionDescription" xml:space="preserve">
+    <value>Extension description</value>
+  </data>
+  <data name="Label_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Button_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Button_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Button_SelectFilePath" xml:space="preserve">
+    <value>Select file path</value>
+  </data>
+  <data name="Button_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Header_DebugMode" xml:space="preserve">
+    <value>Debug mode</value>
+  </data>
+  <data name="Header_FilePath" xml:space="preserve">
+    <value>File path</value>
+  </data>
+  <data name="Header_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Header_Guid" xml:space="preserve">
+    <value>GUID</value>
+  </data>
+  <data name="Label_InstalledExtensions" xml:space="preserve">
+    <value>Installed extensions</value>
+  </data>
+  <data name="Label_ManageLocalExtensions" xml:space="preserve">
+    <value>Manage local extensions</value>
+  </data>
+  <data name="Tab_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Tab_Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Tab_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Button_ReloadExtensions" xml:space="preserve">
+    <value>Reload extensions</value>
+  </data>
+  <data name="Button_ManageOwnExtensions" xml:space="preserve">
+    <value>Manage own extensions</value>
+  </data>
+  <data name="Button_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Button_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Label_Changes" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Message_AddExtension_Failed" xml:space="preserve">
+    <value>The extension could not be added. Please check the log files for more information.</value>
+  </data>
+  <data name="Message_ReloadExtensions_Failed" xml:space="preserve">
+    <value>The extensions could not be reloaded in the project. Please check the log files for more information.</value>
+  </data>
+  <data name="Message_UpdateExtension_Failed" xml:space="preserve">
+    <value>The extension could not be updated. Please check the log files for more information.</value>
+  </data>
+  <data name="Message_RemainingAssemblies" xml:space="preserve">
+    <value>The following assemblies could not be unloaded: {0}. It is recommended to close the application and the project and then restart them.</value>
+  </data>
+  <data name="Message_UnloadableExtensions" xml:space="preserve">
+    <value>The following extensions could not be loaded: {0}. Please check the extensions and try again, or restart the application and the project.</value>
+  </data>
+  <data name="Message_ProjectSaveFailed" xml:space="preserve">
+    <value>The project could not be saved to: {0}. Please check the log files for more information.</value>
+  </data>
+  <data name="Message_RemainingAssemblies_RestartPrompt" xml:space="preserve">
+    <value>The following assemblies could not be unloaded: {0}. Do you want to save the project and reload it together with the application? (Recommended)</value>
+  </data>
+  <data name="Text_NoSearchResults" xml:space="preserve">
+    <value>No results found.
+Adjust the search criteria or try a different search term.</value>
+  </data>
+  <data name="Error_LoadApiMetadataFailed" xml:space="preserve">
+    <value>The API metadata could not be retrieved. The service may be unavailable or does not provide metadata through this endpoint.</value>
+  </data>
+  <data name="Header_Title" xml:space="preserve">
+    <value>Extensions</value>
+  </data>
+  <data name="Header_DescriptionMain" xml:space="preserve">
+    <value>Add online or offline extensions to your FlowBlox project. Extensions are stored in a dedicated *.fbdeps file and are available in the project immediately after loading.</value>
+  </data>
+  <data name="Expander_Hints_Header" xml:space="preserve">
+    <value>Additional information</value>
+  </data>
+  <data name="Hint_Storage" xml:space="preserve">
+    <value>Extensions are .NET assemblies and can provide FlowBlocks, categories and managed objects.</value>
+  </data>
+  <data name="Hint_Online" xml:space="preserve">
+    <value>Online extensions can be searched, installed and updated directly from your account context.</value>
+  </data>
+  <data name="Hint_OfflineFirst" xml:space="preserve">
+    <value>Recommended workflow: add and debug the extension offline first, then publish it.</value>
+  </data>
+  <data name="Hint_PublishWorkflow" xml:space="preserve">
+    <value>To publish: create an account, open "Manage own extensions", then add a new extension and version.</value>
+  </data>
+  <data name="Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="UpdatedAt" xml:space="preserve"><value>Updated</value></data>
+  <data name="VersionDownloads" xml:space="preserve"><value>Downloads of this version</value></data>
+  <data name="RuntimeVersion" xml:space="preserve"><value>FlowBlox runtime version</value></data>
+</root>

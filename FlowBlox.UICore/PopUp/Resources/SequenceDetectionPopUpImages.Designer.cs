@@ -70,38 +70,38 @@ namespace FlowBlox.UICore.PopUp.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap SequenceDetectionQuickStart_1
+        public static byte[] SequenceDetectionQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("SequenceDetectionQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap SequenceDetectionQuickStart_2
+        public static byte[] SequenceDetectionQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("SequenceDetectionQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap SequenceDetectionQuickStart_3
+        public static byte[] SequenceDetectionQuickStart_3
         {
             get
             {
                 object obj = ResourceManager.GetObject("SequenceDetectionQuickStart_3", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
     }

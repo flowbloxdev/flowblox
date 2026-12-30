@@ -1,7 +1,6 @@
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Base;
 using FlowBlox.UICore.Enums;
-using MahApps.Metro.Controls;
 using System.ComponentModel;
 
 namespace FlowBlox.UICore.Manager
@@ -19,7 +18,7 @@ namespace FlowBlox.UICore.Manager
         private readonly bool _nested;
         private readonly Action<object> _workingCopyOpened;
         private readonly Func<bool> _canCommit;
-        private readonly MetroWindow _window;
+        private readonly Action<bool> _completed;
         private PropertyViewTransactionManager _transactionManager;
 
         public object WorkingCopy { get; private set; }
@@ -37,7 +36,7 @@ namespace FlowBlox.UICore.Manager
             bool nested = false,
             Action<object> workingCopyOpened = null,
             Func<bool> canCommit = null,
-            MetroWindow window = null)
+            Action<bool> completed = null)
         {
             _target = target ?? throw new ArgumentNullException(nameof(target));
             _deepCopy = deepCopy;
@@ -46,7 +45,7 @@ namespace FlowBlox.UICore.Manager
             _nested = nested;
             _workingCopyOpened = workingCopyOpened;
             _canCommit = canCommit;
-            _window = window;
+            _completed = completed;
         }
 
         public object Open()
@@ -108,8 +107,7 @@ namespace FlowBlox.UICore.Manager
 
             Commit(PropertyWindowCommitStatus.Saved);
 
-            if (_window != null)
-                _window.DialogResult = true;
+            _completed?.Invoke(true);
 
             return true;
         }
@@ -128,22 +126,12 @@ namespace FlowBlox.UICore.Manager
         {
             CancelActiveTransaction();
 
-            if (_window != null)
-                _window.DialogResult = CommitStatus == PropertyWindowCommitStatus.None ? false : true;
+            _completed?.Invoke(CommitStatus != PropertyWindowCommitStatus.None);
         }
 
         public void Rollback() => CancelActiveTransaction();
 
         public void CloseEmbeddedTransaction() => Rollback();
-
-        public void HandleClosing(object sender, CancelEventArgs e)
-        {
-            CancelActiveTransaction();
-
-            var window = _window ?? sender as MetroWindow;
-            if (window?.DialogResult != true && CommitStatus != PropertyWindowCommitStatus.None)
-                window.DialogResult = true;
-        }
 
         private bool CanCommit() => !_readOnly && (_canCommit?.Invoke() ?? true);
 

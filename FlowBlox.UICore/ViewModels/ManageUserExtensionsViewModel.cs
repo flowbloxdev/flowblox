@@ -1,10 +1,13 @@
+using RelayCommand = FlowBlox.UICore.Shared.Commands.RelayCommand;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.Core.Constants;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows;
+
 using System.Windows.Input;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
@@ -12,21 +15,21 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Validation;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+
 using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
+
+
 
 namespace FlowBlox.UICore.ViewModels
 {
     public class ManageUserExtensionsViewModel : INotifyPropertyChanged
     {
-        private Window _window;
+        private readonly Func<Task<string>> _selectArchive;
+        private readonly Func<string, byte[], Task<bool>> _saveArchive;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.ManageUserExtensionsTexts), "Title");
         private object _selectedItem;
         private string _userToken;
         private string _userName;
-        private bool _isExtensionDirty;
-        private bool _isVersionDirty;
         private bool _isBusy;
 
         private Lazy<FlowBloxWebApiService> _flowBloxWebApiService = new Lazy<FlowBloxWebApiService>(() =>
@@ -49,11 +52,16 @@ namespace FlowBlox.UICore.ViewModels
 
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public ManageUserExtensionsViewModel(Window window, string userToken, FbUserData userData) : this()
+        public ManageUserExtensionsViewModel(
+            Func<Task<string>> selectArchive,
+            Func<string, byte[], Task<bool>> saveArchive,
+            string userToken,
+            FbUserData userData) : this()
         {
             _userToken = userToken;
             _userName = userData.UserName;
-            _window = window;
+            _selectArchive = selectArchive;
+            _saveArchive = saveArchive;
 
             UpdateExtensionsAndVersions(userData.UserName);
         }
@@ -79,7 +87,13 @@ namespace FlowBlox.UICore.ViewModels
             get => _selectedItem;
             set
             {
+                if (_selectedItem is INotifyPropertyChanged previous)
+                    previous.PropertyChanged -= OnSelectedPropertyChanged;
                 _selectedItem = value;
+                if (_selectedItem is INotifyPropertyChanged current)
+                    current.PropertyChanged += OnSelectedPropertyChanged;
+                OnPropertyChanged(nameof(IsExtensionSelected));
+                OnPropertyChanged(nameof(IsVersionSelected));
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CanSaveChanges));
@@ -149,13 +163,14 @@ namespace FlowBlox.UICore.ViewModels
                     _hasVersionContentCache[key] = resp.ResultObject;
                 else
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, ApiErrorMessageHelper.BuildErrorMessage(resp.ErrorMessage));
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, ApiErrorMessageHelper.BuildErrorMessage(resp.ErrorMessage));
                     _hasVersionContentCache[key] = false;
                 }
             }
             finally
             {
                 _hasVersionContentRefreshing.Remove(key);
+                InvalidateCommands();
             }
         }
 
@@ -167,7 +182,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public bool CanPublishVersion()
         {
-            if (SelectedVersion == null)
+            if (IsBusy || SelectedVersion == null)
                 return false;
 
             // Eine bereits veröffentlichte Version kann nicht erneut veröffentlich werden
@@ -198,9 +213,9 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!resp.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadExtensionsFailed", typeof(Resources.ManageUserExtensionsWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadExtensionsFailed", typeof(Shared.Resources.ManageUserExtensionsTexts)),
                         resp.ErrorMessage));
 
                 return;
@@ -225,18 +240,16 @@ namespace FlowBlox.UICore.ViewModels
         }
 
 
-        private void CreateExtension()
+        private async void CreateExtension()
         {
-            var createExtensionWindow = new CreateExtensionWindow(_userToken)
+            var native = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IExtensionDialogs>();
+            if (native != null)
             {
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Owner = _window
-            };
-
-            if (createExtensionWindow.ShowDialog() == true)
-            {
-                UpdateExtensionsAndVersions(_userName);
+                if (await native.CreateAsync(_userToken))
+                    UpdateExtensionsAndVersions(_userName);
+                return;
             }
+
         }
 
         private async void DeleteExtension()
@@ -255,7 +268,7 @@ namespace FlowBlox.UICore.ViewModels
                 }
                 else
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
                 }
             }
@@ -263,20 +276,18 @@ namespace FlowBlox.UICore.ViewModels
 
         private bool CanDeleteExtension() => IsExtensionSelected && !SelectedExtension.Versions.Any(x => x.Released);
 
-        private void CreateVersion()
+        private async void CreateVersion()
         {
             if (SelectedItem is FbExtensionResult extension)
             {
-                var createVersionWindow = new CreateExtensionVersionWindow(_userToken, extension)
+                var native = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IExtensionDialogs>();
+                if (native != null)
                 {
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                    Owner = _window
-                };
-
-                if (createVersionWindow.ShowDialog() == true)
-                {
-                    UpdateExtensionsAndVersions(_userName);
+                    if (await native.CreateVersionAsync(_userToken, extension))
+                        UpdateExtensionsAndVersions(_userName);
+                    return;
                 }
+
             }
         }
 
@@ -288,9 +299,9 @@ namespace FlowBlox.UICore.ViewModels
             {
                 if (!_versionToExtension.TryGetValue(SelectedVersion, out var extension))
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Resources.ManageUserExtensionsWindow))));
+                            FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Shared.Resources.ManageUserExtensionsTexts))));
 
                     return;
                 }
@@ -308,7 +319,7 @@ namespace FlowBlox.UICore.ViewModels
                 }
                 else
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
 
                 }
@@ -321,15 +332,10 @@ namespace FlowBlox.UICore.ViewModels
         {
             if (this.SelectedVersion != null)
             {
-                var openFileDialog = new Microsoft.Win32.OpenFileDialog
+                var path = await _selectArchive();
+                if (!string.IsNullOrEmpty(path))
                 {
-                    Filter = "ZIP files (*.zip)|*.zip",
-                    Title = "Select an archive file"
-                };
-
-                if (openFileDialog.ShowDialog() == true)
-                {
-                    SelectedVersion.ArchivePath = openFileDialog.FileName;
+                    SelectedVersion.ArchivePath = path;
                     await TryUpdateSelectedVersionMetadataAsync();
                 }
             }
@@ -354,14 +360,14 @@ namespace FlowBlox.UICore.ViewModels
 
                     if (response.Success)
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Notification,
-                            FlowBloxResourceUtil.GetLocalizedString("Message_SaveChangesSuccessful", typeof(Resources.ManageUserExtensionsWindow)));
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information,
+                            FlowBloxResourceUtil.GetLocalizedString("Message_SaveChangesSuccessful", typeof(Shared.Resources.ManageUserExtensionsTexts)));
 
                         SelectedExtension.IsDirty = false;
                     }
                     else
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                             ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
                     }
                 }
@@ -370,8 +376,8 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     if (!_versionToExtension.TryGetValue(SelectedVersion, out var extension))
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
-                            FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Resources.ManageUserExtensionsWindow)));
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                            FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Shared.Resources.ManageUserExtensionsTexts)));
 
                         return;
                     }
@@ -405,12 +411,12 @@ namespace FlowBlox.UICore.ViewModels
 
                         InvalidateHasVersionContentCache(extension.Guid, SelectedVersion.Version);
 
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Notification,
-                            FlowBloxResourceUtil.GetLocalizedString("Message_SaveChangesSuccessful", typeof(Resources.ManageUserExtensionsWindow)));
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information,
+                            FlowBloxResourceUtil.GetLocalizedString("Message_SaveChangesSuccessful", typeof(Shared.Resources.ManageUserExtensionsTexts)));
                     }
                     else
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                             ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
                     }
                 }
@@ -429,7 +435,7 @@ namespace FlowBlox.UICore.ViewModels
             var result = await _validator.ValidateAsync(SelectedVersion.ArchiveContent, extension.Name, SelectedVersion.Version);
             if (result != ValidationResult.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, result.ErrorMessage);
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, result.ErrorMessage);
                 return false;
             }
 
@@ -496,14 +502,14 @@ namespace FlowBlox.UICore.ViewModels
         {
             if (SelectedVersion == null)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, "No version selected for download.");
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, FlowBloxResourceUtil.GetLocalizedString("Error_NoVersionSelected", typeof(Shared.Resources.ManageUserExtensionsTexts)));
                 return;
             }
 
             if (!_versionToExtension.TryGetValue(SelectedVersion, out var extension))
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
-                    FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Resources.ManageUserExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Shared.Resources.ManageUserExtensionsTexts)));
 
                 return;
             }
@@ -512,9 +518,9 @@ namespace FlowBlox.UICore.ViewModels
             var contentResp = await _flowBloxWebApiService.Value.GetVersionContentAsync(extension.Guid, SelectedVersion.Version);
             if (!contentResp.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadVersionContentFailed", typeof(Resources.ManageUserExtensionsWindow)), 
+                        FlowBloxResourceUtil.GetLocalizedString("Error_DownloadVersionContentFailed", typeof(Shared.Resources.ManageUserExtensionsTexts)),
                         contentResp.ErrorMessage));
 
                 return;
@@ -525,9 +531,9 @@ namespace FlowBlox.UICore.ViewModels
             {
                 var msg = FlowBloxResourceUtil.GetLocalizedString(
                     "Error_DownloadVersionContentEmpty",
-                    typeof(Resources.ManageUserExtensionsWindow));
+                    typeof(Shared.Resources.ManageUserExtensionsTexts));
 
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, msg);
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, msg);
                 return;
             }
 
@@ -537,36 +543,25 @@ namespace FlowBlox.UICore.ViewModels
                 byte[] fileContent = Convert.FromBase64String(base64Content);
 
                 // Saving the file to the local system
-                var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+                if (await _saveArchive($"{extension.Name}_{SelectedVersion.Version}.zip", fileContent))
                 {
-                    FileName = $"{extension.Name}_{SelectedVersion.Version}.zip",
-                    Filter = "ZIP files (*.zip)|*.zip",
-                    Title = FlowBloxResourceUtil.GetLocalizedString(
-                        "Title_SaveVersionFile",
-                        typeof(Resources.ManageUserExtensionsWindow))
-                };
-
-                if (saveFileDialog.ShowDialog() == true)
-                {
-                    File.WriteAllBytes(saveFileDialog.FileName, fileContent);
-
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Notification,
-                        FlowBloxResourceUtil.GetLocalizedString("Message_DownloadVersionFileSuccessful", typeof(Resources.ManageUserExtensionsWindow)));
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information,
+                        FlowBloxResourceUtil.GetLocalizedString("Message_DownloadVersionFileSuccessful", typeof(Shared.Resources.ManageUserExtensionsTexts)));
                 }
             }
             catch (FormatException ex)
             {
                 FlowBloxLogManager.Instance.GetLogger().Exception(ex);
 
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
-                    FlowBloxResourceUtil.GetLocalizedString("Error_InvalidBase64Content", typeof(Resources.ManageUserExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Error_InvalidBase64Content", typeof(Shared.Resources.ManageUserExtensionsTexts)));
             }
             catch (Exception ex)
             {
                 FlowBloxLogManager.Instance.GetLogger().Exception(ex);
 
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
-                    FlowBloxResourceUtil.GetLocalizedString("Error_SaveFileFailed", typeof(Resources.ManageUserExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Error_SaveFileFailed", typeof(Shared.Resources.ManageUserExtensionsTexts)));
             }
         }
 
@@ -577,8 +572,8 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!_versionToExtension.TryGetValue(SelectedVersion, out var extension))
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
-                    FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Resources.ManageUserExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Message_ExtensionNotResolvable", typeof(Shared.Resources.ManageUserExtensionsTexts)));
 
                 return;
             }
@@ -597,17 +592,33 @@ namespace FlowBlox.UICore.ViewModels
             if (response.Success)
             {
                 SelectedVersion.Released = true;
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Notification, "Version successfully published.");
+                OnPropertyChanged(nameof(SelectedVersion));
+                InvalidateCommands();
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information, FlowBloxResourceUtil.GetLocalizedString("Message_VersionPublished", typeof(Shared.Resources.ManageUserExtensionsTexts)));
             }
             else
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
             }
+        }
+
+        private void OnSelectedPropertyChanged(object sender, PropertyChangedEventArgs e) => InvalidateCommands();
+
+        private void InvalidateCommands()
+        {
+            foreach (var command in new[]
+            {
+                CreateExtensionCommand, DeleteExtensionCommand, CreateVersionCommand, DeleteVersionCommand,
+                BrowseArchiveCommand, ClearVersionFileCommand, DownloadVersionFileCommand,
+                SaveChangesCommand, PublishVersionCommand
+            })
+                (command as RelayCommand)?.Invalidate();
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            InvalidateCommands();
         }
     }
 }

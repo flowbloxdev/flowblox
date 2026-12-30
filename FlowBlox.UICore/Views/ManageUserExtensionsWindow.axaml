@@ -1,0 +1,96 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+ xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+ xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+ xmlns:api="clr-namespace:FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;assembly=FlowBlox.Core"
+ xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+ xmlns:ui="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+ x:Class="FlowBlox.UICore.Avalonia.Views.ManageUserExtensionsWindow" x:DataType="vm:ManageUserExtensionsViewModel"
+ Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1000" Height="850" MinWidth="800" MinHeight="500"
+ WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Title}">
+ <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+ <Window.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/ExtensionsWindowIcons.axaml" /></ResourceDictionary.MergedDictionaries>
+   <converters:ExtensionVersionStatusConverter x:Key="VersionStatus" />
+  </ResourceDictionary>
+ </Window.Resources>
+ <Window.DataTemplates>
+  <TreeDataTemplate DataType="api:FbExtensionResult" ItemsSource="{Binding Versions}" x:DataType="api:FbExtensionResult"><TextBlock Text="{Binding Name}" FontWeight="Bold" /></TreeDataTemplate>
+  <DataTemplate DataType="api:FbVersionResult" x:DataType="api:FbVersionResult">
+   <StackPanel Orientation="Horizontal" Spacing="6">
+    <ui:ActionImage><ui:ActionImage.ResourceKey><MultiBinding Converter="{StaticResource VersionStatus}"><Binding Path="IsDirty" /><Binding Path="Released" /></MultiBinding></ui:ActionImage.ResourceKey></ui:ActionImage>
+    <TextBlock Text="{Binding Version}" VerticalAlignment="Center" />
+   </StackPanel>
+  </DataTemplate>
+ </Window.DataTemplates>
+ <Grid Margin="12">
+  <DockPanel>
+   <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+    <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="BackClick" Content="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_Back}" />
+    <Button x:Name="PublishButton" Command="{Binding PublishVersionCommand}" IsVisible="{Binding IsVersionSelected}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_PublishVersion_Tooltip}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource Extensions.Image.Publish}" Width="16" Height="16" /><TextBlock VerticalAlignment="Center" Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_PublishVersion}" /></StackPanel></Button>
+    <Button x:Name="ApplyButton" Classes="dialog-action apply" IsDefault="True" Command="{Binding SaveChangesCommand}" Content="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_Apply}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_Apply_Tooltip}" />
+   </StackPanel>
+   <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
+    <chrome:DialogHeader  Title="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Header_Title}" Description="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.PuzzleOutline" />
+   </StackPanel>
+   <Grid RowDefinitions="Auto,*" IsEnabled="{Binding !IsBusy}">
+    <Border Classes="flowblox-panel" Padding="4" Margin="0,0,0,8">
+     <WrapPanel>
+      <Button x:Name="CreateExtensionButton" Command="{Binding CreateExtensionCommand}"  ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_CreateExtension_Tooltip}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /><TextBlock VerticalAlignment="Center" Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_CreateExtension}" /></StackPanel></Button>
+      <Button x:Name="DeleteExtensionButton" Command="{Binding DeleteExtensionCommand}" IsVisible="{Binding IsExtensionSelected}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_DeleteExtension_Tooltip}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /><TextBlock VerticalAlignment="Center" Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_DeleteExtension}" /></StackPanel></Button>
+      <Button x:Name="CreateVersionButton" Command="{Binding CreateVersionCommand}" IsVisible="{Binding IsExtensionSelected}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_CreateVersion_Tooltip}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" /><TextBlock VerticalAlignment="Center" Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_CreateVersion}" /></StackPanel></Button>
+      <Button x:Name="DeleteVersionButton" Command="{Binding DeleteVersionCommand}" IsVisible="{Binding IsVersionSelected}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_DeleteVersion_Tooltip}"><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /><TextBlock VerticalAlignment="Center" Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_DeleteVersion}" /></StackPanel></Button>
+     </WrapPanel>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="280,6,*">
+     <TreeView x:Name="ExtensionsTree" ItemsSource="{Binding Extensions}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
+     <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+     <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" Padding="12,0,0,0">
+      <StackPanel>
+       <StackPanel IsVisible="{Binding IsExtensionSelected}" Spacing="8">
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_ExtensionName}" /><TextBox x:Name="ExtensionNameInput" Text="{Binding SelectedExtension.Name}" IsReadOnly="True" />
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_Description}" /><TextBox x:Name="ExtensionDescriptionInput" Text="{Binding SelectedExtension.Description, Mode=TwoWay}" TextWrapping="Wrap" />
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_Guid}" /><TextBlock Text="{Binding SelectedExtension.Guid}" />
+        <CheckBox Content="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, CheckBox_Extension_Active}" IsChecked="{Binding SelectedExtension.Active, Mode=TwoWay}" />
+       </StackPanel>
+       <StackPanel IsVisible="{Binding IsVersionSelected}" Spacing="8">
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_Version}" /><TextBlock Text="{Binding SelectedVersion.Version}" FontSize="16" />
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_Changes}" /><TextBox x:Name="ChangesInput" Text="{Binding SelectedVersion.Changes, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" Watermark="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Watermark_Changes}" />
+        <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_ArchivePath}" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+         <TextBox Text="{Binding SelectedVersion.ArchivePath}" IsReadOnly="True" Margin="0,0,6,0" />
+         <Button Grid.Column="1" Classes="icon-action" Command="{Binding BrowseArchiveCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_ArchivePath}"><Image Source="{DynamicResource FlowBlox.Image.Folder}" Width="16" Height="16" /></Button>
+         <Button Grid.Column="2" Classes="icon-action" Command="{Binding ClearVersionFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Button_DeleteVersion}"><Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" /></Button>
+         <Button Grid.Column="3" Classes="icon-action" Command="{Binding DownloadVersionFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Title_SaveVersionFile}"><Image Source="{DynamicResource FlowBlox.Image.Download}" Width="16" Height="16" /></Button>
+        </Grid>
+        <Expander Header="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, VersionView_Expander_Notes_Header}">
+         <ItemsControl x:Name="UploadNotes"><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,8" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        </Expander>
+        <WrapPanel>
+         <CheckBox Content="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, CheckBox_ExtensionVersion_Active}" IsChecked="{Binding SelectedVersion.Active, Mode=TwoWay}" Margin="0,0,12,0" />
+         <CheckBox Content="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, CheckBox_ExtensionVersion_BackwardsCompatible}" IsChecked="{Binding SelectedVersion.BackwardsCompatible, Mode=TwoWay}" />
+        </WrapPanel>
+        <Expander Header="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, VersionView_Expander_Header}" IsExpanded="True">
+         <StackPanel Spacing="8">
+          <TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Label_RuntimeVersion}" /><TextBox Text="{Binding SelectedVersion.RuntimeVersion}" IsReadOnly="True" Watermark="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Watermark_RuntimeVersion}" />
+          <DataGrid ItemsSource="{Binding SelectedVersion.Dependencies}" AutoGenerateColumns="False" IsReadOnly="True" Height="120">
+           <DataGrid.Columns>
+            <DataGridTextColumn Header="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Column_Dependency_ExtensionName}" Binding="{ReflectionBinding ExtensionName}" Width="*" />
+            <DataGridTextColumn Header="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Column_Dependency_Guid}" Binding="{ReflectionBinding ExtensionGuid}" Width="*" />
+            <DataGridTextColumn Header="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Column_Dependency_Version}" Binding="{ReflectionBinding Version}" Width="Auto" />
+           </DataGrid.Columns>
+          </DataGrid>
+         </StackPanel>
+        </Expander>
+       </StackPanel>
+      </StackPanel>
+     </ScrollViewer>
+    </Grid>
+   </Grid>
+  </DockPanel>
+  <Border IsVisible="{Binding IsBusy}" Classes="flowblox-panel" Background="#EEFFFFFF" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <StackPanel Spacing="12"><ProgressBar IsIndeterminate="True" /><TextBlock Text="{text:ViewText {x:Type r:ManageUserExtensionsTexts}, Loading_SaveInProgress}" TextWrapping="Wrap" MaxWidth="450" /></StackPanel>
+  </Border>
+ </Grid>
+</Window>

@@ -1,13 +1,12 @@
 ﻿using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
 using System.ComponentModel;
 using System.IO;
-using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
-using MahApps.Metro.Controls;
 using FlowBlox.UICore.Models;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 
@@ -15,7 +14,7 @@ namespace FlowBlox.UICore.ViewModels
 {
     public class PasswordResetViewModel : INotifyPropertyChanged
     {
-        private Window _window;
+        private Action<bool> _complete;
         private string _email;
         private string _captchaCode;
         private ConvertedCaptchaResponse _captchaResponse;
@@ -87,7 +86,7 @@ namespace FlowBlox.UICore.ViewModels
         public ConvertedCaptchaResponse CaptchaResponse
         {
             get => _captchaResponse;
-            set { _captchaResponse = value; OnPropertyChanged(nameof(CaptchaResponse)); }
+            set { _captchaResponse = value; OnPropertyChanged(nameof(CaptchaResponse)); ValidateInput(); }
         }
 
 
@@ -95,23 +94,25 @@ namespace FlowBlox.UICore.ViewModels
         public ICommand ChangePasswordCommand { get; }
         public ICommand CloseCommand { get; }
 
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.PasswordResetWindowTexts), "Window_Title");
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         public PasswordResetViewModel()
         {
             GenerateResetCodeCommand = new RelayCommand(GenerateResetCode, () => CanGenerateResetCode);
             ChangePasswordCommand = new RelayCommand(ChangePassword, () => CanChangePassword);
-            CloseCommand = new RelayCommand(() => _window?.Close());
+            CloseCommand = new RelayCommand(() => _complete?.Invoke(false));
         }
 
-        public PasswordResetViewModel(Window window, string apiUrl) : this()
+        public PasswordResetViewModel(Action<bool> complete, string apiUrl) : this()
         {
             this._apiUrl = apiUrl;
             this._flowBloxWebApiService = new Lazy<FlowBloxWebApiService>(() =>
             {
                 return new FlowBloxWebApiService(_apiUrl);
             });
-            this._window = window;
+            this._complete = complete;
             LoadCaptcha();
         }
 
@@ -123,7 +124,7 @@ namespace FlowBlox.UICore.ViewModels
         private void ValidateInput()
         {
             ErrorText = string.Empty;
-            CanGenerateResetCode = !string.IsNullOrEmpty(EmailOrUsername) &&
+            CanGenerateResetCode = CaptchaResponse != null && !string.IsNullOrEmpty(EmailOrUsername) &&
                                    !string.IsNullOrEmpty(CaptchaCode);
 
             CanChangePassword = IsResetCodeSent &&
@@ -142,9 +143,9 @@ namespace FlowBlox.UICore.ViewModels
 
             if (!resp.Success || resp.ResultObject == null)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, 
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadCaptchaFailed", typeof(Resources.PasswordResetWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_LoadCaptchaFailed", typeof(Shared.Resources.PasswordResetWindowTexts)),
                         resp.ErrorMessage));
 
                 return;
@@ -155,7 +156,7 @@ namespace FlowBlox.UICore.ViewModels
             this.CaptchaResponse = new ConvertedCaptchaResponse
             {
                 CaptchaId = result.CaptchaId,
-                CaptchaImage = ConvertBase64ToBitmapImage(result.CaptchaImageBase64)
+                CaptchaImage = Convert.FromBase64String(result.CaptchaImageBase64)
             };
         }
 
@@ -171,8 +172,9 @@ namespace FlowBlox.UICore.ViewModels
 
             if (result.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(_window as MetroWindow, MessageBoxType.Notification, FlowBloxResourceUtil.GetLocalizedString("Message_EmailSent", typeof(Resources.PasswordResetWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information, FlowBloxResourceUtil.GetLocalizedString("Message_EmailSent", typeof(Shared.Resources.PasswordResetWindowTexts)));
                 IsResetCodeSent = true;
+                ValidateInput();
             }
             else
             {
@@ -192,8 +194,8 @@ namespace FlowBlox.UICore.ViewModels
 
             if (result.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(_window as MetroWindow, MessageBoxType.Notification, FlowBloxResourceUtil.GetLocalizedString("Message_PasswordChanged", typeof(Resources.PasswordResetWindow)));
-                _window.Close();
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Information, FlowBloxResourceUtil.GetLocalizedString("Message_PasswordChanged", typeof(Shared.Resources.PasswordResetWindowTexts)));
+                _complete?.Invoke(true);
             }
             else
             {
@@ -201,19 +203,5 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public static BitmapImage ConvertBase64ToBitmapImage(string base64Data)
-        {
-            byte[] imageBytes = Convert.FromBase64String(base64Data);
-            using (MemoryStream ms = new MemoryStream(imageBytes))
-            {
-                BitmapImage bitmapImage = new BitmapImage();
-                bitmapImage.BeginInit();
-                bitmapImage.StreamSource = ms;
-                bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
-                bitmapImage.EndInit();
-                bitmapImage.Freeze();
-                return bitmapImage;
-            }
-        }
     }
 }

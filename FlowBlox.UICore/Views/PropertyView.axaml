@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels.PropertyView"
+             xmlns:shared="clr-namespace:FlowBlox.UICore.ViewModels.PropertyView;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:factory="clr-namespace:FlowBlox.UICore.Avalonia.Factory.PropertyView"
+             x:Class="FlowBlox.UICore.Avalonia.Views.PropertyView"
+             x:DataType="vm:PropertyViewModel" Classes="flowblox-dialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <factory:PropertyEditorTemplate />
+    <DataTemplate DataType="{x:Type shared:PropertyControlViewModel}" x:DataType="shared:PropertyControlViewModel">
+      <Grid RowDefinitions="Auto,*" Margin="0,0,0,10" IsVisible="{Binding IsActive}">
+        <Border Classes="option-label" IsVisible="{Binding UseLabel}" Margin="0,0,0,4">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            <Border Width="20" Height="20" Background="Transparent" IsVisible="{Binding HasTooltip}"
+                    ToolTip.Tip="{Binding TooltipText}">
+              <Image Width="14" Height="14" Source="{DynamicResource FlowBlox.Image.Help}" />
+            </Border>
+          </StackPanel>
+        </Border>
+        <ContentControl Grid.Row="1" Content="{Binding Control}" IsEnabled="{Binding IsEnabled}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <ThemeVariantScope RequestedThemeVariant="Light">
+  <TabControl x:Name="PropertyTabs" Margin="4" ItemsSource="{Binding VisibleTabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}">
+    <TabControl.ItemTemplate>
+      <DataTemplate x:DataType="shared:TabViewModel"><TextBlock Text="{Binding TabTitle}" /></DataTemplate>
+    </TabControl.ItemTemplate>
+    <TabControl.ContentTemplate>
+      <DataTemplate x:DataType="shared:TabViewModel">
+        <Grid Margin="4,8,4,0">
+          <ScrollViewer IsVisible="{Binding !HasMaximizedControl}" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Controls}" />
+          </ScrollViewer>
+          <ItemsControl ItemsSource="{Binding MaximizedControls}" IsVisible="{Binding HasMaximizedControl}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><Grid /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </Grid>
+      </DataTemplate>
+    </TabControl.ContentTemplate>
+  </TabControl>
+  </ThemeVariantScope>
+</UserControl>

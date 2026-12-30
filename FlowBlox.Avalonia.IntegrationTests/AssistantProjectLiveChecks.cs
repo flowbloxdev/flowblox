@@ -51,7 +51,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             _window.ActivatePanel(panel);
             _window.UpdateUI();
             await Task.Delay(300);
-            var control = (AIAssistantControl)panel.WpfContent;
+            var control = (FlowBlox.UICore.Avalonia.Views.AIAssistantControl)panel.Content;
             var model = (AIAssistantViewModel)control.DataContext;
             model.NewChatCommand.Execute(null);
             model.ChatViewModel.CurrentInput = prompt;
@@ -67,7 +67,7 @@ internal sealed partial class WorkspaceIntegrationChecks
                     model.ChatViewModel.Transcript.Select(x => x.Kind + ": " + x.Text));
             }
             Require(!model.ChatViewModel.IsBusy, "The assistant completed within the deadline", checks);
-            SaveMenuImage(directory, control, "assistant-cost-badge.png");
+            SaveNativeControlImage(control, Path.Combine(directory, "assistant-cost-badge.png"));
             using var debug = model.ChatViewModel.CreateDebugViewModel();
             debug.SelectedTopic = debug.Topics.Single(x => x.Topic == AiAssistantDebugTopic.Usage);
             File.WriteAllText(Path.Combine(directory, "session-usage.txt"), debug.SelectedCard.Content);
@@ -79,7 +79,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             debugView.Close();
 
             _window.ActivatePanel(ProjectPanelView);
-            var projectControl = (ProjectPanelWpfControl)ProjectPanelView.WpfContent;
+            var projectControl = ProjectPanelView.GraphControl;
             projectControl.ViewModel.AutoLayoutCommand.Execute(null);
             _window.itmSaveProject.Execute(null);
             await Task.Delay(250);

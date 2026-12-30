@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.VaultWindow"
+        x:DataType="vm:VaultViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Width="920" Height="620" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Title="{text:ViewText {x:Type r:VaultTexts}, Title}">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/VaultWindowIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <DockPanel Margin="10">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"
+                         Title="{text:ViewText {x:Type r:VaultTexts}, Title}"
+                         Description="{text:ViewText {x:Type r:VaultTexts}, Description}"
+                         IconResource="Vault.Image.Header" />
+    <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True"
+              Content="{text:ViewText {x:Type r:VaultTexts}, Button_Back}" Click="Back_Click" />
+      <Button x:Name="ApplyButton" Classes="dialog-action apply" IsEnabled="{Binding IsDirty}"
+              Content="{text:ViewText {x:Type r:VaultTexts}, Apply}" Click="Apply_Click" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,18,*">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+          <Button x:Name="AddButton" Click="Add_Click" Classes="dialog-action">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Image Source="{DynamicResource FlowBlox.Image.AddObject}" Width="14" Height="14" />
+              <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, Add}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="DeleteButton" Click="Delete_Click" IsEnabled="{Binding HasSelection}" Classes="dialog-action delete"
+                  Content="{text:ViewText {x:Type r:VaultTexts}, Delete}" />
+        </StackPanel>
+        <ListBox x:Name="EntriesList" ItemsSource="{Binding Entries}"
+                 SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:VaultItem">
+              <Border Classes="flowblox-card" Margin="0,0,0,8">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Reference}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <Grid Grid.Column="2">
+        <chrome:EmptyState Text="{text:ViewText {x:Type r:VaultTexts}, NoSelection}"
+                   IsVisible="{Binding !HasSelection}" Margin="24"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <ScrollViewer IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, Name}" />
+            <TextBox x:Name="NameEditor" Text="{Binding SelectedEntry.Name, Mode=TwoWay}" />
+            <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, NameHint}"
+                       TextWrapping="Wrap" FontSize="11" Margin="0,0,0,8" />
+            <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, Label}" />
+            <TextBox Text="{Binding SelectedEntry.Description, Mode=TwoWay}" Margin="0,0,0,8" />
+            <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, Value}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="ValueEditor" Text="{Binding SelectedEntry.Value, Mode=TwoWay}" TextWrapping="Wrap" />
+              <ToggleButton x:Name="MaskValueButton" Classes="icon-action" Grid.Column="1" IsChecked="{Binding SelectedEntry.IsPassword, Mode=TwoWay}"
+                            Width="32" Height="30" Margin="6,0,0,0" VerticalAlignment="Top"
+                            AutomationProperties.Name="{text:ViewText {x:Type r:VaultTexts}, Password}"
+                            ToolTip.Tip="{text:ViewText {x:Type r:VaultTexts}, Password}">
+                <Image Source="{DynamicResource FlowBlox.Image.PasswordVisibility}" Width="20" Height="20" />
+              </ToggleButton>
+            </Grid>
+            <TextBlock Text="{text:ViewText {x:Type r:VaultTexts}, ProtectionHint}"
+                       TextWrapping="Wrap" Margin="0,16,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

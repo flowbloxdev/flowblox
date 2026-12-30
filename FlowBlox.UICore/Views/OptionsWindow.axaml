@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels.Options;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        x:Class="FlowBlox.UICore.Avalonia.Views.OptionsWindow"
+        x:DataType="vm:OptionsWindowViewModel"
+        Classes="flowblox-dialog"
+        RequestedThemeVariant="Light"
+        Title="{text:OptionText Title}"
+        Width="960" Height="640" MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="TreeViewItem" x:DataType="vm:OptionTreeNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+  </Window.Styles>
+  <Grid Margin="12" RowDefinitions="*,Auto" ColumnDefinitions="310,12,*">
+    <Grid RowDefinitions="Auto,*,Auto" Grid.RowSpan="2">
+      <TextBox x:Name="FilterTextBox" Text="{Binding FilterText, Mode=TwoWay}"
+               MinHeight="30" Margin="0,0,0,8" />
+      <Border Grid.Row="1" Classes="flowblox-panel">
+        <TreeView x:Name="OptionsTreeView" ItemsSource="{Binding OptionNodes}"
+                  SelectedItem="{Binding SelectedNode, Mode=TwoWay}" AutoScrollToSelectedItem="True" Margin="6">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="vm:OptionTreeNodeViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="8" MinHeight="22">
+                <Image Width="16" Height="16" IsVisible="{Binding !IsOption}" Source="{DynamicResource FlowBlox.Image.Folder}" />
+                <Image Width="16" Height="16" IsVisible="{Binding IsOption}" Source="{DynamicResource FlowBlox.Image.Settings}" />
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </Border>
+      <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+        <Button x:Name="AddButton" Click="AddButton_Click" Width="30" Height="30" Padding="6"
+                AutomationProperties.Name="{text:OptionText Tooltip_Add}" ToolTip.Tip="{text:OptionText Tooltip_Add}">
+          <Image Source="{DynamicResource FlowBlox.Image.Add}" Width="16" Height="16" />
+        </Button>
+        <Button x:Name="DeleteButton" Command="{Binding DeleteCommand}" Width="30" Height="30" Padding="6"
+                AutomationProperties.Name="{text:OptionText Tooltip_Delete}" ToolTip.Tip="{text:OptionText Tooltip_Delete}">
+          <Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" />
+        </Button>
+        <Button x:Name="ResetButton" Click="ResetButton_Click" Width="30" Height="30" Padding="6"
+                AutomationProperties.Name="{text:OptionText Tooltip_Reset}" ToolTip.Tip="{text:OptionText Tooltip_Reset}">
+          <Image Source="{DynamicResource FlowBlox.Image.Reset}" Width="16" Height="16" />
+        </Button>
+      </StackPanel>
+    </Grid>
+    <GridSplitter Grid.Column="1" Grid.RowSpan="2" Width="12" Background="#E2E8EF" ResizeDirection="Columns" />
+    <chrome:EmptyState Grid.Column="2" Text="{text:OptionText EmptyState}"
+               IsVisible="{Binding IsNoOptionSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    <Grid Grid.Column="2" RowDefinitions="*,Auto" IsVisible="{Binding IsOptionSelected}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,0">
+          <TextBlock Text="{text:OptionText Header_EditOption}" FontSize="15" Margin="0,0,0,10" />
+          <Border Classes="option-label"><TextBlock Text="{text:OptionText Label_Description}" /></Border>
+          <TextBox x:Name="DescriptionTextBox" Text="{Binding Description, Mode=TwoWay}"
+                   IsReadOnly="{Binding IsMetadataReadOnly}" MinHeight="58" TextWrapping="Wrap" AcceptsReturn="True" />
+          <Border Classes="option-label"><TextBlock Text="{text:OptionText Label_Name}" /></Border>
+          <TextBox x:Name="NameTextBox" Text="{Binding Name, Mode=TwoWay}" IsReadOnly="{Binding IsMetadataReadOnly}" />
+          <Border Classes="option-label"><TextBlock Text="{text:OptionText Label_Type}" /></Border>
+          <ComboBox x:Name="TypeComboBox" ItemsSource="{Binding OptionTypes}"
+                    SelectedItem="{Binding SelectedType, Mode=TwoWay}" IsEnabled="{Binding CanEditMetadata}" />
+          <Border Classes="option-label"><TextBlock Text="{text:OptionText Label_PlaceholderEnabled}" /></Border>
+          <ToggleSwitch IsChecked="{Binding IsPlaceholderEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEditMetadata}"
+                        OnContent="{text:OptionText Value_Yes}" OffContent="{text:OptionText Value_No}" />
+          <Border Classes="option-label"><TextBlock Text="{text:OptionText Label_Value}" /></Border>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsTextValueType}">
+            <TextBox x:Name="ValueTextBox" Text="{Binding Value, Mode=TwoWay}"
+                     MinHeight="90" TextWrapping="Wrap" AcceptsReturn="True" />
+            <Button x:Name="PlaceholderButton" Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Top"
+                    Click="PlaceholderButton_Click" Width="30" Height="30" Padding="6"
+                    AutomationProperties.Name="{text:OptionText Tooltip_InsertOptionPlaceholder}"
+                    ToolTip.Tip="{text:OptionText Tooltip_InsertOptionPlaceholder}">
+              <Image Source="{DynamicResource FlowBlox.Image.FieldSelection}" Width="16" Height="16" />
+            </Button>
+          </Grid>
+          <TextBox x:Name="ValuePasswordBox" Text="{Binding Value, Mode=TwoWay}" PasswordChar="&#x25CF;"
+                   IsVisible="{Binding IsPasswordType}" />
+          <ToggleSwitch x:Name="BooleanSwitch" IsChecked="{Binding BooleanValue, Mode=TwoWay}"
+                        IsVisible="{Binding IsBooleanType}"
+                        OnContent="{text:OptionText Value_Yes}" OffContent="{text:OptionText Value_No}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+    <StackPanel Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button x:Name="ApplyButton" Command="{Binding SaveCommand}" Classes="dialog-action apply"
+              Content="{text:OptionText Button_Apply}" HorizontalAlignment="Stretch" IsVisible="{Binding IsOptionSelected}" />
+      <Button x:Name="BackButton" IsCancel="True" Click="BackButton_Click" Classes="dialog-action back"
+              Content="{text:OptionText Button_Back}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+  </Grid>
+</Window>

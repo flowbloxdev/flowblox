@@ -1,6 +1,5 @@
 ﻿using FlowBlox.UICore.Events;
 using System.ComponentModel;
-using System.Windows;
 using FlowBlox.UICore.Interfaces;
 
 namespace FlowBlox.UICore.ViewModels.PropertyView
@@ -43,7 +42,8 @@ namespace FlowBlox.UICore.ViewModels.PropertyView
             }
         }
 
-        public FrameworkElement Control { get; set; }
+        // Content may be a framework control or a descriptor resolved by a native DataTemplate.
+        public object Control { get; set; }
 
         public IPropertyViewNestedTransaction NestedTransaction { get; set; }
 

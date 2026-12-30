@@ -8,19 +8,32 @@ using System.Runtime.CompilerServices;
 
 namespace FlowBlox.UICore.Resolver
 {
-    public class PropertyControlBindingContext
+    public class PropertyControlBindingContext : IDisposable
     {
         private readonly object _target;
+        private readonly bool _trackModelChanges;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
         private readonly Dictionary<PropertyInfo, PropertyControlViewModel> _viewModels = new();
 
-        public PropertyControlBindingContext(object target)
+        public PropertyControlBindingContext(object target, bool trackModelChanges = true, Action<Action> dispatch = null)
         {
             _target = target ?? throw new ArgumentNullException(nameof(target));
+            _trackModelChanges = trackModelChanges;
+            _dispatch = dispatch ?? (action => action());
 
             if (_target is INotifyPropertyChanged npc)
             {
                 npc.PropertyChanged += OnTargetPropertyChanged;
             }
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            if (_target is INotifyPropertyChanged observable)
+                observable.PropertyChanged -= OnTargetPropertyChanged;
+            _viewModels.Clear();
         }
 
         public void Register(PropertyInfo property, PropertyControlViewModel viewModel)
@@ -36,8 +49,14 @@ namespace FlowBlox.UICore.Resolver
 
         private void OnTargetPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            UpdateHasChanges(e);
-            UpdateDependendMember(e);
+            _dispatch(() =>
+            {
+                if (_disposed)
+                    return;
+                if (_trackModelChanges)
+                    UpdateHasChanges(e);
+                UpdateDependendMember(e);
+            });
         }
 
         private void UpdateDependendMember(PropertyChangedEventArgs e)
@@ -49,7 +68,7 @@ namespace FlowBlox.UICore.Resolver
 
                 var activationAttr = property.GetCustomAttribute<ActivationConditionAttribute>();
                 var dependsAttr = property.GetCustomAttribute<DependsOnPropertyAttribute>();
-                if (activationAttr?.MemberName == e.PropertyName ||
+                if (string.IsNullOrEmpty(e.PropertyName) || activationAttr?.MemberName == e.PropertyName ||
                     dependsAttr?.GetMemberNames().Contains(e.PropertyName) == true)
                 {
                     UpdateIsActive(property, viewModel);
@@ -80,7 +99,14 @@ namespace FlowBlox.UICore.Resolver
             if (!pCChain.Contains(key))
             {
                 pCChain.Add(key);
-                FlowBloxComponentHelper.RaisePropertyChanged(viewModel.Target, viewModel.PropertyName);
+                try
+                {
+                    FlowBloxComponentHelper.RaisePropertyChanged(viewModel.Target, viewModel.PropertyName);
+                }
+                finally
+                {
+                    pCChain.Remove(key);
+                }
             }
         }
 

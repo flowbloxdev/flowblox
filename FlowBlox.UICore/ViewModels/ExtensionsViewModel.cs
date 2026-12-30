@@ -1,3 +1,7 @@
+using RelayCommand = FlowBlox.UICore.Shared.Commands.RelayCommand;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
+using System.Collections.Specialized;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.Authentication;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
@@ -10,11 +14,7 @@ using FlowBlox.Core.Provider;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
 using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
-using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -22,23 +22,24 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using System.Windows.Input;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class ExtensionsViewModel : INotifyPropertyChanged
+    public abstract class ExtensionsViewModelBase : INotifyPropertyChanged, IDisposable
     {
         private string _searchText;
         private FbExtensionResult _selectedExtension;
         private FbVersionResult _selectedVersion;
-        private Window _ownerWindow;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.ExtensionTexts), "ExtensionsWindow_Title");
         private FlowBloxProject _project;
         private readonly Action<FlowBloxProject> _prepareProjectForSave;
         private readonly Action<FlowBloxProject> _restoreProjectAfterSaveAttempt;
         private bool _hasExtensionChanged;
 
         public bool HasProjectReference => _project != null;
+        public bool HasSearchResults => SearchResults.Count > 0;
+        public bool CanManageOwnExtensions => ActiveUser != null;
 
         public string SearchText
         {
@@ -67,6 +68,7 @@ namespace FlowBlox.UICore.ViewModels
                 _creatorNames = new Dictionary<int, string>();
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CreatorNames));
+                OnPropertyChanged(nameof(HasSearchResults));
             }
         }
         public FbExtensionResult SelectedExtension
@@ -89,6 +91,8 @@ namespace FlowBlox.UICore.ViewModels
 
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(IsExtensionSelected));
+                    if (_selectedExtension == null)
+                        SelectedVersion = null;
                 }
                 
             }
@@ -135,6 +139,7 @@ namespace FlowBlox.UICore.ViewModels
             {
                 FlowBloxAccountManager.Instance.SetActiveUser(ApiUrl, value);
                 OnPropertyChanged(nameof(ActiveUser));
+                OnPropertyChanged(nameof(CanManageOwnExtensions));
                 OnPropertyChanged(nameof(CanLogin));
                 OnPropertyChanged(nameof(CanLogout));
             }
@@ -176,16 +181,15 @@ namespace FlowBlox.UICore.ViewModels
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            InvalidateCommands();
         }
 
-        public ExtensionsViewModel(
-            Window ownerWindow,
+        protected ExtensionsViewModelBase(
             FlowBloxProject project = null,
             Action<FlowBloxProject> prepareProjectForSave = null,
             Action<FlowBloxProject> restoreProjectAfterSaveAttempt = null,
             bool loadRemoteData = true) : this()
         {
-            _ownerWindow = ownerWindow;
             _project = project;
             _prepareProjectForSave = prepareProjectForSave;
             _restoreProjectAfterSaveAttempt = restoreProjectAfterSaveAttempt;
@@ -194,11 +198,9 @@ namespace FlowBlox.UICore.ViewModels
             if (_project != null)
                 LoadExtensions(project);
 
-            InstalledExtensions.CollectionChanged += (s, e) =>
-            {
-                _hasExtensionChanged = true;
-                CommandManager.InvalidateRequerySuggested();
-            };
+            foreach (var extension in InstalledExtensions)
+                extension.PropertyChanged += OnExtensionChanged;
+            InstalledExtensions.CollectionChanged += OnInstalledExtensionsChanged;
 
             if (loadRemoteData)
             {
@@ -213,22 +215,23 @@ namespace FlowBlox.UICore.ViewModels
 
             if (ApiMetadata == null)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error,
-                    FlowBloxResourceUtil.GetLocalizedString("Error_LoadApiMetadataFailed", typeof(Resources.ExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Error_LoadApiMetadataFailed", typeof(Shared.Resources.ExtensionTexts)));
             }
         }
 
-        public ExtensionsViewModel()
+        protected ExtensionsViewModelBase()
         {
             SearchCommand = new RelayCommand(ExecuteSearch);
 
-            RegisterCommand = new RelayCommand(() =>
+            RegisterCommand = new RelayCommand(async () =>
             {
-                var registrationWindow = new RegistrationWindow(ApiUrl)
+                var native = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IAccountDialogs>();
+                if (native != null)
                 {
-                    Owner = this._ownerWindow
-                };
-                registrationWindow.ShowDialog();
+                    await native.RegisterAsync(ApiUrl);
+                    return;
+                }
             });
 
             LoginCommand = new RelayCommand(ExecuteLogin);
@@ -240,7 +243,7 @@ namespace FlowBlox.UICore.ViewModels
                 UserToken = null;
             });
 
-            CloseCommand = new RelayCommand(() => _ownerWindow?.Close());
+            CloseCommand = new RelayCommand(RequestClose);
             
 
             // Initialisierung der ObservableCollections
@@ -260,16 +263,15 @@ namespace FlowBlox.UICore.ViewModels
             ReloadExtensionsCommand = new RelayCommand(ReloadExtensions, CanReloadExtensions);
         }
 
-        private void ManageOwnExtensions(object obj)
+        private async void ManageOwnExtensions(object obj)
         {
-            var manageUserExtensionsWindow = new ManageUserExtensionsWindow(
-                FlowBloxAccountManager.Instance.GetUserToken(ApiUrl), 
-                FlowBloxAccountManager.Instance.GetActiveUser(ApiUrl))
+            var native = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IExtensionDialogs>();
+            if (native != null)
             {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-            manageUserExtensionsWindow.ShowDialog();
+                await native.ManageAsync(UserToken, ActiveUser);
+                return;
+            }
+
         }
 
         private static string ApiUrl => FlowBloxOptions.GetOptionInstance()
@@ -310,29 +312,61 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private void ExecuteLogin()
+        private async void ExecuteLogin()
         {
-            var loginWindow = new LoginWindow
+            var native = FlowBlox.Core.DependencyInjection.FlowBloxServiceLocator.Instance.GetService<Shared.Interfaces.IAccountDialogs>();
+            if (native != null)
             {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            if (loginWindow.ShowDialog() == true)
-            {
-                if (loginWindow.Tag != null)
+                var result = await native.LoginAsync(ApiUrl);
+                if (result != null)
                 {
-                    var (token, userData) = ((string, FbUserData))loginWindow.Tag;
-                    ActiveUser = userData;
-                    UserToken = token;
+                    ActiveUser = result.User;
+                    UserToken = result.Token;
                 }
-                else
-                {
-                    ActiveUser = null;
-                    UserToken = null;
-                }
-               
+                return;
             }
+
+        }
+
+        protected abstract void RequestClose();
+        protected abstract Task<string> SelectLibraryAsync();
+        protected abstract void Restart(string argument);
+
+        private void InvalidateCommands()
+        {
+            foreach (var command in new ICommand[]
+            {
+                AddExtensionCommand, UpdateExtensionCommand, RemoveExtensionCommand,
+                AddOfflineExtensionCommand, RemoveOfflineExtensionCommand, SelectFilePathCommand,
+                UninstallExtensionCommand, SearchCommand, RegisterCommand, LoginCommand,
+                ManageOwnExtensionsCommand, LogoutCommand, CloseCommand, ReloadExtensionsCommand
+            })
+                (command as RelayCommand)?.Invalidate();
+        }
+
+        private void OnExtensionChanged(object sender, PropertyChangedEventArgs args)
+        {
+            _hasExtensionChanged = true;
+            InvalidateCommands();
+        }
+
+        private void OnInstalledExtensionsChanged(object sender, NotifyCollectionChangedEventArgs args)
+        {
+            if (args.OldItems != null)
+                foreach (FlowBloxProjectExtension extension in args.OldItems)
+                    extension.PropertyChanged -= OnExtensionChanged;
+            if (args.NewItems != null)
+                foreach (FlowBloxProjectExtension extension in args.NewItems)
+                    extension.PropertyChanged += OnExtensionChanged;
+            _hasExtensionChanged = true;
+            InvalidateCommands();
+        }
+
+        public void Dispose()
+        {
+            InstalledExtensions.CollectionChanged -= OnInstalledExtensionsChanged;
+            foreach (var extension in InstalledExtensions)
+                extension.PropertyChanged -= OnExtensionChanged;
         }
 
         private bool CanReloadExtensions() => HasProjectReference && _hasExtensionChanged;
@@ -351,12 +385,14 @@ namespace FlowBlox.UICore.ViewModels
                         if (activeProject != null)
                         {
                             var errorMessage = string.Format(
-                                FlowBloxResourceUtil.GetLocalizedString("Message_RemainingAssemblies_RestartPrompt", typeof(Resources.ExtensionsWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Message_RemainingAssemblies_RestartPrompt", typeof(Shared.Resources.ExtensionTexts)),
                                 string.Join(", ", reloadResult.RemainingAssemblies));
 
-                            bool? restartConfirmed = await MessageBoxHelper.ShowQuestionAsync(
-                                (MetroWindow)_ownerWindow,
-                                errorMessage);
+                            bool? restartConfirmed = await _messages.QuestionAsync(
+                                FlowBloxResourceUtil.GetLocalizedString("ExtensionsWindow_Title", typeof(Shared.Resources.ExtensionTexts)),
+                                errorMessage,
+                                Shared.Resources.OptionsTexts.Get("Value_Yes"),
+                                Shared.Resources.OptionsTexts.Get("Value_No"));
 
                             if (restartConfirmed == true)
                             {
@@ -400,45 +436,34 @@ namespace FlowBlox.UICore.ViewModels
                                         projectPath;
 
                                     var projectSaveFailedErrorMessage = string.Format(
-                                        FlowBloxResourceUtil.GetLocalizedString("Message_ProjectSaveFailed", typeof(Resources.ExtensionsWindow)),
+                                        FlowBloxResourceUtil.GetLocalizedString("Message_ProjectSaveFailed", typeof(Shared.Resources.ExtensionTexts)),
                                         target, ex.Message);
 
-                                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, projectSaveFailedErrorMessage);
+                                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, projectSaveFailedErrorMessage);
 
                                     return;
                                 }
 
-                                string exePath = Environment.ProcessPath;
-                                if (!saveToProjectSpace)
-                                {
-                                    string args = $"--project=\"{projectPath}\"";
-                                    using var _ = Process.Start(exePath, args);
-                                    Environment.Exit(0);
-                                    return;
-                                }
-                                else
-                                {
-                                    string args = $"--projectSpaceGuid=\"{activeProject.ProjectSpaceGuid}\"";
-                                    using var _ = Process.Start(exePath, args);
-                                    Environment.Exit(0);
-                                    return;
-                                }
+                                Restart(saveToProjectSpace
+                                    ? $"--projectSpaceGuid={activeProject.ProjectSpaceGuid}"
+                                    : $"--project={projectPath}");
+                                return;
                             }
                         }
                         else
                         {
                             var fallbackMessage = string.Format(
-                                FlowBloxResourceUtil.GetLocalizedString("Message_RemainingAssemblies", typeof(Resources.ExtensionsWindow)),
+                                FlowBloxResourceUtil.GetLocalizedString("Message_RemainingAssemblies", typeof(Shared.Resources.ExtensionTexts)),
                                 string.Join(", ", reloadResult.RemainingAssemblies));
 
-                            await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, fallbackMessage);
+                            await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, fallbackMessage);
                         }
                     }
 
                     if (reloadResult.UnloadableExtensions.Any())
                     {
-                        var errorMessage = string.Format(FlowBloxResourceUtil.GetLocalizedString("Message_UnloadableExtensions", typeof(Resources.ExtensionsWindow)), string.Join(", ", reloadResult.UnloadableExtensions));
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, errorMessage);
+                        var errorMessage = string.Format(FlowBloxResourceUtil.GetLocalizedString("Message_UnloadableExtensions", typeof(Shared.Resources.ExtensionTexts)), string.Join(", ", reloadResult.UnloadableExtensions));
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, errorMessage);
                     }
                 }
                 else
@@ -449,8 +474,8 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_ReloadExtensions_Failed", typeof(Resources.ExtensionsWindow));
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, errorMessage);
+                string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_ReloadExtensions_Failed", typeof(Shared.Resources.ExtensionTexts));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, errorMessage);
                 FlowBloxLogManager.Instance.GetLogger().Error(errorMessage, ex);
             }
         }
@@ -464,14 +489,7 @@ namespace FlowBlox.UICore.ViewModels
 
                 InstalledExtensions.Add(ext);
 
-                ext.PropertyChanged += (sender, args) =>
-                {
-                    if (args.PropertyName == nameof(FlowBloxProjectExtension.OfflineExtensionPath))
-                    {
-                        _hasExtensionChanged = true;
-                        CommandManager.InvalidateRequerySuggested();
-                    }
-                };
+
             }
 
             OfflineExtensions.CollectionChanged += (s, e) => UpdateProjectExtensions(project);
@@ -499,21 +517,16 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        private void SelectFilePath(object parameter)
+        private async void SelectFilePath(object parameter)
         {
             if (parameter is FlowBloxProjectExtension extension)
             {
-                OpenFileDialog openFileDialog = new OpenFileDialog
+                var path = await SelectLibraryAsync();
+                if (!string.IsNullOrEmpty(path))
                 {
-                    Filter = "DLL files (*.dll)|*.dll",
-                    Title = "Select Extension DLL"
-                };
-
-                if (openFileDialog.ShowDialog() == true)
-                {
-                    extension.OfflineExtensionPath = openFileDialog.FileName;
-                    extension.Name = Path.GetFileNameWithoutExtension(openFileDialog.FileName);
-                    var versionInfo = System.Diagnostics.FileVersionInfo.GetVersionInfo(openFileDialog.FileName);
+                    extension.OfflineExtensionPath = path;
+                    extension.Name = Path.GetFileNameWithoutExtension(path);
+                    var versionInfo = FileVersionInfo.GetVersionInfo(path);
                     extension.Version = versionInfo.ProductVersion;
                     OnPropertyChanged(nameof(OfflineExtensions));
                 }
@@ -529,7 +542,7 @@ namespace FlowBlox.UICore.ViewModels
 
             if (result != ValidationResult.Success)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, result.ErrorMessage);
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, result.ErrorMessage);
                 return false;
             }
 
@@ -582,7 +595,7 @@ namespace FlowBlox.UICore.ViewModels
                     var dependencyPresenceValidationResult = _dependencyPresenceValidator.Validate(SelectedExtension, SelectedVersion, InstalledExtensions);
                     if (dependencyPresenceValidationResult != ValidationResult.Success)
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, dependencyPresenceValidationResult.ErrorMessage);
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, dependencyPresenceValidationResult.ErrorMessage);
                         return;
                     }
 
@@ -591,7 +604,7 @@ namespace FlowBlox.UICore.ViewModels
                     if (validationResult != ValidationResult.Success)
                     {
                         // Fehleranzeige mit MessageBoxHelper
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, validationResult.ErrorMessage);
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, validationResult.ErrorMessage);
                         return;
                     }
 
@@ -615,12 +628,12 @@ namespace FlowBlox.UICore.ViewModels
 
                     InstalledExtensions.Add(newExtension);
                     _hasExtensionChanged = true;
-                    CommandManager.InvalidateRequerySuggested();
+                    InvalidateCommands();
                 }
                 catch (Exception ex)
                 {
-                    string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_AddExtension_Failed", typeof(Resources.ExtensionsWindow));
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, errorMessage);
+                    string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_AddExtension_Failed", typeof(Shared.Resources.ExtensionTexts));
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, errorMessage);
                     FlowBloxLogManager.Instance.GetLogger().Error(errorMessage, ex);
                 }
             }
@@ -643,7 +656,7 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     InstalledExtensions.Remove(extensionToRemove);
                     _hasExtensionChanged = true;
-                    CommandManager.InvalidateRequerySuggested();
+                    InvalidateCommands();
                 }
             }
         }
@@ -667,7 +680,7 @@ namespace FlowBlox.UICore.ViewModels
                     var dependencyPresenceValidationResult = _dependencyPresenceValidator.Validate(SelectedExtension, SelectedVersion, InstalledExtensions);
                     if (dependencyPresenceValidationResult != ValidationResult.Success)
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, dependencyPresenceValidationResult.ErrorMessage);
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, dependencyPresenceValidationResult.ErrorMessage);
                         return;
                     }
 
@@ -675,7 +688,7 @@ namespace FlowBlox.UICore.ViewModels
                     var validationResult = await _compatibilityValidator.ValidateAsync(SelectedExtension, SelectedVersion, InstalledExtensions);
                     if (validationResult != ValidationResult.Success)
                     {
-                        await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, validationResult.ErrorMessage);
+                        await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, validationResult.ErrorMessage);
                         return;
                     }
 
@@ -694,13 +707,13 @@ namespace FlowBlox.UICore.ViewModels
                             .ToList();
 
                         _hasExtensionChanged = true;
-                        CommandManager.InvalidateRequerySuggested();
+                        InvalidateCommands();
                     }
                 }
                 catch(Exception ex)
                 {
-                    string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_UpdateExtension_Failed", typeof(Resources.ExtensionsWindow));
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_ownerWindow, MessageBoxType.Error, errorMessage);
+                    string errorMessage = FlowBloxResourceUtil.GetLocalizedString("Message_UpdateExtension_Failed", typeof(Shared.Resources.ExtensionTexts));
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, errorMessage);
                     FlowBloxLogManager.Instance.GetLogger().Error(errorMessage, ex);
                 }
             }

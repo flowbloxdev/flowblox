@@ -10,7 +10,7 @@ using FlowBlox.UICore.Enums;
 using SkiaSharp;
 using FlowBlox.Core.Util.Resources;
 
-namespace FlowBlox.Grid.Elements.UI.CustomActions
+namespace FlowBlox.UICore.Operations
 {
     public class FileObjectUIActions : ComponentUIActions<FileObject>
     {
@@ -54,7 +54,7 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
 
             try
             {
-                Process.Start("explorer.exe", $"\"{filePath}\"");
+                Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
             }
             catch (Exception e)
             {
@@ -143,7 +143,7 @@ namespace FlowBlox.Grid.Elements.UI.CustomActions
 
             try
             {
-                Process.Start("explorer.exe", $"\"{directory}\"");
+                Process.Start(new ProcessStartInfo(directory) { UseShellExecute = true });
             }
             catch (Exception e)
             {

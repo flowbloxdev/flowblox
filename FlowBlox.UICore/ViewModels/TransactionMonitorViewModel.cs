@@ -1,16 +1,16 @@
 using FlowBlox.Core.Provider.Registry;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Resources;
+using FlowBlox.UICore.Shared.Commands;
+using Texts = FlowBlox.UICore.Shared.Resources.TransactionTexts;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Threading;
 
 namespace FlowBlox.UICore.ViewModels
 {
     public sealed class TransactionMonitorViewModel : INotifyPropertyChanged, IDisposable
     {
-        private readonly Dispatcher _dispatcher;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
         private int _activeTransactionCount;
         private string _currentTransaction;
 
@@ -38,9 +38,9 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public TransactionMonitorViewModel(Dispatcher dispatcher)
+        public TransactionMonitorViewModel(Action<Action> dispatch)
         {
-            _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+            _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
             ClearInactiveTransactionsCommand = new RelayCommand(
                 FlowBloxRegistryTransactionHistory.ClearInactiveTransactions,
                 () => FlowBloxRegistryTransactionHistory.HasInactiveTransactions);
@@ -50,24 +50,22 @@ namespace FlowBlox.UICore.ViewModels
 
         private void RegistryTransactionsChanged(object sender, EventArgs e)
         {
-            if (_dispatcher.HasShutdownStarted || _dispatcher.HasShutdownFinished)
+            if (_disposed)
                 return;
-
-            if (_dispatcher.CheckAccess())
-                Refresh();
-            else
-                _dispatcher.BeginInvoke(Refresh);
+            _dispatch(Refresh);
         }
 
         private void Refresh()
         {
+            if (_disposed)
+                return;
             var snapshots = FlowBloxRegistryTransactionHistory.GetHistory();
             var current = snapshots.LastOrDefault(x => x.IsCurrent);
 
             ActiveTransactionCount = FlowBloxRegistryTransactionHistory.ActiveTransactionCount;
             CurrentTransaction = current == null
-                ? TransactionMonitorWindow.Current_Root
-                : $"#{current.Id} - {current.Target ?? TransactionMonitorWindow.Target_Unknown} - {TransactionMonitorWindow.Depth} {current.Depth}";
+                ? Texts.Get("Current_Root")
+                : $"#{current.Id} - {current.Target ?? Texts.Get("Target_Unknown")} - {Texts.Get("Depth")} {current.Depth}";
 
             Transactions.Clear();
             foreach (var snapshot in snapshots.OrderByDescending(x => x.Id))
@@ -78,6 +76,7 @@ namespace FlowBlox.UICore.ViewModels
 
         public void Dispose()
         {
+            _disposed = true;
             FlowBloxRegistryTransactionHistory.TransactionsChanged -= RegistryTransactionsChanged;
         }
 

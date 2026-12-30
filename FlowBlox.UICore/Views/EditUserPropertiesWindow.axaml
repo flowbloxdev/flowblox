@@ -1,0 +1,30 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+        x:Class="FlowBlox.UICore.Avalonia.Views.EditUserPropertiesWindow" x:DataType="vm:EditUserPropertiesViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="620" Height="440" MinHeight="350"
+        Title="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Title}" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <Window.Resources><converters:CoreImageConverter x:Key="CaptchaImageConverter" /></Window.Resources>
+  <DockPanel Margin="18">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,8"  Title="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Header_Title}" Description="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Header_Description}" IconResource="FlowBlox.Image.Header.AccountEditOutline" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Button_Back}" ></Button>
+      <Button x:Name="SaveButton" Classes="dialog-action save" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Content="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Button_Save}" ></Button>
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+
+      <TextBlock Text="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Label_FirstName}" Margin="0,8,0,4" />
+      <TextBox x:Name="FirstNameInput" Text="{Binding FirstName, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Label_LastName}" Margin="0,8,0,4" />
+      <TextBox x:Name="LastNameInput" Text="{Binding LastName, Mode=TwoWay}" />
+      <TextBlock Text="{text:ViewText {x:Type r:EditUserPropertiesWindowTexts}, Label_UserName}" Margin="0,8,0,4" />
+      <TextBox x:Name="UserNameInput" Text="{Binding UserName, Mode=TwoWay}" />
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource FlowBlox.Brush.LogError}" Margin="0,8,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

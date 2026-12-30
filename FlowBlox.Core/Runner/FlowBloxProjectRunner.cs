@@ -1,5 +1,5 @@
 using FlowBlox.Core.Exceptions;
-﻿using FlowBlox.Core.Authentication;
+using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Enums;
 using FlowBlox.Core.Constants;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi;

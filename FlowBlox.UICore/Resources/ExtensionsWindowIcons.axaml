@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup" xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core">
+ <DrawingImage x:Key="Extensions.Image.Dirty"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/pencil.svg}" Brush="#9400D3" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Released"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/earth.svg}" Brush="#00008B" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Draft"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/file.svg}" Brush="#696969" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Publish"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.cloud_upload_outline}}" Brush="#2F6DB3" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Online"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/cloud-outline.svg}" Brush="#1565C0" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Offline"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/cloud-off-outline.svg}" Brush="#2E7D32" /></DrawingImage.Drawing></DrawingImage>
+ <DrawingImage x:Key="Extensions.Image.Installed"><DrawingImage.Drawing><GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Extensions/package-variant-closed.svg}" Brush="#6A1B9A" /></DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

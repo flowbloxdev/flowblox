@@ -1,0 +1,138 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+        xmlns:images="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+        xmlns:testing="clr-namespace:FlowBlox.Core.Models.Testing;assembly=FlowBlox.Core"
+        x:Class="FlowBlox.UICore.Avalonia.Views.TestDefinitionView" x:DataType="vm:TestDefinitionViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1220" Height="900" MinWidth="800" MinHeight="600"
+        WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:TestDefinitionTexts}, Title}">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+    <Style Selector="Border.test-dataset-row">
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="Margin" Value="0,0,0,5" />
+    </Style>
+    <Style Selector="Border.test-dataset-row TextBox, Border.test-dataset-row ComboBox">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+  </Window.Styles>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/TestDefinitionViewIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <DockPanel Margin="10">
+    <chrome:DialogHeader DockPanel.Dock="Top" Margin="0,0,0,6"
+                         Title="{text:ViewText {x:Type r:TestDefinitionTexts}, Header_Title_Main}" IconResource="TestDefinition.Image.Header"
+                         Description="{Binding HeaderDescription}" />
+    <StackPanel DockPanel.Dock="Top">
+      <Expander x:Name="TestHelp" Header="{text:ViewText {x:Type r:TestDefinitionTexts}, Expander_TestCaseHelp_Header}" MaxHeight="220">
+        <ScrollViewer><StackPanel x:Name="TestHelpItems" Spacing="6" Margin="8" /></ScrollViewer>
+      </Expander>
+      <Expander x:Name="GeneratorHelp" Header="{text:ViewText {x:Type r:TestDefinitionTexts}, Expander_GeneratorHints_Header}" MaxHeight="220">
+        <ScrollViewer><StackPanel x:Name="GeneratorHelpItems" Spacing="6" Margin="8" /></ScrollViewer>
+      </Expander>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer">
+      <Button x:Name="ExecuteButton" Classes="dialog-action" Command="{Binding ExecuteTestCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <images:ActionImage ResourceKey="FlowBlox.Image.Run" />
+          <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, Button_Execute}" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type r:TestDefinitionTexts}, Button_Back}" />
+      <Button x:Name="ApplyButton" Classes="dialog-action apply" IsEnabled="{Binding CanApply}" Click="Apply_Click"
+              Content="{text:ViewText {x:Type r:TestDefinitionTexts}, Button_Apply}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" IsEnabled="{Binding CanApply}" Click="Save_Click"
+              Content="{text:ViewText {x:Type r:TestDefinitionTexts}, Button_Save}" />
+    </StackPanel>
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+      <StackPanel x:Name="ConfigurationHeader" Margin="0,8">
+        <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, Label_Name}" />
+        <TextBox x:Name="NameEditor" Text="{Binding TestDefinition.Name, Mode=TwoWay}" />
+        <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0">
+          <CheckBox IsChecked="{Binding TestDefinition.RequiredForExecution, Mode=TwoWay}"
+                    Content="{text:ViewText {x:Type r:TestDefinitionTexts}, Label_RequiredForExecution}" />
+          <CheckBox IsChecked="{Binding HideLastLayerNeighbours, Mode=TwoWay}" IsEnabled="{Binding CanToggleHideLastLayerNeighbours}"
+                    Content="{text:ViewText {x:Type r:TestDefinitionTexts}, Label_HideLastLayerNeighbours}"
+                    ToolTip.Tip="{text:ViewText {x:Type r:TestDefinitionTexts}, Label_HideLastLayerNeighbours_Tooltip}" />
+        </StackPanel>
+      </StackPanel>
+      <ScrollViewer x:Name="DatasetsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" MaxHeight="320">
+        <StackPanel x:Name="DatasetSurface" Grid.IsSharedSizeScope="True" MinWidth="1180">
+          <Grid x:Name="DatasetHeaders" Margin="5,0,5,6" />
+          <ItemsControl x:Name="Datasets" ItemsSource="{Binding SortedEntries}" />
+        </StackPanel>
+      </ScrollViewer>
+      <ItemsControl Grid.Row="2" ItemsSource="{Binding ValidationMessages}" IsVisible="{Binding HasValidationMessages}" MaxHeight="100">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String"><TextBlock Classes="log-level error" Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TabControl Grid.Row="3" x:Name="ResultTabs" SelectedIndex="{Binding SelectedResultTabIndex, Mode=TwoWay}">
+        <TabItem x:Name="ExpectationsTab">
+          <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8">
+            <images:ActionImage ResourceKey="TestDefinition.Image.Expectations" />
+            <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, TabItem_Expectations}" />
+          </StackPanel></TabItem.Header>
+          <DockPanel x:Name="ExpectationSurface" Margin="8">
+            <StackPanel DockPanel.Dock="Top" Spacing="6">
+              <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, Label_SelectedConfiguration}" />
+              <ComboBox x:Name="ConfigurationPicker" ItemsSource="{Binding Configurations}"
+                        SelectedItem="{Binding SelectedConfiguration, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="testing:FlowBloxFieldTestConfiguration">
+                    <TextBlock Text="{Binding FieldElement.Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="AddExpectationButton" Classes="icon-action" Command="{Binding AddExpectationCommand}"
+                        ToolTip.Tip="{text:ViewText {x:Type r:TestDefinitionTexts}, Toolbar_Add}">
+                  <images:ActionImage ResourceKey="FlowBlox.Image.AddObject" />
+                </Button>
+                <Button x:Name="DeleteExpectationButton" Classes="icon-action" Command="{Binding DeleteExpectationCommand}"
+                        ToolTip.Tip="{text:ViewText {x:Type r:TestDefinitionTexts}, Toolbar_Delete}">
+                  <images:ActionImage ResourceKey="FlowBlox.Image.Delete" />
+                </Button>
+              </StackPanel>
+            </StackPanel>
+            <DataGrid x:Name="ExpectationsGrid" ItemsSource="{Binding SelectedConfiguration.ExpectationConditions}"
+                      SelectedItem="{Binding SelectedExpectation, Mode=TwoWay}" AutoGenerateColumns="False" CanUserAddRows="False" />
+          </DockPanel>
+        </TabItem>
+        <TabItem x:Name="RuntimeLogsTab">
+          <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8">
+            <images:ActionImage ResourceKey="TestDefinition.Image.RuntimeLogs" />
+            <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, TabItem_RuntimeLogs}" />
+          </StackPanel></TabItem.Header>
+          <Grid>
+            <DataGrid x:Name="LogsGrid" ItemsSource="{Binding RuntimeLogs}" AutoGenerateColumns="False" IsReadOnly="True" />
+            <chrome:EmptyState x:Name="LogsEmpty" Margin="12" VerticalAlignment="Top"
+                               Text="{text:ViewText {x:Type r:TestDefinitionTexts}, Empty_RuntimeLogs}" />
+          </Grid>
+        </TabItem>
+        <TabItem x:Name="ResultsTab">
+          <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8">
+            <images:ActionImage ResourceKey="TestDefinition.Image.Results" />
+            <TextBlock Text="{text:ViewText {x:Type r:TestDefinitionTexts}, TabItem_TestResults}" />
+          </StackPanel></TabItem.Header>
+          <Grid>
+            <DataGrid x:Name="TestResultsGrid" ItemsSource="{Binding TestResults}" AutoGenerateColumns="False" IsReadOnly="True" />
+            <chrome:EmptyState x:Name="ResultsEmpty" Margin="12" VerticalAlignment="Top"
+                               Text="{text:ViewText {x:Type r:TestDefinitionTexts}, Empty_TestResults}" />
+          </Grid>
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</Window>

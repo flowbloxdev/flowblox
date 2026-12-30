@@ -5,22 +5,24 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
 using FlowBlox.UICore.ViewModels.Login;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using System.Windows.Input;
 
 namespace FlowBlox.UICore.ViewModels
 {
     public class LoginWindowViewModel : INotifyPropertyChanged
     {
-        private readonly Window _window;
+        private readonly Action<bool, object> _complete;
+        private readonly Func<string, Task> _resetPassword;
+
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.LoginWindowTexts), "LoginWindow_Title");
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -101,26 +103,32 @@ namespace FlowBlox.UICore.ViewModels
         public LoginWindowViewModel()
         {
             LoginCommand = new RelayCommand(async () => await LoginAsync());
-            CancelCommand = new RelayCommand(() => _window?.Close());
+            CancelCommand = new RelayCommand(() => _complete?.Invoke(false, null));
             ForgotPasswordCommand = new RelayCommand(OpenPasswordResetWindow);
         }
 
-        public LoginWindowViewModel(Window window, string preselectedApiUrl = null) : this()
+        public LoginWindowViewModel(Action<bool, object> complete, Func<string, Task> resetPassword, string preselectedApiUrl = null) : this()
         {
-            _window = window;
+            _complete = complete;
+            _resetPassword = resetPassword;
             LoadApiUrls(preselectedApiUrl);
             LoadStoredLoginDataForSelectedApi();
-            _ = LoadApiMetadataAsync();
         }
 
         private async Task LoadApiMetadataAsync()
         {
-            var webApiService = new FlowBloxWebApiService(SelectedApiUrl);
-            ApiMetadata = await ApiMetadataHelper.LoadApiMetadataAsync(webApiService);
+            var apiUrl = SelectedApiUrl;
+            if (string.IsNullOrWhiteSpace(apiUrl))
+                return;
+            var webApiService = new FlowBloxWebApiService(apiUrl);
+            var metadata = await ApiMetadataHelper.LoadApiMetadataAsync(webApiService);
+            if (!string.Equals(apiUrl, SelectedApiUrl, StringComparison.OrdinalIgnoreCase))
+                return;
+            ApiMetadata = metadata;
             if (ApiMetadata == null)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
-                    FlowBloxResourceUtil.GetLocalizedString("Error_LoadApiMetadataFailed", typeof(Resources.ExtensionsWindow)));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
+                    FlowBloxResourceUtil.GetLocalizedString("Error_LoadApiMetadataFailed", typeof(Shared.Resources.ExtensionTexts)));
             }
         }
 
@@ -129,13 +137,10 @@ namespace FlowBlox.UICore.ViewModels
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        private void OpenPasswordResetWindow()
+        private async void OpenPasswordResetWindow()
         {
-            var passwordResetWindow = new PasswordResetWindow(SelectedApiUrl)
-            {
-                Owner = _window
-            };
-            passwordResetWindow.ShowDialog();
+            if (_resetPassword != null)
+                await _resetPassword(SelectedApiUrl);
         }
 
         private void LoadApiUrls(string preselectedApiUrl)
@@ -174,7 +179,7 @@ namespace FlowBlox.UICore.ViewModels
         {
             try
             {
-                var storedList = FlowBloxLoginDataStorage.LoadLoginDataList(_window);
+                var storedList = FlowBloxLoginDataStorage.LoadLoginDataList();
                 if (storedList == null ||
                     storedList.Count == 0 ||
                     string.IsNullOrWhiteSpace(SelectedApiUrl))
@@ -202,8 +207,8 @@ namespace FlowBlox.UICore.ViewModels
             {
                 if (string.IsNullOrWhiteSpace(SelectedApiUrl))
                 {
-                    var msg = FlowBloxResourceUtil.GetLocalizedString("Message_Login_NoApiUrlSelected", typeof(Resources.LoginWindow));
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, msg);
+                    var msg = FlowBloxResourceUtil.GetLocalizedString("Message_Login_NoApiUrlSelected", typeof(Shared.Resources.LoginWindowTexts));
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, msg);
                     return;
                 }
 
@@ -218,9 +223,9 @@ namespace FlowBlox.UICore.ViewModels
 
                 if (!tokenResp.Success || string.IsNullOrWhiteSpace(tokenResp.ResultObject))
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Message_Login_InvalidCredentials", typeof(Resources.LoginWindow)),
+                            FlowBloxResourceUtil.GetLocalizedString("Message_Login_InvalidCredentials", typeof(Shared.Resources.LoginWindowTexts)),
                             apiErrorMessage: null));
 
                     return;
@@ -231,9 +236,9 @@ namespace FlowBlox.UICore.ViewModels
                 var userDataResp = await service.GetUserInfoAsync(token);
                 if (!userDataResp.Success || userDataResp.ResultObject == null)
                 {
-                    await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error,
+                    await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                         ApiErrorMessageHelper.BuildErrorMessage(
-                            FlowBloxResourceUtil.GetLocalizedString("Message_Login_GetUserDataFailed", typeof(Resources.LoginWindow)),
+                            FlowBloxResourceUtil.GetLocalizedString("Message_Login_GetUserDataFailed", typeof(Shared.Resources.LoginWindowTexts)),
                             userDataResp.ErrorMessage));
 
                     return;
@@ -253,15 +258,13 @@ namespace FlowBlox.UICore.ViewModels
                     });
                 }
 
-                _window.DialogResult = true;
-                _window.Tag = (token, userData);
-                _window.Close();
+                _complete?.Invoke(true, (token, userData));
             }
             catch (Exception ex)
             {
-                var msg = FlowBloxResourceUtil.GetLocalizedString("Message_Login_Failed", typeof(Resources.LoginWindow));
-                await MessageBoxHelper.ShowMessageBoxAsync((MetroWindow)_window, MessageBoxType.Error, msg);
-                FlowBloxLogManager.Instance.GetLogger().Error(msg, ex);
+                var msg = FlowBloxResourceUtil.GetLocalizedString("Message_Login_Failed", typeof(Shared.Resources.LoginWindowTexts));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, msg);
+                FlowBloxLogManager.Instance.GetLogger().Error("Account login failed.", ex);
             }
         }
 

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Run project</value>
+  </data>
+  <data name="LocalProjects" xml:space="preserve">
+    <value>Local projects</value>
+  </data>
+  <data name="RecentProjects" xml:space="preserve">
+    <value>Recently opened</value>
+  </data>
+  <data name="Examples" xml:space="preserve">
+    <value>Example flows</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="Executions" xml:space="preserve">
+    <value>Executions</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open project</value>
+  </data>
+  <data name="Execute" xml:space="preserve">
+    <value>Run project</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>View execution</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove from list</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="InputDirectory" xml:space="preserve">
+    <value>Open input directory</value>
+  </data>
+  <data name="OutputDirectory" xml:space="preserve">
+    <value>Open output directory</value>
+  </data>
+  <data name="OpenLog" xml:space="preserve">
+    <value>Open log file</value>
+  </data>
+  <data name="OptionOverrides" xml:space="preserve">
+    <value>Option overrides</value>
+  </data>
+  <data name="Option" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="AddOption" xml:space="preserve">
+    <value>Add option override</value>
+  </data>
+  <data name="RemoveOption" xml:space="preserve">
+    <value>Remove option override</value>
+  </data>
+  <data name="Parameters" xml:space="preserve">
+    <value>Input parameters</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Succeeded" xml:space="preserve">
+    <value>Completed successfully</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Please provide the required input: {0}</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>The project operation failed. {0}</value>
+  </data>
+  <data name="Favorite" xml:space="preserve">
+    <value>Mark or unmark as Project Space favorite</value>
+  </data>
+  <data name="OptionTooltip" xml:space="preserve">
+    <value>Select an option to override its value for this execution only.</value>
+  </data>
+  <data name="NoParameters" xml:space="preserve">
+    <value>This project has no input parameters.</value>
+  </data>
+  <data name="ExecutionStarted" xml:space="preserve">
+    <value>Started: {0}</value>
+  </data>
+  <data name="Readonly" xml:space="preserve">
+    <value>The execution configuration can no longer be changed.</value>
+  </data>
+  <data name="DuplicateOption" xml:space="preserve">
+    <value>Select each option only once.</value>
+  </data>
+  <data name="OutputPath" xml:space="preserve">
+    <value>Output directory</value>
+  </data>
+  <data name="InputPath" xml:space="preserve">
+    <value>Input directory</value>
+  </data>
+  <data name="OwnProjects" xml:space="preserve">
+    <value>My Project Space projects</value>
+  </data>
+  <data name="OwnProjectsLoadFailed" xml:space="preserve">
+    <value>Your own Project Space projects cannot currently be displayed because there was a problem retrieving them.</value>
+  </data>
+  <data name="ViewExecution" xml:space="preserve">
+    <value>View execution</value>
+  </data>
+  <data name="LogUnavailable" xml:space="preserve">
+    <value>No log file is available for this execution.</value>
+  </data>
+  <data name="History" xml:space="preserve"><value>Execution history</value></data>
+  <data name="HistoryExecution" xml:space="preserve"><value>Execution on {0:g}</value></data>
+  <data name="ClearInputs" xml:space="preserve"><value>Clear</value></data>
+  <data name="ClearInputsTooltip" xml:space="preserve"><value>Restore project defaults and remove option overrides. Saved input configurations are retained.</value></data>
+  <data name="ProjectNotice" xml:space="preserve">
+    <value>Project notes</value>
+  </data>
+  <data name="NoOptionOverrides" xml:space="preserve">
+    <value>No option overrides have been defined.</value>
+  </data>
+  <data name="TerminateProcess" xml:space="preserve"><value>Terminate process</value></data>
+  <data name="ProcessId" xml:space="preserve"><value>Process ID: {0}</value></data>
+  <data name="OutputGroups" xml:space="preserve"><value>Output groups</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No project output is available yet.</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Start the project from Input to view its execution status.</value></data>
+  <data name="Warnings" xml:space="preserve"><value>Warnings</value></data>
+  <data name="ViewContent" xml:space="preserve"><value>View content</value></data>
+  <data name="Inputs" xml:space="preserve"><value>Input</value></data>
+  <data name="Outputs" xml:space="preserve"><value>Outputs</value></data>
+  <data name="Artifacts" xml:space="preserve"><value>Open artifacts</value></data>
+  <data name="ResetArtifacts" xml:space="preserve"><value>Reset artifacts</value></data>
+  <data name="ConfirmResetArtifacts" xml:space="preserve"><value>Delete all files and folders in this output directory?
+{0}
+Project output values are retained.</value></data>
+  <data name="SavedConfigurations" xml:space="preserve"><value>Input configurations</value></data>
+  <data name="SaveConfiguration" xml:space="preserve"><value>Save configuration</value></data>
+  <data name="EditConfiguration" xml:space="preserve"><value>Edit name</value></data>
+  <data name="ConfigurationName" xml:space="preserve"><value>Configuration name</value></data>
+  <data name="ConfigurationNameDescription" xml:space="preserve"><value>Name this input configuration. Incomplete inputs can be saved too.</value></data>
+  <data name="ConfigurationFilled" xml:space="preserve"><value>{0}/{1} fields filled</value></data>
+  <data name="ConfigurationMissing" xml:space="preserve"><value>Required fields missing: {0}</value></data>
+  <data name="ConfigurationComplete" xml:space="preserve"><value>Required fields complete</value></data>
+  <data name="LocalConfigurationReadOnly" xml:space="preserve">
+    <value>Read-only source from the local project data. You can change values for this run or save them as a new configuration.</value>
+  </data>
+  <data name="ResizeBoxWidth" xml:space="preserve"><value>Resize this box horizontally. Use Left/Right arrows when focused.</value></data>
+  <data name="ResizeBoxHeight" xml:space="preserve"><value>Resize all boxes vertically. Use Up/Down arrows when focused.</value></data>
+  <data name="BoxOptions" xml:space="preserve"><value>More actions</value></data>
+  <data name="ResetList" xml:space="preserve"><value>Clear list</value></data>
+  <data name="HideBox" xml:space="preserve"><value>Hide</value></data>
+  <data name="ManageDashboard" xml:space="preserve"><value>Manage dashboard</value></data>
+</root>

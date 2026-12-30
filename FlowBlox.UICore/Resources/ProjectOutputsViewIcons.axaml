@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+                    xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core">
+  <DrawingImage x:Key="Outputs.Image.Group">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.file_export}}" Brush="#9270CC" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="Outputs.Image.ViewContent">
+    <DrawingImage.Drawing>
+      <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.text_box_search_outline}}"
+                       Brush="{DynamicResource FlowBlox.Brush.IconAccent}" />
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

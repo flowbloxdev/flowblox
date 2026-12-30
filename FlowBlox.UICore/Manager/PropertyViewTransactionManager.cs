@@ -185,7 +185,7 @@ namespace FlowBlox.UICore.Manager
 				Directory.CreateDirectory(protocolDirectory);
 
 			string fileName = target.GetType().Name + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + (recopy ? "_recopy" : "") + ".txt";
-            _transactionProtocolFilePath = protocolDirectory + "\\" + fileName;
+            _transactionProtocolFilePath = Path.Combine(protocolDirectory, fileName);
 			StoreProtocol(protocol, _transactionProtocolFilePath);
         }
 	}

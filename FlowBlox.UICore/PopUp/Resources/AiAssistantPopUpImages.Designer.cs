@@ -70,50 +70,50 @@ namespace FlowBlox.UICore.PopUp.Resources
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap AiAssistantQuickStart_1
+        public static byte[] AiAssistantQuickStart_1
         {
             get
             {
                 object obj = ResourceManager.GetObject("AiAssistantQuickStart_1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap AiAssistantQuickStart_2
+        public static byte[] AiAssistantQuickStart_2
         {
             get
             {
                 object obj = ResourceManager.GetObject("AiAssistantQuickStart_2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap AiAssistantQuickStart_3
+        public static byte[] AiAssistantQuickStart_3
         {
             get
             {
                 object obj = ResourceManager.GetObject("AiAssistantQuickStart_3", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Ressource vom Typ System.Drawing.Bitmap.
+        ///   Sucht eine lokalisierte Ressource vom Typ System.Byte[].
         /// </summary>
-        public static System.Drawing.Bitmap AiAssistantQuickStart_4
+        public static byte[] AiAssistantQuickStart_4
         {
             get
             {
                 object obj = ResourceManager.GetObject("AiAssistantQuickStart_4", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                return ((byte[])(obj));
             }
         }
     }

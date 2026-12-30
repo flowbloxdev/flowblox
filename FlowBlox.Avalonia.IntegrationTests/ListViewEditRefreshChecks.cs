@@ -51,7 +51,7 @@ internal sealed partial class WorkspaceIntegrationChecks
             list.SelectedItem = row;
             var control = model.PropertyViewModel.Tabs.SelectMany(tab => tab.Controls)
                 .Single(item => item.PropertyName == nameof(SplitFlowBlock.Separators)).Control;
-            var edit = MenuVisuals<Button>(control).Single(button => button.Content is PackIconMaterial icon && icon.Kind == PackIconMaterialKind.Pencil);
+            var edit = MenuVisuals<Button>((DependencyObject)control).Single(button => button.Content is PackIconMaterial icon && icon.Kind == PackIconMaterialKind.Pencil);
 
             var child = EditSeparatorDialogAsync(editor, string.Empty, SpecialSeparator.Tab, true, check);
             edit.Command.Execute(null);
@@ -99,8 +99,8 @@ internal sealed partial class WorkspaceIntegrationChecks
         {
             var model = (PropertyWindowViewModel)dialog.DataContext;
             var controls = model.PropertyViewModel.Tabs.SelectMany(tab => tab.Controls).ToList();
-            var text = MenuVisuals<TextBox>(controls.Single(item => item.PropertyName == nameof(SplitSeparatorDefinition.Separator)).Control).Single();
-            var selection = MenuVisuals<EnumerationDropDownControl>(controls.Single(item => item.PropertyName == nameof(SplitSeparatorDefinition.SpecialSeparator)).Control).Single();
+            var text = MenuVisuals<TextBox>((DependencyObject)controls.Single(item => item.PropertyName == nameof(SplitSeparatorDefinition.Separator)).Control).Single();
+            var selection = MenuVisuals<EnumerationDropDownControl>((DependencyObject)controls.Single(item => item.PropertyName == nameof(SplitSeparatorDefinition.SpecialSeparator)).Control).Single();
             text.Text = separator;
             selection.SelectedValue = special;
             check(model.SaveCommand.CanExecute(null), "Editing separator controls enables the nested property editor Save action");

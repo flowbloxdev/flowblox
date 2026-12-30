@@ -10,10 +10,10 @@ namespace FlowBlox.AIAssistant.Tools.Util
 
         public static string GetProjectKey(string projectFile)
         {
-            var fullPath = Path.GetFullPath(projectFile);
+            var fullPath = IOUtil.GetFullPath(projectFile);
             var fileName = Path.GetFileName(fullPath);
             var templatePath = DistributedDataCatalog.ResolvePath(DistributedDataCatalog.SkillProjectType, fileName);
-            if (templatePath != null && string.Equals(Path.GetFullPath(templatePath), fullPath, StringComparison.OrdinalIgnoreCase))
+            if (templatePath != null && string.Equals(IOUtil.GetFullPath(templatePath), fullPath, StringComparison.OrdinalIgnoreCase))
                 return fileName;
 
             return fullPath;

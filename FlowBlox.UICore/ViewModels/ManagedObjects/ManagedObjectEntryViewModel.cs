@@ -1,9 +1,8 @@
 using FlowBlox.Core.Interfaces;
-using FlowBlox.UICore.ViewModels.PropertyWindow;
+using FlowBlox.UICore.Shared.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Media;
 
 namespace FlowBlox.UICore.ViewModels.ManagedObjects
 {
@@ -11,7 +10,7 @@ namespace FlowBlox.UICore.ViewModels.ManagedObjects
     {
         public IManagedObject ManagedObject { get; }
 
-        public ImageSource Icon { get; }
+        public byte[] Icon { get; }
 
         private string _name;
         public string Name
@@ -34,9 +33,9 @@ namespace FlowBlox.UICore.ViewModels.ManagedObjects
             set { _usedIn = value; OnPropertyChanged(); }
         }
 
-        public ObservableCollection<UIActionViewModel> Actions { get; } = new();
+        public ObservableCollection<WorkspaceAction> Actions { get; } = new();
 
-        public ManagedObjectEntryViewModel(IManagedObject managedObject, ImageSource icon)
+        public ManagedObjectEntryViewModel(IManagedObject managedObject, byte[] icon)
         {
             ManagedObject = managedObject;
             Icon = icon;

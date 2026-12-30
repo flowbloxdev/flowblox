@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using FlowBlox.Core.Attributes;
@@ -81,7 +82,7 @@ namespace FlowBlox.Core.Models.FlowBlocks.Media
             TransferProgressReporter progress,
             CancellationToken cancellationToken)
         {
-            var outputDirectory = Path.GetFullPath(request.OutputDirectory);
+            var outputDirectory = IOUtil.GetFullPath(request.OutputDirectory);
             Directory.CreateDirectory(outputDirectory);
             var executablePath = this.Resolve(provider => provider.ExecutablePath);
             var downloader = new YoutubeDL

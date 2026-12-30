@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Scheduled FlowBlox tasks</value></data>
+  <data name="Header_Title_Main" xml:space="preserve"><value>Scheduled project executions</value></data>
+  <data name="Header_Description_Main" xml:space="preserve"><value>Manage FlowBlox project executions using the operating system's native task scheduler.</value></data>
+  <data name="Tooltip_AddProjectFile" xml:space="preserve"><value>Link project by project file</value></data>
+  <data name="Tooltip_AddProjectSpace" xml:space="preserve"><value>Link project by Project Space</value></data>
+  <data name="Tooltip_RemoveTask" xml:space="preserve"><value>Remove selected task</value></data>
+  <data name="Tooltip_RunTask" xml:space="preserve"><value>Run selected task now</value></data>
+  <data name="Tooltip_StopTask" xml:space="preserve"><value>Stop selected task</value></data>
+  <data name="Tooltip_ToggleEnabled" xml:space="preserve"><value>Enable or disable selected task</value></data>
+  <data name="Tooltip_OpenTaskDirectory" xml:space="preserve"><value>Open task directory</value></data>
+  <data name="Tooltip_Reload" xml:space="preserve"><value>Reload tasks</value></data>
+  <data name="Tooltip_Apply" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="Header_TaskName" xml:space="preserve"><value>Task name</value></data>
+  <data name="Header_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Header_Dirty" xml:space="preserve"><value>Dirty</value></data>
+  <data name="Header_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Header_ScheduleType" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Header_StartAt" xml:space="preserve"><value>Start</value></data>
+  <data name="Header_IntervalMinutes" xml:space="preserve"><value>Interval min.</value></data>
+  <data name="Header_NextRun" xml:space="preserve"><value>Next run</value></data>
+  <data name="Header_LastResult" xml:space="preserve"><value>Result</value></data>
+  <data name="Detail_Header" xml:space="preserve"><value>Project</value></data>
+  <data name="Tab_Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Tab_InputParameters" xml:space="preserve"><value>Input parameters</value></data>
+  <data name="Tab_OptionOverrides" xml:space="preserve"><value>Options</value></data>
+  <data name="Header_OptionKey" xml:space="preserve"><value>Option</value></data>
+  <data name="Header_OptionValue" xml:space="preserve"><value>Value</value></data>
+  <data name="Tooltip_AddOptionOverride" xml:space="preserve"><value>Add option override</value></data>
+  <data name="Tooltip_RemoveOptionOverride" xml:space="preserve"><value>Remove selected option override</value></data>
+  <data name="Label_ProjectName" xml:space="preserve"><value>Project name</value></data>
+  <data name="Label_ProjectReference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Label_TaskDirectory" xml:space="preserve"><value>Task directory</value></data>
+  <data name="Detail_Scheduling_Header" xml:space="preserve"><value>Timing</value></data>
+  <data name="Label_ScheduleType" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Label_StartAt" xml:space="preserve"><value>Start date and time</value></data>
+  <data name="Label_IntervalMinutes" xml:space="preserve"><value>Interval in minutes</value></data>
+  <data name="Tooltip_ScheduleType" xml:space="preserve"><value>Manual tasks are saved without an automatic trigger and can be started manually from FlowBlox or the operating system's scheduler. At startup runs when the system starts. Daily runs once per day using the time from the start value. Interval runs repeatedly from the start value using the configured interval.</value></data>
+  <data name="Tooltip_StartAt" xml:space="preserve"><value>Used for daily and interval schedules. For daily schedules, the time part defines when the project runs each day. For interval schedules, this is the first possible start time.</value></data>
+  <data name="Tooltip_IntervalMinutes" xml:space="preserve"><value>Only used for interval schedules. Defines how many minutes should pass between automatic project executions.</value></data>
+  <data name="Expander_Sessions_Header" xml:space="preserve"><value>Started sessions</value></data>
+  <data name="Tooltip_RefreshSessions" xml:space="preserve"><value>Refresh sessions</value></data>
+  <data name="Tooltip_OpenSessionLog" xml:space="preserve"><value>Open session log file</value></data>
+  <data name="Tooltip_OpenSessionDirectory" xml:space="preserve"><value>Open session directory</value></data>
+  <data name="Header_SessionStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Header_SessionCreatedAt" xml:space="preserve"><value>Created at</value></data>
+  <data name="Header_SessionId" xml:space="preserve"><value>Unique ID</value></data>
+  <data name="Header_SessionLogFile" xml:space="preserve"><value>Log file</value></data>
+  <data name="Header_SessionMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="Button_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Error_LoadTasksFailed" xml:space="preserve"><value>Tasks could not be loaded.</value></data>
+  <data name="Error_LoadProjectFailed" xml:space="preserve"><value>Project could not be loaded.</value></data>
+  <data name="Error_LoadInputParametersFailed" xml:space="preserve"><value>Input parameters could not be loaded.</value></data>
+  <data name="Error_RunTaskFailed" xml:space="preserve"><value>Task could not be started.</value></data>
+  <data name="Error_StopTaskFailed" xml:space="preserve"><value>Task could not be stopped.</value></data>
+  <data name="Error_SaveFailed" xml:space="preserve"><value>Tasks could not be saved.</value></data>
+  <data name="Error_TaskSchedulerPermissionDenied" xml:space="preserve"><value>The operating system's task scheduler rejected the operation because the current user does not have the required permissions. Please start FlowBlox with elevated permissions and try again.</value></data>
+  <data name="Error_DuplicateTaskName" xml:space="preserve"><value>Task names must be unique.</value></data>
+  <data name="Error_InvalidTaskName" xml:space="preserve"><value>The task name contains characters that are not supported by the operating system's task scheduler.</value></data>
+  <data name="Error_ProjectReferenceMissing" xml:space="preserve"><value>A project file or Project Space GUID is required.</value></data>
+  <data name="Message_SaveSuccessful" xml:space="preserve"><value>Task changes were saved.</value></data>
+  <data name="Message_DiscardChangesQuestion" xml:space="preserve"><value>There are unsaved task changes. Discard them and reload from the operating system's task scheduler?</value></data>
+  <data name="Message_SaveBeforeRun" xml:space="preserve"><value>Please save the task before starting it.</value></data>
+  <data name="Message_SaveBeforeStop" xml:space="preserve"><value>Please save the task before stopping it.</value></data>
+  <data name="Message_TaskAlreadyRunning" xml:space="preserve"><value>The selected task is already running.</value></data>
+  <data name="Message_TaskNotRunning" xml:space="preserve"><value>The selected task is not running.</value></data>
+  <data name="Message_LoadingInputParameters" xml:space="preserve"><value>Loading input parameters...</value></data>
+  <data name="Message_InputParametersLoadPrompt" xml:space="preserve"><value>Select this tab to load project input parameters.</value></data>
+  <data name="Message_NoInputParameters" xml:space="preserve"><value>No input parameters were defined in the project.</value></data>
+  <data name="Toggle_On" xml:space="preserve"><value>On</value></data>
+  <data name="Toggle_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="SessionStatus_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="SessionStatus_Successful" xml:space="preserve"><value>Successful</value></data>
+  <data name="SessionStatus_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="SessionMessage_Running" xml:space="preserve"><value>Response file has not been written yet.</value></data>
+  <data name="SessionMessage_Successful" xml:space="preserve"><value>Execution completed successfully.</value></data>
+</root>

@@ -4,7 +4,7 @@ using System.ComponentModel;
 
 namespace FlowBlox.UICore.Utilities
 {
-    internal sealed class FlowBloxDefinedManagedObjectsChangeSubscription : IDisposable
+    public sealed class FlowBloxDefinedManagedObjectsChangeSubscription : IDisposable
     {
         private readonly BaseFlowBlock _flowBlock;
         private readonly Action<IManagedObject> _managedObjectChanged;

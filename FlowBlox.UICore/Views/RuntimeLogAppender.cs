@@ -1,211 +1,134 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
+using Avalonia.Threading;
 using FlowBlox.Core.Enums;
-using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Media;
-using System.Windows.Threading;
 
-namespace FlowBlox.UICore.Views
+namespace FlowBlox.UICore.Avalonia.Views;
+
+/// <summary>
+/// Batches native log rendering, retaining the original 100 ms flush and 30,000 character limit.
+/// </summary>
+internal sealed class RuntimeLogAppender : IDisposable
 {
-    internal sealed class RuntimeLogAppender
+    private const int MaximumLength = 30000;
+    private readonly SelectableTextBlock _output;
+    private readonly InlineCollection _inlines;
+    private readonly ScrollViewer _scroll;
+    private readonly DispatcherTimer _timer;
+    private readonly object _sync = new();
+    private readonly Queue<(string Text, FlowBloxLogLevel Level)> _pending = new();
+    private bool _scheduled;
+    private bool _disposed;
+    private int _length;
+
+    public RuntimeLogAppender(SelectableTextBlock output, ScrollViewer scroll)
     {
-        private const int TextBoxMaxLength = 30000;
-        private const int LogFlushIntervalMilliseconds = 100;
+        _output = output;
+        _inlines = _output.Inlines ??= new InlineCollection();
+        _scroll = scroll;
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _timer.Tick += Flush;
+    }
 
-        private readonly RichTextBox _logTextBox;
-        private readonly object _sync = new();
-        private readonly Queue<RuntimeLogEntry> _pendingLogEntries = new();
-        private readonly DispatcherTimer _flushTimer;
-        private bool _flushScheduled;
-        private int _textLength;
-
-        public RuntimeLogAppender(RichTextBox logTextBox)
+    public void Append(string message, FlowBloxLogLevel level)
+    {
+        lock (_sync)
         {
-            _logTextBox = logTextBox ?? throw new ArgumentNullException(nameof(logTextBox));
-            _flushTimer = new DispatcherTimer(
-                TimeSpan.FromMilliseconds(LogFlushIntervalMilliseconds),
-                DispatcherPriority.Background,
-                (_, _) => FlushPendingLogEntries(),
-                _logTextBox.Dispatcher);
-            _flushTimer.Stop();
-        }
-
-        public void Append(string message, FlowBloxLogLevel logLevel)
-        {
-            var entry = new RuntimeLogEntry(GetLine(logLevel, message), logLevel);
-            var scheduleFlush = false;
-
-            lock (_sync)
-            {
-                _pendingLogEntries.Enqueue(entry);
-
-                if (!_flushScheduled)
-                {
-                    _flushScheduled = true;
-                    scheduleFlush = true;
-                }
-            }
-
-            if (!scheduleFlush)
+            if (_disposed)
                 return;
 
-            if (!_logTextBox.Dispatcher.CheckAccess())
-            {
-                _logTextBox.Dispatcher.BeginInvoke(StartFlushTimer, DispatcherPriority.Background);
-                return;
-            }
-
-            StartFlushTimer();
-        }
-
-        public void Clear()
-        {
-            lock (_sync)
-            {
-                _pendingLogEntries.Clear();
-                _flushScheduled = false;
-            }
-
-            _flushTimer.Stop();
-            ClearLogText();
-        }
-
-        private static string GetLine(FlowBloxLogLevel logLevel, string message)
-            => string.Join(" ", DateTime.Now, logLevel.ToString(), message);
-
-        private void StartFlushTimer()
-        {
-            if (_flushTimer.IsEnabled)
+            _pending.Enqueue(($"{DateTime.Now} {level} {message}{Environment.NewLine}", level));
+            if (_scheduled)
                 return;
 
-            _flushTimer.Start();
+            _scheduled = true;
         }
 
-        private void FlushPendingLogEntries()
+        Dispatcher.UIThread.Post(StartTimer);
+    }
+
+    private void StartTimer()
+    {
+        lock (_sync)
         {
-            if (!_logTextBox.Dispatcher.CheckAccess())
-            {
-                _logTextBox.Dispatcher.BeginInvoke(FlushPendingLogEntries, DispatcherPriority.Background);
-                return;
-            }
-
-            _flushTimer.Stop();
-
-            List<RuntimeLogEntry> entries;
-            lock (_sync)
-            {
-                if (_pendingLogEntries.Count == 0)
-                {
-                    _flushScheduled = false;
-                    return;
-                }
-
-                entries = new List<RuntimeLogEntry>(_pendingLogEntries.Count);
-                while (_pendingLogEntries.Count > 0)
-                    entries.Add(_pendingLogEntries.Dequeue());
-            }
-
-            _logTextBox.BeginChange();
-            try
-            {
-                AppendLogEntries(entries);
-                TrimLogText();
-            }
-            finally
-            {
-                _logTextBox.EndChange();
-            }
-
-            _logTextBox.ScrollToEnd();
-
-            lock (_sync)
-            {
-                if (_pendingLogEntries.Count == 0)
-                {
-                    _flushScheduled = false;
-                    return;
-                }
-            }
-
-            _flushTimer.Start();
+            if (!_disposed && _scheduled)
+                _timer.Start();
         }
+    }
 
-        private void AppendLogEntries(IReadOnlyList<RuntimeLogEntry> entries)
+    private void Flush(object? sender, EventArgs e)
+    {
+        _timer.Stop();
+        (string Text, FlowBloxLogLevel Level)[] entries;
+        lock (_sync)
         {
-            var paragraph = EnsureLogParagraph();
-            var builder = new StringBuilder();
-            FlowBloxLogLevel? currentLogLevel = null;
-
-            foreach (var entry in entries)
-            {
-                if (currentLogLevel != null && currentLogLevel != entry.LogLevel)
-                {
-                    AppendRun(paragraph, builder, currentLogLevel.Value);
-                    builder.Clear();
-                }
-
-                currentLogLevel = entry.LogLevel;
-                builder.AppendLine(entry.Line);
-                _textLength += entry.Line.Length + Environment.NewLine.Length;
-            }
-
-            if (currentLogLevel != null && builder.Length > 0)
-                AppendRun(paragraph, builder, currentLogLevel.Value);
-        }
-
-        private Paragraph EnsureLogParagraph()
-        {
-            if (_logTextBox.Document.Blocks.FirstBlock is Paragraph paragraph)
-                return paragraph;
-
-            _logTextBox.Document.Blocks.Clear();
-            paragraph = new Paragraph { Margin = new Thickness(0) };
-            _logTextBox.Document.Blocks.Add(paragraph);
-            return paragraph;
-        }
-
-        private void TrimLogText()
-        {
-            var excess = _textLength - TextBoxMaxLength;
-            if (excess <= 0)
+            if (_disposed)
                 return;
 
-            var trimEnd = _logTextBox.Document.ContentStart.GetPositionAtOffset(excess, LogicalDirection.Forward);
-            if (trimEnd == null)
-            {
-                ClearLogText();
-                return;
-            }
-
-            new TextRange(_logTextBox.Document.ContentStart, trimEnd).Text = string.Empty;
-            _textLength = TextBoxMaxLength;
+            entries = _pending.ToArray();
+            _pending.Clear();
+            _scheduled = false;
         }
 
-        private void ClearLogText()
+        foreach (var entry in entries)
         {
-            _logTextBox.Document.Blocks.Clear();
-            _logTextBox.Document.Blocks.Add(new Paragraph { Margin = new Thickness(0) });
-            _textLength = 0;
+            var brush = GetBrush(entry.Level);
+            var last = _inlines.LastOrDefault() as Run;
+            if (last != null && ReferenceEquals(last.Foreground, brush))
+                last.Text += entry.Text;
+            else
+                _inlines.Add(new Run(entry.Text) { Foreground = brush });
+
+            _length += entry.Text.Length;
         }
 
-        private static void AppendRun(Paragraph paragraph, StringBuilder builder, FlowBloxLogLevel logLevel)
+        while (_length > MaximumLength && _inlines.FirstOrDefault() is Run first)
         {
-            paragraph.Inlines.Add(new Run(builder.ToString())
-            {
-                Foreground = GetForegroundForLogLevel(logLevel)
-            });
+            var text = first.Text ?? string.Empty;
+            var remove = Math.Min(_length - MaximumLength, text.Length);
+            if (remove == text.Length)
+                _inlines.Remove(first);
+            else
+                first.Text = text[remove..];
+
+            _length -= remove;
         }
 
-        private static Brush GetForegroundForLogLevel(FlowBloxLogLevel logLevel)
-            => logLevel switch
-            {
-                FlowBloxLogLevel.Error => Brushes.LightCoral,
-                FlowBloxLogLevel.Success => Brushes.LightGreen,
-                FlowBloxLogLevel.Warning => Brushes.Yellow,
-                _ => Brushes.White
-            };
+        _scroll.ScrollToEnd();
+    }
 
-        private readonly record struct RuntimeLogEntry(string Line, FlowBloxLogLevel LogLevel);
+    public void Clear()
+    {
+        lock (_sync)
+        {
+            _pending.Clear();
+            _scheduled = false;
+        }
+
+        _timer.Stop();
+        _inlines.Clear();
+        _length = 0;
+    }
+
+    private static IBrush GetBrush(FlowBloxLogLevel level) => level switch
+    {
+        FlowBloxLogLevel.Error => Brushes.LightCoral,
+        FlowBloxLogLevel.Success => Brushes.LightGreen,
+        FlowBloxLogLevel.Warning => Brushes.Yellow,
+        _ => Brushes.White
+    };
+
+    public void Dispose()
+    {
+        lock (_sync)
+        {
+            _disposed = true;
+            _pending.Clear();
+            _scheduled = false;
+        }
+
+        _timer.Stop();
+        _timer.Tick -= Flush;
     }
 }

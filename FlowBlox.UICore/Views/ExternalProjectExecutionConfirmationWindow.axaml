@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ExternalProjectExecutionConfirmationWindow"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="620" SizeToContent="Height" CanResize="False"
+        Title="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Confirm_Title}" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <StackPanel Margin="20" Spacing="12">
+    <TextBlock Text="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Confirm_Description}" TextWrapping="Wrap" FontSize="14" />
+    <Border Classes="flowblox-card" Background="#FFF5E6">
+      <StackPanel Spacing="5">
+        <TextBlock Text="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Reason}" FontWeight="SemiBold" />
+        <TextBlock x:Name="ReasonText" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+    <TextBlock x:Name="ProjectFileText" TextWrapping="Wrap" />
+    <Expander Header="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_InputParameters}" HorizontalAlignment="Stretch">
+      <DataGrid x:Name="InputParametersGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" MaxHeight="260">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_ParameterName}" Binding="{ReflectionBinding Key}" Width="180" />
+          <DataGridTemplateColumn Header="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_ParameterValue}" Width="*">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="icon-action" Click="ViewParameterContent_Click" Margin="4,0"
+                        ToolTip.Tip="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_ViewParameterContent}">
+                  <Image Source="{DynamicResource FlowBlox.Image.OpenDetails}" Width="16" Height="16" />
+                </Button>
+                <TextBox Text="{ReflectionBinding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" />
+              </DockPanel>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Expander>
+    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="ReviewButton" Click="Review_Click" Margin="0,0,6,6"
+              Content="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Review}" />
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Cancel_Click" Margin="0,0,6,6"
+              Content="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Cancel}" />
+      <Button x:Name="AlwaysAllowButton" Classes="dialog-action apply" Click="AlwaysAllow_Click" Margin="0,0,6,6"
+              ToolTip.Tip="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_ApprovalPersistence}"
+              Content="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_AlwaysAllow}" />
+      <Button x:Name="AllowOnceButton" Classes="dialog-action apply" Click="Execute_Click" IsDefault="True" Margin="0,0,0,6"
+              Content="{text:ViewText {x:Type r:AssistantTexts}, Message_ExternalProjectExecution_Execute}" />
+    </WrapPanel>
+  </StackPanel>
+</Window>

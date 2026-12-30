@@ -1,3 +1,5 @@
+using FlowBlox.Core.Util;
+
 namespace FlowBlox.Core.Models.Project.Launcher;
 
 /// <summary>
@@ -11,7 +13,7 @@ public sealed class ProjectArtifacts
     public ProjectArtifacts(string directory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-        _root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        _root = IOUtil.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         if (string.IsNullOrEmpty(Path.GetPathRoot(_root))
             || string.Equals(_root, Path.GetPathRoot(_root)?.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("An artifact directory must not be a filesystem root.", nameof(directory));
@@ -124,9 +126,10 @@ public sealed class ProjectArtifacts
 
     private string Resolve(string relativePath)
     {
+        relativePath = IOUtil.NormalizeDirectorySeparators(relativePath);
         if (Path.IsPathRooted(relativePath) || relativePath.Contains(':'))
             throw new UnauthorizedAccessException("Absolute artifact paths are not allowed.");
-        var path = Path.GetFullPath(Path.Combine(_root, relativePath));
+        var path = IOUtil.GetFullPath(Path.Combine(_root, relativePath));
         if (!string.Equals(path, _root, StringComparison.OrdinalIgnoreCase)
             && !path.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new UnauthorizedAccessException("Artifact path is outside the project directory.");

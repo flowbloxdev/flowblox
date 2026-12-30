@@ -1,0 +1,948 @@
+﻿<UserControl x:Class="FlowBlox.UICore.Views.ProjectPanelWpfControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:resources="clr-namespace:FlowBlox.UICore.Resources"
+             xmlns:projectPanel="clr-namespace:FlowBlox.UICore.ViewModels.ProjectPanel;assembly=FlowBlox.UICore.Avalonia"
+             xmlns:projectPanelViews="clr-namespace:FlowBlox.UICore.Views.ProjectPanel"
+             xmlns:converters="clr-namespace:FlowBlox.UICore.Converters"
+             xmlns:projectPanelConverters="clr-namespace:FlowBlox.UICore.Converters.ProjectPanel"
+             Focusable="True"
+             Background="#252C34">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/FlowBloxCustomStyles.xaml" />
+                <ResourceDictionary Source="/FlowBlox.UICore;component/Views/Styles/HostedControlStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <LinearGradientBrush x:Key="ProjectPanel.ChromeSurface" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#2C3B43" Offset="0" />
+                <GradientStop Color="#252C34" Offset="1" />
+            </LinearGradientBrush>
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <converters:FieldImageConverter x:Key="CoreImageConverter"/>
+            <projectPanelConverters:GraphPointsConverter x:Key="GraphPointsConverter"/>
+            <converters:BoolToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
+            <projectPanelConverters:FlowBlockRowIconKindConverter x:Key="FlowBlockRowIconKindConverter"/>
+            <projectPanelConverters:FlowBlockRowIconBrushConverter x:Key="FlowBlockRowIconBrushConverter"/>
+
+            <Style x:Key="ProjectPanel.LegendItem" TargetType="{x:Type StackPanel}">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Cursor" Value="Help" />
+                <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+                <Setter Property="ToolTipService.ShowDuration" Value="15000" />
+            </Style>
+
+
+
+            <DrawingBrush x:Key="ProjectGridBrush"
+                      TileMode="Tile"
+                      Viewport="0,0,19.2,19.2"
+                      ViewportUnits="Absolute">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="#050505">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,19.2,19.2"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing>
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#141414" Thickness="1"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <GeometryGroup>
+                                    <LineGeometry StartPoint="19.2,0" EndPoint="19.2,19.2"/>
+                                    <LineGeometry StartPoint="0,19.2" EndPoint="19.2,19.2"/>
+                                </GeometryGroup>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing>
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#202020" Thickness="1"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Geometry>
+                                <GeometryGroup>
+                                    <LineGeometry StartPoint="0,0" EndPoint="0,19.2"/>
+                                    <LineGeometry StartPoint="0,0" EndPoint="19.2,0"/>
+                                </GeometryGroup>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+
+            <Style x:Key="ProjectPanel.ToolbarButton" TargetType="{x:Type Button}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#E3EDF0"/>
+                <Setter Property="BorderBrush" Value="#45606B"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="8,3"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="MinHeight" Value="24"/>
+            </Style>
+
+            <Style x:Key="ProjectPanel.LegendButton" TargetType="{x:Type Button}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="#F2F2F2" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="5,2" />
+                <Setter Property="MinHeight" Value="24" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}"
+                                    CornerRadius="2">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#3A535F" />
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#8096A8" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="#334B56" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ProjectPanel.ToolbarToggleButton" TargetType="{x:Type ToggleButton}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="#E3EDF0"/>
+                <Setter Property="BorderBrush" Value="#45606B"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="8,3"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="MinHeight" Value="24"/>
+                <Style.Triggers>
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter Property="Background" Value="#365867"/>
+                        <Setter Property="BorderBrush" Value="#7CAAB8"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ProjectPanel.ScrollThumb" TargetType="{x:Type Thumb}">
+                <Setter Property="Background" Value="#6F91A8"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Thumb}">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#86A9C2"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <ControlTemplate x:Key="ProjectPanel.HorizontalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+                <Border Background="{TemplateBinding Background}" CornerRadius="2">
+                    <Track x:Name="PART_Track">
+                        <Track.Thumb>
+                            <Thumb Style="{StaticResource ProjectPanel.ScrollThumb}"/>
+                        </Track.Thumb>
+                    </Track>
+                </Border>
+            </ControlTemplate>
+
+            <ControlTemplate x:Key="ProjectPanel.VerticalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+                <Border Background="{TemplateBinding Background}" CornerRadius="2">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                        <Track.Thumb>
+                            <Thumb Style="{StaticResource ProjectPanel.ScrollThumb}"/>
+                        </Track.Thumb>
+                    </Track>
+                </Border>
+            </ControlTemplate>
+
+            <Style x:Key="ProjectPanel.ThinScrollBar" TargetType="{x:Type ScrollBar}">
+                <Setter Property="Background" Value="#252F38"/>
+                <Setter Property="Foreground" Value="#7A9AA5"/>
+                <Style.Triggers>
+                    <Trigger Property="Orientation" Value="Vertical">
+                        <Setter Property="Width" Value="7"/>
+                        <Setter Property="MinWidth" Value="7"/>
+                        <Setter Property="Template" Value="{StaticResource ProjectPanel.VerticalScrollBarTemplate}"/>
+                    </Trigger>
+                    <Trigger Property="Orientation" Value="Horizontal">
+                        <Setter Property="Height" Value="7"/>
+                        <Setter Property="MinHeight" Value="7"/>
+                        <Setter Property="Template" Value="{StaticResource ProjectPanel.HorizontalScrollBarTemplate}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ProjectPanel.RowKind" TargetType="{x:Type TextBlock}">
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Foreground" Value="#7DB7FF"/>
+                <Setter Property="FontSize" Value="10"/>
+                <Setter Property="TextAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Kind}" Value="field">
+                        <Setter Property="Foreground" Value="#6DE6BE"/>
+                        <Setter Property="Text" Value="fld"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="modifier">
+                        <Setter Property="Foreground" Value="#90EE90"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="condition">
+                        <Setter Property="Foreground" Value="#F08080"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="required">
+                        <Setter Property="Foreground" Value="#FFDAB9"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="activation">
+                        <Setter Property="Foreground" Value="#DAA520"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="property">
+                        <Setter Property="Text" Value="⚙"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <LinearGradientBrush x:Key="ProjectPanel.NodeSurface" StartPoint="0,0" EndPoint="0.35,1">
+                <GradientStop Color="#344854" Offset="0"/>
+                <GradientStop Color="#2C3D49" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeHoverSurface" StartPoint="0,0" EndPoint="0.35,1">
+                <GradientStop Color="#3A515E" Offset="0"/>
+                <GradientStop Color="#324651" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeSelectedSurface" StartPoint="0,0" EndPoint="0.35,1">
+                <GradientStop Color="#36515F" Offset="0"/>
+                <GradientStop Color="#2D4552" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeOutline" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#527F8C" Offset="0"/>
+                <GradientStop Color="#406773" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeHeader" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#405866" Offset="0"/>
+                <GradientStop Color="#38505D" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeSelectedHeader" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#245D6D" Offset="0"/>
+                <GradientStop Color="#285364" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ProjectPanel.NodeDisabledSurface" StartPoint="0,0" EndPoint="0.35,1">
+                <GradientStop Color="#4A4049" Offset="0"/>
+                <GradientStop Color="#403842" Offset="1"/>
+            </LinearGradientBrush>
+
+            <Style x:Key="ProjectPanel.BlockBorder" TargetType="{x:Type Border}">
+                <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeSurface}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource ProjectPanel.NodeOutline}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="6"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeHoverSurface}"/>
+                        <Setter Property="BorderBrush" Value="#76A8B5"/>
+                    </Trigger>
+                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeSelectedSurface}"/>
+                        <Setter Property="BorderBrush" Value="#35CEDD"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsReference}" Value="True">
+                        <Setter Property="BorderBrush" Value="#B09AD8"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsRuntimeFocused}" Value="True">
+                        <Setter Property="BorderBrush" Value="#5AD9AC"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsNotExecuted}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeDisabledSurface}"/>
+                        <Setter Property="BorderBrush" Value="#C58A8A"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasWarning}" Value="True">
+                        <Setter Property="BorderBrush" Value="#E3B869"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                        <Setter Property="BorderBrush" Value="#E9968C"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ProjectPanel.ConnectionContent" TargetType="{x:Type Grid}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsConnectionTargetBlocked}" Value="True">
+                        <Setter Property="Opacity" Value="0.35" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="#252C34">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="26"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Grid.RowSpan="2" Background="{StaticResource ProjectPanel.ChromeSurface}"
+                BorderBrush="#45606B" BorderThickness="0,0,0,1" />
+        <ToolBar Grid.Row="0" Background="Transparent" Foreground="#E3EDF0" HorizontalAlignment="Right">
+            <Button Command="{Binding GridSettingsCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_Settings}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="CogOutline" Width="14" Height="14" Foreground="#7DB7FF"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Settings}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator />
+            <Button Command="{Binding ManageInputFieldsCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_InputFields}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="FormTextbox" Width="14" Height="14" Foreground="#1E88E5" />
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_InputFields}" Margin="5,0,0,0" />
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding ManageMemoryFieldsCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_MemoryFields}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="Memory" Width="14" Height="14" Foreground="#7C3AED" />
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_MemoryFields}" Margin="5,0,0,0" />
+                </StackPanel>
+            </Button>
+            <Separator />
+            <Button Command="{Binding AutoLayoutCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_AutoLayout}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="AlignHorizontalLeft" Width="14" Height="14" Foreground="#32D75F"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_AutoLayout}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding ResetNotificationsCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_ResetNotifications}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="BellOffOutline" Width="14" Height="14" Foreground="#F4C542"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_ResetNotifications}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator/>
+            <Button Command="{Binding ExecuteRuntimeCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_Execute}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="PlayCircle" Width="14" Height="14"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Execute}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding PauseRuntimeCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_Pause}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="PauseCircle" Width="14" Height="14"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Pause}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding StopRuntimeCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_Stop}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="StopCircle" Width="14" Height="14"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Stop}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <Separator />
+            <Button Click="TransactionMenuButton_Click"
+                    Width="20"
+                    Padding="2"
+                    Style="{StaticResource ProjectPanel.ToolbarButton}"
+                    ToolTip="{x:Static resources:ProjectPanel.Toolbar_TransactionMonitor}">
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{x:Static resources:ProjectPanel.Toolbar_TransactionMonitor}"
+                                  Click="TransactionMonitorButton_Click">
+                            <MenuItem.Icon>
+                                <iconPacks:PackIconMaterial Kind="SwapHorizontal" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <iconPacks:PackIconMaterial Kind="ChevronDown" Width="12" Height="12" />
+            </Button>
+        </ToolBar>
+
+        <ToolBar Grid.Row="1" Background="Transparent" Foreground="#E3EDF0">
+            <ToggleButton Command="{Binding SelectModeCommand}"
+                          IsChecked="{Binding IsSelectionMode, Mode=OneWay}"
+                          Style="{StaticResource ProjectPanel.ToolbarToggleButton}"
+                          ToolTip="{x:Static resources:ProjectPanel.Toolbar_Select}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="CursorDefault" Width="14" Height="14"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Select}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton Command="{Binding ConnectionModeCommand}"
+                          IsChecked="{Binding IsFlowConnectionMode, Mode=OneWay}"
+                          Style="{StaticResource ProjectPanel.ToolbarToggleButton}"
+                          ToolTip="{x:Static resources:ProjectPanel.Toolbar_Connect}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="VectorLine" Width="14" Height="14"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_Connect}" Margin="5,0,0,0"/>
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton Command="{Binding IterationContextConnectionModeCommand}"
+                          IsChecked="{Binding IsIterationContextConnectionMode, Mode=OneWay}"
+                          Style="{StaticResource ProjectPanel.ToolbarToggleButton}"
+                          ToolTip="{x:Static resources:ProjectPanel.Toolbar_ConnectIterationContext_Tooltip}">
+                <StackPanel Orientation="Horizontal">
+                    <iconPacks:PackIconMaterial Kind="VectorLink" Width="14" Height="14" Foreground="#BA9CE8" />
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Toolbar_ConnectIterationContext}" Margin="5,0,0,0" />
+                </StackPanel>
+            </ToggleButton>
+            <Separator/>
+            <Button Command="{Binding SelectLeftCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_SelectLeft}">
+                <iconPacks:PackIconMaterial Kind="ArrowLeftBoldBoxOutline" Width="14" Height="14"/>
+            </Button>
+            <Button Command="{Binding SelectRightCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_SelectRight}">
+                <iconPacks:PackIconMaterial Kind="ArrowRightBoldBoxOutline" Width="14" Height="14"/>
+            </Button>
+            <Button Command="{Binding SelectUpCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_SelectUp}">
+                <iconPacks:PackIconMaterial Kind="ArrowUpBoldBoxOutline" Width="14" Height="14"/>
+            </Button>
+            <Button Command="{Binding SelectDownCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_SelectDown}">
+                <iconPacks:PackIconMaterial Kind="ArrowDownBoldBoxOutline" Width="14" Height="14"/>
+            </Button>
+            <Button Command="{Binding SelectAllCommand}" Style="{StaticResource ProjectPanel.ToolbarButton}" ToolTip="{x:Static resources:ProjectPanel.Toolbar_SelectAll}">
+                <iconPacks:PackIconMaterial Kind="SelectAll" Width="14" Height="14"/>
+            </Button>
+        </ToolBar>
+
+        <ScrollViewer x:Name="CanvasScrollViewer"
+                      Grid.Row="2"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      PreviewMouseDown="CanvasScrollViewer_PreviewMouseDown"
+                      PreviewMouseMove="CanvasScrollViewer_PreviewMouseMove"
+                      PreviewMouseUp="CanvasScrollViewer_PreviewMouseUp"
+                      MouseLeave="CanvasScrollViewer_MouseLeave">
+            <Grid x:Name="ProjectCanvas"
+                  Width="{Binding CanvasWidth}"
+                  Height="{Binding CanvasHeight}"
+                  Background="{StaticResource ProjectGridBrush}"
+                  AllowDrop="True"
+                  DragEnter="ProjectCanvas_DragEnter"
+                  DragOver="ProjectCanvas_DragEnter"
+                  DragLeave="ProjectCanvas_DragLeave"
+                  Drop="ProjectCanvas_Drop"
+                  MouseLeftButtonDown="ProjectCanvas_MouseLeftButtonDown"
+                  MouseMove="ProjectCanvas_MouseMove"
+                  MouseLeftButtonUp="ProjectCanvas_MouseLeftButtonUp">
+                <ItemsControl ItemsSource="{Binding Arrows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type projectPanel:FlowBlockArrowViewModel}">
+                            <Canvas Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    PreviewMouseLeftButtonDown="Arrow_PreviewMouseLeftButtonDown"
+                                    PreviewMouseRightButtonDown="Arrow_PreviewMouseRightButtonDown">
+                                <Canvas.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_RemoveConnection}"
+                                                  Command="{Binding PlacementTarget.Tag.RemoveConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  InputGestureText="{Binding PlacementTarget.Tag.DeleteGestureText, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="LinkOff" Style="{StaticResource HostedControlContextMenuIcon.Danger}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Canvas.ContextMenu>
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}"
+                                      Stroke="Transparent" StrokeThickness="12" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Ellipse Canvas.Left="{Binding StartDotX}"
+                                         Canvas.Top="{Binding StartDotY}"
+                                         Width="{Binding StartDotSize}"
+                                         Height="{Binding StartDotSize}">
+                                    <Ellipse.Style>
+                                        <Style TargetType="{x:Type Ellipse}">
+                                            <Setter Property="Fill" Value="#FFF0F5"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="iteration">
+                                                    <Setter Property="Fill" Value="#9370DB"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="recursive">
+                                                    <Setter Property="Fill" Value="#DAA520"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Fill" Value="#4682B4"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}"
+                                      StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                    <Line.Style>
+                                        <Style TargetType="{x:Type Line}">
+                                            <Setter Property="Stroke" Value="#FFF0F5"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="iteration">
+                                                    <Setter Property="Stroke" Value="#9370DB"/>
+                                                    <Setter Property="StrokeDashArray" Value="5 4"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="recursive">
+                                                    <Setter Property="Stroke" Value="#DAA520"/>
+                                                    <Setter Property="StrokeDashArray" Value="6 6"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Stroke" Value="#4682B4"/>
+                                                    <Setter Property="StrokeThickness" Value="3"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Line.Style>
+                                </Line>
+                                <Polygon Points="{Binding ArrowHeadPoints, Converter={StaticResource GraphPointsConverter}}">
+                                    <Polygon.Style>
+                                        <Style TargetType="{x:Type Polygon}">
+                                            <Setter Property="Fill" Value="#FFF0F5"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="iteration">
+                                                    <Setter Property="Fill" Value="#9370DB"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="recursive">
+                                                    <Setter Property="Fill" Value="#DAA520"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Fill" Value="#4682B4"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Polygon.Style>
+                                </Polygon>
+                                <TextBlock Canvas.Left="{Binding LabelX}" Canvas.Top="{Binding LabelY}"
+                                           Text="{Binding Label}" Foreground="#DAA520" FontSize="11"/>
+                            </Canvas>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Line x:Name="ConnectionPreviewLine"
+                      Visibility="Collapsed"
+                      Stroke="#DA8A00"
+                      StrokeThickness="2"
+                      StrokeDashArray="5 2 5 2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"/>
+                <Ellipse x:Name="ConnectionPreviewStartDot"
+                         Visibility="Collapsed"
+                         Fill="#DA8A00"
+                         Width="7"
+                         Height="7"/>
+                <Polygon x:Name="ConnectionPreviewArrowHead"
+                         Visibility="Collapsed"
+                         Fill="#DA8A00"/>
+
+                <ItemsControl ItemsSource="{Binding Nodes}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="{x:Type ContentPresenter}">
+                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type projectPanel:FlowBlockNodeViewModel}">
+                            <StackPanel Orientation="Horizontal" Height="{Binding Height}">
+                            <Border Width="{Binding Width}"
+                                    Height="{Binding Height}"
+                                    Padding="1"
+                                    Style="{StaticResource ProjectPanel.BlockBorder}"
+                                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    PreviewMouseLeftButtonDown="FlowBlock_PreviewMouseLeftButtonDown"
+                                    PreviewMouseRightButtonDown="FlowBlock_PreviewMouseRightButtonDown"
+                                    PreviewMouseMove="FlowBlock_PreviewMouseMove"
+                                    PreviewMouseLeftButtonUp="FlowBlock_PreviewMouseLeftButtonUp">
+                                <Border.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="{Binding EditSelectionHeader}" Command="{Binding EditSelectionCommand}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="PencilOutline" Style="{StaticResource HostedControlContextMenuIcon.Primary}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_ShowInputDatasets}" Command="{Binding ShowInputInsightCommand}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="DatabaseArrowDownOutline" Style="{StaticResource HostedControlContextMenuIcon.Teal}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_ShowOutputDatasets}" Command="{Binding ShowOutputInsightCommand}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="DatabaseArrowUpOutline" Style="{StaticResource HostedControlContextMenuIcon.Info}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_ManageNotifications}" Command="{Binding ManageNotificationsCommand}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="MessageAlertOutline" Style="{StaticResource HostedControlContextMenuIcon.Warning}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{Binding ToggleBreakpointHeader}" Command="{Binding ToggleBreakpointCommand}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="RecordCircleOutline" Style="{StaticResource HostedControlContextMenuIcon.Danger}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_ManageExecutionIndex}"
+                                                  IsEnabled="{Binding CanManageExecutionIndex}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="Numeric" Style="{StaticResource HostedControlContextMenuIcon.Purple}"/>
+                                            </MenuItem.Icon>
+                                            <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_DefineExecutionIndex}" Command="{Binding DefineExecutionIndexCommand}">
+                                                <MenuItem.Icon>
+                                                    <iconPacks:PackIconMaterial Kind="PlusBoxOutline" Style="{StaticResource HostedControlContextMenuIcon.Success}"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_RemoveExecutionIndex}" Command="{Binding RemoveExecutionIndexCommand}">
+                                                <MenuItem.Icon>
+                                                    <iconPacks:PackIconMaterial Kind="MinusBoxOutline" Style="{StaticResource HostedControlContextMenuIcon.Danger}"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </MenuItem>
+                                        <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_DeleteFlowBlock}" Command="{Binding DeleteSelectionCommand}" InputGestureText="{Binding DeleteGestureText}">
+                                            <MenuItem.Icon>
+                                                <iconPacks:PackIconMaterial Kind="DeleteOutline" Style="{StaticResource HostedControlContextMenuIcon.Danger}"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <Grid>
+                                    <Grid ClipToBounds="True" Style="{StaticResource ProjectPanel.ConnectionContent}"
+                                          Visibility="{Binding IsNote, Converter={StaticResource BoolToInverseVisibilityConverter}}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" CornerRadius="5,5,0,0" Tag="FlowBlockHeader">
+                                            <Border.Style>
+                                                <Style TargetType="{x:Type Border}">
+                                                    <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeHeader}"/>
+                                                    <Setter Property="BorderBrush" Value="#496C7C"/>
+                                                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeSelectedHeader}"/>
+                                                            <Setter Property="BorderBrush" Value="#35CEDD"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <DockPanel LastChildFill="True">
+                                                <Image DockPanel.Dock="Left" Source="{Binding Icon, Converter={StaticResource CoreImageConverter}}" Width="16" Height="16" Margin="6,5,4,0"/>
+                                                <iconPacks:PackIconMaterial DockPanel.Dock="Right" Kind="RecordCircle" Width="13" Height="13" Margin="3,6" Foreground="#E53B3B" Visibility="{Binding HasBreakpoint, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                <iconPacks:PackIconMaterial DockPanel.Dock="Right" Kind="BellCogOutline" Width="14" Height="14" Margin="3,6" Foreground="#F4C542" Visibility="{Binding HasOverriddenNotifications, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                <TextBlock Text="{Binding Title}" Foreground="#FFFFFF" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Grid.Row="1" Background="Transparent" CornerRadius="0,0,5,5" ClipToBounds="True">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Border Grid.Row="0" Background="#3E5969" Height="24" Visibility="{Binding HasExecutionIndex, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+                                                        <iconPacks:PackIconMaterial Kind="Numeric" Width="14" Height="14" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding ExecutionIndexText}" Foreground="#FFFFFF" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <ScrollViewer x:Name="FlowBlockContentScrollViewer"
+                                                  Grid.Row="1"
+                                                  HorizontalScrollBarVisibility="Auto">
+                                                    <ScrollViewer.Style>
+                                                        <Style TargetType="{x:Type ScrollViewer}">
+                                                            <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasVerticalOverflow}" Value="True">
+                                                                    <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ScrollViewer.Style>
+                                                    <ScrollViewer.Resources>
+                                                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ProjectPanel.ThinScrollBar}"/>
+                                                        <Style TargetType="{x:Type Thumb}" BasedOn="{StaticResource ProjectPanel.ScrollThumb}"/>
+                                                    </ScrollViewer.Resources>
+                                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type projectPanel:FlowBlockRenderRowViewModel}">
+                                                                <Grid Height="24"
+                                                          MinWidth="{Binding ViewportWidth, ElementName=FlowBlockContentScrollViewer}"
+                                                          ToolTip="{Binding EffectiveTooltip}"
+                                                          Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                          MouseLeftButtonDown="FlowBlockRow_MouseLeftButtonDown"
+                                                          PreviewMouseRightButtonDown="FlowBlockRow_PreviewMouseRightButtonDown">
+                                                                    <Grid.ContextMenu>
+                                                                        <ContextMenu>
+                                                                            <MenuItem Header="{x:Static resources:ProjectPanel.ContextMenu_CopyValue}"
+                                                                          Command="{Binding PlacementTarget.Tag.CopyRowValueCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          Visibility="{Binding PlacementTarget.DataContext.CanCopyValue, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                                                <MenuItem.Icon>
+                                                                                    <iconPacks:PackIconMaterial Kind="ContentCopy" Style="{StaticResource HostedControlContextMenuIcon.Primary}"/>
+                                                                                </MenuItem.Icon>
+                                                                            </MenuItem>
+                                                                        </ContextMenu>
+                                                                    </Grid.ContextMenu>
+                                                                    <Grid.Style>
+                                                                        <Style TargetType="{x:Type Grid}">
+                                                                            <Setter Property="Background" Value="Transparent"/>
+                                                                            <Setter Property="Cursor" Value="Arrow"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding CanNavigate}" Value="True">
+                                                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                                                </DataTrigger>
+                                                                                <MultiDataTrigger>
+                                                                                    <MultiDataTrigger.Conditions>
+                                                                                        <Condition Binding="{Binding CanNavigate}" Value="True"/>
+                                                                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                                                                    </MultiDataTrigger.Conditions>
+                                                                                    <Setter Property="Background" Value="#536472"/>
+                                                                                </MultiDataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                                    <Setter Property="Background" Value="#2F5268"/>
+                                                                                </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding Kind}" Value="header">
+                                                                                    <Setter Property="Background" Value="#3A505E"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Grid.Style>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="34"/>
+                                                                        <ColumnDefinition Width="110"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                                                                        <iconPacks:PackIconMaterial Kind="{Binding Kind, Converter={StaticResource FlowBlockRowIconKindConverter}}"
+                                                                                        Width="13"
+                                                                                        Height="13"
+                                                                                        HorizontalAlignment="Center"
+                                                                                        Foreground="{Binding Kind, Converter={StaticResource FlowBlockRowIconBrushConverter}}"/>
+                                                                    </Grid>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                                        <TextBlock.Style>
+                                                                            <Style TargetType="{x:Type TextBlock}">
+                                                                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding Kind}" Value="header">
+                                                                                        <Setter Property="Foreground" Value="#F5F5F5"/>
+                                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </TextBlock.Style>
+                                                                    </TextBlock>
+                                                                    <TextBlock Grid.Column="2" Text="{Binding Value}" Foreground="#FFFFFF" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                                <Border Grid.Row="2"
+                                                MinHeight="28"
+                                                Padding="7,4"
+                                                Visibility="{Binding HasNotification, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <Border.Style>
+                                                        <Style TargetType="{x:Type Border}">
+                                                            <Setter Property="Background" Value="#FFF3C66A"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                                    <Setter Property="Background" Value="#D98578"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="22"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid Grid.Column="0"
+                                                      Width="18"
+                                                      Height="18"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center">
+                                                            <iconPacks:PackIconMaterial Kind="AlertOutline"
+                                                                                Width="15"
+                                                                                Height="15"
+                                                                                VerticalAlignment="Center"
+                                                                                HorizontalAlignment="Center"
+                                                                                Foreground="#7C5A00"
+                                                                                Visibility="{Binding HasWarning, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                            <iconPacks:PackIconMaterial Kind="AlertCircleOutline"
+                                                                                Width="15"
+                                                                                Height="15"
+                                                                                VerticalAlignment="Center"
+                                                                                HorizontalAlignment="Center"
+                                                                                Foreground="#7A1717"
+                                                                                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                        </Grid>
+                                                        <TextBlock Grid.Column="1"
+                                                           Text="{Binding NotificationMessage}"
+                                                           Foreground="#1F1F1F"
+                                                           FontSize="11"
+                                                           LineHeight="18"
+                                                           LineStackingStrategy="BlockLineHeight"
+                                                           VerticalAlignment="Center"
+                                                           TextWrapping="Wrap"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                    <Grid ClipToBounds="True" Style="{StaticResource ProjectPanel.ConnectionContent}"
+                                          Visibility="{Binding IsNote, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="26"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" CornerRadius="5,5,0,0" Tag="FlowBlockHeader">
+                                            <Border.Style>
+                                                <Style TargetType="{x:Type Border}">
+                                                    <Setter Property="Background" Value="#B68A1E"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource ProjectPanel.NodeSelectedHeader}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <DockPanel LastChildFill="True">
+                                                <iconPacks:PackIconMaterial DockPanel.Dock="Left"
+                                                                           Kind="NoteTextOutline"
+                                                                           Width="15"
+                                                                           Height="15"
+                                                                           Margin="7,5,5,0"
+                                                                           Foreground="#FFF7C94A"/>
+                                                <TextBlock Text="{Binding Title}"
+                                                           Foreground="#FFFFFF"
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Grid.Row="1"
+                                                Background="FloralWhite"
+                                                BorderBrush="#D6B767"
+                                                BorderThickness="0,1,0,0"
+                                                CornerRadius="0,0,5,5"
+                                                Padding="9,7">
+                                            <TextBox Text="{Binding NoteText, Mode=OneWay}"
+                                                     IsReadOnly="True"
+                                                     AcceptsReturn="True"
+                                                     TextWrapping="Wrap"
+                                                     VerticalScrollBarVisibility="Auto"
+                                                     HorizontalScrollBarVisibility="Disabled"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     Foreground="#2B2416"
+                                                     FontFamily="Calibri"
+                                                     FontSize="12"
+                                                     Padding="0"
+                                                     Cursor="IBeam"/>
+                                        </Border>
+                                    </Grid>
+                                    <Border CornerRadius="5"
+                                            Background="#24D76C6C"
+                                            BorderBrush="#99D98585"
+                                            BorderThickness="1"
+                                            IsHitTestVisible="False"
+                                            Visibility="{Binding IsConnectionTargetBlocked, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <iconPacks:PackIconMaterial Kind="Cancel" Width="30" Height="30"
+                                                                   Foreground="#E8B1B1" Opacity="0.85"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                                <projectPanelViews:IterationProgressBadge/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Canvas IsHitTestVisible="False">
+                    <Rectangle x:Name="MarqueeSelectionRectangle"
+                               Visibility="Collapsed"
+                               Stroke="CadetBlue"
+                               StrokeThickness="2"
+                               StrokeDashArray="5 2 5 2"
+                               Fill="#144B7C7C"/>
+                </Canvas>
+            </Grid>
+        </ScrollViewer>
+
+        <Border Grid.Row="3" Background="{StaticResource ProjectPanel.ChromeSurface}"
+                BorderBrush="#45606B" BorderThickness="0,1,0,0">
+        <DockPanel LastChildFill="False">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" Margin="0,0,8,0">
+                <StackPanel Style="{StaticResource ProjectPanel.LegendItem}">
+                    <StackPanel.ToolTip>
+                        <ToolTip Style="{StaticResource FlowBlox.ToolTipStyle}"
+                                 Content="{x:Static resources:ProjectPanel.Legend_Invoke_Tooltip}" />
+                    </StackPanel.ToolTip>
+                    <TextBlock Text="→" Foreground="#FFF0F5" Margin="12,4,4,0"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Legend_Invoke}" Foreground="#FFFFFF" FontSize="12" Margin="0,5,0,0"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource ProjectPanel.LegendItem}">
+                    <StackPanel.ToolTip>
+                        <ToolTip Style="{StaticResource FlowBlox.ToolTipStyle}"
+                                 Content="{x:Static resources:ProjectPanel.Legend_IterationContext_Tooltip}" />
+                    </StackPanel.ToolTip>
+                    <TextBlock Text="→" Foreground="#9370DB" Margin="16,4,4,0"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Legend_IterationContext}" Foreground="#FFFFFF" FontSize="12" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Button Style="{StaticResource ProjectPanel.LegendButton}"
+                        Margin="6,1,0,0"
+                        Click="IterationContextQuickStartButton_Click"
+                        AutomationProperties.Name="{x:Static resources:ProjectPanel.Legend_IterationContext_QuickStart_Tooltip}">
+                    <Button.ToolTip>
+                        <ToolTip Style="{StaticResource FlowBlox.ToolTipStyle}"
+                                 Content="{x:Static resources:ProjectPanel.Legend_IterationContext_QuickStart_Tooltip}" />
+                    </Button.ToolTip>
+                    <iconPacks:PackIconMaterial Kind="HelpCircleOutline"
+                                                Width="14" Height="14"
+                                                VerticalAlignment="Center" />
+                </Button>
+                <StackPanel Style="{StaticResource ProjectPanel.LegendItem}">
+                    <StackPanel.ToolTip>
+                        <ToolTip Style="{StaticResource FlowBlox.ToolTipStyle}"
+                                 Content="{x:Static resources:ProjectPanel.Legend_RecursiveCall_Tooltip}" />
+                    </StackPanel.ToolTip>
+                    <TextBlock Text="→" Foreground="#DAA520" Margin="16,4,4,0"/>
+                    <TextBlock Text="{x:Static resources:ProjectPanel.Legend_RecursiveCall}" Foreground="#FFFFFF" FontSize="12" Margin="0,5,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

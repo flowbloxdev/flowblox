@@ -1,0 +1,38 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:models="clr-namespace:FlowBlox.UICore.Models.Dashboard;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.ManageDashboardWindow"
+        x:CompileBindings="False" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Title="{text:ViewText {x:Type resources:ManageDashboardTexts}, Title}"
+        Width="560" Height="520" MinWidth="420" MinHeight="400" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto">
+    <chrome:DialogHeader Title="{text:ViewText {x:Type resources:ManageDashboardTexts}, Title}" Description="{text:ViewText {x:Type resources:ManageDashboardTexts}, Description}" IconResource="FlowBlox.Image.Header.CogOutline" />
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:DashboardSectionVisibility" x:CompileBindings="True">
+            <Border BorderBrush="{DynamicResource FlowBlox.Brush.Border}" BorderThickness="0,0,0,1" Padding="8,11">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Margin="0,0,20,0" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsVisible, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"
+                              OnContent="{text:ViewText {x:Type resources:ManageDashboardTexts}, Visible}"
+                              OffContent="{text:ViewText {x:Type resources:ManageDashboardTexts}, Hidden}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type resources:ManageDashboardTexts}, Back}" HorizontalAlignment="Left" />
+      <Button x:Name="SaveButton" Grid.Column="1" Classes="dialog-action save" IsDefault="True" Click="Save_Click"
+              Content="{text:ViewText {x:Type resources:ManageDashboardTexts}, Save}" />
+    </Grid>
+  </Grid>
+</Window>

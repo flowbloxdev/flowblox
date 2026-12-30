@@ -37,18 +37,18 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
         runtime.Report("Setup required", e: wrapped);
         runtime.Report("Setup required again", e: failure);
 
-        host.DidNotReceive().Show(Arg.Any<IComponentPopupProvider>());
+        host.DidNotReceive().ShowAsync(Arg.Any<IComponentPopupProvider>());
         Assert.HasCount(1, posted);
         posted.Dequeue()();
-        host.Received(1).Show(provider);
-        messages.Received(1).ShowMessageBox(
+        host.Received(1).ShowAsync(provider);
+        messages.Received(1).ShowMessageBoxAsync(
             Arg.Is<string>(message => message.Contains("ONNX GenAI")),
             Arg.Any<string>(),
             FlowBloxMessageBoxTypes.Question);
 
         service.RequestFor(new object(), ExecutionEnvironmentPrerequisiteFailure.FromException(failure));
         posted.Dequeue()();
-        host.Received(2).Show(provider);
+        host.Received(2).ShowAsync(provider);
     }
 
     [TestMethod]
@@ -64,7 +64,7 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
             new ExecutionEnvironmentPrerequisiteException("yt-dlp", typeof(YtDlpMediaDownloadProvider), "missing-tool")));
 
         host.DidNotReceive().Post(Arg.Any<Action>());
-        messages.DidNotReceive().ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FlowBloxMessageBoxTypes>());
+        messages.DidNotReceive().ShowMessageBoxAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FlowBloxMessageBoxTypes>());
     }
 
     [TestMethod]
@@ -77,14 +77,14 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
         var service = new ExecutionEnvironmentPrerequisiteQuickStartService([first, second], host, CreateAcceptingMessages());
         var execution = new object();
         var sequence = new List<string>();
-        host.When(value => value.Show(first)).Do(_ =>
+        host.When(value => value.ShowAsync(first)).Do(_ =>
         {
             sequence.Add("first opened");
             service.RequestFor(execution, ExecutionEnvironmentPrerequisiteFailure.FromException(
                 new ExecutionEnvironmentPrerequisiteException("yt-dlp", typeof(YtDlpMediaDownloadProvider), "missing-tool")));
             sequence.Add("first closed");
         });
-        host.When(value => value.Show(second)).Do(_ => sequence.Add("second opened"));
+        host.When(value => value.ShowAsync(second)).Do(_ => sequence.Add("second opened"));
 
         service.RequestFor(execution, ExecutionEnvironmentPrerequisiteFailure.FromException(
             new ExecutionEnvironmentPrerequisiteException("ONNX GenAI", typeof(OnnxGenAIFlowBlock), "missing-model")));
@@ -99,7 +99,7 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
         var host = Substitute.For<IExecutionEnvironmentPrerequisiteQuickStartHost>();
         host.When(value => value.Post(Arg.Any<Action>())).Do(call => call.Arg<Action>()());
         var messages = Substitute.For<IFlowBloxMessageBoxService>();
-        messages.ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question)
+        messages.ShowMessageBoxAsync(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question)
             .Returns(FlowBloxMessageBoxDialogResult.No);
         var service = new ExecutionEnvironmentPrerequisiteQuickStartService([provider], host, messages);
         var execution = new object();
@@ -109,18 +109,47 @@ public sealed class ExecutionEnvironmentPrerequisiteQuickStartTests
         service.RequestFor(execution, failures);
         service.RequestFor(execution, failures);
 
-        host.DidNotReceive().Show(Arg.Any<IComponentPopupProvider>());
-        messages.Received(1).ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question);
+        host.DidNotReceive().ShowAsync(Arg.Any<IComponentPopupProvider>());
+        messages.Received(1).ShowMessageBoxAsync(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question);
 
         service.RequestFor(new object(), failures);
 
-        messages.Received(2).ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question);
+        messages.Received(2).ShowMessageBoxAsync(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question);
+    }
+
+    [TestMethod]
+    public async Task RequestFor_AsyncGuidance_WaitsForCloseBeforeShowingTheNextProvider()
+    {
+        var first = CreateProvider(typeof(OnnxGenAIFlowBlock));
+        var second = CreateProvider(typeof(YtDlpMediaDownloadProvider));
+        var host = Substitute.For<IExecutionEnvironmentPrerequisiteQuickStartHost>();
+        host.When(value => value.Post(Arg.Any<Action>())).Do(call => call.Arg<Action>()());
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondShown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        host.ShowAsync(first).Returns(closed.Task);
+        host.ShowAsync(second).Returns(_ =>
+        {
+            secondShown.SetResult();
+            return Task.CompletedTask;
+        });
+        var service = new ExecutionEnvironmentPrerequisiteQuickStartService([first, second], host, CreateAcceptingMessages());
+        var execution = new object();
+        service.RequestFor(execution, ExecutionEnvironmentPrerequisiteFailure.FromException(
+            new ExecutionEnvironmentPrerequisiteException("ONNX GenAI", typeof(OnnxGenAIFlowBlock), "missing-model")));
+        service.RequestFor(execution, ExecutionEnvironmentPrerequisiteFailure.FromException(
+            new ExecutionEnvironmentPrerequisiteException("yt-dlp", typeof(YtDlpMediaDownloadProvider), "missing-tool")));
+
+        _ = host.Received(1).ShowAsync(first);
+        _ = host.DidNotReceive().ShowAsync(second);
+        closed.SetResult();
+        await secondShown.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        _ = host.Received(1).ShowAsync(second);
     }
 
     private static IFlowBloxMessageBoxService CreateAcceptingMessages()
     {
         var messages = Substitute.For<IFlowBloxMessageBoxService>();
-        messages.ShowMessageBox(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question)
+        messages.ShowMessageBoxAsync(Arg.Any<string>(), Arg.Any<string>(), FlowBloxMessageBoxTypes.Question)
             .Returns(FlowBloxMessageBoxDialogResult.Yes);
         return messages;
     }

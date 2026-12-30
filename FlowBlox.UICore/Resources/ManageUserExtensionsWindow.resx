@@ -255,4 +255,12 @@ You can add, edit, disable, or remove extensions, as well as create and manage d
   <data name="Button_Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Title_SaveVersionFile" xml:space="preserve"><value>Save version archive</value></data>
+  <data name="Message_VersionPublished" xml:space="preserve"><value>Version successfully published.</value></data>
+  <data name="Error_NoVersionSelected" xml:space="preserve"><value>No version selected for download.</value></data>
+  <data name="Error_DownloadVersionContentFailed" xml:space="preserve"><value>The version archive could not be downloaded.</value></data>
+  <data name="Error_DownloadVersionContentEmpty" xml:space="preserve"><value>The version archive is empty.</value></data>
+  <data name="Message_DownloadVersionFileSuccessful" xml:space="preserve"><value>The version archive was saved successfully.</value></data>
+  <data name="Error_InvalidBase64Content" xml:space="preserve"><value>The downloaded archive data is invalid.</value></data>
+  <data name="Error_SaveFileFailed" xml:space="preserve"><value>The version archive could not be saved.</value></data>
 </root>

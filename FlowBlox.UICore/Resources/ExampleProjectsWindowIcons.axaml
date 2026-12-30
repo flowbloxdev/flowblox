@@ -1,0 +1,6 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup">
+  <DrawingImage x:Key="ExampleProjects.Image.Presentation"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/presentation-play.svg}" Brush="#00D4FF" />
+  </DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

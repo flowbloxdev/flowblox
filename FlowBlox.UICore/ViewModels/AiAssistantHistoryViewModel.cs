@@ -1,7 +1,8 @@
 using FlowBlox.AIAssistant.History;
 using FlowBlox.Core.DependencyInjection;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Resources;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
 using System.Collections.ObjectModel;
@@ -25,7 +26,7 @@ namespace FlowBlox.UICore.ViewModels
         public bool HasHistories => Histories.Count > 0;
 
         public string EmptyMessage => FlowBloxResourceUtil.GetLocalizedString(
-            "Empty_Description", typeof(Resources.AiAssistantHistoryView));
+            "Empty_Description", typeof(AssistantHistoryTexts));
 
         public event EventHandler? NewHistoryRequested;
         public event EventHandler<AiAssistantHistoryListItem>? HistoryOpenRequested;
@@ -66,14 +67,14 @@ namespace FlowBlox.UICore.ViewModels
                 HistoryOpenRequested?.Invoke(this, item);
         }
 
-        private void DeleteHistory(object parameter)
+        private async void DeleteHistory(object parameter)
         {
             if (parameter is not AiAssistantHistoryListItem item || _messageBoxService == null)
                 return;
 
-            var confirmResult = _messageBoxService.ShowMessageBox(
-                Resources.AiAssistantHistoryView.Message_DeleteHistory_Confirm_Description,
-                Resources.AiAssistantHistoryView.Message_DeleteHistory_Confirm_Title,
+            var confirmResult = await _messageBoxService.ShowMessageBoxAsync(
+                AssistantHistoryTexts.Get("Message_DeleteHistory_Confirm_Description"),
+                AssistantHistoryTexts.Get("Message_DeleteHistory_Confirm_Title"),
                 FlowBloxMessageBoxTypes.Question);
 
             if (confirmResult != FlowBloxMessageBoxDialogResult.Yes)
@@ -85,12 +86,12 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (Exception ex)
             {
-                _messageBoxService.ShowMessageBox(
+                await _messageBoxService.ShowMessageBoxAsync(
                     string.Format(
                         CultureInfo.CurrentCulture,
-                        Resources.AiAssistantHistoryView.Message_DeleteHistory_Failed_Description,
+                        AssistantHistoryTexts.Get("Message_DeleteHistory_Failed_Description"),
                         ex.Message),
-                    Resources.AiAssistantHistoryView.Message_DeleteHistory_Failed_Title,
+                    AssistantHistoryTexts.Get("Message_DeleteHistory_Failed_Title"),
                     FlowBloxMessageBoxTypes.Error);
             }
         }

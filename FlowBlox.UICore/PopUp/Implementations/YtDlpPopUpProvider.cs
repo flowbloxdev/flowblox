@@ -3,7 +3,6 @@ using FlowBlox.Core.Constants;
 using FlowBlox.Core.Interfaces;
 using FlowBlox.Core.Models.Components;
 using FlowBlox.Core.Models.FlowBlocks.Media;
-using FlowBlox.Core.Util.Resources;
 using FlowBlox.UICore.PopUp.Provider;
 using FlowBlox.UICore.PopUp.Resources;
 using FlowBlox.UICore.PopUp.Utilities;
@@ -59,6 +58,6 @@ namespace FlowBlox.UICore.PopUp.Implementations
         }
 
         private static string Text(string key) =>
-            FlowBloxResourceUtil.GetLocalizedString(key, typeof(YtDlpPopUpTexts));
+            PlatformGuidanceTexts.Get<YtDlpPopUpTexts>(key);
     }
 }

@@ -17,11 +17,11 @@ namespace FlowBlox.Avalonia.IntegrationTests;
 
 internal sealed partial class WorkspaceIntegrationChecks
 {
-    private async Task CheckConnectionPreviewBeforeMessageAsync(Action<bool, string> check)
+    private async Task CheckNativeConnectionCancellationAsync(Action<bool, string> check)
     {
         _window.ActivatePanel(ProjectPanelView);
         await Task.Delay(150);
-        var control = ProjectPanelView.WpfControl;
+        var control = ProjectPanelView.GraphControl;
         var model = control.ViewModel;
         foreach (var arrow in model.Arrows)
         {
@@ -30,78 +30,37 @@ internal sealed partial class WorkspaceIntegrationChecks
             check(IsOnConnectionCardEdge(arrow.To, arrow.X2, arrow.Y2),
                 $"{arrow.Kind} connection ends on the target card edge ({arrow.To.Name})");
         }
-
-        var canvas = (FrameworkElement)control.FindName("ProjectCanvas");
-        var previewNames = new[] { "ConnectionPreviewLine", "ConnectionPreviewStartDot", "ConnectionPreviewArrowHead" };
-        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var begin = typeof(ProjectPanelWpfControl).GetMethod("FlowBlock_PreviewMouseLeftButtonDown", flags);
-        var finish = typeof(ProjectPanelWpfControl).GetMethod("FinishConnection", flags);
-        var activeGesture = typeof(ProjectPanelWpfControl).GetField("_isConnectingNodes", flags);
+        var canvas = control.FindControl<FlowBlox.UICore.Avalonia.Views.ProjectGraphCanvas>("GraphCanvas");
         var node = model.Nodes.Last(model.CanStartConnectionFrom);
-        var endPoint = new Point(node.X + node.Width / 2d, node.Y + node.Height / 2d);
-        check(ReferenceEquals(model.GetNodeAt(endPoint), node), "Connection rejection uses an unambiguous self-connection target");
-
+        var point = new global::Avalonia.Point(node.X + node.Width / 2, node.Y + 12);
         foreach (var temporary in new[] { false, true })
         {
             var mode = temporary ? "Ctrl+Shift" : "toolbar";
-            Exception failure = null;
-            var observedDialog = false;
+            model.SelectModeCommand.Execute(null);
+            if (temporary)
+                model.SetTemporaryConnectionMode(true);
+            else
+                model.ConnectionModeCommand.Execute(null);
+            var pointer = PressNativeGraph(canvas.Cards[node], canvas, point);
+            check(canvas.PreviewStart != null && ReferenceEquals(pointer.Captured, canvas),
+                $"{mode} native connection starts with canvas capture");
+            ReleaseNativeGraph(canvas, pointer, point);
+            await Task.Delay(50);
+            var arrowCount = model.Arrows.Count;
             try
             {
-                model.SelectModeCommand.Execute(null);
-                if (temporary)
-                    model.SetTemporaryConnectionMode(true);
-                else
-                    model.ConnectionModeCommand.Execute(null);
-
-                begin.Invoke(control, new object[]
-                {
-                    new Border { DataContext = node },
-                    new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                    {
-                        RoutedEvent = Mouse.PreviewMouseDownEvent
-                    }
-                });
-                check((bool)activeGesture.GetValue(control) && ReferenceEquals(Mouse.Captured, canvas),
-                    $"{mode} connection gesture starts with canvas capture");
-
-                Dispatcher.UIThread.Post(() =>
-                {
-                    var box = _window.OwnedWindows.OfType<MessageBoxWindow>().SingleOrDefault();
-                    try
-                    {
-                        check(box != null, $"{mode} rejected connection opens the real message box");
-                        observedDialog = true;
-                        check(!(bool)activeGesture.GetValue(control) && !ReferenceEquals(Mouse.Captured, canvas),
-                            $"{mode} connection gesture and capture end before the message box");
-                        canvas.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount)
-                        {
-                            RoutedEvent = Mouse.MouseMoveEvent
-                        });
-                        check(previewNames.All(name => ((UIElement)control.FindName(name)).Visibility == Visibility.Collapsed),
-                            $"{mode} preview stays hidden on mouse movement while the message box is open");
-                    }
-                    catch (Exception exception)
-                    {
-                        failure = exception;
-                    }
-                    finally
-                    {
-                        box?.FindControl<Button>("Affirmative").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    }
-                });
-
-                finish.Invoke(control, new object[] { endPoint });
-                if (failure != null)
-                    throw failure;
-                check(observedDialog && !(bool)activeGesture.GetValue(control),
-                    $"{mode} rejected connection remains finished after closing the message box");
+                check(canvas.PreviewStart == null && pointer.Captured == null,
+                    $"{mode} rejected native connection releases capture and preview");
+                MoveNativeGraph(canvas, pointer, point);
+                check(canvas.PreviewStart == null && model.Arrows.Count == arrowCount,
+                    $"{mode} rejected self-connection remains finished without creating an arrow");
             }
             finally
             {
-                control.DeactivateTemporaryConnectionShortcut();
+                model.SetTemporaryConnectionMode(false);
                 model.SelectModeCommand.Execute(null);
             }
+            await Task.Delay(25);
         }
     }
 

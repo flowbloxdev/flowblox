@@ -2,7 +2,7 @@ using FlowBlox.Core.Authentication;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Util;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;

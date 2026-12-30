@@ -3,13 +3,12 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
 using FlowBlox.Core.Models.Project;
-using FlowBlox.UICore.Commands;
-using ICSharpCode.AvalonEdit.Document;
-using Texts = FlowBlox.UICore.Resources.CreateEditProjectWindow;
+using FlowBlox.UICore.Shared.Commands;
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectFormTexts;
 
 namespace FlowBlox.UICore.ViewModels;
 
-public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
+public class CreateEditProjectViewModel : INotifyPropertyChanged
 {
     private readonly FlowBloxProject _project;
     private readonly Action<bool> _close;
@@ -20,7 +19,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
     {
         _project = project ?? throw new ArgumentNullException(nameof(project));
         _close = close;
-        Title = isEditing ? Texts.EditTitle : Texts.CreateTitle;
+        Title = isEditing ? Texts.Get("EditTitle") : Texts.Get("CreateTitle");
         _projectName = project.ProjectName ?? string.Empty;
         Author = project.Author ?? string.Empty;
         Description = project.ProjectDescription ?? string.Empty;
@@ -49,19 +48,9 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
     }
 
     public string Author { get; set; }
-    public TextDocument DescriptionDocument { get; } = new();
-    public TextDocument NoticeDocument { get; } = new();
-    public string Description
-    {
-        get => DescriptionDocument.Text;
-        set => DescriptionDocument.Text = value ?? string.Empty;
-    }
+    public string Description { get; set; }
     public string ShortDescription { get; set; }
-    public string Notice
-    {
-        get => NoticeDocument.Text;
-        set => NoticeDocument.Text = value ?? string.Empty;
-    }
+    public string Notice { get; set; }
     public string InputDirectory => _project.GetProjectInputDirectory(ProjectName);
     public string OutputDirectory => _project.GetProjectOutputDirectory(ProjectName);
     public bool CanCreateInputDirectory => !string.IsNullOrWhiteSpace(InputDirectory) && !Directory.Exists(InputDirectory);
@@ -83,7 +72,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(ProjectName))
         {
-            ErrorText = Texts.InvalidName;
+            ErrorText = Texts.Get("InvalidName");
             return;
         }
 
@@ -127,7 +116,7 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
             else
             {
                 FlowBlox.Core.Logging.FlowBloxLogManager.Instance.GetLogger().Error("Failed to create or open a project directory.", ex);
-                ErrorText = string.Format(Texts.DirectoryError, ex.Message);
+                ErrorText = string.Format(Texts.Get("DirectoryError"), ex.Message);
             }
         }
         finally { RefreshDirectories(); }
@@ -139,7 +128,8 @@ public sealed class CreateEditProjectViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(OutputDirectory));
         OnPropertyChanged(nameof(CanCreateInputDirectory));
         OnPropertyChanged(nameof(CanCreateOutputDirectory));
-        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        foreach (var command in new[] { CreateInputDirectoryCommand, CreateOutputDirectoryCommand, OpenInputDirectoryCommand, OpenOutputDirectoryCommand })
+            command?.Invalidate();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

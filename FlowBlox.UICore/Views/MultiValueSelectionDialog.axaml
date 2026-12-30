@@ -1,0 +1,28 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:resources="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:vm="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+        xmlns:models="clr-namespace:FlowBlox.UICore.Utilities;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.MultiValueSelectionDialog" x:DataType="vm:MultiValueSelectionDialogViewModel"
+        Classes="flowblox-dialog" RequestedThemeVariant="Light" Title="{Binding Title}"
+        Width="640" SizeToContent="Height" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" />
+  </Window.Styles>
+  <StackPanel Margin="12" Spacing="12">
+    <chrome:DialogHeader  Title="{Binding Title}" Description="{Binding Description}" IconResource="FlowBlox.Image.Header.FormatListChecks" />
+    <ComboBox x:Name="ValueSelector" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+              HorizontalAlignment="Stretch" MinHeight="32">
+      <ComboBox.ItemTemplate>
+        <DataTemplate x:DataType="models:DisplayItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+      </ComboBox.ItemTemplate>
+    </ComboBox>
+    <StackPanel>
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Click="Back_Click"
+              Content="{text:ViewText {x:Type resources:SelectionTexts}, Button_Cancel}" />
+      <Button x:Name="ConfirmButton" Classes="dialog-action apply" IsDefault="True" Click="Confirm_Click"
+              Content="{text:ViewText {x:Type resources:SelectionTexts}, Button_OK}" IsEnabled="{Binding IsItemSelected}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

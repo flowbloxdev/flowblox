@@ -12,31 +12,24 @@ using FlowBlox.Core.Provider.Registry;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Converters;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Models;
-using FlowBlox.UICore.Utilities;
-using FlowBlox.UICore.Views;
-using MahApps.Metro.Controls;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Threading;
 using FlowBlox.Core.Models.Components;
 
 namespace FlowBlox.UICore.ViewModels
 {
-    public class TestDefinitionViewModel : INotifyPropertyChanged
+    public abstract class TestDefinitionViewModelBase : INotifyPropertyChanged
     {
         private bool _isDirty;
         private FlowBloxTestDefinition _testDefinition;
         private BaseFlowBlock _currentFlowBlock;
         private FlowBloxTestExecutor _testExecutor;
-        private Window _ownerWindow;
+        private readonly Action<Action> _dispatch;
+        private bool _isExecuting;
         private bool _hasExplicitFlowBlockContext;
         private bool _hideLastLayerNeighbours;
         private bool _suppressDirtyTracking;
@@ -46,14 +39,16 @@ namespace FlowBlox.UICore.ViewModels
         private readonly object _validationErrorsSync = new();
         private int _validationRefreshScheduled;
 
-        public TestDefinitionViewModel()
+        protected TestDefinitionViewModelBase(Action<Action> dispatch, bool readOnly = false)
         {
-            ExecuteTestCommand = new RelayCommand(ExecuteTestAsync);
+            _dispatch = dispatch;
+            IsReadOnly = readOnly;
+            ExecuteTestCommand = new RelayCommand(ExecuteTestAsync, () => CanExecute);
             EditConditionsCommand = new RelayCommand(EditConditions);
             EditContentCommand = new RelayCommand(EditContent);
             OpenInEditorCommand = new RelayCommand(OpenInEditor);
-            AddExpectationCommand = new RelayCommand(_ => AddExpectation(), _ => SelectedConfiguration != null);
-            DeleteExpectationCommand = new RelayCommand(_ => DeleteExpectation(), _ => SelectedConfiguration?.ExpectationConditions != null && SelectedExpectation != null);
+            AddExpectationCommand = new RelayCommand(_ => AddExpectation(), _ => !IsReadOnly && !IsExecuting && SelectedConfiguration != null);
+            DeleteExpectationCommand = new RelayCommand(_ => DeleteExpectation(), _ => !IsReadOnly && !IsExecuting && SelectedConfiguration?.ExpectationConditions != null && SelectedExpectation != null);
             _testDefinition = new FlowBloxTestDefinition();
             SubscribeToPropertyChangeEvents(_testDefinition);
             _testExecutor = new FlowBloxTestExecutor();
@@ -63,7 +58,8 @@ namespace FlowBlox.UICore.ViewModels
             ValidationMessages = new ObservableCollection<string>();
             RefreshValidationSubscriptions();
             _hideLastLayerNeighbours = ResolveHideLastLayerNeighboursOption();
-            BindingOperations.EnableCollectionSynchronization(RuntimeLogs, new object());
+            TestResults = new ObservableCollection<FlowBlockOutDataset>();
+            TestResultsColumnNames = new List<string>();
         }
 
         public string HeaderDescription =>
@@ -139,6 +135,9 @@ namespace FlowBlox.UICore.ViewModels
 
         private void AddExpectation()
         {
+            if (IsReadOnly || IsExecuting)
+                return;
+
             if (SelectedConfiguration == null)
                 return;
 
@@ -163,6 +162,9 @@ namespace FlowBlox.UICore.ViewModels
 
         private void DeleteExpectation()
         {
+            if (IsReadOnly || IsExecuting)
+                return;
+
             if (SelectedConfiguration?.ExpectationConditions == null || SelectedExpectation == null)
                 return;
 
@@ -337,7 +339,10 @@ namespace FlowBlox.UICore.ViewModels
                 if (_selectedConfiguration != value)
                 {
                     _selectedConfiguration = value;
+                    SelectedExpectation = null;
                     OnPropertyChanged(nameof(SelectedConfiguration));
+                    AddExpectationCommand.Invalidate();
+                    DeleteExpectationCommand.Invalidate();
                 }
             }
         }
@@ -352,6 +357,7 @@ namespace FlowBlox.UICore.ViewModels
                 {
                     _selectedExpectation = value;
                     OnPropertyChanged(nameof(SelectedExpectation));
+                    DeleteExpectationCommand.Invalidate();
                 }
             }
         }
@@ -441,19 +447,11 @@ namespace FlowBlox.UICore.ViewModels
             if (Interlocked.Exchange(ref _validationRefreshScheduled, 1) != 0)
                 return;
 
-            var dispatcher = _ownerWindow?.Dispatcher ?? Application.Current?.Dispatcher;
-            if (dispatcher == null)
+            _dispatch(() =>
             {
                 Interlocked.Exchange(ref _validationRefreshScheduled, 0);
                 RefreshValidationMessages();
-                return;
-            }
-
-            dispatcher.BeginInvoke(new Action(() =>
-            {
-                Interlocked.Exchange(ref _validationRefreshScheduled, 0);
-                RefreshValidationMessages();
-            }), DispatcherPriority.DataBind);
+            });
         }
 
         public void RefreshValidationMessages()
@@ -520,80 +518,92 @@ namespace FlowBlox.UICore.ViewModels
 
         public List<string> TestResultsColumnNames { get; private set; }
         public ObservableCollection<FlowBlockOutDataset> TestResults { get; private set; }
-        public ObservableCollection<DataGridColumn> TestResultsColumns { get; private set; }
+
+
+        public bool IsReadOnly { get; }
+        public bool IsExecuting => _isExecuting;
 
         private async void ExecuteTestAsync()
         {
-            RuntimeLogs.Clear();
-            SelectedResultTabIndex = 1;
+            if (!CanExecute)
+                return;
 
-            var includedFlowBlocks = _testDefinition?.Entries?
-                .Where(x => x.Execute)
-                .Select(x => x.FlowBlock)
-                .ExceptNull()
-                .ToList();
-
+            SetExecuting(true);
+            BaseRuntime runtime = null;
             try
             {
-                _testExecutor.Initialize(_testDefinition, CurrentFlowBlock, includedFlowBlocks);
-            }
-            catch (Exception ex)
-            {
-                var messageTemplate = FlowBloxResourceUtil.GetLocalizedString(
-                    "Message_RuntimeInitializationFailed",
-                    typeof(Resources.TestDefinitionView));
-                var message = string.Format(messageTemplate, ex.Message);
-
-                await MessageBoxHelper.ShowMessageBoxAsync(_ownerWindow as MetroWindow, MessageBoxType.Error, message);
-                return;
-            }
-
-            _testExecutor.GetRuntime().LogMessageCreated += TestDefinitionViewModel_LogMessageCreated;
-            await _testExecutor.ExecuteTestAsync();
-
-            _testExecutor.Shutdown();
-
-            if (CurrentFlowBlock is BaseResultFlowBlock resultFlowBlock && resultFlowBlock.GridElementResult?.ResultCount > 0)
-            {
-                TestResults = new ObservableCollection<FlowBlockOutDataset>(resultFlowBlock.GridElementResult.Results);
-                TestResultsColumnNames = resultFlowBlock.GridElementResult.Results
-                    .First()
-                    .FieldValueMappings
-                    .Select(fvm => fvm.Field.Name)
+                RuntimeLogs.Clear();
+                SelectedResultTabIndex = 1;
+                TestResults.Clear();
+                var includedFlowBlocks = _testDefinition?.Entries?
+                    .Where(entry => entry.Execute)
+                    .Select(entry => entry.FlowBlock)
+                    .ExceptNull()
                     .ToList();
-
+                _testExecutor.Initialize(_testDefinition, CurrentFlowBlock, includedFlowBlocks);
+                runtime = _testExecutor.GetRuntime();
+                runtime.LogMessageCreated += TestDefinitionViewModel_LogMessageCreated;
+                await _testExecutor.ExecuteTestAsync();
+                if (CurrentFlowBlock is BaseResultFlowBlock resultFlowBlock && resultFlowBlock.GridElementResult?.ResultCount > 0)
+                {
+                    TestResults = new ObservableCollection<FlowBlockOutDataset>(resultFlowBlock.GridElementResult.Results);
+                    TestResultsColumnNames = resultFlowBlock.GridElementResult.Results.First().FieldValueMappings
+                        .Select(mapping => mapping.Field.Name)
+                        .ToList();
+                }
+                else
+                {
+                    TestResultsColumnNames = new List<string>();
+                }
                 OnPropertyChanged(nameof(TestResultsColumnNames));
                 OnPropertyChanged(nameof(TestResults));
                 UpdateTestResultsColumns();
             }
+            catch (Exception exception)
+            {
+                FlowBloxLogManager.Instance.GetLogger().Error("Test definition execution failed.", exception);
+                var messageTemplate = FlowBloxResourceUtil.GetLocalizedString(
+                    "Message_RuntimeInitializationFailed", typeof(FlowBlox.UICore.Shared.Resources.TestDefinitionTexts));
+                await ShowExecutionErrorAsync(string.Format(messageTemplate, exception.Message));
+            }
+            finally
+            {
+                if (runtime != null)
+                {
+                    runtime.LogMessageCreated -= TestDefinitionViewModel_LogMessageCreated;
+                    try
+                    {
+                        _testExecutor.Shutdown();
+                    }
+                    catch (Exception exception)
+                    {
+                        FlowBloxLogManager.Instance.GetLogger().Error("Test definition runtime shutdown failed.", exception);
+                    }
+                }
+                SetExecuting(false);
+            }
         }
 
-        private void UpdateTestResultsColumns()
+        private void SetExecuting(bool executing)
         {
-            var columns = TestResultsColumnNames
-                .Select(columnName => new DataGridTextColumn
-                {
-                    Header = columnName,
-                    Binding = new Binding
-                    {
-                        Path = new PropertyPath("."),
-                        Converter = new FlowBlockOutDatasetToValueConverter(),
-                        ConverterParameter = columnName
-                    },
-                    IsReadOnly = true,
-                    Width = 200
-                })
-                .ToList();
+            _isExecuting = executing;
+            OnPropertyChanged(nameof(IsExecuting));
+            OnPropertyChanged(nameof(CanExecute));
+            OnPropertyChanged(nameof(CanApply));
+            ExecuteTestCommand.Invalidate();
+            AddExpectationCommand.Invalidate();
+            DeleteExpectationCommand.Invalidate();
+        }
 
-            TestResultsColumns = new ObservableCollection<DataGridColumn>(columns);
-            OnPropertyChanged(nameof(TestResultsColumns));
+        protected virtual void UpdateTestResultsColumns()
+        {
         }
 
         public bool CanApply
         {
             get
             {
-                if (!IsDirty)
+                if (!IsDirty || IsExecuting || IsReadOnly)
                     return false;
 
                 if (string.IsNullOrEmpty(_testDefinition.Name))
@@ -603,25 +613,13 @@ namespace FlowBlox.UICore.ViewModels
             }
         }
 
-        public bool CanExecute
-        {
-            get
-            {
-                return true;
-            }
-        }
+        public bool CanExecute => !IsExecuting && !IsReadOnly;
 
-        public Window OwnerWindow
-        {
-            get
-            {
-                return _ownerWindow;
-            }
-            set
-            {
-                _ownerWindow = value;
-            }
-        }
+        protected abstract Task ShowExecutionErrorAsync(string message);
+        protected abstract Task<bool> EditConfigurationAsync(FlowBloxFieldTestConfiguration configuration);
+        protected abstract Task<string> EditInputAsync(string content);
+        protected abstract Task<FlowBlockOutDatasetFieldValueMapping> SelectOutputFieldAsync(FlowBlockOutDataset dataset);
+        protected abstract void OpenText(string text, string subject);
 
         private void TestDefinitionViewModel_LogMessageCreated(BaseRuntime runtime, string message, FlowBloxLogLevel logLevel)
         {
@@ -631,75 +629,48 @@ namespace FlowBlox.UICore.ViewModels
                 Message = message,
                 LogLevel = logLevel
             };
-            RuntimeLogs.Add(log);
-            OnPropertyChanged(nameof(RuntimeLogs));
+            _dispatch(() =>
+            {
+                RuntimeLogs.Add(log);
+                OnPropertyChanged(nameof(RuntimeLogs));
+            });
         }
 
-        private void EditConditions(object target)
+        private async void EditConditions(object target)
         {
-            var flowBloxTestConfiguration = target as FlowBloxFieldTestConfiguration;
-            if (flowBloxTestConfiguration == null)
+            if (IsReadOnly || IsExecuting || target is not FlowBloxFieldTestConfiguration configuration)
                 return;
 
-            var propertyView = new Views.PropertyWindow(new PropertyWindowArgs(flowBloxTestConfiguration, readOnly: false))
+            if (await EditConfigurationAsync(configuration))
             {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-            if (propertyView.ShowDialog() == true)
-            { 
-                flowBloxTestConfiguration.ExpectationConditions = flowBloxTestConfiguration.ExpectationConditions;
+                configuration.ExpectationConditions = configuration.ExpectationConditions;
                 OnPropertyChanged(nameof(TestDefinition));
             }
         }
 
-        private void EditContent(object target)
+        private async void EditContent(object target)
         {
-            var configuration = target as FlowBloxFieldTestConfiguration;
-            if (configuration == null)
+            if (IsReadOnly || IsExecuting || target is not FlowBloxFieldTestConfiguration configuration)
                 return;
 
-            var view = new EditContentView(configuration.UserInput, enableFieldSelection: true)
-            {
-                Owner = _ownerWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-
-            
-            var result = view.ShowDialog();
-            if (result == true)
-            {
-                configuration.UserInput = view.ContentText;
-            }
+            var content = await EditInputAsync(configuration.UserInput);
+            if (content != null)
+                configuration.UserInput = content;
         }
 
-        private void OpenInEditor(object target)
+        private async void OpenInEditor(object target)
         {
-            if (target is FlowBlockOutDataset outDataset)
+            if (target is FlowBlockOutDataset dataset)
             {
-                if (outDataset.FieldValueMappings.Count > 1)
-                {
-                    var multiValueSelectionDialog = new Views.MultiValueSelectionDialog("Field selection", "", new GenericSelectionHandler<FlowBlockOutDatasetFieldValueMapping>(outDataset.FieldValueMappings, t => t.Field.Name));
-                    multiValueSelectionDialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                    multiValueSelectionDialog.Owner = _ownerWindow;
-                    if (multiValueSelectionDialog.ShowDialog() == true)
-                    {
-                        var selectedFieldValueMapping = (FlowBlockOutDatasetFieldValueMapping)multiValueSelectionDialog.SelectedItem?.Value;
-                        if (selectedFieldValueMapping != null)
-                        {
-                            FlowBloxEditingHelper.OpenUsingEditor(selectedFieldValueMapping.Value, selectedFieldValueMapping.Field.FullyQualifiedName);
-                        }
-                    }
-                }
-                else if (outDataset.FieldValueMappings.Count == 1)
-                {
-                    var selectedFieldValueMapping = outDataset.FieldValueMappings.First();
-                    FlowBloxEditingHelper.OpenUsingEditor(selectedFieldValueMapping.Value, selectedFieldValueMapping.Field.FullyQualifiedName);
-                }
+                var mapping = dataset.FieldValueMappings.Count == 1
+                    ? dataset.FieldValueMappings.First()
+                    : await SelectOutputFieldAsync(dataset);
+                if (mapping != null)
+                    OpenText(mapping.Value, mapping.Field.FullyQualifiedName);
             }
-            else if (target is RuntimeLog runtimeLog)
+            else if (target is RuntimeLog log)
             {
-                FlowBloxEditingHelper.OpenUsingEditor(runtimeLog.Message, $"{runtimeLog.Timestamp}_{runtimeLog.LogLevel}");
+                OpenText(log.Message, $"{log.Timestamp}_{log.LogLevel}");
             }
         }
 

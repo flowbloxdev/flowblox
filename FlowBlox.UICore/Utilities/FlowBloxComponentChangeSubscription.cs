@@ -3,7 +3,7 @@ using FlowBlox.Core.Interfaces;
 
 namespace FlowBlox.UICore.Utilities
 {
-    internal sealed class FlowBloxComponentChangeSubscription : IDisposable
+    public sealed class FlowBloxComponentChangeSubscription : IDisposable
     {
         private readonly IFlowBloxComponent _rootComponent;
         private readonly Action<IFlowBloxComponent> _componentChanged;

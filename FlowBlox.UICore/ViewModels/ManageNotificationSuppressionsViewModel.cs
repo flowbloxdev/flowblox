@@ -1,11 +1,7 @@
 ﻿using FlowBlox.Core.Extensions;
 using FlowBlox.Core.Models.FlowBlocks.Base;
-using FlowBlox.UICore.Commands;
-using FlowBlox.UICore.Resources;
-using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
+using FlowBlox.UICore.Shared.Commands;
 using System.Collections.ObjectModel;
-using System.Windows;
 using System.Windows.Input;
 using FlowBlox.Core.Attributes;
 
@@ -22,7 +18,8 @@ namespace FlowBlox.UICore.ViewModels
     public class ManageNotificationOverridesViewModel
     {
         private readonly BaseFlowBlock _flowBlock;
-        private readonly Window _ownerWindow;
+        private readonly Action _close;
+        private readonly Func<Task<bool>> _confirmReset;
 
         public ObservableCollection<NotificationOverrideItem> Items { get; }
 
@@ -42,10 +39,11 @@ namespace FlowBlox.UICore.ViewModels
             NotificationTypes = new ObservableCollection<NotificationType>();
         }
 
-        public ManageNotificationOverridesViewModel(BaseFlowBlock flowBlock, Window ownerWindow) : this()
+        public ManageNotificationOverridesViewModel(BaseFlowBlock flowBlock, Action close, Func<Task<bool>> confirmReset) : this()
         {
             _flowBlock = flowBlock;
-            _ownerWindow = ownerWindow;
+            _close = close;
+            _confirmReset = confirmReset;
 
             LoadItems();
             LoadNotificationTypes();
@@ -84,19 +82,17 @@ namespace FlowBlox.UICore.ViewModels
             }
 
             _flowBlock.OnAfterSave();
-            _ownerWindow.Close();
+            _close();
         }
 
         private void Cancel()
         {
-            _ownerWindow.Close();
+            _close();
         }
 
         private async void Reset()
         {
-            var confirmed = await MessageBoxHelper.ShowQuestionAsync(
-                _ownerWindow as MetroWindow,
-                ManageNotificationsWindow.ResetConfirmation_Message);
+            var confirmed = await _confirmReset();
 
             if (confirmed != true)
                 return;

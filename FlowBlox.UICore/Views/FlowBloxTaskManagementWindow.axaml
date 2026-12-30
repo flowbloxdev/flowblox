@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls"
+ xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+ xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+ xmlns:vm="clr-namespace:FlowBlox.UICore.Avalonia.ViewModels"
+ xmlns:shared="clr-namespace:FlowBlox.UICore.ViewModels;assembly=FlowBlox.UICore.Avalonia"
+ xmlns:task="clr-namespace:FlowBlox.Core.TaskManagement;assembly=FlowBlox.Core"
+ xmlns:ui="clr-namespace:FlowBlox.UICore.Avalonia.Utilities"
+ xmlns:converters="clr-namespace:FlowBlox.UICore.Avalonia.Converters"
+ x:Class="FlowBlox.UICore.Avalonia.Views.FlowBloxTaskManagementWindow" x:DataType="vm:FlowBloxTaskManagementViewModel"
+ Classes="flowblox-dialog" RequestedThemeVariant="Light" Width="1280" Height="820" MinWidth="1000" MinHeight="560"
+ WindowStartupLocation="CenterOwner" Title="{text:ViewText {x:Type r:TaskManagementTexts}, Title}">
+ <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+ <Window.Resources><ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries><ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/TaskManagementWindowIcons.axaml" /></ResourceDictionary.MergedDictionaries>
+  <converters:EnumDisplayNameConverter x:Key="EnumDisplayName" />
+ </ResourceDictionary></Window.Resources>
+ <DockPanel Margin="12">
+  <chrome:DialogHeader DockPanel.Dock="Top" Title="{text:ViewText {x:Type r:TaskManagementTexts}, Header_Title_Main}" Description="{text:ViewText {x:Type r:TaskManagementTexts}, Header_Description_Main}" IconResource="TaskManagement.Image.Header" Margin="0,0,0,10" />
+  <StackPanel DockPanel.Dock="Bottom" Classes="dialog-footer"><Button x:Name="BackButton" Classes="dialog-action back" Command="{Binding CloseCommand}" IsCancel="True" Content="{text:ViewText {x:Type r:TaskManagementTexts}, Button_Back}" /></StackPanel>
+  <Grid RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !IsBusy}">
+   <Border Classes="flowblox-panel" Padding="4" Margin="0,0,0,10"><StackPanel Orientation="Horizontal" Spacing="6">
+    <Button x:Name="AddFileButton" Classes="icon-action" Command="{Binding AddProjectFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_AddProjectFile}"><Image Source="{DynamicResource TaskManagement.Image.File}" Width="16" Height="16" /></Button>
+    <Button x:Name="AddProjectSpaceButton" Classes="icon-action" Command="{Binding AddProjectSpaceCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_AddProjectSpace}"><Image Source="{DynamicResource TaskManagement.Image.Cloud}" Width="16" Height="16" /></Button>
+    <Button x:Name="RemoveButton" Classes="icon-action" Command="{Binding RemoveTaskCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_RemoveTask}"><Image Source="{DynamicResource TaskManagement.Image.Delete}" Width="16" Height="16" /></Button>
+    <Button x:Name="RunButton" Classes="icon-action" Command="{Binding RunTaskCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_RunTask}"><Image Source="{DynamicResource TaskManagement.Image.Run}" Width="16" Height="16" /></Button>
+    <Button x:Name="StopButton" Classes="icon-action" Command="{Binding StopTaskCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_StopTask}"><Image Source="{DynamicResource TaskManagement.Image.Stop}" Width="16" Height="16" /></Button>
+    <Button x:Name="ToggleEnabledButton" Classes="icon-action" Command="{Binding ToggleEnabledCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_ToggleEnabled}"><Image Source="{DynamicResource TaskManagement.Image.Enabled}" Width="16" Height="16" /></Button>
+    <Button x:Name="OpenDirectoryButton" Classes="icon-action" Command="{Binding OpenTaskDirectoryCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_OpenTaskDirectory}"><Image Source="{DynamicResource TaskManagement.Image.Folder}" Width="16" Height="16" /></Button>
+    <Button x:Name="ReloadButton" Classes="icon-action" Command="{Binding ReloadCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_Reload}"><Image Source="{DynamicResource TaskManagement.Image.Refresh}" Width="16" Height="16" /></Button>
+    <Button x:Name="ApplyButton" Classes="icon-action" Command="{Binding ApplyCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_Apply}"><Image Source="{DynamicResource TaskManagement.Image.Apply}" Width="16" Height="16" /></Button>
+   </StackPanel></Border>
+   <Grid Grid.Row="1" ColumnDefinitions="2.4*,8,*">
+    <DataGrid x:Name="TasksGrid" ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask, Mode=TwoWay}" AutoGenerateColumns="False" CanUserAddRows="False">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_TaskName}" Binding="{ReflectionBinding TaskName, Mode=TwoWay}" Width="2*" />
+      <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_Enabled}" Binding="{ReflectionBinding IsEnabled, Mode=TwoWay}" Width="Auto" />
+      <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_Dirty}" Binding="{ReflectionBinding IsDirty}" IsReadOnly="True" Width="Auto" />
+      <DataGridCheckBoxColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_Running}" Binding="{ReflectionBinding IsRunning}" IsReadOnly="True" Width="Auto" />
+      <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_NextRun}" Binding="{ReflectionBinding NextRunTime, StringFormat={}{0:g}}" Width="*" IsReadOnly="True" />
+      <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_LastResult}" Binding="{ReflectionBinding LastResult}" Width="Auto" IsReadOnly="True" />
+     </DataGrid.Columns>
+    </DataGrid>
+    <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+    <TabControl x:Name="DetailsTabs" Grid.Column="2" IsVisible="{Binding IsTaskSelected}" SelectedIndex="{Binding SelectedDetailTabIndex, Mode=TwoWay}">
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource TaskManagement.Image.Project}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Tab_Project}" /></StackPanel></TabItem.Header><ScrollViewer HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="4">
+      <TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Detail_Header}" FontWeight="SemiBold" />
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_ProjectName}" /></Border><TextBox Text="{Binding SelectedTask.ProjectName}" IsReadOnly="True" />
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_ProjectReference}" /></Border><TextBox Text="{Binding SelectedTask.ProjectReference}" IsReadOnly="True" />
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_TaskDirectory}" /></Border><TextBox Text="{Binding SelectedTask.TaskDirectory}" IsReadOnly="True" />
+      <TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Detail_Scheduling_Header}" FontWeight="SemiBold" Margin="0,10,0,0" />
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_ScheduleType}" /></Border>
+      <ComboBox x:Name="SchedulePicker" ItemsSource="{Binding ScheduleTypes}" SelectedItem="{Binding SelectedTask.ScheduleType, Mode=TwoWay}" HorizontalAlignment="Stretch" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_ScheduleType}">
+       <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{ReflectionBinding Converter={StaticResource EnumDisplayName}}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_StartAt}" /></Border><chrome:DateTimeEditor x:Name="StartAtEditor" Value="{Binding SelectedTask.StartAt, Mode=TwoWay}" IsEnabled="{Binding SelectedTask.IsStartAtEnabled}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_StartAt}" />
+      <Border Classes="option-label"><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Label_IntervalMinutes}" /></Border><NumericUpDown x:Name="IntervalEditor" Value="{Binding SelectedTask.IntervalMinutes, Mode=TwoWay}" Minimum="1" Maximum="2147483647" IsEnabled="{Binding SelectedTask.IsIntervalEnabled}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_IntervalMinutes}" />
+     </StackPanel></ScrollViewer></TabItem>
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource TaskManagement.Image.Parameters}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Tab_InputParameters}" /></StackPanel></TabItem.Header><Grid>
+      <TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Message_LoadingInputParameters}" IsVisible="{Binding IsLoadingInputParameters}" TextWrapping="Wrap" />
+      <TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Message_InputParametersLoadPrompt}" IsVisible="{Binding ShowInputParameterPrompt}" TextWrapping="Wrap" />
+      <chrome:EmptyState Text="{text:ViewText {x:Type r:TaskManagementTexts}, Message_NoInputParameters}" IsVisible="{Binding ShowInputParameterEmptyMessage}" />
+      <ScrollViewer IsVisible="{Binding ShowInputParameterList}" HorizontalScrollBarVisibility="Disabled"><ItemsControl ItemsSource="{Binding InputParameters}">
+       <ItemsControl.ItemTemplate><DataTemplate x:DataType="shared:FlowBloxTaskInputParameterViewModel"><StackPanel Spacing="6" Margin="0,0,0,12">
+        <Border Classes="option-label"><TextBlock Text="{Binding DisplayName}" /></Border>
+        <TextBox Text="{Binding TextValue, Mode=TwoWay}" IsVisible="{Binding IsText}" />
+        <NumericUpDown Value="{Binding IntegerValue, Mode=TwoWay}" Minimum="-2147483648" Maximum="2147483647" IsVisible="{Binding IsInteger}" />
+        <chrome:DateTimeEditor Value="{Binding DateTimeValue, Mode=TwoWay}" IsVisible="{Binding IsDateTime}" />
+        <ToggleSwitch IsChecked="{Binding BooleanValue, Mode=TwoWay}" IsVisible="{Binding IsBoolean}" OnContent="{text:ViewText {x:Type r:TaskManagementTexts}, Toggle_On}" OffContent="{text:ViewText {x:Type r:TaskManagementTexts}, Toggle_Off}" />
+       </StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl></ScrollViewer>
+     </Grid></TabItem>
+     <TabItem><TabItem.Header><StackPanel Orientation="Horizontal" Spacing="8"><Image Source="{DynamicResource TaskManagement.Image.Options}" Width="16" Height="16" /><TextBlock Text="{text:ViewText {x:Type r:TaskManagementTexts}, Tab_OptionOverrides}" /></StackPanel></TabItem.Header><Grid RowDefinitions="Auto,*">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+       <Button x:Name="AddOptionButton" Classes="icon-action" Command="{Binding AddOptionOverrideCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_AddOptionOverride}"><Image Source="{DynamicResource TaskManagement.Image.Add}" Width="16" Height="16" /></Button>
+       <Button x:Name="RemoveOptionButton" Classes="icon-action" Command="{Binding RemoveOptionOverrideCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_RemoveOptionOverride}"><Image Source="{DynamicResource TaskManagement.Image.Remove}" Width="16" Height="16" /></Button>
+      </StackPanel>
+      <DataGrid Grid.Row="1" x:Name="OptionsGrid" ItemsSource="{Binding OptionOverrides}" SelectedItem="{Binding SelectedOptionOverride, Mode=TwoWay}" AutoGenerateColumns="False" Margin="0,8,0,0">
+       <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_OptionKey}" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="shared:FlowBloxTaskOptionOverrideViewModel"><ComboBox ItemsSource="{Binding AvailableOptionKeys}" SelectedItem="{Binding OptionKey, Mode=TwoWay}" HorizontalAlignment="Stretch" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_OptionValue}" Binding="{ReflectionBinding StringValue, Mode=TwoWay}" Width="*" />
+       </DataGrid.Columns>
+      </DataGrid>
+     </Grid></TabItem>
+    </TabControl>
+   </Grid>
+   <Expander x:Name="SessionsExpander" Grid.Row="2" Header="{text:ViewText {x:Type r:TaskManagementTexts}, Expander_Sessions_Header}" MaxHeight="220" Margin="0,10,0,0">
+    <Grid RowDefinitions="Auto,*">
+     <StackPanel Orientation="Horizontal" Spacing="6">
+      <Button x:Name="RefreshSessionsButton" Classes="icon-action" Command="{Binding RefreshSessionsCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_RefreshSessions}"><Image Source="{DynamicResource TaskManagement.Image.Refresh}" Width="16" Height="16" /></Button>
+      <Button x:Name="OpenLogButton" Classes="icon-action" Command="{Binding OpenSessionLogFileCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_OpenSessionLog}"><Image Source="{DynamicResource TaskManagement.Image.Log}" Width="16" Height="16" /></Button>
+      <Button x:Name="OpenSessionDirectoryButton" Classes="icon-action" Command="{Binding OpenSessionDirectoryCommand}" ToolTip.Tip="{text:ViewText {x:Type r:TaskManagementTexts}, Tooltip_OpenSessionDirectory}"><Image Source="{DynamicResource TaskManagement.Image.Folder}" Width="16" Height="16" /></Button>
+     </StackPanel>
+     <DataGrid Grid.Row="1" x:Name="SessionsGrid" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,8,0,0">
+      <DataGrid.Columns>
+       <DataGridTemplateColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_SessionStatus}" Width="130"><DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="task:FlowBloxScheduledSession"><StackPanel Orientation="Horizontal" Spacing="6"><ui:ActionImage ResourceKey="{Binding StatusIconKind, StringFormat=TaskManagement.Image.{0}}" /><TextBlock Text="{Binding StatusText}" /></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_SessionCreatedAt}" Binding="{ReflectionBinding CreatedAt, StringFormat={}{0:g}}" Width="170" />
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_SessionId}" Binding="{ReflectionBinding SessionId}" Width="150" />
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_SessionLogFile}" Binding="{ReflectionBinding LogFilePath}" Width="2*" />
+       <DataGridTextColumn Header="{text:ViewText {x:Type r:TaskManagementTexts}, Header_SessionMessage}" Binding="{ReflectionBinding Message}" Width="2*" />
+      </DataGrid.Columns>
+     </DataGrid>
+    </Grid>
+   </Expander>
+  </Grid>
+ </DockPanel>
+</Window>

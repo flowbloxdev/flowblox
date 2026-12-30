@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+                    xmlns:core="clr-namespace:FlowBlox.Core;assembly=FlowBlox.Core">
+  <DrawingImage x:Key="TestDefinition.Image.Header"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestDefinition/flask-outline.svg}"
+                     Brush="{DynamicResource FlowBlox.Brush.Text}" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.Target"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestDefinition/target-variant.svg}" Brush="#1565C0" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.RequiredBlock"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestDefinition/link-variant.svg}" Brush="#7B1FA2" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.RequiredField"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.alert_circle_outline}}" Brush="#E65100" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.RequiredConfigured"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/Icons/check-circle-outline.svg}" Brush="#2E7D32" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.Expectations"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestDefinition/clipboard-text-outline.svg}" Brush="#3A6EA5" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.RuntimeLogs"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry {x:Static core:FlowBloxIcons.text_box_search_outline}}" Brush="#3A6EA5" />
+  </DrawingImage.Drawing></DrawingImage>
+  <DrawingImage x:Key="TestDefinition.Image.Results"><DrawingImage.Drawing>
+    <GeometryDrawing Geometry="{icons:SvgGeometry avares://FlowBlox.UICore.Avalonia/Resources/TestDefinition/table-large.svg}" Brush="#3A6EA5" />
+  </DrawingImage.Drawing></DrawingImage>
+</ResourceDictionary>

@@ -38,7 +38,6 @@ using System.Threading.Tasks;
 using static FlowBlox.Core.Interceptors.RuntimeBacktraceInterceptor;
 using FlowBlox.AvaloniaDesktop.Providers;
 using FlowBlox.AvaloniaDesktop.ViewModels;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.Core.Util.DistributedData;
 using FlowBlox.Core.Services.Notifications;
 using Key = Avalonia.Input.Key;
@@ -165,49 +164,8 @@ namespace FlowBlox.AppWindow
             base.OnClosed(e);
         }
 
-        private bool ProcessHostedShortcut(Key key, KeyModifiers modifiers)
-        {
-            if (ProcessProjectPanelWpfCmdKey(key, modifiers)) return true;
-            foreach (var entry in AllMenuEntries())
-                if (entry.Enabled && entry.Gesture is { } gesture && gesture.Key == key && gesture.KeyModifiers == modifiers)
-                { entry.Execute(null); return true; }
-            return false;
-        }
+        private UICore.Avalonia.Views.ProjectPanelControl ProjectPanelControl => _dockContentProjectPanel?.GraphControl;
 
-        private ProjectPanelWpfControl ProjectPanelWpfControl => _dockContentProjectPanel?.WpfControl;
-
-        private bool ProcessProjectPanelWpfCmdKey(Key key, KeyModifiers modifiers)
-        {
-            var panel = ProjectPanelWpfControl;
-            if (panel == null || panel.IsTextInputFocusActive) return false;
-            if (_dockContentProjectPanel?.HasWpfKeyboardFocus != true && !panel.CanHandleHostedShortcut) return false;
-            if (modifiers == (KeyModifiers.Control | KeyModifiers.Shift) &&
-                key is Key.LeftCtrl or Key.RightCtrl
-                    or Key.LeftShift or Key.RightShift)
-            {
-                panel.ActivateTemporaryConnectionShortcut();
-                return true;
-            }
-            if (modifiers == KeyModifiers.None)
-                return key switch
-                {
-                    Key.Escape => panel.ExecuteEscapeShortcut(),
-                    Key.Delete => panel.ExecuteDeleteShortcut(),
-                    _ => false
-                };
-            if (modifiers != KeyModifiers.Control) return false;
-            switch (key)
-            {
-                case Key.C: CopyProjectPanelWpfSelection(); return true;
-                case Key.V: panel.PasteSelection(); return true;
-                case Key.Left: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Left);
-                case Key.Right: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Right);
-                case Key.Up: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Up);
-                case Key.Down: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.Down);
-                case Key.A: return panel.ExecuteSelectionShortcut(System.Windows.Input.Key.A);
-                default: return false;
-            }
-        }
         public bool IsRuntimeActive => _runtimeStateService?.IsRuntimeActive ?? _dockContentProjectPanel?.IsRuntimeActive == true;
         public bool IsProjectEditingReadOnly => IsRuntimeActive || _runtimeStateService?.IsExternalProjectEditActive == true;
 
@@ -412,7 +370,6 @@ namespace FlowBlox.AppWindow
             _isProjectUnloading = true;
             try
             {
-                // Hide native WPF hosts before teardown can refresh their contents or pump UI messages.
                 UpdateWorkspaceVisibility();
                 UpdateLayout();
                 FlowBloxProjectManager.Instance.ActiveProject = null;
@@ -474,17 +431,7 @@ namespace FlowBlox.AppWindow
             {
                 if (!Workspace.IsVisible)
                     _ = RefreshShortcutsAsync();
-                // NativeControlHost normally applies ancestor visibility after rendering.
-                // Hide its HWNDs before project teardown can clear their WPF content.
-                if (!Workspace.IsVisible)
-                {
-                    foreach (var panel in Panels())
-                        panel.TryUpdateNativeControlPosition();
-                }
-
-                // Repaint the shell as well as the former native child-window regions.
                 InvalidateVisual();
-                FlowBlox.AvaloniaDesktop.Interop.Windows.WindowRepaint.Request(Handle);
             }
         }
 
@@ -493,8 +440,8 @@ namespace FlowBlox.AppWindow
             var project = new FlowBloxProject();
             this._recentProjectPath = string.Empty;
 
-            var projectView = new CreateEditProjectWindow(project);
-            if (WpfDialogHost.ShowDialog(projectView, this) != true)
+            var projectView = new UICore.Avalonia.Views.CreateEditProjectWindow(project);
+            if (!await NativeDialogHost.ShowAsync(projectView))
             {
                 UnloadProject();
             }
@@ -770,26 +717,26 @@ namespace FlowBlox.AppWindow
 
         private void ApplyExampleProjectMenuIcon() { }
 
-        private void itmOptions_Click(object sender, EventArgs e)
+        private async void itmOptions_Click(object sender, EventArgs e)
         {
-            var optionsWindow = new UICore.Views.OptionsWindow();
-            WpfDialogHost.ShowDialog(optionsWindow, this);
+            var optionsWindow = new UICore.Avalonia.Views.OptionsWindow();
+            await optionsWindow.ShowDialog(this);
             if (!string.IsNullOrWhiteSpace(_downloadedInstallerPath))
                 PublishDownloadedUpdateNotification();
             UpdateUI();
         }
 
-        private void itmUserFields_Click(object sender, EventArgs e)
+        private async void itmUserFields_Click(object sender, EventArgs e)
         {
             var registry = FlowBloxRegistryProvider.GetRegistry();
             UserFieldObjectManager userFieldObjectManager = new UserFieldObjectManager(registry);
-            var propertyViewWpf = new UICore.Views.PropertyWindow(new PropertyWindowArgs(
+            var propertyWindow = new UICore.Avalonia.Views.PropertyWindow(new PropertyWindowArgs(
                 userFieldObjectManager,
                 readOnly: IsProjectEditingReadOnly,
                 deepCopy: false,
                 canSave: false));
-            propertyViewWpf.Height = 800;
-            WpfDialogHost.ShowDialog(propertyViewWpf, this);
+            propertyWindow.Height = 800;
+            await NativeDialogHost.ShowAsync(propertyWindow);
             UpdateUI();
         }
 
@@ -902,7 +849,7 @@ namespace FlowBlox.AppWindow
                     project,
                     FlowBloxOptions.GetOptionInstance().GetOption(OptionsConstants.ProjectsReadNotices).PersistentValue))
             {
-                WpfDialogHost.ShowDialog(new ProjectNoticeWindow(project), this);
+                await NativeDialogHost.ShowAsync(new UICore.Avalonia.Views.ProjectNoticeWindow(project));
             }
             return true;
         }
@@ -1005,19 +952,18 @@ namespace FlowBlox.AppWindow
             _appNotificationService.NotificationsChanged -= AppNotificationService_NotificationsChanged;
         }
 
-        private void itmToolbox_Click(object sender, EventArgs e)
+        private async void itmToolbox_Click(object sender, EventArgs e)
         {
-            var dialog = new ToolboxWindow();
-            WpfDialogHost.ShowDialog(dialog, this);
+            await NativeDialogHost.ShowAsync(new UICore.Avalonia.Views.ToolboxWindow());
         }
 
-        private void itmEditProject_Click(object sender, EventArgs e)
+        private async void itmEditProject_Click(object sender, EventArgs e)
         {
             if (FlowBloxProjectManager.Instance.ActiveProject == null)
                 return;
 
-            var projectView = new CreateEditProjectWindow(FlowBloxProjectManager.Instance.ActiveProject, isEditing: true);
-            WpfDialogHost.ShowDialog(projectView, this);
+            var projectView = new UICore.Avalonia.Views.CreateEditProjectWindow(FlowBloxProjectManager.Instance.ActiveProject, isEditing: true);
+            await NativeDialogHost.ShowAsync(projectView);
             UpdateUI();
             UpdateUI_ProjectName();
         }
@@ -1058,10 +1004,10 @@ namespace FlowBlox.AppWindow
             });
         }
 
-        private void itmAbout_Click(object sender, EventArgs e)
+        private async void itmAbout_Click(object sender, EventArgs e)
         {
-            var aboutWindow = new AboutWindow();
-            WpfDialogHost.ShowDialog(aboutWindow, this);
+            var aboutWindow = new UICore.Avalonia.Views.AboutWindow();
+            await aboutWindow.ShowDialog(this);
             UpdateUI();
         }
 
@@ -1193,30 +1139,30 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         private void itmPaste_Click(object sender, EventArgs e)
         {
-            ProjectPanelWpfControl?.PasteSelection();
+            ProjectPanelControl?.PasteSelection();
         }
 
         private void itmCopy_Click(object sender, EventArgs e)
         {
-            CopyProjectPanelWpfSelection();
+            CopyProjectPanelSelection();
         }
 
-        private void CopyProjectPanelWpfSelection()
+        private async void CopyProjectPanelSelection()
         {
-            var projectPanelWpfControl = ProjectPanelWpfControl;
-            if (projectPanelWpfControl == null)
+            var projectPanelControl = ProjectPanelControl;
+            if (projectPanelControl == null)
                 return;
 
-            if (projectPanelWpfControl.SelectedNodeCount > 1)
+            if (projectPanelControl.SelectedNodeCount > 1)
             {
                 var messageBoxService = FlowBloxServiceLocator.Instance.GetService<IFlowBloxMessageBoxService>();
-                messageBoxService?.ShowMessageBox(
+                await messageBoxService.ShowMessageBoxAsync(
                     FlowBloxResourceUtil.GetLocalizedString("ProjectPanel_MultiPasteNotSupported_Message", typeof(FlowBloxMainUITexts)),
                     FlowBloxResourceUtil.GetLocalizedString("ProjectPanel_MultiPasteNotSupported_Title", typeof(FlowBloxMainUITexts)),
                     FlowBloxMessageBoxTypes.Information);
             }
 
-            projectPanelWpfControl.CopySelection();
+            projectPanelControl.CopySelection();
         }
 
 
@@ -1613,17 +1559,17 @@ private void itmUndo_Click(object sender, EventArgs e)
         {
         }
 
-        private void itmSaveToProjectSpace_Click(object sender, EventArgs e)
+        private async void itmSaveToProjectSpace_Click(object sender, EventArgs e)
         {
             if (IsActiveProjectFromDistributedData())
                 return;
 
             var project = FlowBloxProjectManager.Instance.ActiveProject;
-            var dialog = new CreateOrUpdatePSProjectWindow(
+            var dialog = new FlowBlox.UICore.Avalonia.Views.CreateOrUpdatePSProjectWindow(
                 project,
                 PrepareProjectForSave,
                 RestoreProjectAfterSaveAttempt);
-            WpfDialogHost.ShowDialog(dialog, this);
+            await NativeDialogHost.ShowAsync(dialog);
             UpdateUI_ProjectName();
         }
 
@@ -1631,13 +1577,7 @@ private void itmUndo_Click(object sender, EventArgs e)
         {
             await OpenProjectWithConfirmationAsync(async () =>
             {
-                var dialog = new PSProjectsWindow();
-                WpfDialogHost.ShowDialog(dialog, this);
-
-                if (dialog.DialogResult != true)
-                    return;
-
-                var selection = dialog.Tag as PSProjectSelection;
+                var selection = await FlowBloxServiceLocator.Instance.GetService<FlowBlox.UICore.Shared.Interfaces.IProjectSpaceDialogs>().SelectProjectAsync();
                 if (selection?.Project == null || string.IsNullOrWhiteSpace(selection.Project.Guid))
                     return;
 
@@ -1654,9 +1594,8 @@ private void itmUndo_Click(object sender, EventArgs e)
         {
             await OpenProjectWithConfirmationAsync(async () =>
             {
-                var dialog = new ExampleProjectsWindow();
-                WpfDialogHost.ShowDialog(dialog, this);
-                if (dialog.DialogResult != true || dialog.Tag is not string projectFile)
+                var dialog = new FlowBlox.UICore.Avalonia.Views.ExampleProjectsWindow();
+                if (!await NativeDialogHost.ShowAsync(dialog) || dialog.Tag is not string projectFile)
                     return;
 
                 CloseProject();
@@ -1695,12 +1634,7 @@ private void itmUndo_Click(object sender, EventArgs e)
 
         private async void itmFbProjects_Click(object sender, EventArgs e)
         {
-            var dialog = new PSProjectsWindow();
-            WpfDialogHost.ShowDialog(dialog, this);
-            if (dialog.DialogResult != true)
-                return;
-
-            var selection = dialog.Tag as PSProjectSelection;
+            var selection = await FlowBloxServiceLocator.Instance.GetService<FlowBlox.UICore.Shared.Interfaces.IProjectSpaceDialogs>().SelectProjectAsync();
             if (selection?.Project == null || string.IsNullOrWhiteSpace(selection.Project.Guid))
                 return;
 
@@ -1715,22 +1649,21 @@ private void itmUndo_Click(object sender, EventArgs e)
             });
         }
 
-        private void itmFbExtensions_Click(object sender, EventArgs e)
+        private async void itmFbExtensions_Click(object sender, EventArgs e) => await ShowExtensionsAsync();
+
+        internal Task<bool> ShowExtensionsAsync()
         {
-            var project = FlowBloxProjectManager.Instance.ActiveProject;
-            var dialog = project == null
-                ? new ExtensionsWindow()
-                : new ExtensionsWindow(
-                    project,
-                    PrepareProjectForSave,
-                    RestoreProjectAfterSaveAttempt);
-            WpfDialogHost.ShowDialog(dialog, this);
+            var dialog = new FlowBlox.UICore.Avalonia.Views.ExtensionsWindow(
+                DesktopProjectLauncher.Restart,
+                FlowBloxProjectManager.Instance.ActiveProject,
+                PrepareProjectForSave,
+                RestoreProjectAfterSaveAttempt);
+            return NativeDialogHost.ShowAsync(dialog);
         }
 
-        private void itmFlowBloxTaskManagement_Click(object sender, EventArgs e)
+        private async void itmFlowBloxTaskManagement_Click(object sender, EventArgs e)
         {
-            var dialog = new FlowBloxTaskManagementWindow();
-            WpfDialogHost.ShowDialog(dialog, this);
+            await NativeDialogHost.ShowAsync(new FlowBlox.UICore.Avalonia.Views.FlowBloxTaskManagementWindow());
         }
 
         private async void itmNotifications_Click(object sender, EventArgs e)
@@ -1746,7 +1679,7 @@ private void itmUndo_Click(object sender, EventArgs e)
                 return;
             }
 
-            var propertyWindow = new PropertyWindow(new PropertyWindowArgs(
+            var propertyWindow = new UICore.Avalonia.Views.PropertyWindow(new PropertyWindowArgs(
                 configuration,
                 readOnly: false,
                 canSave: true,
@@ -1756,8 +1689,7 @@ private void itmUndo_Click(object sender, EventArgs e)
                 Width = 860
             };
 
-            WpfDialogHost.ShowDialog(propertyWindow, this);
-            if (propertyWindow.DialogResult == true &&
+            if (await NativeDialogHost.ShowAsync(propertyWindow) &&
                 !RuntimeNotificationConfigurationStore.Save(configuration, out var saveError))
             {
                 await DesktopDialogs.Messages.ShowAsync(saveError,
@@ -1767,14 +1699,14 @@ private void itmUndo_Click(object sender, EventArgs e)
             }
         }
 
-        private void itmManageInputFiles_Click(object sender, EventArgs e)
+        private async void itmManageInputFiles_Click(object sender, EventArgs e)
         {
             var project = FlowBloxProjectManager.Instance.ActiveProject;
             if (project == null)
                 return;
 
-            var dialog = new ManageInputFilesWindow(project, readOnly: IsProjectEditingReadOnly);
-            WpfDialogHost.ShowDialog(dialog, this);
+            var dialog = new FlowBlox.UICore.Avalonia.Views.ManageInputFilesWindow(project, readOnly: IsProjectEditingReadOnly);
+            await NativeDialogHost.ShowAsync(dialog);
         }
 
         private void itmOpenInputDir_Click(object sender, EventArgs e) =>

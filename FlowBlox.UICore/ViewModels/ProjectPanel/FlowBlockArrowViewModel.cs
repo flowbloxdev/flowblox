@@ -1,6 +1,7 @@
 using FlowBlox.UICore.Utilities;
-using System.Windows;
-using System.Windows.Media;
+using Point = FlowBlox.UICore.Shared.Models.GraphPoint;
+using Rect = FlowBlox.UICore.Shared.Models.GraphRect;
+using FlowBlox.UICore.Shared.Utilities;
 
 namespace FlowBlox.UICore.ViewModels.ProjectPanel
 {
@@ -48,7 +49,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
 
         private Rect FromBounds => new(From.X, From.Y, From.Width, From.Height);
         private Rect ToBounds => new(To.X, To.Y, To.Width, To.Height);
-        private (Point Start, Point End) Endpoints => ArrowGeometryHelper.GetConnectionEndpoints(FromBounds, ToBounds, Offset);
+        private (Point Start, Point End) Endpoints => GraphGeometry.GetConnectionEndpoints(FromBounds, ToBounds, Offset);
         private Point StartPoint => Endpoints.Start;
         private Point EndPoint => Endpoints.End;
 
@@ -61,7 +62,7 @@ namespace FlowBlox.UICore.ViewModels.ProjectPanel
         public double StartDotX => X1 - StartDotRadius;
         public double StartDotY => Y1 - StartDotRadius;
         public double StartDotSize => StartDotRadius * 2d;
-        public PointCollection ArrowHeadPoints => ArrowGeometryHelper.CreateArrowHeadPoints(StartPoint, EndPoint);
+        public IReadOnlyList<Point> ArrowHeadPoints => GraphGeometry.CreateArrowHeadPoints(StartPoint, EndPoint);
 
         public bool HasSameIdentity(FlowBlockArrowViewModel other)
             => other != null &&

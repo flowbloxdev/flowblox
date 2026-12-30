@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,19 +6,15 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Dock.Model.Controls;
 using Dock.Model.Core;
+using Avalonia;
+using Avalonia.Controls;
+using FlowBlox.UICore.Avalonia.Views;
 using FlowBlox.AppWindow.Contents;
 
 namespace FlowBlox.Avalonia.IntegrationTests;
 
 internal sealed partial class WorkspaceIntegrationChecks
 {
-    private static class FocusTestNative
-    {
-        [DllImport("user32.dll")] internal static extern IntPtr GetFocus();
-        [DllImport("user32.dll")] internal static extern IntPtr SetFocus(IntPtr hwnd);
-        [DllImport("user32.dll")] internal static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
-    }
-
     private async Task CheckHostedFocusAsync(Action<bool, string> check)
     {
         _window.ActivatePanel(ProjectPanelView);
@@ -30,49 +25,47 @@ internal sealed partial class WorkspaceIntegrationChecks
         void FocusShell()
         {
             ((global::Avalonia.Controls.Control)MainMenu.Items[0]).Focus();
-            FocusTestNative.SetFocus(_window.Handle);
-            check(FocusTestNative.GetFocus() == _window.Handle, "Native focus moved to Avalonia shell");
+            check(((global::Avalonia.Controls.Control)MainMenu.Items[0]).IsFocused, "Native focus moved to Avalonia shell");
         }
 
-        void Click(WpfPanel panel, Point location)
+        void ClickCanvas()
         {
-            var dpi = VisualTreeHelper.GetDpi(panel.WpfContent);
-            var position = new IntPtr(((int)(location.Y * dpi.DpiScaleY) << 16) |
-                                     ((int)(location.X * dpi.DpiScaleX) & 0xffff));
-            FocusTestNative.SendMessage(panel.Handle, 0x0021, _window.Handle, new IntPtr(1 | (0x0201 << 16)));
-            FocusTestNative.SendMessage(panel.Handle, 0x0200, IntPtr.Zero, position);
-            FocusTestNative.SendMessage(panel.Handle, 0x0201, new IntPtr(1), position);
-            FocusTestNative.SendMessage(panel.Handle, 0x0202, IntPtr.Zero, position);
+            var canvas = ProjectPanelView.GraphControl.FindControl<ProjectGraphCanvas>("GraphCanvas");
+            var location = new global::Avalonia.Point(5, 5);
+            var pointer = PressNativeGraph(canvas, canvas, location);
+            ReleaseNativeGraph(canvas, pointer, location);
         }
 
         FocusShell();
-        Click(ProjectPanelView, new Point(30, 150));
+        ClickCanvas();
         await Task.Delay(100);
-        check(FocusTestNative.GetFocus() == ProjectPanelView.Handle &&
-              ProjectPanelView.HasWpfKeyboardFocus,
-            "Blank project canvas click receives native and WPF keyboard focus");
+        check(ProjectPanelView.GraphControl.CanHandleHostedShortcut,
+            "Blank project canvas click receives Avalonia keyboard focus");
         var project = _window.WorkspaceFactory.GetDockable<IDockable>(nameof(ProjectPanel));
         check(((IDock)project.Owner).ActiveDockable == project &&
               ((IRootDock)Workspace.Layout).FocusedDockable == project,
             "Project canvas click synchronizes active and focused dock");
 
-        var textBox = (TextBox)FieldPanel.WpfContent.FindName("FilterTextBox");
+        var fieldView = (FlowBlox.UICore.Avalonia.Views.FieldViewControl)FieldPanel.Content;
+        var textBox = global::Avalonia.Controls.ControlExtensions.FindControl<global::Avalonia.Controls.TextBox>(fieldView, "FilterTextBox");
         var previousText = textBox.Text;
         FocusShell();
-        // A standard WPF control takes focus itself. Verify that the host's
-        // GotKeyboardFocus bridge preserves that target instead of focusing its root.
         textBox.Focus();
         await Task.Delay(100);
-        check(ReferenceEquals(Keyboard.FocusedElement, textBox) &&
-              FocusTestNative.GetFocus() == FieldPanel.Handle, "WPF text field retains its own keyboard focus");
-        FocusTestNative.SendMessage(FieldPanel.Handle, 0x0102, new IntPtr('x'), IntPtr.Zero);
-        check(textBox.Text.Length == previousText.Length + 1, "WPF text field still accepts keyboard input");
+        check(textBox.IsFocused,
+            "Native field filter retains Avalonia keyboard focus without a child HWND");
+        textBox.RaiseEvent(new global::Avalonia.Input.TextInputEventArgs
+        {
+            RoutedEvent = global::Avalonia.Input.InputElement.TextInputEvent,
+            Text = "x"
+        });
+        check(textBox.Text.Length == previousText.Length + 1, "Native field filter accepts routed text input");
         textBox.Text = previousText;
 
         FocusShell();
-        Click(ProjectPanelView, new Point(30, 150));
+        ClickCanvas();
         await Task.Delay(100);
-        check(ProjectPanelView.HasWpfKeyboardFocus && !textBox.IsKeyboardFocusWithin,
+        check(ProjectPanelView.GraphControl.CanHandleHostedShortcut && !textBox.IsKeyboardFocusWithin,
             "Project canvas regains focus after text field and Avalonia shell");
     }
 }

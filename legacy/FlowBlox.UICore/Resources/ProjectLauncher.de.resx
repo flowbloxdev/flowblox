@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Projekt ausführen</value>
+  </data>
+  <data name="LocalProjects" xml:space="preserve">
+    <value>Lokale Projekte</value>
+  </data>
+  <data name="RecentProjects" xml:space="preserve">
+    <value>Zuletzt geöffnet</value>
+  </data>
+  <data name="Examples" xml:space="preserve">
+    <value>Beispiel-Flows</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>Favoriten</value>
+  </data>
+  <data name="Executions" xml:space="preserve">
+    <value>Ausführungen</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Projekt öffnen</value>
+  </data>
+  <data name="Execute" xml:space="preserve">
+    <value>Projekt ausführen</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Ausführung ansehen</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Aus Liste entfernen</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="InputDirectory" xml:space="preserve">
+    <value>Eingabeverzeichnis öffnen</value>
+  </data>
+  <data name="OutputDirectory" xml:space="preserve">
+    <value>Ausgabeverzeichnis öffnen</value>
+  </data>
+  <data name="OpenLog" xml:space="preserve">
+    <value>Protokolldatei öffnen</value>
+  </data>
+  <data name="OptionOverrides" xml:space="preserve">
+    <value>Optionsüberschreibungen</value>
+  </data>
+  <data name="Option" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="AddOption" xml:space="preserve">
+    <value>Optionsüberschreibung hinzufügen</value>
+  </data>
+  <data name="RemoveOption" xml:space="preserve">
+    <value>Optionsüberschreibung entfernen</value>
+  </data>
+  <data name="Parameters" xml:space="preserve">
+    <value>Eingabeparameter</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Läuft</value>
+  </data>
+  <data name="Succeeded" xml:space="preserve">
+    <value>Erfolgreich abgeschlossen</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Bitte füllen Sie das erforderliche Eingabefeld aus: {0}</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Der Projektvorgang ist fehlgeschlagen. {0}</value>
+  </data>
+  <data name="Favorite" xml:space="preserve">
+    <value>Als Project-Space-Favorit markieren oder Markierung entfernen</value>
+  </data>
+  <data name="OptionTooltip" xml:space="preserve">
+    <value>Wählen Sie eine Option, um ihren Wert nur für diese Ausführung zu überschreiben.</value>
+  </data>
+  <data name="NoParameters" xml:space="preserve">
+    <value>Dieses Projekt hat keine Eingabeparameter.</value>
+  </data>
+  <data name="ExecutionStarted" xml:space="preserve">
+    <value>Gestartet: {0}</value>
+  </data>
+  <data name="Readonly" xml:space="preserve">
+    <value>Die Ausführungskonfiguration kann nicht mehr geändert werden.</value>
+  </data>
+  <data name="DuplicateOption" xml:space="preserve">
+    <value>Wählen Sie jede Option nur einmal.</value>
+  </data>
+  <data name="OutputPath" xml:space="preserve">
+    <value>Ausgabeverzeichnis</value>
+  </data>
+  <data name="InputPath" xml:space="preserve">
+    <value>Eingabeverzeichnis</value>
+  </data>
+  <data name="OwnProjects" xml:space="preserve">
+    <value>Meine Project-Space-Projekte</value>
+  </data>
+  <data name="OwnProjectsLoadFailed" xml:space="preserve">
+    <value>Aufgrund von Problemen beim Abruf können Ihre eigenen Project-Space-Projekte derzeit nicht angezeigt werden.</value>
+  </data>
+  <data name="ViewExecution" xml:space="preserve">
+    <value>Ausführung anzeigen</value>
+  </data>
+  <data name="LogUnavailable" xml:space="preserve">
+    <value>Für diese Ausführung ist keine Protokolldatei verfügbar.</value>
+  </data>
+  <data name="History" xml:space="preserve"><value>Ausführungsverlauf</value></data>
+  <data name="HistoryExecution" xml:space="preserve"><value>Ausführung am {0:g}</value></data>
+  <data name="ClearInputs" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="ClearInputsTooltip" xml:space="preserve"><value>Projektvorgaben wiederherstellen und Optionsanpassungen entfernen. Gespeicherte Eingabekonfigurationen bleiben erhalten.</value></data>
+  <data name="ProjectNotice" xml:space="preserve">
+    <value>Projektnotiz</value>
+  </data>
+  <data name="NoOptionOverrides" xml:space="preserve">
+    <value>Keine Optionsüberschreibungen festgelegt.</value>
+  </data>
+  <data name="TerminateProcess" xml:space="preserve"><value>Prozess beenden</value></data>
+  <data name="ProcessId" xml:space="preserve"><value>Prozess-ID: {0}</value></data>
+  <data name="OutputGroups" xml:space="preserve"><value>Ausgabegruppen</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Es liegt noch keine Projektausgabe vor.</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Starte das Projekt unter Eingabe, um den Ausführungsstatus zu sehen.</value></data>
+  <data name="Warnings" xml:space="preserve"><value>Warnungen</value></data>
+  <data name="ViewContent" xml:space="preserve"><value>Inhalt anzeigen</value></data>
+  <data name="Inputs" xml:space="preserve"><value>Eingabe</value></data>
+  <data name="Outputs" xml:space="preserve"><value>Ausgaben</value></data>
+  <data name="Artifacts" xml:space="preserve"><value>Artefakte öffnen</value></data>
+  <data name="ResetArtifacts" xml:space="preserve"><value>Artefakte zurücksetzen</value></data>
+  <data name="ConfirmResetArtifacts" xml:space="preserve"><value>Alle Dateien und Ordner in diesem Ausgabeverzeichnis löschen?
+{0}
+Die Projektausgabewerte bleiben erhalten.</value></data>
+  <data name="SavedConfigurations" xml:space="preserve"><value>Eingabekonfigurationen</value></data>
+  <data name="SaveConfiguration" xml:space="preserve"><value>Konfiguration speichern</value></data>
+  <data name="EditConfiguration" xml:space="preserve"><value>Namen bearbeiten</value></data>
+  <data name="ConfigurationName" xml:space="preserve"><value>Name der Konfiguration</value></data>
+  <data name="ConfigurationNameDescription" xml:space="preserve"><value>Geben Sie der Eingabekonfiguration einen Namen. Auch unvollständige Eingaben können gespeichert werden.</value></data>
+  <data name="ConfigurationFilled" xml:space="preserve"><value>{0}/{1} Felder ausgefüllt</value></data>
+  <data name="ConfigurationMissing" xml:space="preserve"><value>Fehlende Pflichtfelder: {0}</value></data>
+  <data name="ConfigurationComplete" xml:space="preserve"><value>Pflichtfelder vollständig</value></data>
+  <data name="LocalConfigurationReadOnly" xml:space="preserve">
+    <value>Schreibgeschützte Vorlage aus den lokalen Projektdaten. Sie können Werte für diesen Lauf ändern oder als neue Konfiguration speichern.</value>
+  </data>
+  <data name="ResizeBoxWidth" xml:space="preserve"><value>Breite dieser Box anpassen. Bei Fokus mit Pfeil links/rechts bedienbar.</value></data>
+  <data name="ResizeBoxHeight" xml:space="preserve"><value>Höhe aller Boxen anpassen. Bei Fokus mit Pfeil auf/ab bedienbar.</value></data>
+  <data name="BoxOptions" xml:space="preserve"><value>Weitere Aktionen</value></data>
+  <data name="ResetList" xml:space="preserve"><value>Liste zurücksetzen</value></data>
+  <data name="HideBox" xml:space="preserve"><value>Ausblenden</value></data>
+  <data name="ManageDashboard" xml:space="preserve"><value>Dashboard verwalten</value></data>
+</root>

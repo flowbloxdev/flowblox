@@ -3,10 +3,10 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi;
 using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Util;
 using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
+using FlowBlox.UICore.Shared.Utilities;
+using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Utilities;
-using MahApps.Metro.Controls;
-using Microsoft.Win32;
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
@@ -19,7 +19,9 @@ namespace FlowBlox.UICore.ViewModels
         private string _extensionName;
         private string _extensionDescription;
         private string _userToken;
-        private MetroWindow _window;
+        private Action<bool> _complete;
+        private Func<Task<string>> _selectLibrary;
+        private readonly DialogMessages _messages = new(typeof(Shared.Resources.CreateExtensionTexts), "Title");
 
         private readonly Lazy<FlowBloxWebApiService> _flowBloxWebApiService = new Lazy<FlowBloxWebApiService>(() =>
         {
@@ -64,10 +66,11 @@ namespace FlowBlox.UICore.ViewModels
             ExtractMetadataCommand = new RelayCommand(async () => await ExtractMetadataAsync());
         }
 
-        public CreateExtensionViewModel(MetroWindow window, string userToken) : this()
+        public CreateExtensionViewModel(Action<bool> complete, Func<Task<string>> selectLibrary, string userToken) : this()
         {
             _userToken = userToken;
-            _window = window;
+            _complete = complete;
+            _selectLibrary = selectLibrary;
         }
 
         private async Task CreateAsync()
@@ -82,47 +85,38 @@ namespace FlowBlox.UICore.ViewModels
 
             if (response.Success)
             {
-                _window.DialogResult = true;
-                _window.Close();
+                _complete?.Invoke(true);
             }
             else
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(_window, MessageBoxType.Error, ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error, ApiErrorMessageHelper.BuildErrorMessage(response.ErrorMessage));
             }
         }
 
         private async Task ExtractMetadataAsync()
         {
-            var openFileDialog = new OpenFileDialog
-            {
-                Filter = "DLL files (*.dll)|*.dll|All files (*.*)|*.*",
-                CheckFileExists = true
-            };
-
-            if (openFileDialog.ShowDialog() != true)
-                return;
-
             try
             {
-                var metadata = LibraryMetadataExtractor.Extract(openFileDialog.FileName);
+                var fileName = await _selectLibrary();
+                if (string.IsNullOrWhiteSpace(fileName))
+                    return;
+                var metadata = LibraryMetadataExtractor.Extract(fileName);
 
                 ExtensionName = metadata.AssemblyName;
                 ExtensionDescription = metadata.Description;
             }
             catch (Exception ex)
             {
-                await MessageBoxHelper.ShowMessageBoxAsync(
-                    _window,
-                    MessageBoxType.Error,
+                await _messages.ShowAsync(FlowBloxMessageBoxTypes.Error,
                     ApiErrorMessageHelper.BuildErrorMessage(
-                        FlowBloxResourceUtil.GetLocalizedString("Error_ExtractMetadataFailed", typeof(Resources.CreateExtensionWindow)),
+                        FlowBloxResourceUtil.GetLocalizedString("Error_ExtractMetadataFailed", typeof(Shared.Resources.CreateExtensionTexts)),
                         ex.Message));
             }
         }
 
         private void Cancel()
         {
-            _window.Close();
+            _complete?.Invoke(false);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -1,3 +1,4 @@
+using FlowBlox.Core.Util;
 using System.Data.Common;
 using Microsoft.Data.Sqlite;
 
@@ -10,7 +11,7 @@ internal static class SqliteConnectionHelper
     /// </summary>
     internal static void ReleaseConnections(IDictionary<string, DbConnection> connections, string filePath)
     {
-        filePath = Path.GetFullPath(filePath);
+        filePath = IOUtil.GetFullPath(filePath);
         foreach (var entry in connections.Where(entry => UsesSqliteFile(entry.Value, filePath)).ToArray())
         {
             var connection = (SqliteConnection)entry.Value;
@@ -32,7 +33,7 @@ internal static class SqliteConnectionHelper
             return false;
 
         return string.Equals(
-            Path.GetFullPath(sqlite.DataSource),
+            IOUtil.GetFullPath(sqlite.DataSource),
             filePath,
             OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }

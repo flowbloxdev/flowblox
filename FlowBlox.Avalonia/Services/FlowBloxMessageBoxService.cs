@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using FlowBlox.AvaloniaDesktop.Dialogs;
 using FlowBlox.AvaloniaDesktop.Interop;
-using FlowBlox.AvaloniaDesktop.Interop.Wpf;
 using FlowBlox.UICore.Enums;
 using FlowBlox.UICore.Interfaces;
 
@@ -13,6 +12,19 @@ namespace FlowBlox.AvaloniaDesktop.Services;
 public sealed class FlowBloxMessageBoxService(IOwnerService owners) : IMessageBoxService, IFlowBloxMessageBoxService
 {
     private readonly List<MessageBoxWindow> _dialogs = new();
+
+    public async Task<FlowBloxMessageBoxDialogResult> ShowMessageBoxAsync(
+        string message,
+        string title,
+        FlowBloxMessageBoxTypes type)
+    {
+        var result = await ShowAsync(
+            message,
+            title,
+            type == FlowBloxMessageBoxTypes.Question ? MessageBoxButtons.YesNo : MessageBoxButtons.Ok,
+            GetIcon(type));
+        return ToDialogResult(result);
+    }
 
     public MessageBoxResult Show(string message, string title, MessageBoxButtons buttons = MessageBoxButtons.Ok,
         MessageBoxIcon icon = MessageBoxIcon.Information) => ModalTask.Run(() => ShowAsync(message, title, buttons, icon));
@@ -35,7 +47,6 @@ public sealed class FlowBloxMessageBoxService(IOwnerService owners) : IMessageBo
                 message, title, buttons, icon, yesButtonText, noButtonText, defaultResult));
         var owner = _dialogs.LastOrDefault() ?? owners.GetCurrentOwner();
         var dialog = new MessageBoxWindow(message, title, buttons, icon, yesButtonText, noButtonText, defaultResult) { Icon = owner.Icon };
-        using var scope = new WpfModalScope(owner);
         _dialogs.Add(dialog);
         try
         {
@@ -65,16 +76,42 @@ public sealed class FlowBloxMessageBoxService(IOwnerService owners) : IMessageBo
         return result == MessageBoxResult.Yes ? FlowBloxMessageBoxDialogResult.Yes : FlowBloxMessageBoxDialogResult.No;
     }
 
+    public async Task<FlowBloxMessageBoxDialogResult> ShowMessageBoxAsync(
+        string message,
+        string title,
+        string yesButtonText,
+        string noButtonText,
+        FlowBloxMessageBoxDialogResult defaultResult)
+    {
+        var result = await ShowCoreAsync(message, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+            yesButtonText, noButtonText,
+            defaultResult == FlowBloxMessageBoxDialogResult.Yes ? MessageBoxResult.Yes : MessageBoxResult.No);
+        return result == MessageBoxResult.Yes ? FlowBloxMessageBoxDialogResult.Yes : FlowBloxMessageBoxDialogResult.No;
+    }
+
     public FlowBloxMessageBoxDialogResult ShowMessageBox(string message, string title, FlowBloxMessageBoxTypes type)
     {
-        var icon = type switch
+        return ToDialogResult(Show(
+            message,
+            title,
+            type == FlowBloxMessageBoxTypes.Question ? MessageBoxButtons.YesNo : MessageBoxButtons.Ok,
+            GetIcon(type)));
+    }
+
+    private static MessageBoxIcon GetIcon(FlowBloxMessageBoxTypes type)
+    {
+        return type switch
         {
             FlowBloxMessageBoxTypes.Error => MessageBoxIcon.Error,
             FlowBloxMessageBoxTypes.Warning => MessageBoxIcon.Warning,
             FlowBloxMessageBoxTypes.Question => MessageBoxIcon.Question,
             _ => MessageBoxIcon.Information
         };
-        return Show(message, title, type == FlowBloxMessageBoxTypes.Question ? MessageBoxButtons.YesNo : MessageBoxButtons.Ok, icon) switch
+    }
+
+    private static FlowBloxMessageBoxDialogResult ToDialogResult(MessageBoxResult result)
+    {
+        return result switch
         {
             MessageBoxResult.Yes => FlowBloxMessageBoxDialogResult.Yes,
             MessageBoxResult.No => FlowBloxMessageBoxDialogResult.No,

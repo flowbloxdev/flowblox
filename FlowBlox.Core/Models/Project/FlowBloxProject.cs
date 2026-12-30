@@ -134,7 +134,7 @@ namespace FlowBlox.Core.Models.Project
             if (string.IsNullOrWhiteSpace(safeName))
                 return string.Empty;
 
-            return Path.Combine(baseDir, safeName);
+            return Path.Combine(IOUtil.NormalizeDirectorySeparators(baseDir), safeName);
         }
 
         [JsonProperty("InputFiles")]
@@ -578,6 +578,7 @@ namespace FlowBlox.Core.Models.Project
 
         public static FlowBloxProject FromFile(string fileName)
         {
+            fileName = IOUtil.NormalizeDirectorySeparators(fileName);
             _logger.Info($"Loading project from file: {fileName}");
             try
             {
@@ -911,6 +912,7 @@ namespace FlowBlox.Core.Models.Project
 
         public void Save(string fileName, bool generateNewProjectGuid = false)
         {
+            fileName = IOUtil.NormalizeDirectorySeparators(fileName);
             _logger.Info($"Saving project to file: {fileName}");
             var previousProjectGuid = ProjectGuid;
             try
@@ -970,7 +972,7 @@ namespace FlowBlox.Core.Models.Project
         {
             ProjectFilePath = string.IsNullOrWhiteSpace(fileName)
                 ? string.Empty
-                : Path.GetFullPath(fileName);
+                : IOUtil.GetFullPath(fileName);
         }
 
         private FlowBloxProjectLocalData BuildLocalDataForSave()

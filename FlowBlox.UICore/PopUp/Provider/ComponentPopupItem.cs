@@ -1,10 +1,8 @@
-using System.Windows.Media;
-
 namespace FlowBlox.UICore.PopUp.Provider
 {
     public class ComponentPopupItem
     {
-        public ComponentPopupItem(string headline, string description, ImageSource image)
+        public ComponentPopupItem(string headline, string description, byte[] image)
         {
             Headline = headline;
             Description = description;
@@ -18,6 +16,6 @@ namespace FlowBlox.UICore.PopUp.Provider
         /// </summary>
         public string Description { get; }
 
-        public ImageSource Image { get; }
+        public byte[] Image { get; }
     }
 }

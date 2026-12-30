@@ -1,205 +1,48 @@
-﻿using FlowBlox.Core.Attributes;
-using FlowBlox.Core.Extensions;
-using FlowBlox.Core.Util;
-using FlowBlox.Core.Util.Fields;
-using FlowBlox.Core.Util.FlowBlocks;
-using FlowBlox.Core.Util.Resources;
-using FlowBlox.UICore.Factory.PropertyView;
-using FlowBlox.UICore.Interfaces;
-using FlowBlox.UICore.PropertyView.Resolver;
-using FlowBlox.UICore.ViewModels.PropertyView;
-using FlowBlox.UICore.Utilities;
-using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 using System.Reflection;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
+using Avalonia.Threading;
+using FlowBlox.Core.Attributes;
+using FlowBlox.UICore.Avalonia.ViewModels.PropertyView;
+using FlowBlox.UICore.Resolver;
+using FlowBlox.UICore.ViewModels.PropertyView;
 
-namespace FlowBlox.UICore.Resolver
+namespace FlowBlox.UICore.Avalonia.Resolver;
+
+/// <summary>
+/// Supplies native editor descriptors while sharing the original annotation resolver.
+/// </summary>
+public sealed class PropertyControlResolver(object? parent = null) : PropertyControlResolverBase, IDisposable
 {
-    public class PropertyControlResolver
+    private readonly List<PropertyEditorDescriptor> _editors = [];
+
+    public IReadOnlyList<PropertyEditorDescriptor> Editors => _editors;
+
+    protected override object CreateEditor(
+        PropertyInfo property,
+        object target,
+        string displayName,
+        FlowBloxUIAttribute uiAttribute,
+        bool readOnly,
+        object preselectedInstance,
+        PropertyControlViewModel propertyControlViewModel)
     {
-        private Window _window;
-        private readonly object _parent;
-        private TextBoxWithOptionalButtonsCreator _textBoxWithOptionalButtonsCreator;
-        private SimplePropertyInputControlWithOptionalButtonsCreator _simplePropertyInputControlWithOptionalButtonsCreator;
+        var editor = new PropertyEditorDescriptor(property, target, parent, readOnly, propertyControlViewModel, Dispatch);
+        editor.PreselectedInstance = preselectedInstance;
+        _editors.Add(editor);
+        return editor;
+    }
 
-        public PropertyControlResolver(Window window, object parent = null, bool isGridCell = false)
-        {
-            this._window = window;
-            this._parent = parent;
-            this._textBoxWithOptionalButtonsCreator = new TextBoxWithOptionalButtonsCreator(window, parent);
-            this._simplePropertyInputControlWithOptionalButtonsCreator = new SimplePropertyInputControlWithOptionalButtonsCreator(window, parent, isGridCell);
-        }
+    internal static void Dispatch(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            action();
+        else
+            Dispatcher.UIThread.Post(action);
+    }
 
-        public PropertyControlViewModel Resolve(
-            PropertyInfo property, 
-            object target, 
-            bool contextIsReadOnly, 
-            object preselectedInstance, 
-            PropertyControlBindingContext bindingContext)
-        {
-            if (property == null) 
-                throw new ArgumentNullException(nameof(property));
-
-            if (target == null) 
-                throw new ArgumentNullException(nameof(target));
-
-            var displayAttribute = property.GetCustomAttribute<DisplayAttribute>();
-            var uiAttribute = property.GetFlowBloxUIAttribute();
-
-            if (displayAttribute == null || !uiAttribute.Visible)
-                return null;
-
-            var displayName = FlowBloxResourceUtil.GetDisplayName(displayAttribute, false) ?? property.Name;
-
-            string description = default;
-            if (!string.IsNullOrEmpty(displayAttribute?.Description) && displayAttribute?.ResourceType != null)
-                description = FlowBloxResourceUtil.GetLocalizedString(displayAttribute.Description, displayAttribute.ResourceType);
-
-            var readOnly = contextIsReadOnly ||
-                uiAttribute?.ReadOnly == true ||
-                !property.CanWrite;
-
-            var controlResult = CreateControl(property, target, displayName, uiAttribute, readOnly, preselectedInstance);
-
-            bool isActive = true;
-            var activationAttr = property.GetCustomAttribute<ActivationConditionAttribute>();
-            if (activationAttr != null)
-                isActive = activationAttr.IsActive(target);
-
-            var labelSettings = GetLabelSettings(property, displayName, uiAttribute);
-
-            var propertyControlViewModel = new PropertyControlViewModel()
-            {
-                PropertyName = property.Name,
-                Target = target,
-                UseLabel = labelSettings.UseLabel,
-                Label = labelSettings.LabelText,
-                Value = property.GetValue(target),
-                ValueType = property.PropertyType,
-                IsEnabled = !FlowBlockUIAttributeHelper.IsDynamicallyReadOnly(target, uiAttribute),
-                Control = controlResult.FrameworkElement,
-                NestedTransaction = controlResult.PropertyViewControlFactory as IPropertyViewNestedTransaction,
-                IsActive = isActive,
-                Maximize = uiAttribute?.Maximize == true,
-                TooltipText = description
-            };
-
-            if (controlResult.PropertyViewControlFactory != null)
-            {
-                controlResult.PropertyViewControlFactory.AssociationBeforeLink += propertyControlViewModel.RelayAssociationBeforeLink;
-
-                if (propertyControlViewModel.NestedTransaction != null)
-                {
-                    controlResult.PropertyViewControlFactory.PropertyChanged += (_, e) =>
-                    {
-                        if (e.PropertyName == nameof(IPropertyViewNestedTransaction.HasPendingChanges))
-                            propertyControlViewModel.HasChanges = propertyControlViewModel.NestedTransaction.HasPendingChanges;
-                    };
-                }
-            }
-
-            bindingContext.Register(property, propertyControlViewModel);
-
-            return propertyControlViewModel;
-        }
-
-        private (bool UseLabel, string LabelText) GetLabelSettings(
-            PropertyInfo property,
-            string displayName,
-            FlowBloxUIAttribute uiAttribute)
-        {
-            // If DisplayLabel is explicitly set to false, never show a label.
-            bool displayLabel = uiAttribute.DisplayLabel;
-            if (!displayLabel)
-                return (false, string.Empty);
-
-            return (true, displayName);
-        }
-
-        internal PropertyControlWithFactoryResult CreateControl(
-            PropertyInfo property, 
-            object target, 
-            string displayName,
-            FlowBloxUIAttribute uiAttribute, 
-            bool readOnly, 
-            object preselectedInstance)
-        {
-            var binding = new Binding(property.Name)
-            {
-                Source = target,
-                Mode = readOnly ? BindingMode.OneWay : BindingMode.TwoWay,
-                UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
-                ValidatesOnDataErrors = true,
-                ValidatesOnExceptions = true
-            };
-
-            var factoryType = property.GetFlowBloxUIFactory();
-            var useDefaultEnumEditor = EnumHelper.IsEnumType(property)
-                && string.IsNullOrWhiteSpace(property.GetFlowBloxItemsSourceAttribute().Method)
-                && property.GetCustomAttribute<FlowBloxComboBoxAttribute>() == null;
-
-            if (factoryType == UIFactory.ComboBox && !useDefaultEnumEditor)
-            {
-                var factory = new ComboBoxControlFactory(_window, property, target, _parent, readOnly);
-                if (FlowBloxFieldSelection.SupportsScalar(property.PropertyType))
-                {
-                    return new PropertyControlWithFactoryResult(
-                        _simplePropertyInputControlWithOptionalButtonsCreator.CreateSimplePropertyInputControlWithOptionalButtons(
-                            property,
-                            target,
-                            uiAttribute,
-                            binding,
-                            readOnly,
-                            factory.Create()));
-                }
-
-                return new PropertyControlWithFactoryResult(factory.Create());
-            }
-
-            if (FlowBloxFieldSelection.SupportsScalar(property.PropertyType))
-            {
-                return new PropertyControlWithFactoryResult(
-                    _simplePropertyInputControlWithOptionalButtonsCreator.CreateSimplePropertyInputControlWithOptionalButtons(
-                        property,
-                        target,
-                        uiAttribute,
-                        binding,
-                        readOnly));
-            }
-
-            if (factoryType == UIFactory.Association)
-            {
-                AssociationControlFactory associationControlFactory = new AssociationControlFactory(_window, property, target, readOnly, _parent);
-                return new PropertyControlWithFactoryResult(associationControlFactory.Create(), associationControlFactory);
-            }
-
-            if (factoryType == UIFactory.GridView)
-            {
-                DataGridFactory dataGridFactory = new DataGridFactory(_window, property, target, readOnly, _parent);
-                dataGridFactory.SetPreselectedInstance(preselectedInstance);
-                return new PropertyControlWithFactoryResult(dataGridFactory.Create(), dataGridFactory);
-            }
-
-            if (factoryType == UIFactory.ListView)
-            {
-                ListViewFactory listViewFactory = new ListViewFactory(_window, property, target, readOnly, _parent);
-                listViewFactory.SetPreselectedInstance(preselectedInstance);
-                return new PropertyControlWithFactoryResult(listViewFactory.Create(), listViewFactory);
-            }
-
-            if (factoryType == UIFactory.ListViewSplitMode)
-            {
-                ListViewSplitModeFactory listViewSplitModeFactory = new ListViewSplitModeFactory(_window, property, target, readOnly, _parent);
-                return new PropertyControlWithFactoryResult(listViewSplitModeFactory.Create(), listViewSplitModeFactory);
-            }
-
-            return new PropertyControlWithFactoryResult(
-                _textBoxWithOptionalButtonsCreator
-                    .CreateTextBoxWithOptionalButtons(property, target, displayName, uiAttribute, binding, readOnly));
-        }
-
+    public void Dispose()
+    {
+        foreach (var editor in _editors)
+            editor.Dispose();
+        _editors.Clear();
     }
 }

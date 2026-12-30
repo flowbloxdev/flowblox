@@ -190,7 +190,7 @@ namespace FlowBlox.AIAssistant.Tools.State
 
         public static IReadOnlyCollection<(string ProjectName, string ProjectFile)> GetProjects(string sessionId) =>
             Directory.EnumerateFiles(GetSessionDirectory(sessionId), "*.fbprj", SearchOption.TopDirectoryOnly)
-                .Select(Path.GetFullPath)
+                .Select(IOUtil.GetFullPath)
                 .Select(x => (ProjectName: ReadProjectName(x), ProjectFile: x))
                 .OrderBy(x => x.ProjectName, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
@@ -261,8 +261,8 @@ namespace FlowBlox.AIAssistant.Tools.State
 
         private static void EnsureSessionProjectPath(string sessionId, string projectFile)
         {
-            var sessionDirectory = Path.GetFullPath(GetSessionDirectory(sessionId));
-            var resolvedProjectFile = Path.GetFullPath(projectFile);
+            var sessionDirectory = IOUtil.GetFullPath(GetSessionDirectory(sessionId));
+            var resolvedProjectFile = IOUtil.GetFullPath(projectFile);
             var directoryWithSeparator = Path.TrimEndingDirectorySeparator(sessionDirectory) + Path.DirectorySeparatorChar;
             if (!resolvedProjectFile.StartsWith(directoryWithSeparator, StringComparison.OrdinalIgnoreCase))
             {

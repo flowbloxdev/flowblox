@@ -5,26 +5,23 @@ using FlowBlox.Core.Models.Project;
 using FlowBlox.Core.Provider.Project;
 using FlowBlox.Core.Util.Resources;
 using FlowBlox.Core.Util.FlowBlocks;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Events;
 using FlowBlox.UICore.Interfaces;
-using FlowBlox.UICore.Utilities;
-using MahApps.Metro.IconPacks;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
-using System.Windows.Media;
 
 namespace FlowBlox.UICore.ViewModels.ComponentLibrary
 {
     public sealed class ComponentLibraryViewModel : INotifyPropertyChanged, IDisposable
     {
-        private readonly ImageSource _categoryIcon = WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.Folder, 16, new SolidColorBrush(Color.FromRgb(30, 136, 229)));
         private readonly IRuntimeStateService _runtimeStateService;
-        private readonly SynchronizationContext _uiContext;
+        private readonly Action<Action> _dispatch;
+        private bool _disposed;
         private FlowBloxProject _project;
         private string _filterText;
         private bool _isProjectEditingReadOnly;
@@ -33,9 +30,14 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
         public RelayCommand ManageExtensionsCommand { get; }
         public event EventHandler ManageExtensionsRequested;
 
-        public ComponentLibraryViewModel()
+        public ComponentLibraryViewModel() : this(null)
         {
-            _uiContext = SynchronizationContext.Current;
+        }
+
+        public ComponentLibraryViewModel(Action<Action> dispatch)
+        {
+            var context = SynchronizationContext.Current;
+            _dispatch = dispatch ?? Shared.Utilities.UiDispatch.Capture(context);
             _runtimeStateService = FlowBloxServiceLocator.Instance.GetService<IRuntimeStateService>();
             ManageExtensionsCommand = new RelayCommand(() => ManageExtensionsRequested?.Invoke(this, EventArgs.Empty), () => _project != null);
             InitializeProject();
@@ -80,14 +82,15 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
 
         public void UpdateProjectEditingReadOnly(bool isReadOnly)
         {
+            if (_disposed)
+                return;
+
             IsProjectEditingReadOnly = isReadOnly;
             ManageExtensionsCommand.Invalidate();
         }
 
         private void RuntimeStateService_StateChanged(object? sender, RuntimeStateChangedEventArgs e)
-            => SynchronizationContextHelper.PostToUi(
-                _uiContext,
-                () => UpdateProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
+            => _dispatch(() => UpdateProjectEditingReadOnly(e.IsRuntimeActive || e.IsExternalProjectEditActive));
 
         private static bool TypeMatchesFilter(Type type, string filter)
         {
@@ -141,7 +144,7 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
 
         private void OnExtensionsReloaded(object sender, EventArgs e)
         {
-            RefreshLibrary();
+            _dispatch(RefreshLibrary);
         }
 
         private void OnBeforeUnloadExtension(object sender, AssemblyLoadContext loadContext)
@@ -175,6 +178,9 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
 
         public void RefreshLibrary()
         {
+            if (_disposed)
+                return;
+
             Nodes.Clear();
 
             if (_project == null)
@@ -203,8 +209,7 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
             var categoryNode = new ComponentLibraryNodeViewModel
             {
                 DisplayName = category.DisplayName,
-                Category = category,
-                Icon = _categoryIcon
+                Category = category
             };
 
             var childCategories = FlowBlockCategory.GetAll()
@@ -253,10 +258,7 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
             return new ComponentLibraryNodeViewModel
             {
                 DisplayName = FlowBloxComponentHelper.GetDisplayName(flowBlock),
-                FlowBlock = flowBlock,
-                Icon = flowBlock.Icon16 != null
-                    ? SkiaWpfImageHelper.ConvertToImageSource(flowBlock.Icon16)
-                    : WpfIconHelper.CreateMaterialIcon(PackIconMaterialKind.CubeOutline, 16)
+                FlowBlock = flowBlock
             };
         }
 
@@ -271,6 +273,7 @@ namespace FlowBlox.UICore.ViewModels.ComponentLibrary
 
         public void Dispose()
         {
+            _disposed = true;
             FlowBloxProjectManager.Instance.ProjectChanged -= OnProjectChanged;
             if (_runtimeStateService != null)
                 _runtimeStateService.StateChanged -= RuntimeStateService_StateChanged;

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>AI-Assistant Debugging Tools</value></data>
+  <data name="Summary" xml:space="preserve"><value>Current summary</value></data>
+  <data name="SummaryDescription" xml:space="preserve"><value>The historical memory sent with the next request.</value></data>
+  <data name="History" xml:space="preserve"><value>Conversation history</value></data>
+  <data name="HistoryDescription" xml:space="preserve"><value>Assistant calls, tool responses and user messages, including summarized history.</value></data>
+  <data name="SystemMessages" xml:space="preserve"><value>System messages</value></data>
+  <data name="SystemMessagesDescription" xml:space="preserve"><value>Initial guidance and dynamically bound runtime content.</value></data>
+  <data name="Empty" xml:space="preserve"><value>No messages available in this area yet.</value></data>
+  <data name="Tokens" xml:space="preserve"><value>Estimated tokens: {0:N0}</value></data>
+  <data name="HistoryStatistics" xml:space="preserve"><value>Active history: {0:N0} tokens - Summarized history: {1:N0} tokens (local estimates)</value></data>
+  <data name="SystemStatistics" xml:space="preserve"><value>System messages: {0:N0} tokens</value></data>
+  <data name="ContextStatistics" xml:space="preserve"><value>Context estimate: {0:N0} tokens - Effective input limit: {1:N0} tokens. Cached tokens count in full.</value></data>
+  <data name="RuntimeBindingTooltip" xml:space="preserve"><value>Loaded dynamically and retained verbatim with the saved conversation history.</value></data>
+  <data name="Active" xml:space="preserve"><value>Active history</value></data>
+  <data name="Summarized" xml:space="preserve"><value>Summarized history</value></data>
+  <data name="Pair" xml:space="preserve"><value>Pair</value></data>
+  <data name="Single" xml:space="preserve"><value>Single</value></data>
+  <data name="AI" xml:space="preserve"><value>AI</value></data>
+  <data name="User" xml:space="preserve"><value>User</value></data>
+  <data name="ToolAPI" xml:space="preserve"><value>Tool API</value></data>
+  <data name="SystemPrompt" xml:space="preserve"><value>System prompt</value></data>
+  <data name="SessionBootstrap" xml:space="preserve"><value>Session bootstrap</value></data>
+  <data name="Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="TypeInfo" xml:space="preserve"><value>Type description</value></data>
+  <data name="ToolDefinition" xml:space="preserve"><value>Tool API description</value></data>
+  <data name="Static" xml:space="preserve"><value>Static</value></data>
+  <data name="Dynamic" xml:space="preserve"><value>Dynamic</value></data>
+  <data name="StaticContentTooltip" xml:space="preserve"><value>Initial system instruction or session bootstrap.</value></data>
+  <data name="FilterKinds" xml:space="preserve"><value>Kind</value></data>
+  <data name="FilterOrigins" xml:space="preserve"><value>Origin</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="SelectAllFilters" xml:space="preserve"><value>Select all</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Reset filters</value></data>
+  <data name="FilterHint" xml:space="preserve"><value>Combine kinds and origins. No selection in a group includes all its values.</value></data>
+  <data name="FilteredSystemStatistics" xml:space="preserve"><value>{0:N0} of {1:N0} messages - {2:N0} of {3:N0} estimated tokens</value></data>
+  <data name="AllEntries" xml:space="preserve"><value>All visible entries</value></data>
+  <data name="Selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="SelectionTitle" xml:space="preserve"><value>{0:N0} entries selected</value></data>
+  <data name="SelectionStatistics" xml:space="preserve"><value>{0:N0} selected - {1}</value></data>
+  <data name="MultiSelectionHint" xml:space="preserve"><value>Use Ctrl to select individual entries or Shift to select a range.</value></data>
+  <data name="Runtime_Label" xml:space="preserve"><value>AI-Assistant Runtime</value></data>
+  <data name="Usage" xml:space="preserve"><value>Session Usage</value></data>
+  <data name="UsageDescription" xml:space="preserve"><value>Measured session tokens, estimated USD costs and current context</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>unavailable / incomplete</value></data>
+  <data name="UsageDetails" xml:space="preserve"><value>Estimated Cost: {0}
+Cost Without Caching: {1}
+Saved By Caching: {2} ({3})
+
+Context Window
+Current Context: {4:N0} / {5:N0} tokens ({6:P1})
+
+Cumulative Token Usage
+Total Input: {7:N0}
+Cached Input: {8:N0}
+Uncached Input: {9:N0}
+Cache Write: {10:N0}
+Output: {11:N0}
+Total Processed: {12:N0}
+Cache Hit Rate: {13}
+
+Unpriced requests: {14:N0}
+Requests with incomplete usage: {15:N0}</value></data>
+  <data name="ProcessedTokens" xml:space="preserve"><value>Processed tokens: {0:N0}</value></data>
+  <data name="Usage_EstimatedCost" xml:space="preserve"><value>Estimated cost (USD)</value></data>
+  <data name="Usage_CostWithoutCaching" xml:space="preserve"><value>Without caching (USD)</value></data>
+  <data name="Usage_SavedByCaching" xml:space="preserve"><value>Saved by caching (USD)</value></data>
+  <data name="Usage_CostSavingRate" xml:space="preserve"><value>Cost saving</value></data>
+  <data name="Usage_CurrentContext" xml:space="preserve"><value>Context / limit (tokens)</value></data>
+  <data name="Usage_ContextUtilization" xml:space="preserve"><value>Context utilization</value></data>
+  <data name="Usage_TotalInput" xml:space="preserve"><value>Input tokens</value></data>
+  <data name="Usage_CachedInput" xml:space="preserve"><value>Cached input tokens</value></data>
+  <data name="Usage_UncachedInput" xml:space="preserve"><value>Uncached input tokens</value></data>
+  <data name="Usage_CacheWrite" xml:space="preserve"><value>Cache write tokens</value></data>
+  <data name="Usage_Output" xml:space="preserve"><value>Output tokens</value></data>
+  <data name="Usage_TotalProcessed" xml:space="preserve"><value>Processed tokens</value></data>
+  <data name="Usage_CacheHitRate" xml:space="preserve"><value>Cache hit rate</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Usage_UnpricedRequests" xml:space="preserve"><value>Unpriced requests</value></data>
+  <data name="Usage_IncompleteUsage" xml:space="preserve"><value>Incomplete usage</value></data>
+</root>

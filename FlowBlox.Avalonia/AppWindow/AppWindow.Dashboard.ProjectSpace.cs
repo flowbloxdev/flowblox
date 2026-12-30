@@ -11,7 +11,7 @@ using FlowBlox.Core.ExternalServices.FlowBloxWebApi.Models;
 using FlowBlox.Core.Logging;
 using FlowBlox.Core.Models.Project.Launcher;
 using FlowBlox.Core.Util.Resources;
-using Texts = FlowBlox.UICore.Resources.ProjectLauncher;
+using Texts = FlowBlox.UICore.Shared.Resources.ProjectLauncherTexts;
 
 namespace FlowBlox.AppWindow;
 
@@ -70,8 +70,8 @@ public partial class AppWindow
                     ApiEndpoint = endpoint
                 }) ?? Enumerable.Empty<ProjectShortcut>();
             var sections = new List<ProjectShortcutSection>();
-            AddShortcutSection(sections, nameof(Texts.OwnProjects),
-                FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.OwnProjects), typeof(Texts)), projects);
+            AddShortcutSection(sections, "OwnProjects",
+                FlowBloxResourceUtil.GetLocalizedString("OwnProjects", typeof(Texts)), projects);
             if (sections.Count == 0)
             {
                 ShortcutSections.Remove(_ownProjectsSection);
@@ -80,7 +80,7 @@ public partial class AppWindow
             }
 
             var followingSection = ShortcutSections.FirstOrDefault(section =>
-                section.TechnicalName == nameof(Texts.Executions));
+                section.TechnicalName == "Executions");
             var index = _ownProjectsSection != null ? ShortcutSections.IndexOf(_ownProjectsSection)
                 : followingSection == null ? ShortcutSections.Count : ShortcutSections.IndexOf(followingSection);
             _ownProjectsSection = SynchronizeShortcutSection(sections[0], index);
@@ -109,7 +109,7 @@ public partial class AppWindow
         {
             Id = OwnProjectsNotificationId,
             NotificationType = NotificationType.Error,
-            Message = FlowBloxResourceUtil.GetLocalizedString(nameof(Texts.OwnProjectsLoadFailed), typeof(Texts)),
+            Message = FlowBloxResourceUtil.GetLocalizedString("OwnProjectsLoadFailed", typeof(Texts)),
             ExpiresUtc = DateTimeOffset.UtcNow.Add(DefaultNotificationLifetime)
         });
     }

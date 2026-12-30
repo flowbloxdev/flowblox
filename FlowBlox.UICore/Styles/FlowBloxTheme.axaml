@@ -1,0 +1,256 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit">
+  <!-- LightBlue entry point for both windows and docked content.
+       Shared palette/metrics below; view-specific semantics stay with their owner. -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/FlowBloxIcons.axaml" />
+        <ResourceInclude Source="avares://FlowBlox.UICore.Avalonia/Resources/DialogHeaderIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <SolidColorBrush x:Key="FlowBlox.Brush.EmptyStateText">#8F98A3</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.WindowBackground">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.Text">#202830</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.DialogHeader">#EDF3F9</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.DialogDescriptionText">#666666</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.DialogSectionSeparator">#D8D8D8</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.DialogHeaderBorder">#E6E6E6</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.LabelBackground">#E8F0F8</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.Border">#D4DEE8</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.PanelBackground">#F9FBFD</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.LogSuccess">#2F855A</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.LogInfo">#2B6CB0</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.LogWarning">#B7791F</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.LogError">#C53030</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonBackground">#F3F6FA</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonHover">#D4E5F5</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonPressed">#BCD5ED</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonHoverBorder">#86ADD1</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonDisabled">#F7F9FC</SolidColorBrush>
+      <SolidColorBrush x:Key="FlowBlox.Brush.ButtonDisabledText">#94A2B0</SolidColorBrush>
+      <x:Double x:Key="FlowBlox.Metric.ListRowHeight">26</x:Double>
+      <!-- ProDataGrid otherwise gives cells an independent 15 DIP font. -->
+      <x:Double x:Key="DataGridCellFontSize">12</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderFontSize">12</x:Double>
+      <Thickness x:Key="FlowBlox.Metric.TreeItemPadding">4,2</Thickness>
+      <Thickness x:Key="FlowBlox.Metric.ListItemPadding">6,3</Thickness>
+      <Thickness x:Key="FlowBlox.Metric.CardPadding">11</Thickness>
+      <CornerRadius x:Key="FlowBlox.Metric.CardCornerRadius">5</CornerRadius>
+      <CornerRadius x:Key="FlowBlox.Metric.PanelCornerRadius">6</CornerRadius>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.v2.xaml" />
+  <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+  <StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxDialogStyles.axaml" />
+  <Style Selector=":is(TemplatedControl).flowblox-dialog TabItem">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog ScrollViewer">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog DataGrid">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+  </Style>
+  <!-- Density: compact navigation/list rows; editable rows size to their controls. -->
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Expander">
+    <Style.Resources>
+      <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="FlowBlox.Brush.PanelBackground" />
+      <StaticResource x:Key="ExpanderHeaderBackgroundPointerOver" ResourceKey="FlowBlox.Brush.ButtonHover" />
+      <StaticResource x:Key="ExpanderHeaderBackgroundPressed" ResourceKey="FlowBlox.Brush.ButtonPressed" />
+      <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="FlowBlox.Brush.Border" />
+      <StaticResource x:Key="ExpanderHeaderBorderBrushPointerOver" ResourceKey="FlowBlox.Brush.ButtonHoverBorder" />
+      <StaticResource x:Key="ExpanderHeaderBorderBrushPressed" ResourceKey="FlowBlox.Brush.ButtonHoverBorder" />
+    </Style.Resources>
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog ListBox">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog TreeViewItem">
+    <Setter Property="MinHeight" Value="{DynamicResource FlowBlox.Metric.ListRowHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource FlowBlox.Metric.TreeItemPadding}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog ListBoxItem">
+    <Setter Property="MinHeight" Value="{DynamicResource FlowBlox.Metric.ListRowHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource FlowBlox.Metric.ListItemPadding}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog DataGrid[IsReadOnly=True]">
+    <Setter Property="RowHeight" Value="{DynamicResource FlowBlox.Metric.ListRowHeight}" />
+  </Style>
+  <!-- Panels frame navigation, toolbars and summaries; cards contain padded content. -->
+  <Style Selector="Border.flowblox-panel, Border.flowblox-card">
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.flowblox-panel">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.PanelBackground}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource FlowBlox.Metric.PanelCornerRadius}" />
+  </Style>
+  <Style Selector="Border.flowblox-card">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="Padding" Value="{DynamicResource FlowBlox.Metric.CardPadding}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource FlowBlox.Metric.CardCornerRadius}" />
+  </Style>
+  <!-- Editors and shared content surfaces. -->
+  <Style Selector="TextBlock.log-level.success"><Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.LogSuccess}" /></Style>
+  <Style Selector="TextBlock.log-level.info"><Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.LogInfo}" /></Style>
+  <Style Selector="TextBlock.log-level.warning"><Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.LogWarning}" /></Style>
+  <Style Selector="TextBlock.log-level.error"><Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.LogError}" /></Style>
+  <Style Selector="editor|TextEditor.property-editor">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="FontFamily" Value="JetBrains Mono,monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="editor|TextEditor.property-editor:error">
+    <Setter Property="BorderBrush" Value="#BF6570" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.LabelBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+  </Style>
+  <Style Selector=":is(Button).icon-action">
+    <Setter Property="MinWidth" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <!-- Standard button layout and interaction states. -->
+  <Style Selector="ToggleButton.toolbar-toggle">
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+  </Style>
+  <Style Selector="ToggleButton.toolbar-toggle:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.ButtonHoverBorder}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.WindowBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+  </Style>
+  <Style Selector="Border.option-label">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.LabelBackground}" />
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="Margin" Value="0,9,0,5" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Button, :is(TemplatedControl).flowblox-dialog DropDownButton, :is(TemplatedControl).flowblox-dialog ToggleButton.icon-action">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog DropDownButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog ToggleButton.icon-action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.ButtonHoverBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.Text}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Button:pressed /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog DropDownButton:pressed /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog ToggleButton.icon-action:pressed /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog ToggleButton.icon-action:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.ButtonHoverBorder}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Button:disabled /template/ ContentPresenter#PART_ContentPresenter, :is(TemplatedControl).flowblox-dialog DropDownButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource FlowBlox.Brush.ButtonDisabled}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource FlowBlox.Brush.ButtonDisabledText}" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog Button:disabled Image, :is(TemplatedControl).flowblox-dialog DropDownButton:disabled Image">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog TextBox">
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.Border}" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <!-- Keep the standard transparent rectangular hit surface, larger than its glyph. -->
+  <Style Selector=":is(TemplatedControl).flowblox-dialog TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).flowblox-dialog TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <!-- Semantic action bars: Back, Apply, Save and Delete share icon/label alignment. -->
+  <Style Selector="Button.dialog-action">
+    <Setter Property="MinWidth" Value="120" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.dialog-action.apply">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:String">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource FlowBlox.Image.Apply}" Width="16" Height="16" />
+          <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.dialog-action.back">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:String">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource FlowBlox.Image.Back}" Width="16" Height="16" />
+          <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.dialog-action.apply-unverified">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:String">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource FlowBlox.Image.ApplyUnverified}" Width="16" Height="16" />
+          <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.dialog-action.save">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:String">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource FlowBlox.Image.Save}" Width="16" Height="16" />
+          <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.dialog-action.delete">
+    <Setter Property="ContentTemplate">
+      <DataTemplate x:DataType="x:String">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Image Source="{DynamicResource FlowBlox.Image.Delete}" Width="16" Height="16" />
+          <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Border.notification.success">
+    <Setter Property="Background" Value="#EAF5EE" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.LogSuccess}" />
+  </Style>
+  <Style Selector="Border.notification.error">
+    <Setter Property="Background" Value="#FBEDEE" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FlowBlox.Brush.LogError}" />
+  </Style>
+</Styles>

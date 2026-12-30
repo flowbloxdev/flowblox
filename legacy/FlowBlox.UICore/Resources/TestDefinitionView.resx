@@ -1,0 +1,291 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+  <value>Test definition</value>
+</data>
+  <data name="Label_Name" xml:space="preserve">
+  <value>Name:</value>
+</data>
+  <data name="Label_RequiredForExecution" xml:space="preserve">
+  <value>Required for runtime execution</value>
+</data>
+  <data name="Label_HideLastLayerNeighbours" xml:space="preserve">
+  <value>Hide other flow blocks in the last layer</value>
+</data>
+  <data name="Label_HideLastLayerNeighbours_Tooltip" xml:space="preserve">
+    <value>Hides sibling flow blocks in the target layer and their entire successor trees in flow-block context. In the test view without flow-block context, all flow blocks remain visible.</value>
+</data>
+  <data name="Text_FlowBlock" xml:space="preserve">
+  <value>Flow block</value>
+</data>
+  <data name="Text_Execute" xml:space="preserve">
+  <value>Execute</value>
+</data>
+  <data name="Text_FieldLabel" xml:space="preserve">
+  <value>Field label</value>
+</data>
+  <data name="Text_SelectionMode" xml:space="preserve">
+  <value>Selection mode</value>
+</data>
+  <data name="Text_UserInputFieldValue" xml:space="preserve">
+  <value>User input / field value</value>
+</data>
+  <data name="Text_TestExpectations" xml:space="preserve">
+  <value>Test expectations</value>
+</data>
+  <data name="TabItem_TestResults" xml:space="preserve">
+  <value>Test results</value>
+</data>
+  <data name="TabItem_RuntimeLogs" xml:space="preserve">
+  <value>Runtime logs</value>
+</data>
+  <data name="MenuItem_OpenInEditor" xml:space="preserve">
+  <value>Open in editor</value>
+</data>
+  <data name="GridViewColumn_Timestamp" xml:space="preserve">
+  <value>Timestamp</value>
+</data>
+  <data name="GridViewColumn_LogLevel" xml:space="preserve">
+  <value>Log level</value>
+</data>
+  <data name="GridViewColumn_Message" xml:space="preserve">
+  <value>Message</value>
+</data>
+  <data name="Button_Back" xml:space="preserve">
+  <value>Back</value>
+  </data>
+  <data name="Button_Apply" xml:space="preserve">
+  <value>Apply</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+  <value>Save</value>
+</data>
+  <data name="Button_SaveAndClose" xml:space="preserve">
+  <value>Save and close</value>
+</data>
+  <data name="Button_Execute" xml:space="preserve">
+  <value>Execute</value>
+</data>
+  <data name="Text_SelectionMode_Index_Watermark" xml:space="preserve">
+  <value>Please enter the index...</value>
+</data>
+  <data name="Column_ExpectationTarget" xml:space="preserve">
+  <value>Expectation target</value>
+</data>
+  <data name="Column_Index" xml:space="preserve">
+  <value>Index</value>
+</data>
+  <data name="Column_Operator" xml:space="preserve">
+  <value>Comparison operator</value>
+</data>
+  <data name="Column_Value" xml:space="preserve">
+  <value>Value</value>
+</data>
+  <data name="Icon_UIRequiredForExecution_FieldConfiguration_Tooltip" xml:space="preserve">
+    <value>This test configuration is required for execution.
+Status: Configuration required.</value>
+  </data>
+  <data name="Icon_AssociatedFlowBlockRequiredForExecution_Tooltip" xml:space="preserve">
+    <value>An executed flow block depends on this associated flow block.
+Status: Enable execution to initialize the required runtime state.</value>
+  </data>
+  <data name="Icon_TargetFlowBlock_Tooltip" xml:space="preserve">
+  <value>This is the current target flow block. The test ends here and the test results are read from this flow block. This flow block must be executed for test execution in this context.</value>
+</data>
+  <data name="Label_SelectedConfiguration" xml:space="preserve">
+  <value>Selected test configuration</value>
+</data>
+  <data name="StackPanel_SelectedConfiguration_Tooltip" xml:space="preserve">
+  <value>A test configuration can be defined for each field.</value>
+</data>
+  <data name="TabItem_Expectations" xml:space="preserve">
+  <value>Test expectations</value>
+</data>
+  <data name="Toolbar_Add" xml:space="preserve">
+  <value>Add</value>
+</data>
+  <data name="Toolbar_Delete" xml:space="preserve">
+  <value>Remove</value>
+</data>
+  <data name="Header_Title_Main" xml:space="preserve">
+  <value>Test case configuration</value>
+</data>
+  <data name="Header_Description_Main" xml:space="preserve">
+  <value>A test case describes a complete test run from the first executed flow block to the current or last assigned target flow block. If a flow block is executed, its activation requirements must be fulfilled, for example required field values and activation conditions. Required values to be set are marked, and additional guidance is available in the expanders below.</value>
+</data>
+  <data name="Expander_TestCaseHelp_Header" xml:space="preserve">
+  <value>Test case guidance</value>
+</data>
+  <data name="Expander_TestCaseHelp_Note1" xml:space="preserve">
+  <value>A test case can be executed in the flow block context and from the test view. If no current flow block is passed, the last assigned target flow block is used.</value>
+</data>
+  <data name="Expander_TestCaseHelp_Note2" xml:space="preserve">
+  <value>Important: If a preceding flow block is not executed, set required field values manually so downstream checks can run reliably.</value>
+</data>
+  <data name="Expander_TestCaseHelp_Note3" xml:space="preserve">
+  <value>Use an automatic selection mode when values should be determined from flow block execution.</value>
+</data>
+  <data name="Expander_TestCaseHelp_Note4" xml:space="preserve">
+  <value>Expectations are evaluated per field. If an expectation is not met, the test fails. Set "Required for runtime execution" only when this test should run automatically at runtime start.</value>
+</data>
+	<data name="Expander_GeneratorHints_Header" xml:space="preserve">
+  <value>Generator notes</value>
+</data>
+	<data name="Expander_GeneratorHints_Text" xml:space="preserve">
+  <value>Test cases and test expectations can be used by generators to derive targeted values based on a failed test case.</value>
+</data>
+	<data name="Expander_GeneratorHints_Note1" xml:space="preserve">
+  <value>Automatic regeneration during runtime start is only performed when this test case is marked as "Required for runtime execution" and generation strategies exist on the affected flow block.</value>
+</data>
+	<data name="Expander_GeneratorHints_Note2" xml:space="preserve">
+  <value>Minimum at the target flow block: define at least two expectations, one for the value and one for the dataset count.</value>
+</data>
+	<data name="Expander_GeneratorHints_Note3" xml:space="preserve">
+  <value>Recommended value expectation: use target "First value" or "Any value" and comparison "equals" with the expected value.</value>
+</data>
+	<data name="Expander_GeneratorHints_Note4" xml:space="preserve">
+  <value>Required count expectation: use target "Number of datasets" and comparison "equals" with the expected count. More expectation conditions usually improve generator output quality.</value>
+</data>
+	<data name="Expander_GeneratorHints_Note5" xml:space="preserve">
+  <value>Tip: Instead of "Any value", you can use selection mode "User input expected". This combines expectation and selection when downstream flow blocks should be executed.</value>
+</data>
+	<data name="Text_SelectionMode_InfoTooltip" xml:space="preserve">
+  <value>To determine a field value automatically from a flow block execution, use a selection mode from the "Automatic selection" category. To define a selection and an expectation at the same time, use "User input expected". To set a value manually (for example without execution) for a field, use "Manual input".</value>
+</data>
+  <data name="Message_RuntimeInitializationFailed" xml:space="preserve">
+    <value>The runtime could not be started.
+
+Message(s):
+{0}</value>
+  </data>
+  <data name="Text_EditInEditor" xml:space="preserve">
+    <value>Edit in editor</value>
+  </data>
+  <data name="Icon_UIRequiredForExecution_FieldConfiguration_Configured_Tooltip" xml:space="preserve">
+    <value>This test configuration is required for execution.
+Status: Configured.</value>
+  </data>
+  <data name="Icon_AssociatedFlowBlockRequiredForExecution_Configured_Tooltip" xml:space="preserve">
+    <value>An executed flow block depends on this associated flow block.
+Status: Execution enabled. The required runtime state will be initialized.</value>
+  </data>
+  <data name="Empty_TestResults" xml:space="preserve"><value>No test results yet.</value></data>
+  <data name="Empty_RuntimeLogs" xml:space="preserve"><value>No runtime logs yet.</value></data>
+</root>

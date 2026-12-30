@@ -3,18 +3,14 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Windows;
 using System.Windows.Input;
-using FlowBlox.UICore.Commands;
+using FlowBlox.UICore.Shared.Commands;
 using FlowBlox.UICore.Formatting;
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Highlighting;
-using Microsoft.Win32;
 
 namespace FlowBlox.UICore.ViewModels
 {
 
-    public class InnerContentViewModel : INotifyPropertyChanged
+    public abstract class InnerContentViewModelBase : INotifyPropertyChanged
     {
         public const string DefaultContentType = "TEXT";
         private const string JsonContentType = "JSON";
@@ -22,24 +18,14 @@ namespace FlowBlox.UICore.ViewModels
             @"\A[\r\n\t ]*[A-Za-z0-9+/][A-Za-z0-9+/\r\n\t ]*={0,2}[\r\n\t ]*\z",
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
-        private readonly TextDocument _document = new();
+        protected abstract string DocumentText { get; set; }
         private string _selectedContentType = DefaultContentType;
         private bool _isReadOnly;
         private bool _enableFieldSelection;
 
-        public InnerContentViewModel()
+        protected InnerContentViewModelBase(IEnumerable<string> highlightingNames)
         {
-            _document.TextChanged += (_, _) =>
-            {
-                OnPropertyChanged(nameof(ContentText));
-                OnPropertyChanged(nameof(IsPotentialBase64Content));
-                CommandManager.InvalidateRequerySuggested();
-            };
-            var highlightingNames = HighlightingManager.Instance.HighlightingDefinitions
-                .Select(definition => definition.Name)
-                .OrderBy(name => name)
-                .ToList();
-            AvailableContentTypes = [DefaultContentType, .. highlightingNames];
+            AvailableContentTypes = [DefaultContentType, .. highlightingNames.OrderBy(name => name)];
 
             CopyCommand = new RelayCommand(Copy);
             ImportTextFromFileCommand = new RelayCommand(ImportTextFromFile, () => CanEdit);
@@ -50,20 +36,19 @@ namespace FlowBlox.UICore.ViewModels
             FormattingProvider = GetFormattingProvider(SelectedContentType);
         }
 
-        public TextDocument Document => _document;
         public ObservableCollection<string> AvailableContentTypes { get; }
 
         public string ContentText
         {
-            get => Document.Text;
+            get => DocumentText;
             set
             {
                 var normalized = value ?? string.Empty;
-                if (Document.Text == normalized)
+                if (DocumentText == normalized)
                     return;
 
-                Document.Text = normalized;
-                OnPropertyChanged(nameof(Document));
+                DocumentText = normalized;
+                OnPropertyChanged("Document");
             }
         }
 
@@ -79,7 +64,7 @@ namespace FlowBlox.UICore.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CanEdit));
                 OnPropertyChanged(nameof(ShowFieldPlaceholderButton));
-                CommandManager.InvalidateRequerySuggested();
+                InvalidateCommands();
             }
         }
 
@@ -113,16 +98,11 @@ namespace FlowBlox.UICore.ViewModels
                 _selectedContentType = normalized;
                 FormattingProvider = GetFormattingProvider(normalized);
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(SelectedHighlightingDefinition));
+                OnPropertyChanged("SelectedHighlightingDefinition");
                 OnPropertyChanged(nameof(FormattingProvider));
                 OnPropertyChanged(nameof(CanFormatDocument));
             }
         }
-
-        public IHighlightingDefinition? SelectedHighlightingDefinition =>
-            string.Equals(SelectedContentType, DefaultContentType, StringComparison.Ordinal)
-                ? null
-                : HighlightingManager.Instance.GetDefinition(SelectedContentType);
 
         public IContentFormattingProvider? FormattingProvider { get; private set; }
         public bool CanFormatDocument => FormattingProvider != null;
@@ -134,68 +114,12 @@ namespace FlowBlox.UICore.ViewModels
         public ICommand ExportBase64ToFileCommand { get; }
         public ICommand FormatDocumentCommand { get; }
 
-        private void Copy() => Clipboard.SetText(ContentText);
-
-        private void ImportTextFromFile()
-        {
-            if (!CanEdit)
-                return;
-
-            var dialog = new OpenFileDialog { Title = "Open File", Filter = "All Files (*.*)|*.*" };
-            if (dialog.ShowDialog() != true)
-                return;
-
-            ContentText = File.ReadAllText(dialog.FileName);
-            SelectedContentType = GuessContentTypeFromExtension(Path.GetExtension(dialog.FileName));
-        }
-
-        private void ImportBytesFromFile()
-        {
-            if (!CanEdit)
-                return;
-
-            var dialog = new OpenFileDialog { Title = "Open binary file", Filter = "All files (*.*)|*.*" };
-            if (dialog.ShowDialog() != true)
-                return;
-
-            ContentText = Convert.ToBase64String(File.ReadAllBytes(dialog.FileName));
-            SelectedContentType = DefaultContentType;
-        }
-
-        private void ExportTextToFile()
-        {
-            var dialog = new SaveFileDialog
-            {
-                Title = "Save text",
-                Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*"
-            };
-            if (dialog.ShowDialog() == true)
-                File.WriteAllText(dialog.FileName, ContentText);
-        }
-
-        private void ExportBase64ToFile()
-        {
-            var buffer = new byte[ContentText.Length];
-            if (!Convert.TryFromBase64String(ContentText, buffer, out var bytesWritten))
-            {
-                ShowInvalidBase64Message();
-                return;
-            }
-
-            var dialog = new SaveFileDialog
-            {
-                Title = "Save decoded Base64 content",
-                Filter = "All files (*.*)|*.*"
-            };
-            if (dialog.ShowDialog() == true)
-                File.WriteAllBytes(dialog.FileName, buffer.AsSpan(0, bytesWritten));
-        }
-
-        private static void ShowInvalidBase64Message() => MessageBox.Show(
-            Resources.EditContentView.Error_InvalidBase64,
-            Resources.EditContentView.Error_InvalidContent_Title,
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
+        protected abstract void Copy();
+        protected abstract void ImportTextFromFile();
+        protected abstract void ImportBytesFromFile();
+        protected abstract void ExportTextToFile();
+        protected abstract void ExportBase64ToFile();
+        protected abstract void ReportFormattingError();
 
         private void FormatDocument()
         {
@@ -209,18 +133,14 @@ namespace FlowBlox.UICore.ViewModels
             }
             catch (FormatException)
             {
-                MessageBox.Show(
-                    Resources.EditContentView.Error_DocumentFormatting,
-                    Resources.EditContentView.Error_InvalidContent_Title,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ReportFormattingError();
             }
         }
 
         private static IContentFormattingProvider? GetFormattingProvider(string? contentType) =>
             ContentFormattingProviderFactory.GetFormattingProvider(contentType);
 
-        private string GuessContentTypeFromExtension(string? extension)
+        protected string GuessContentTypeFromExtension(string? extension)
         {
             var contentType = extension?.TrimStart('.').ToLowerInvariant() switch
             {
@@ -236,6 +156,19 @@ namespace FlowBlox.UICore.ViewModels
             return AvailableContentTypes.Contains(contentType) 
                 ? contentType 
                 : DefaultContentType;
+        }
+
+        protected void NotifyContentChanged()
+        {
+            OnPropertyChanged(nameof(ContentText));
+            OnPropertyChanged(nameof(IsPotentialBase64Content));
+            InvalidateCommands();
+        }
+
+        private void InvalidateCommands()
+        {
+            foreach (var command in new[] { CopyCommand, ImportTextFromFileCommand, ImportBytesFromFileCommand, ExportTextToFileCommand, ExportBase64ToFileCommand, FormatDocumentCommand })
+                (command as RelayCommand)?.Invalidate();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

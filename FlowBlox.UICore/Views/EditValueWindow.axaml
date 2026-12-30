@@ -1,0 +1,20 @@
+<Window xmlns:chrome="clr-namespace:FlowBlox.UICore.Avalonia.Controls" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:text="clr-namespace:FlowBlox.UICore.Avalonia.Markup"
+        xmlns:r="clr-namespace:FlowBlox.UICore.Shared.Resources;assembly=FlowBlox.UICore.Avalonia"
+        x:Class="FlowBlox.UICore.Avalonia.Views.EditValueWindow" Classes="flowblox-dialog" RequestedThemeVariant="Light"
+        Width="650" Height="290" WindowStartupLocation="CenterOwner">
+  <Window.Styles><StyleInclude Source="avares://FlowBlox.UICore.Avalonia/Styles/FlowBloxTheme.axaml" /></Window.Styles>
+  <DockPanel Margin="12">
+    <chrome:DialogHeader x:Name="DescriptionText" DockPanel.Dock="Top" Margin="0,0,0,8" Title="{ReflectionBinding $parent[Window].Title}" Description="{text:ViewText {x:Type r:EditValueTexts}, DefaultDescription}" IconResource="FlowBlox.Image.Header.PencilOutline" />
+    <TextBlock x:Name="ParameterText" DockPanel.Dock="Top" IsVisible="False" Margin="0,0,0,8" />
+    <StackPanel Classes="dialog-footer" DockPanel.Dock="Bottom">
+      <Button x:Name="BackButton" Classes="dialog-action back" IsCancel="True" Content="{text:ViewText {x:Type r:EditValueTexts}, ButtonCancel}" />
+      <Button x:Name="SaveButton" Classes="dialog-action save" IsDefault="True" Content="{text:ViewText {x:Type r:EditValueTexts}, ButtonSave}" />
+    </StackPanel>
+    <CheckBox x:Name="MaskRegex" DockPanel.Dock="Bottom" Content="{text:ViewText {x:Type r:EditValueTexts}, MaskRegex}" />
+    <StackPanel Spacing="4">
+      <ComboBox x:Name="SuggestionsSelector" IsVisible="False" HorizontalAlignment="Stretch" />
+      <TextBox x:Name="ValueTextBox" MinHeight="32" />
+    </StackPanel>
+  </DockPanel>
+</Window>
